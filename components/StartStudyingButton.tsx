@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/lib/i18n/useT";
 
 /**
  * Landing page primary CTA - the "Continue on Web Version" button at all
@@ -38,6 +39,7 @@ export default function StartStudyingButton({
   className?: string;
   children?: React.ReactNode;
 }) {
+  const t = useT();
   const [starting, setStarting] = useState(false);
 
   // Fires the analytics event and shows feedback while the page loads, but
@@ -55,7 +57,7 @@ export default function StartStudyingButton({
 
   return (
     <a href="/signup" onClick={handleClick} className={className}>
-      {starting ? "Starting..." : children}
+      {starting ? t("landing.cta.starting") : children}
     </a>
   );
 }

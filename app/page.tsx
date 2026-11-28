@@ -21,6 +21,7 @@ import { signInWithProviderNatively } from "@/lib/nativeAuth";
 import { reportCloserSignup } from "@/lib/closerSignup";
 import { APP_STORE_ID } from "@/lib/appReviewPrompt";
 import { BETA_OPEN, androidDestination } from "@/lib/androidBeta";
+import { useT } from "@/lib/i18n/useT";
 
 type PreviewPanel = "watch" | "study" | "trivia";
 type StudyTab = "bible" | "notes";
@@ -1338,38 +1339,40 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
     }
   }
 
+  const t = useT();
+
   const faqs = [
     {
-      q: "Who is Bible Buddy for?",
-      a: "Everyday Christians who want to actually understand the Bible - not scholars. Whether you've never read it before or you've tried and felt lost, Bible Buddy walks you through Scripture with plain-English explanations.",
+      q: t("landing.faq.who.q"),
+      a: t("landing.faq.who.a"),
     },
     {
-      q: "Is Bible Buddy really free?",
+      q: t("landing.faq.free.q"),
       // "You do not even need an account to start" lived here until
       // 2026-10-25. It was written for the guest flow, and guest accounts
       // were switched off on 6 October, so it had been untrue for nineteen
       // days: everybody needs an account now, and it is still free.
-      a: "Yes - completely free. Every chapter, every study note, every devotional, all the audio and all the trivia. There is no Pro tier, no credits and no daily limit. You create a free account so Bible Buddy can remember your progress across devices - there is no card and nothing to pay, ever.",
+      a: t("landing.faq.free.a"),
     },
     {
-      q: "What Bible translation do you use?",
-      a: "The King James Version (KJV). The old language is beautiful but can be hard - that's exactly why every chapter comes with study notes that explain difficult words and phrases in plain English.",
+      q: t("landing.faq.translation.q"),
+      a: t("landing.faq.translation.a"),
     },
     {
-      q: "How are the lessons different?",
-      a: "Most apps give you the text and leave you alone with it. Bible Buddy puts the explanation right inside the reading: verse-by-verse commentary, guided audio you can listen to anywhere, historical context, and quizzes that make it stick.",
+      q: t("landing.faq.different.q"),
+      a: t("landing.faq.different.a"),
     },
     ...(inNativeApp
       ? []
       : [
           {
-            q: "Do I need to download anything?",
-            a: "No. Bible Buddy runs in your browser on any phone or computer. You can add it to your home screen in two taps and it works like an app.",
+            q: t("landing.faq.download.q"),
+            a: t("landing.faq.download.a"),
           },
         ]),
     {
-      q: "Can beginners use Bible Buddy?",
-      a: "Beginners are exactly who it's built for. Start with the Bible in One Year plan - about 20 minutes a day, read or listen, with every chapter explained as you go.",
+      q: t("landing.faq.beginners.q"),
+      a: t("landing.faq.beginners.a"),
     },
   ];
 
@@ -1388,10 +1391,10 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
         <div className="mx-auto flex max-w-[1080px] items-center justify-between gap-3 px-5 pb-4 pt-4 sm:px-8">
           <BibleBuddyMark />
           <nav className="flex items-center gap-5 text-sm font-black text-[#07162f] sm:gap-7">
-            <a href="#features" className="hidden transition hover:text-[#0056FD] sm:inline">Features</a>
-            <a href="#about" className="transition hover:text-[#0056FD]">About</a>
-            <Link href="/blog" className="transition hover:text-[#0056FD]">Blog</Link>
-            <Link href="/login" className="transition hover:text-[#0056FD]">Login</Link>
+            <a href="#features" className="hidden transition hover:text-[#0056FD] sm:inline">{t("landing.nav.features")}</a>
+            <a href="#about" className="transition hover:text-[#0056FD]">{t("landing.nav.about")}</a>
+            <Link href="/blog" className="transition hover:text-[#0056FD]">{t("landing.nav.blog")}</Link>
+            <Link href="/login" className="transition hover:text-[#0056FD]">{t("landing.nav.login")}</Link>
           </nav>
         </div>
 
@@ -1418,20 +1421,19 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
                 finishes on "understand it." (Louis, 2026-11-02). */}
             <h1 className="text-[clamp(1.95rem,4vw,2.9rem)] font-black leading-[1.08] tracking-[-0.02em]">
               <span className="block text-[0.72em] leading-[1.15] text-[#40516b]">
-                Most Bible apps help you read the Bible.
+                {t("landing.hero.line1")}
               </span>
               <span className="mt-2 block">
-                Bible Buddy helps you <span className="bb-brand-blue">understand it.</span>
+                {t("landing.hero.line2Before")} <span className="bb-brand-blue">{t("landing.hero.line2Highlight")}</span>
               </span>
             </h1>
             <p className="mx-auto mt-5 max-w-[460px] text-[1rem] font-semibold leading-7 text-[#40516b] lg:mx-0 sm:text-[1.05rem]">
-              Get verse-by-verse explanations in plain English, guided audio, and a
-              friendly Bible Buddy by your side.
+              {t("landing.hero.subtitle")}
             </p>
 
             <div className="mt-7 flex flex-col items-center gap-3 lg:items-start">
               <LandingStoreCtas placement="hero" onStartJourney={onStartJourney} />
-              <p className="text-xs font-bold text-[#6d7789]">Free account. No credit card.</p>
+              <p className="text-xs font-bold text-[#6d7789]">{t("landing.hero.freeNote")}</p>
             </div>
 
             {/* Social proof, and only the part that is true. The approved
@@ -1440,7 +1442,7 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
                 number is real and comes from the same place the rest of the
                 site quotes it from. */}
             <p className="mt-6 text-sm font-bold text-[#526075]">
-              Join over 7,000 Christians growing in their faith.
+              {t("landing.hero.join")}
             </p>
           </div>
 
@@ -1451,7 +1453,7 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/louis-hero.webp"
-              alt="Lil Louis, your Bible Buddy, waving and holding a Bible"
+              alt={t("landing.hero.imageAlt")}
               width={1330}
               height={1182}
               fetchPriority="high"
@@ -1461,7 +1463,7 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
                 column, so it reads as him speaking instead of a stray card
                 floating in the margin. */}
             <div className="absolute right-0 top-0 z-20 max-w-[130px] rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-[0.68rem] font-black leading-4 text-[#07162f] shadow-[0_14px_40px_rgba(7,22,47,0.16)] sm:max-w-[150px] sm:px-4 sm:py-3 sm:text-[0.78rem] sm:leading-5 lg:max-w-[165px] lg:text-[0.85rem]">
-              Hey! Let&apos;s grow in God&apos;s Word together!
+              {t("landing.hero.bubble")}
               <span
                 aria-hidden
                 className="absolute -bottom-2 left-5 h-0 w-0 border-l-[10px] border-r-[10px] border-t-[12px] border-l-transparent border-r-transparent border-t-white"
@@ -1478,13 +1480,13 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
         <section id="features" className="bg-[#eaf3ff] py-14 sm:py-16">
           <div className="mx-auto max-w-[1080px] px-5 sm:px-8">
             <h2 className="text-center text-[clamp(1.5rem,3.6vw,2.1rem)] font-black leading-tight">
-              Everything you need
-              <br className="sm:hidden" /> for your Bible journey
+              {t("landing.features.titleStart")}
+              <br className="sm:hidden" /> {t("landing.features.titleEnd")}
             </h2>
             <div className="mt-9 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-5">
               {LANDING_FEATURES.map((feature) => (
                 <div
-                  key={feature.title}
+                  key={feature.titleKey}
                   className="flex flex-col items-center rounded-3xl bg-white px-4 py-6 text-center shadow-[0_12px_34px_rgba(7,22,47,0.06)]"
                 >
                   <span
@@ -1493,8 +1495,8 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
                   >
                     <FeatureGlyph name={feature.icon} />
                   </span>
-                  <p className="mt-4 text-[0.95rem] font-black leading-5">{feature.title}</p>
-                  <p className="mt-2 text-xs font-semibold leading-5 text-[#526075]">{feature.body}</p>
+                  <p className="mt-4 text-[0.95rem] font-black leading-5">{t(feature.titleKey)}</p>
+                  <p className="mt-2 text-xs font-semibold leading-5 text-[#526075]">{t(feature.bodyKey)}</p>
                 </div>
               ))}
             </div>
@@ -1519,7 +1521,7 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/buddies-group.webp"
-                alt="Lil Louis, Walter, Lindsey and Steve, the four Bible Buddies"
+                alt={t("landing.buddies.imageAlt")}
                 width={1774}
                 height={887}
                 loading="lazy"
@@ -1529,18 +1531,17 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
                 {LANDING_BUDDIES.map((buddy) => (
                   <div key={buddy.name}>
                     <p className="text-[0.72rem] font-black leading-4 sm:text-sm">{buddy.name}</p>
-                    <p className="text-[0.6rem] font-semibold leading-4 text-[#527062] sm:text-xs">{buddy.title}</p>
+                    <p className="text-[0.6rem] font-semibold leading-4 text-[#527062] sm:text-xs">{t(buddy.titleKey)}</p>
                   </div>
                 ))}
               </div>
             </div>
             <div className="text-center md:text-left">
               <h2 className="text-[clamp(1.5rem,3.6vw,2.1rem)] font-black leading-tight">
-                Meet your Bible Buddy
+                {t("landing.buddies.title")}
               </h2>
               <p className="mt-4 text-[0.98rem] font-semibold leading-7 text-[#3c5a4a]">
-                Pick a friendly guide to walk with you through Scripture. Each one explains
-                things their own way - and you can change your mind whenever you like.
+                {t("landing.buddies.body")}
               </p>
               <div className="mt-6 flex flex-col items-center gap-3 md:items-start">
                 <LandingStoreCtas placement="buddies" onStartJourney={onStartJourney} />
@@ -1559,18 +1560,18 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
         --------------------------------------------------------------- */}
         <section className="bg-[#f1f0ff] py-14 sm:py-16">
           <div className="mx-auto max-w-[1080px] px-5 sm:px-8">
-            <h2 className="text-center text-[clamp(1.5rem,3.6vw,2.1rem)] font-black leading-tight">How it works</h2>
+            <h2 className="text-center text-[clamp(1.5rem,3.6vw,2.1rem)] font-black leading-tight">{t("landing.steps.title")}</h2>
             <ol className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {LANDING_STEPS.map((step, index) => (
                 <li
-                  key={step.title}
+                  key={step.titleKey}
                   className="rounded-3xl bg-white px-5 py-6 text-center shadow-[0_12px_34px_rgba(7,22,47,0.06)]"
                 >
                   <span className="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#0056FD] text-sm font-black text-white">
                     {index + 1}
                   </span>
-                  <p className="mt-4 text-[0.95rem] font-black leading-5">{step.title}</p>
-                  <p className="mt-2 text-xs font-semibold leading-5 text-[#526075]">{step.body}</p>
+                  <p className="mt-4 text-[0.95rem] font-black leading-5">{t(step.titleKey)}</p>
+                  <p className="mt-2 text-xs font-semibold leading-5 text-[#526075]">{t(step.bodyKey)}</p>
                 </li>
               ))}
             </ol>
@@ -1581,7 +1582,7 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
           {/* The founder video. It used to be the first thing on the page,
               above every button; now it is here, for the people who want it. */}
           <section className={`pt-14 ${videoAvailable ? "" : "hidden"}`}>
-            <h2 className="text-center text-xl font-black sm:text-2xl">See how it works</h2>
+            <h2 className="text-center text-xl font-black sm:text-2xl">{t("landing.video.title")}</h2>
             <video
               controls
               preload="metadata"
@@ -1599,12 +1600,12 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
               }
               className="mt-5 aspect-video w-full rounded-[22px] bg-[#0b1220] shadow-[0_30px_80px_rgba(7,22,47,0.18)]"
             >
-              Your browser does not support video playback.
+              {t("landing.video.unsupported")}
             </video>
           </section>
 
           <section id="faq" className="mt-14">
-            <h2 className="text-center text-xl font-black sm:text-2xl">Frequently Asked Questions</h2>
+            <h2 className="text-center text-xl font-black sm:text-2xl">{t("landing.faq.title")}</h2>
             <div className="mt-4 space-y-3">
               {faqs.map((item) => (
                 <details key={item.q} className="group rounded-2xl border border-[#dce7f5] bg-white px-5 py-4 shadow-[0_10px_30px_rgba(7,22,47,0.04)]">
@@ -1622,9 +1623,9 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
 
           <section id="about" className="mt-14 rounded-[24px] border border-[#dce7f5] bg-[#f7fbff] p-6 text-center sm:p-8">
             <p className="text-sm font-semibold leading-7 text-[#40516b] sm:text-base">
-              Bible Buddy is a free app built by one person with one mission: helping people understand God&apos;s Word. New features are added every week.
+              {t("landing.about.body")}
             </p>
-            <p className="mt-3 text-sm font-black text-[#07162f]">&mdash; Louis, founder of Bible Buddy</p>
+            <p className="mt-3 text-sm font-black text-[#07162f]">&mdash; {t("landing.about.signature")}</p>
           </section>
         </div>
 
@@ -1634,14 +1635,14 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
         <section className="bg-[#0056FD] py-14 text-white sm:py-16">
           <div className="mx-auto max-w-[1080px] px-5 text-center sm:px-8">
             <h2 className="text-[clamp(1.5rem,3.8vw,2.2rem)] font-black leading-tight bb-on-dark">
-              Ready to grow in God&apos;s Word?
+              {t("landing.finalCta.title")}
             </h2>
             <p className="mx-auto mt-3 max-w-[460px] text-sm font-semibold leading-6 bb-on-dark sm:text-base">
-              Join over 7,000 Christians who are already studying with Bible Buddy.
+              {t("landing.finalCta.body")}
             </p>
             <div className="mt-7 flex flex-col items-center gap-3">
               <LandingStoreCtas placement="bottom_cta" onStartJourney={onStartJourney} onDark />
-              <p className="text-xs font-bold bb-on-dark opacity-90">Free account. No credit card.</p>
+              <p className="text-xs font-bold bb-on-dark opacity-90">{t("landing.finalCta.freeNote")}</p>
             </div>
           </div>
         </section>
@@ -1651,13 +1652,13 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
             <div className="flex flex-col items-center gap-5 sm:flex-row sm:justify-between">
               <BibleBuddyMark small />
               <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm font-bold text-[#526075]">
-                <a href="#about" className="transition hover:text-[#0056FD]">About</a>
-                <a href="#faq" className="transition hover:text-[#0056FD]">FAQ</a>
-                <Link href="/blog" className="transition hover:text-[#0056FD]">Blog</Link>
-                <Link href="/contact" className="transition hover:text-[#0056FD]">Contact</Link>
-                <Link href="/community-guidelines" className="transition hover:text-[#0056FD]">Community</Link>
-                <Link href="/privacy" className="transition hover:text-[#0056FD]">Privacy</Link>
-                <Link href="/terms" className="transition hover:text-[#0056FD]">Terms</Link>
+                <a href="#about" className="transition hover:text-[#0056FD]">{t("landing.footer.about")}</a>
+                <a href="#faq" className="transition hover:text-[#0056FD]">{t("landing.footer.faq")}</a>
+                <Link href="/blog" className="transition hover:text-[#0056FD]">{t("landing.footer.blog")}</Link>
+                <Link href="/contact" className="transition hover:text-[#0056FD]">{t("landing.footer.contact")}</Link>
+                <Link href="/community-guidelines" className="transition hover:text-[#0056FD]">{t("landing.footer.community")}</Link>
+                <Link href="/privacy" className="transition hover:text-[#0056FD]">{t("landing.footer.privacy")}</Link>
+                <Link href="/terms" className="transition hover:text-[#0056FD]">{t("landing.footer.terms")}</Link>
               </div>
               <p className="text-xs font-bold text-[#6d7789]">&copy; 2026 Bible Buddy</p>
             </div>
@@ -1730,6 +1731,7 @@ function LandingStoreCtas({
   /** True inside the blue closing section, where the web button inverts. */
   onDark?: boolean;
 }) {
+  const t = useT();
   const iosHref = APP_STORE_ID ? `https://apps.apple.com/app/id${APP_STORE_ID}` : null;
   // During the closed beta this is our own /android explainer rather than
   // Play itself - see lib/androidBeta. Internal while that is true, so it
@@ -1757,8 +1759,8 @@ function LandingStoreCtas({
         >
           <AppleGlyph />
           <span className="text-left leading-none">
-            <span className="block text-[0.68rem] font-semibold tracking-[0.01em]">Download on the</span>
-            <span className="mt-0.5 block text-[1.1rem] font-black leading-none">App Store</span>
+            <span className="block text-[0.68rem] font-semibold tracking-[0.01em]">{t("landing.cta.appStoreSmall")}</span>
+            <span className="mt-0.5 block text-[1.1rem] font-black leading-none">{t("landing.cta.appStoreBig")}</span>
           </span>
           <LandingLineIcon name="arrow" light />
         </a>
@@ -1772,8 +1774,8 @@ function LandingStoreCtas({
       >
         <PlayGlyph />
         <span className="text-left leading-none">
-          <span className="block text-[0.68rem] font-semibold tracking-[0.01em]">Get it on</span>
-          <span className="mt-0.5 block text-[1.1rem] font-black leading-none">Google Play</span>
+          <span className="block text-[0.68rem] font-semibold tracking-[0.01em]">{t("landing.cta.playSmall")}</span>
+          <span className="mt-0.5 block text-[1.1rem] font-black leading-none">{t("landing.cta.playBig")}</span>
         </span>
         <LandingLineIcon name="arrow" light />
       </a>
@@ -1796,34 +1798,36 @@ function LandingStoreCtas({
         }`}
       >
         <WebGlyph />
-        Continue on web version
+        {t("landing.cta.web")}
       </StartStudyingButton>
     </>
   );
 }
 
 /** The five things the app actually does. */
+// Text is stored as message keys and looked up at render (lib/i18n), so the
+// same lists serve / in English and /de in German.
 const LANDING_FEATURES = [
-  { title: "Daily Devotionals", body: "Practical, easy to follow studies", icon: "book", color: "#2fa360" },
-  { title: "Bible in One Year", body: "A simple plan to stay consistent", icon: "calendar", color: "#7a6ff0" },
-  { title: "Ask Bible Buddy", body: "Get Bible-based answers anytime", icon: "chat", color: "#ef5a8e" },
-  { title: "Track Your Progress", body: "See your growth and build a habit", icon: "chart", color: "#f0912f" },
-  { title: "Community", body: "Grow with others around the world", icon: "people", color: "#f2b728" },
+  { titleKey: "landing.features.devotionals.title", bodyKey: "landing.features.devotionals.body", icon: "book", color: "#2fa360" },
+  { titleKey: "landing.features.bibleYear.title", bodyKey: "landing.features.bibleYear.body", icon: "calendar", color: "#7a6ff0" },
+  { titleKey: "landing.features.ask.title", bodyKey: "landing.features.ask.body", icon: "chat", color: "#ef5a8e" },
+  { titleKey: "landing.features.progress.title", bodyKey: "landing.features.progress.body", icon: "chart", color: "#f0912f" },
+  { titleKey: "landing.features.community.title", bodyKey: "landing.features.community.body", icon: "people", color: "#f2b728" },
 ] as const;
 
-/** The four buddies, in the order the app unlocks them. */
+/** The four buddies, in the order the app unlocks them. Names stay as they are. */
 const LANDING_BUDDIES = [
-  { name: "Lil Louis", title: "Bible Teacher", image: "/Newlouiswave.png" },
-  { name: "Walter", title: "Retired Preacher", image: "/Walterwaving.png" },
-  { name: "Lindsey", title: "Life Coach", image: "/Lindseywaving.png" },
-  { name: "Steve", title: "Youth Pastor", image: "/Stevewaving.png" },
+  { name: "Lil Louis", titleKey: "landing.buddies.louis", image: "/Newlouiswave.png" },
+  { name: "Walter", titleKey: "landing.buddies.walter", image: "/Walterwaving.png" },
+  { name: "Lindsey", titleKey: "landing.buddies.lindsey", image: "/Lindseywaving.png" },
+  { name: "Steve", titleKey: "landing.buddies.steve", image: "/Stevewaving.png" },
 ] as const;
 
 const LANDING_STEPS = [
-  { title: "Create your free account", body: "No card, nothing to pay, ever." },
-  { title: "Start your daily reading", body: "A devotional, or the Bible in one year." },
-  { title: "Ask questions", body: "Get clear, Bible-based answers." },
-  { title: "Build your habit", body: "Track your progress and keep showing up." },
+  { titleKey: "landing.steps.account.title", bodyKey: "landing.steps.account.body" },
+  { titleKey: "landing.steps.reading.title", bodyKey: "landing.steps.reading.body" },
+  { titleKey: "landing.steps.ask.title", bodyKey: "landing.steps.ask.body" },
+  { titleKey: "landing.steps.habit.title", bodyKey: "landing.steps.habit.body" },
 ] as const;
 
 function FeatureGlyph({ name }: { name: (typeof LANDING_FEATURES)[number]["icon"] }) {

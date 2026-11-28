@@ -8,8 +8,9 @@
 
 /** Exact paths anybody may open. */
 const PUBLIC_EXACT = new Set([
-  // The landing page.
+  // The landing page, and the same page in German (2026-11-28; flyers and QR codes).
   "/",
+  "/de",
   // The way in.
   "/login",
   "/signup",

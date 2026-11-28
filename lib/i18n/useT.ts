@@ -21,7 +21,7 @@
  * than this file does to keep.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { en, type MessageKey } from "./messages/en";
 import {
   localeFor,
@@ -60,14 +60,24 @@ function fill(text: string, vars?: Vars) {
   return text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole));
 }
 
+/**
+ * A page that IS one language, whatever the reader picked: the German
+ * landing page at /de. It hands its messages in directly, so the server
+ * renders German (search engines and the first paint see German, not English
+ * swapping to German). See components/i18n/LanguagePage.tsx.
+ */
+export const LanguageOverride = createContext<{ language: AppLanguage; messages: Messages } | null>(null);
+
 export function translate(language: AppLanguage, key: MessageKey, vars?: Vars): string {
   return fill(loaded[language]?.[key] ?? en[key] ?? key, vars);
 }
 
 /** The app language as state: `[language, setLanguage]`. */
 export function useAppLanguage(): [AppLanguage, (language: AppLanguage) => void] {
+  const override = useContext(LanguageOverride);
   // Starts on English (what the server renders), then takes the saved choice.
-  const [language, setLanguage] = useState<AppLanguage>("en");
+  const [stateLanguage, setLanguage] = useState<AppLanguage>("en");
+  const language = override?.language ?? stateLanguage;
   const [, bump] = useState(0);
 
   useEffect(() => {
@@ -109,7 +119,11 @@ export type Translate = {
 
 export function useT(): Translate {
   const [language] = useAppLanguage();
-  const t = ((key: MessageKey, vars?: Vars) => translate(language, key, vars)) as Translate;
+  const override = useContext(LanguageOverride);
+  const t = ((key: MessageKey, vars?: Vars) =>
+    override && override.language === language
+      ? fill(override.messages[key] ?? en[key] ?? key, vars)
+      : translate(language, key, vars)) as Translate;
   t.language = language;
   t.locale = localeFor(language);
   t.plural = (count, one, other, vars) => translate(language, count === 1 ? one : other, { count, ...vars });
