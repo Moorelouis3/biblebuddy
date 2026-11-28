@@ -16,6 +16,9 @@ import { homeDe } from "./de/home";
 import { readerDe } from "./de/reader";
 import { settingsDe } from "./de/settings";
 import { shellDe } from "./de/shell";
+import { libraryDe } from "./de/library";
+import { gamesDe } from "./de/games";
+import { playDe } from "./de/play";
 
 const core: Partial<Record<MessageKey, string>> = {
   // Bottom menu
@@ -89,4 +92,4 @@ const core: Partial<Record<MessageKey, string>> = {
   "reader.listen": "{book} {chapter} anhören",
 };
 
-export const de: Partial<Record<MessageKey, string>> = { ...core, ...settingsDe, ...authDe, ...homeDe, ...shellDe, ...readerDe };
+export const de: Partial<Record<MessageKey, string>> = { ...core, ...settingsDe, ...authDe, ...homeDe, ...shellDe, ...readerDe, ...libraryDe, ...gamesDe, ...playDe };
