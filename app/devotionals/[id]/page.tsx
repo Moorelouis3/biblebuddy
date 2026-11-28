@@ -91,7 +91,7 @@ function getPreviewDescription(title: string, fallback: string): string {
 }
 import { claimDevotionalDayCompletion } from "@/lib/devotionalDayClaim";
 import { studyDayMayComplete } from "@/lib/studyDayPace";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import ChapterNotesMarkdown from "../../../components/ChapterNotesMarkdown";
@@ -139,6 +139,7 @@ import { TASK_XP } from "../../../lib/progressionRewards";
 import PaperbackStrip from "@/components/devotionals/PaperbackStrip";
 import { useT, type Translate } from "@/lib/i18n/useT";
 import { bookName } from "@/lib/i18n/bookNames";
+import { useGermanStudy, withGermanDay } from "@/lib/i18n/germanStudies";
 import {
   buildPersistedFeatureTours,
   DEFAULT_FEATURE_TOURS,
@@ -629,7 +630,10 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
   const devotionalId = devotionalIdOverride ?? (params.id as string);
 
   const [devotional, setDevotional] = useState<Devotional | null>(null);
-  const [days, setDays] = useState<DevotionalDay[]>([]);
+  const [loadedDays, setDays] = useState<DevotionalDay[]>([]);
+  // Day titles and text in German for German readers, from Louis's German edition.
+  const germanDays = useGermanStudy(devotionalId);
+  const days = useMemo(() => loadedDays.map((day) => withGermanDay(day, germanDays)), [loadedDays, germanDays]);
   /** Live comments + replies on each day's chapter thread, by slug. */
   const [commentCounts, setCommentCounts] = useState<Map<string, number>>(new Map());
   const [progress, setProgress] = useState<Map<number, DayProgress>>(new Map());

@@ -22,6 +22,7 @@ import ScrambledGamePlayer from "./ScrambledGamePlayer";
 import { TASK_XP } from "../lib/progressionRewards";
 import { cacheChapterNotes, fetchBibleChapterNotes, getOfflineChapterNotes } from "../lib/chapterNotesOffline";
 import BrowserTtsButton from "./BrowserTtsButton";
+import { useGermanStudyDay } from "@/lib/i18n/germanStudies";
 import { getGenesisOneTtsSrc } from "../lib/genesisOneTts";
 import { useT } from "../lib/i18n/useT";
 import { bookName, formatReference } from "../lib/i18n/bookNames";
@@ -178,7 +179,7 @@ function normalizeKeywordMarkdown(markdown: string): string {
 export default function DevotionalDayModal({
   devotionalId,
   devotionalTitle,
-  day,
+  day: dayProp,
   dayProgress,
   showCreditBlocked,
   onClose,
@@ -189,6 +190,8 @@ export default function DevotionalDayModal({
   onDayComplete,
 }: DevotionalDayModalProps) {
   const t = useT();
+  // Louis's German edition of this day for German readers; the same day otherwise.
+  const day = useGermanStudyDay(devotionalId, dayProp) ?? { ...dayProp, isGerman: false };
   /**
    * This modal is rendered into <body>, not where it sits in the tree.
    *
@@ -907,11 +910,13 @@ Be accurate to Scripture.`;
                 <>
                   <StudySectionCard title={t("library.day.bigPicture")} eyebrow={t("library.day.step", { step: 1 })}>
                     <h2 className="mb-4 text-2xl font-black leading-tight text-gray-950">{day.day_title}</h2>
-                    <BrowserTtsButton
-                      text={day.devotional_text}
-                      label={t("library.day.listenOverview")}
-                      audioSrc={getGenesisOneTtsSrc("intro", day.bible_reading_book, day.bible_reading_chapter)}
-                    />
+                    {day.isGerman ? null : (
+                      <BrowserTtsButton
+                        text={day.devotional_text}
+                        label={t("library.day.listenOverview")}
+                        audioSrc={getGenesisOneTtsSrc("intro", day.bible_reading_book, day.bible_reading_chapter)}
+                      />
+                    )}
                     <div ref={devotionalTextRef} className="text-gray-700" style={{ fontSize: "1rem" }}>
                       {devotionalBlocks.map((block) => {
                         if (block.kind === "divider") {
@@ -1015,11 +1020,13 @@ Be accurate to Scripture.`;
                 <>
               {/* DEVOTIONAL CONTENT SECTION */}
               <div className="mb-8" ref={devotionalTextRef}>
-                <BrowserTtsButton
-                  text={day.devotional_text}
-                  label={t("library.day.listenIntro")}
-                  audioSrc={getGenesisOneTtsSrc("intro", day.bible_reading_book, day.bible_reading_chapter)}
-                />
+                {day.isGerman ? null : (
+                  <BrowserTtsButton
+                    text={day.devotional_text}
+                    label={t("library.day.listenIntro")}
+                    audioSrc={getGenesisOneTtsSrc("intro", day.bible_reading_book, day.bible_reading_chapter)}
+                  />
+                )}
                 <div className="text-gray-700" style={{ fontSize: '1rem' }}>
                   {devotionalBlocks.map((block) => {
                     if (block.kind === "divider") {

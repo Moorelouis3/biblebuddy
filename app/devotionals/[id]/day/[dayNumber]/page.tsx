@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import BibleReadingModal from "@/components/BibleReadingModal";
 import BrowserTtsButton from "@/components/BrowserTtsButton";
+import { useGermanStudyDay } from "@/lib/i18n/germanStudies";
 import { getGenesisOneTtsSrc } from "@/lib/genesisOneTts";
 import { maybeRequestAppReview } from "@/lib/appReviewPrompt";
 import CommentSection from "@/components/comments/CommentSection";
@@ -315,7 +316,9 @@ export default function ProverbsStudyDayPage() {
 
   const [userId, setUserId] = useState<string | null>(null);
   const [devotional, setDevotional] = useState<Devotional | null>(null);
-  const [day, setDay] = useState<DevotionalDay | null>(null);
+  const [loadedDay, setDay] = useState<DevotionalDay | null>(null);
+  // Louis's German edition of this day for German readers; the same day otherwise.
+  const day = useGermanStudyDay(devotionalId, loadedDay);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [notesDone, setNotesDone] = useState(false);
   const [triviaDone, setTriviaDone] = useState(false);
@@ -1169,14 +1172,17 @@ export default function ProverbsStudyDayPage() {
         <div className="flex flex-col gap-4">
           <CollapsibleTask taskNumber={1} title={t("library.day.bigPicture")} estimate={estimateText(taskEstimates.intro)} done={introDone} open={openTask === 1} onToggle={() => setOpenTask(openTask === 1 ? null : 1)}>
             <h2 className="mb-5 text-2xl font-black leading-tight text-gray-950">{day.day_title}</h2>
-            <BrowserTtsButton
-              text={day.devotional_text}
-              label={t("library.day.listenIntro")}
-              audioSrc={
-                getGenesisOneTtsSrc("intro", day.bible_reading_book, day.bible_reading_chapter) ??
-                `/api/tts/devotional-overview?devotionalId=${encodeURIComponent(devotionalId)}&day=${dayNumber}`
-              }
-            />
+            {/* The narration is English; it is not offered over the German text. */}
+            {day.isGerman ? null : (
+              <BrowserTtsButton
+                text={day.devotional_text}
+                label={t("library.day.listenIntro")}
+                audioSrc={
+                  getGenesisOneTtsSrc("intro", day.bible_reading_book, day.bible_reading_chapter) ??
+                  `/api/tts/devotional-overview?devotionalId=${encodeURIComponent(devotionalId)}&day=${dayNumber}`
+                }
+              />
+            )}
             <div className="text-gray-700" style={{ fontSize: "1rem" }}>
               {devotionalBlocks.map((block) => {
                 if (block.kind === "divider") {
