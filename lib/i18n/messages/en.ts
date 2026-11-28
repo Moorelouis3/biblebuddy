@@ -21,6 +21,8 @@ import { gamesEn } from "./en/games";
 import { playEn } from "./en/play";
 import { feedEn } from "./en/feed";
 import { chatEn } from "./en/chat";
+import { personalEn } from "./en/personal";
+import { miscEn } from "./en/misc";
 
 const core = {
   // Bottom menu
@@ -95,6 +97,6 @@ const core = {
 } as const;
 
 /** Bigger areas keep their text in ./en/<area>.ts; they are merged here. */
-export const en = { ...core, ...settingsEn, ...authEn, ...homeEn, ...shellEn, ...readerEn, ...libraryEn, ...gamesEn, ...playEn, ...feedEn, ...chatEn } as const;
+export const en = { ...core, ...settingsEn, ...authEn, ...homeEn, ...shellEn, ...readerEn, ...libraryEn, ...gamesEn, ...playEn, ...feedEn, ...chatEn, ...personalEn, ...miscEn } as const;
 
 export type MessageKey = keyof typeof en;
