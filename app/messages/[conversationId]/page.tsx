@@ -10,15 +10,18 @@ import StreakFlameBadge from "../../../components/StreakFlameBadge";
 import { getDirectMessagePresentation, isMissingDirectMessageActionColumnError } from "../../../lib/directMessageActions";
 import MentionText from "../../../components/MentionText";
 import { BLOCKS_CHANGED_EVENT, unblockUser } from "../../../lib/userBlocks";
+import { useT, type Translate } from "../../../lib/i18n/useT";
+import type { MessageKey } from "../../../lib/i18n/messages/en";
 
 const AVATAR_COLORS = ["#4a9b6f", "#5b8dd9", "#c97b3e", "#9b6bb5", "#d45f7a", "#3ea8a8"];
-const REPORT_REASONS = [
-  "Spam or scam",
-  "Harassment or bullying",
-  "Inappropriate or sexual content",
-  "Hate or abusive language",
-  "Threatening behavior",
-  "Fake profile or impersonation",
+// `value` is what buddy_reports stores (always English); `labelKey` is what the reader sees.
+const REPORT_REASONS: Array<{ value: string; labelKey: MessageKey }> = [
+  { value: "Spam or scam", labelKey: "personal.chat.reason.spam" },
+  { value: "Harassment or bullying", labelKey: "personal.chat.reason.harassment" },
+  { value: "Inappropriate or sexual content", labelKey: "personal.chat.reason.inappropriate" },
+  { value: "Hate or abusive language", labelKey: "personal.chat.reason.hate" },
+  { value: "Threatening behavior", labelKey: "personal.chat.reason.threatening" },
+  { value: "Fake profile or impersonation", labelKey: "personal.chat.reason.fake" },
 ];
 
 function avatarColor(uid: string): string {
@@ -36,25 +39,6 @@ function initialsFor(name: string): string {
     .toUpperCase();
 }
 
-function formatMsgTime(dateStr: string): string {
-  const date = new Date(dateStr);
-  const diffMs = Date.now() - date.getTime();
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-  if (diffMins < 1) return "now";
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-  if (diffDays === 1) {
-    return `Yesterday ${date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
-  }
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
 
 /**
  * A chat reads as runs of bubbles with the time said once, between runs,
@@ -69,23 +53,34 @@ function needsTimeBreak(previous: string | null, current: string): boolean {
   return a.toDateString() !== b.toDateString() || b.getTime() - a.getTime() > 60 * 60 * 1000;
 }
 
-function formatSeparator(dateStr: string): string {
+function formatSeparator(dateStr: string, t: Translate): string {
   const date = new Date(dateStr);
-  const time = date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const time = date.toLocaleTimeString(t.locale, { hour: "numeric", minute: "2-digit" });
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
   const days = Math.round((startOfToday.getTime() - new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()) / 86400000);
   if (days <= 0) return time;
-  if (days === 1) return `Yesterday ${time}`;
-  if (days < 7) return `${date.toLocaleDateString("en-US", { weekday: "short" })} ${time}`;
+  if (days === 1) return t("personal.chat.separator.yesterday", { time });
+  if (days < 7) return `${date.toLocaleDateString(t.locale, { weekday: "short" })} ${time}`;
   const sameYear = date.getFullYear() === new Date().getFullYear();
-  return `${date.toLocaleDateString("en-US", sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" })}, ${time}`;
+  return `${date.toLocaleDateString(t.locale, sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" })}, ${time}`;
 }
 
-function formatHeaderStatus(lastActiveAt?: string | null): string {
-  if (!lastActiveAt) return "Buddy";
+/** "Active now", "Active 5m ago", "Active 2:25 PM", "Active Yesterday 2:25 PM", "Active Nov 3, 2:25 PM". */
+function formatHeaderStatus(lastActiveAt: string | null | undefined, t: Translate): string {
+  if (!lastActiveAt) return t("personal.chat.buddy");
   const date = new Date(lastActiveAt);
-  return `Active ${formatMsgTime(date.toISOString())}`;
+  const diffMins = Math.floor((Date.now() - date.getTime()) / 60000);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
+  const time = date.toLocaleTimeString(t.locale, { hour: "numeric", minute: "2-digit" });
+  if (diffMins < 1) return t("personal.chat.active.now");
+  if (diffMins < 60) return t("personal.chat.active.minutes", { count: diffMins });
+  if (diffHours < 24) return t("personal.chat.active.time", { time });
+  if (diffDays === 1) return t("personal.chat.active.yesterday", { time });
+  return t("personal.chat.active.date", {
+    date: date.toLocaleDateString(t.locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
+  });
 }
 
 type InlineMessageSegment =
@@ -208,6 +203,7 @@ export default function ConversationPage({
 } = {}) {
   const params = useParams();
   const router = useRouter();
+  const t = useT();
   const conversationId = (externalId ?? params?.conversationId) as string;
 
   const [userId, setUserId] = useState<string | null>(null);
@@ -859,7 +855,7 @@ export default function ConversationPage({
       <ModalShell isOpen={true} onClose={() => onExternalClose ? onExternalClose() : router.back()} backdropColor="bg-black/45" zIndex="z-[80]">
         <div
           aria-busy="true"
-          aria-label="Loading conversation"
+          aria-label={t("personal.chat.loadingLabel")}
           className="flex h-[calc(100dvh-max(2rem,env(safe-area-inset-top,0px)+env(safe-area-inset-bottom,0px)))] w-screen flex-col justify-end gap-2 bg-[var(--bb-card,#ffffff)] px-4 pb-24 sm:mx-4 sm:h-[84vh] sm:w-full sm:max-w-xl sm:rounded-[28px] sm:shadow-2xl"
         >
           {["w-40 self-start", "w-56 self-start", "w-32 self-end", "w-48 self-start", "w-44 self-end"].map((shape, index) => (
@@ -875,17 +871,22 @@ export default function ConversationPage({
       <ModalShell isOpen={true} onClose={() => onExternalClose ? onExternalClose() : router.back()} backdropColor="bg-black/45" zIndex="z-[80]">
         <div className="h-[calc(100dvh-max(2rem,env(safe-area-inset-top,0px)+env(safe-area-inset-bottom,0px)))] w-screen bg-[var(--bb-card,#ffffff)] px-6 py-12 text-center text-[var(--bb-text-primary,#1f2937)] sm:mx-4 sm:h-auto sm:w-full sm:max-w-md sm:rounded-[28px] sm:shadow-2xl">
           <p className="mb-4 text-4xl">?</p>
-          <h1 className="mb-2 text-xl font-bold">Conversation not found</h1>
+          <h1 className="mb-2 text-xl font-bold">{t("personal.chat.notFound")}</h1>
           <Link href="/messages" className="text-sm font-semibold text-[var(--bb-accent,#2563eb)] hover:underline">
-            Back to Messages
+            {t("personal.chat.backToMessages")}
           </Link>
         </div>
       </ModalShell>
     );
   }
 
-  const otherDisplay = otherUser ? otherUser.display_name || otherUser.username || "Bible Buddy" : "";
-  const myDisplay = myProfile?.display_name || myProfile?.username || "You";
+  // A deleted account has no user_id; its stored display_name ("Deleted account") is replaced by the reader's language.
+  const otherDisplay = otherUser
+    ? otherUser.user_id
+      ? otherUser.display_name || otherUser.username || "Bible Buddy"
+      : t("personal.chat.deletedAccount")
+    : "";
+  const myDisplay = myProfile?.display_name || myProfile?.username || t("personal.chat.you");
   const latestOwnMessageId =
     [...messages].reverse().find((message) => message.sender_id === userId)?.id ?? null;
   const latestSeenMessageId =
@@ -898,11 +899,11 @@ export default function ConversationPage({
   const blockedByThem = !!blockState && blockState.blocker_user_id !== userId;
   const otherAccountDeleted = !loading && !!otherUser && !otherUser.user_id;
   const composerNotice = otherAccountDeleted
-    ? "This account was deleted. You can read your conversation, but you can’t reply."
+    ? t("personal.chat.notice.deleted")
     : blockedByMe
-    ? "You blocked this buddy. Unblock them to message again."
+    ? t("personal.chat.notice.blockedByMe")
     : blockedByThem
-      ? "This buddy has blocked messages in this conversation."
+      ? t("personal.chat.notice.blockedByThem")
       : null;
 
   return (
@@ -914,7 +915,7 @@ export default function ConversationPage({
               type="button"
               onClick={() => onExternalClose ? onExternalClose() : router.back()}
               className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-[var(--bb-text-primary,#111827)] transition active:opacity-60"
-              aria-label="Back"
+              aria-label={t("personal.chat.back")}
             >
               <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -943,7 +944,7 @@ export default function ConversationPage({
                 </div>
                 {otherUser && (otherUser.username || otherUser.last_active_at) ? (
                   <p className="truncate text-[12px] leading-tight text-[var(--bb-text-secondary,#6b7280)]">
-                    {otherUser.last_active_at ? formatHeaderStatus(otherUser.last_active_at) : `@${otherUser.username}`}
+                    {otherUser.last_active_at ? formatHeaderStatus(otherUser.last_active_at, t) : `@${otherUser.username}`}
                   </p>
                 ) : null}
               </div>
@@ -954,7 +955,7 @@ export default function ConversationPage({
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
                 className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--bb-text-primary,#374151)] transition hover:bg-[var(--bb-surface-soft,#f3f4f6)]"
-                aria-label="Conversation options"
+                aria-label={t("personal.chat.options")}
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
                   <circle cx="5" cy="12" r="2" />
@@ -970,7 +971,7 @@ export default function ConversationPage({
                     onClick={() => setMenuOpen(false)}
                     className="block rounded-2xl px-4 py-3 text-sm font-semibold text-[var(--bb-text-primary,#111827)] transition hover:bg-[var(--bb-surface-soft,#f3f4f6)]"
                   >
-                    View Buddy Profile
+                    {t("personal.chat.viewProfile")}
                   </Link>
                   {blockedByMe ? (
                     <button
@@ -979,7 +980,7 @@ export default function ConversationPage({
                       disabled={blockingBuddy}
                       className="block w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold text-[var(--bb-text-primary,#111827)] transition hover:bg-[var(--bb-surface-soft,#f3f4f6)] disabled:opacity-50"
                     >
-                      {blockingBuddy ? "Unblocking..." : `Unblock ${otherDisplay}`}
+                      {blockingBuddy ? t("personal.chat.unblocking") : t("personal.chat.unblockName", { name: otherDisplay })}
                     </button>
                   ) : (
                     <button
@@ -988,7 +989,7 @@ export default function ConversationPage({
                       disabled={blockingBuddy}
                       className="block w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
                     >
-                      {blockingBuddy ? "Blocking..." : `Block ${otherDisplay}`}
+                      {blockingBuddy ? t("personal.chat.blocking") : t("personal.chat.blockName", { name: otherDisplay })}
                     </button>
                   )}
                   <button
@@ -996,7 +997,7 @@ export default function ConversationPage({
                     onClick={() => setShowReportModal(true)}
                     className="block w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold text-[var(--bb-text-primary,#111827)] transition hover:bg-[var(--bb-surface-soft,#f3f4f6)]"
                   >
-                    Report {otherDisplay}
+                    {t("personal.chat.reportName", { name: otherDisplay })}
                   </button>
                 </div>
               )}
@@ -1006,7 +1007,7 @@ export default function ConversationPage({
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[var(--bb-card,#ffffff)] px-3 pb-3 pt-2">
             {messages.length === 0 && (
               <div className="py-16 text-center">
-                <p className="text-sm text-[var(--bb-text-muted,#9ca3af)]">No messages yet. Say hello!</p>
+                <p className="text-sm text-[var(--bb-text-muted,#9ca3af)]">{t("personal.chat.empty")}</p>
               </div>
             )}
 
@@ -1058,7 +1059,7 @@ export default function ConversationPage({
               return (
                 <div key={msg.id}>
                   {showTime ? (
-                    <p className="pb-2 pt-4 text-center text-[11px] font-semibold text-[var(--bb-text-muted,#9ca3af)]">{formatSeparator(msg.created_at)}</p>
+                    <p className="pb-2 pt-4 text-center text-[11px] font-semibold text-[var(--bb-text-muted,#9ca3af)]">{formatSeparator(msg.created_at, t)}</p>
                   ) : null}
                   <div className={`flex items-end gap-2 ${isMine ? "justify-end" : "justify-start"} ${firstOfRun && !showTime ? "mt-3" : "mt-[3px]"}`}>
                     {isMine ? null : lastOfRun ? (
@@ -1109,7 +1110,7 @@ export default function ConversationPage({
                                 onClick={cancelEditingMessage}
                                 className="rounded-full bg-[var(--bb-surface-soft,#f3f4f6)] px-3 py-1 text-xs font-semibold text-[var(--bb-text-secondary,#374151)] transition hover:opacity-85"
                               >
-                                Cancel
+                                {t("personal.chat.cancel")}
                               </button>
                               <button
                                 type="button"
@@ -1117,7 +1118,7 @@ export default function ConversationPage({
                                 disabled={!editingContent.trim() || savingEdit}
                                 className="rounded-full bg-[var(--bb-card,#ffffff)] px-3 py-1 text-xs font-semibold text-[var(--bb-accent,#2f6f4f)] transition hover:opacity-90 disabled:opacity-50"
                               >
-                                {savingEdit ? "Saving..." : "Save"}
+                                {savingEdit ? t("personal.chat.saving") : t("personal.chat.save")}
                               </button>
                             </div>
                           </div>
@@ -1127,11 +1128,11 @@ export default function ConversationPage({
                             type="button"
                             onClick={() => setExpandedImageUrl(msg.image_url || null)}
                             className="block text-left transition hover:opacity-95 focus:outline-none"
-                            aria-label="Open shared photo"
+                            aria-label={t("personal.chat.openPhoto")}
                           >
                             <img
                               src={msg.image_url}
-                              alt="Shared photo"
+                              alt={t("personal.chat.sharedPhoto")}
                               className="block max-w-full bg-[var(--bb-surface-soft,#eff1f3)] object-cover"
                               style={{ maxHeight: 320, minHeight: 120, width: 240 }}
                             />
@@ -1277,10 +1278,10 @@ export default function ConversationPage({
                               onClick={() => startEditingMessage(msg)}
                               className="font-semibold text-[var(--bb-text-secondary,#6b7280)] transition hover:text-[var(--bb-text-primary,#1f2937)]"
                             >
-                              Edit
+                              {t("personal.chat.edit")}
                             </button>
                           )}
-                          {isMine && isSeen && <span className="font-semibold">Seen</span>}
+                          {isMine && isSeen && <span className="font-semibold">{t("personal.chat.seen")}</span>}
                         </div>
                       ) : null}
                     </div>
@@ -1303,7 +1304,7 @@ export default function ConversationPage({
                     disabled={blockingBuddy}
                     className="flex-shrink-0 rounded-full border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
                   >
-                    {blockingBuddy ? "Unblocking..." : "Unblock"}
+                    {blockingBuddy ? t("personal.chat.unblocking") : t("personal.chat.unblock")}
                   </button>
                 )}
               </div>
@@ -1313,10 +1314,10 @@ export default function ConversationPage({
                 {photoPreview && (
                   <div className="mb-3 flex items-start gap-3">
                     <div className="relative">
-                      <img src={photoPreview.url} alt="Photo preview" className="h-24 w-24 rounded-2xl object-cover border border-[var(--bb-card-border,#e5e7eb)]" />
+                      <img src={photoPreview.url} alt={t("personal.chat.photoPreview")} className="h-24 w-24 rounded-2xl object-cover border border-[var(--bb-card-border,#e5e7eb)]" />
                       {photoQueue.length > 0 ? (
                         <span className="absolute -bottom-1 -left-1 rounded-full bg-[var(--bb-accent,#2f7fe8)] px-2 py-0.5 text-[11px] font-black text-white shadow">
-                          +{photoQueue.length} more
+                          {t("personal.chat.morePhotos", { count: photoQueue.length })}
                         </span>
                       ) : null}
                       <button
@@ -1343,7 +1344,7 @@ export default function ConversationPage({
                     onClick={() => photoInputRef.current?.click()}
                     disabled={!!blockState}
                     className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-[var(--bb-text-secondary,#6b7280)] transition active:opacity-60 disabled:opacity-40"
-                    aria-label="Send a photo"
+                    aria-label={t("personal.chat.sendPhoto")}
                   >
                     <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -1354,8 +1355,8 @@ export default function ConversationPage({
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     onKeyDown={handleComposerKeyDown}
-                    placeholder="Message..."
-                    aria-label={otherDisplay ? `Message ${otherDisplay}` : "Message"}
+                    placeholder={t("personal.chat.placeholder")}
+                    aria-label={otherDisplay ? t("personal.chat.messageName", { name: otherDisplay }) : t("personal.chat.message")}
                     rows={1}
                     className="min-w-0 flex-1 resize-none self-center overflow-y-auto border-0 bg-transparent px-1 py-2 text-[16px] leading-snug text-[var(--bb-text-primary,#111827)] placeholder-[var(--bb-text-muted,#9ca3af)] outline-none focus:outline-none focus:ring-0"
                   />
@@ -1366,7 +1367,7 @@ export default function ConversationPage({
                       disabled={sending || uploadingPhoto}
                       className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full transition active:opacity-80 disabled:opacity-50"
                       style={{ backgroundColor: "var(--bb-button,#0056FD)", color: "var(--bb-button-text,#ffffff)" }}
-                      aria-label="Send"
+                      aria-label={t("personal.chat.send")}
                     >
                       <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.6} viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6" />
@@ -1391,14 +1392,14 @@ export default function ConversationPage({
             type="button"
             onClick={() => setExpandedImageUrl(null)}
             className="absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/65 text-3xl leading-none text-white shadow-lg transition hover:bg-black/80"
-            aria-label="Close photo"
+            aria-label={t("personal.chat.closePhoto")}
           >
             ×
           </button>
           {expandedImageUrl ? (
             <img
               src={expandedImageUrl}
-              alt="Expanded shared photo"
+              alt={t("personal.chat.expandedPhoto")}
               className="max-h-[88vh] w-full rounded-[28px] object-contain shadow-2xl"
             />
           ) : null}
@@ -1412,15 +1413,15 @@ export default function ConversationPage({
         zIndex="z-[90]"
       >
         <div className="mx-4 w-full max-w-md rounded-[28px] border border-[var(--bb-card-border,#e5e7eb)] bg-[var(--bb-card,#ffffff)] px-6 py-6 text-[var(--bb-text-primary,#111827)] shadow-2xl">
-          <h2 className="text-xl font-bold">Report Buddy</h2>
-          <p className="mt-2 text-sm text-[var(--bb-text-secondary,#6b7280)]">Why are you reporting {otherDisplay}?</p>
+          <h2 className="text-xl font-bold">{t("personal.chat.report.title")}</h2>
+          <p className="mt-2 text-sm text-[var(--bb-text-secondary,#6b7280)]">{t("personal.chat.report.question", { name: otherDisplay })}</p>
 
           <div className="mt-5 space-y-2">
             {REPORT_REASONS.map((reason) => (
               <label
-                key={reason}
+                key={reason.value}
                 className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm transition ${
-                  reportReason === reason
+                  reportReason === reason.value
                     ? "border-[var(--bb-accent,#4a9b6f)] bg-[var(--bb-accent-soft,#eef7f1)]"
                     : "border-[var(--bb-card-border,#e5e7eb)] bg-[var(--bb-card,#ffffff)] hover:bg-[var(--bb-surface-soft,#f3f4f6)]"
                 }`}
@@ -1428,11 +1429,11 @@ export default function ConversationPage({
                 <input
                   type="radio"
                   name="buddy-report-reason"
-                  checked={reportReason === reason}
-                  onChange={() => setReportReason(reason)}
+                  checked={reportReason === reason.value}
+                  onChange={() => setReportReason(reason.value)}
                   className="h-4 w-4 accent-[var(--bb-accent,#4a9b6f)]"
                 />
-                <span>{reason}</span>
+                <span>{t(reason.labelKey)}</span>
               </label>
             ))}
           </div>
@@ -1446,7 +1447,7 @@ export default function ConversationPage({
               }}
               className="flex-1 rounded-2xl border border-[var(--bb-card-border,#e5e7eb)] bg-[var(--bb-card,#ffffff)] px-4 py-3 text-sm font-semibold text-[var(--bb-text-secondary,#374151)] transition hover:bg-[var(--bb-surface-soft,#f3f4f6)]"
             >
-              Cancel
+              {t("personal.chat.cancel")}
             </button>
             <button
               type="button"
@@ -1454,7 +1455,7 @@ export default function ConversationPage({
               disabled={!reportReason || submittingReport}
               className="flex-1 rounded-2xl bg-[var(--bb-button,#4a9b6f)] px-4 py-3 text-sm font-semibold text-[var(--bb-button-text,#ffffff)] transition hover:opacity-90 disabled:opacity-50"
             >
-              {submittingReport ? "Submitting..." : "Submit Report"}
+              {submittingReport ? t("personal.chat.report.submitting") : t("personal.chat.report.submit")}
             </button>
           </div>
         </div>

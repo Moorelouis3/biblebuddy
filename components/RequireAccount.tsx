@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useSupabaseUser } from "@/lib/useSupabaseUser";
+import { useT } from "@/lib/i18n/useT";
 
 /**
  * Nothing inside this renders to somebody without an account.
@@ -78,6 +79,7 @@ function hasStoredAuthToken(): boolean {
 
 export default function RequireAccount({ children }: { children: React.ReactNode }) {
   const { loading, userId } = useSupabaseUser();
+  const t = useT();
 
   useEffect(() => {
     if (loading || userId) return;
@@ -91,7 +93,7 @@ export default function RequireAccount({ children }: { children: React.ReactNode
     // a moment from the real thing; a spinner in between is one more flash.
     return (
       <div className="min-h-screen bg-gray-50" aria-busy="true">
-        <span className="sr-only">Loading</span>
+        <span className="sr-only">{t("misc.common.loading")}</span>
       </div>
     );
   }

@@ -900,7 +900,7 @@ function CommentSection({ postId, postUserId, postTitle, postContent, myId, myPr
     // Guideline 1.2: objectionable content is filtered before it is stored.
     const filtered = checkContent(content);
     if (!filtered.ok) {
-      window.alert(filtered.reason);
+      window.alert(t(filtered.reasonKey));
       return;
     }
     setSubmitting(true);

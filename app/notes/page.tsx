@@ -8,6 +8,8 @@ import { supabase } from "../../lib/supabaseClient";
 import NewNoteModal from "../../components/NewNoteModal";
 import { ACTION_TYPE } from "../../lib/actionTypes";
 import CreditLimitModal from "../../components/CreditLimitModal";
+import { useT } from "../../lib/i18n/useT";
+import { bookName, formatReference as formatBibleReference } from "../../lib/i18n/bookNames";
 
 type Note = {
   id: string;
@@ -99,6 +101,16 @@ function formatDisplayDate(isoString: string) {
 
 export default function NotesPage() {
   const router = useRouter();
+  const t = useT();
+
+  // English keeps its own wording ("John 3: 16", "March 5th, 2026"); German uses the shared reference and date formats.
+  const showReference = (note: Note) =>
+    t.language === "de" ? formatBibleReference(note.book, note.chapter, note.verseFrom, t.language, note.verseTo) : formatReference(note);
+  const showDate = (isoString: string) => {
+    if (t.language !== "de") return formatDisplayDate(isoString);
+    const d = new Date(isoString);
+    return isNaN(d.getTime()) ? "" : d.toLocaleDateString(t.locale, { day: "numeric", month: "long", year: "numeric" });
+  };
   const [notes, setNotes] = useState<Note[]>([]);
   const [bookFilter, setBookFilter] = useState("All books");
   const [dateSort, setDateSort] = useState<"newest" | "oldest">("newest");
@@ -239,11 +251,11 @@ export default function NotesPage() {
         );
 
         if (duplicate) {
-          alert(
-            `You already created a note for ${form.book} ${form.chapter}:${form.verseFrom}${
-              form.verseTo !== form.verseFrom ? "-" + form.verseTo : ""
-            }.`
-          );
+          const reference =
+            t.language === "de"
+              ? formatBibleReference(form.book, form.chapter, form.verseFrom, t.language, form.verseTo)
+              : `${form.book} ${form.chapter}:${form.verseFrom}${form.verseTo !== form.verseFrom ? "-" + form.verseTo : ""}`;
+          alert(t("personal.notes.duplicate", { reference }));
           setSavingNote(false);
           return;
         }
@@ -455,9 +467,9 @@ export default function NotesPage() {
     <div className="min-h-screen bg-gray-50 p-4">
       <div className="max-w-3xl mx-auto">
         <header className="mb-4">
-          <h1 className="text-3xl font-bold">Notes</h1>
+          <h1 className="text-3xl font-bold">{t("personal.notes.title")}</h1>
           <p className="text-gray-600 text-sm">
-            Save all your Bible notes in one place.
+            {t("personal.notes.subtitle")}
           </p>
         </header>
 
@@ -470,7 +482,9 @@ export default function NotesPage() {
               className="rounded-full border px-3 py-1 text-sm bg-white shadow-sm"
             >
               {BOOKS.map((book) => (
-                <option key={book}>{book}</option>
+                <option key={book} value={book}>
+                  {book === "All books" ? t("personal.notes.allBooks") : bookName(book, t.language)}
+                </option>
               ))}
             </select>
 
@@ -481,8 +495,8 @@ export default function NotesPage() {
               }
               className="rounded-full border px-3 py-1 text-sm bg-white shadow-sm"
             >
-              <option value="newest">Newest</option>
-              <option value="oldest">Oldest</option>
+              <option value="newest">{t("personal.notes.sort.newest")}</option>
+              <option value="oldest">{t("personal.notes.sort.oldest")}</option>
             </select>
           </div>
 
@@ -518,16 +532,16 @@ export default function NotesPage() {
             }}
             className="rounded-full bg-blue-600 text-white px-4 py-2 text-sm font-semibold shadow hover:bg-blue-700"
           >
-            + New Note
+            {t("personal.notes.newNote")}
           </button>
         </div>
 
         {/* NOTES GRID */}
         {loadingNotes ? (
-          <p>Loading…</p>
+          <p>{t("personal.notes.loading")}</p>
         ) : filteredNotes.length === 0 ? (
           <p className="text-sm text-gray-600 mt-4">
-            No notes yet. Click New note to start.
+            {t("personal.notes.empty")}
           </p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
@@ -542,14 +556,14 @@ export default function NotesPage() {
                     src="/note-guided.png"
                     width={50}
                     height={50}
-                    alt="note"
+                    alt={t("personal.notes.imageAlt")}
                   />
                 </div>
                 <div className="mt-2 font-bold text-xs">
-                  {formatReference(note)}
+                  {showReference(note)}
                 </div>
                 <div className="text-[10px] text-gray-500">
-                  {formatDisplayDate(note.createdAt)}
+                  {showDate(note.createdAt)}
                 </div>
               </button>
             ))}
@@ -571,16 +585,16 @@ export default function NotesPage() {
               {modalMode === "view" && currentNote && (
                 <>
                   <h2 className="text-xl font-bold mb-1">
-                    {formatReference(currentNote)}
+                    {showReference(currentNote)}
                   </h2>
                   <p className="text-xs text-gray-500 mb-4">
-                    Saved {formatDisplayDate(currentNote.createdAt)}
+                    {t("personal.notes.saved", { date: showDate(currentNote.createdAt) })}
                   </p>
 
                   <div className="space-y-6 text-sm">
                     {currentNote.passage && (
                       <section>
-                        <h1 className="text-2xl font-bold mb-4">📖 Passage</h1>
+                        <h1 className="text-2xl font-bold mb-4">{t("personal.notes.section.passage")}</h1>
                         <div className="space-y-2">
                           {currentNote.passage.split("\n").filter(l => l.trim()).map((line, idx) => (
                             <p key={idx} className="text-gray-700 leading-relaxed whitespace-pre-line">
@@ -593,7 +607,7 @@ export default function NotesPage() {
 
                     {currentNote.book !== "Advanced" && currentNote.research && (
                       <section>
-                        <h1 className="text-2xl font-bold mb-4">❓ Questions</h1>
+                        <h1 className="text-2xl font-bold mb-4">{t("personal.notes.section.questions")}</h1>
                         <div className="space-y-4">
                           {currentNote.research.split("\n").filter(l => l.trim()).map((line, idx) => (
                             <p key={idx} className="text-gray-700 leading-relaxed whitespace-pre-line">
@@ -606,7 +620,7 @@ export default function NotesPage() {
 
                     {currentNote.book !== "Advanced" && currentNote.observe && (
                       <section>
-                        <h1 className="text-2xl font-bold mb-4">👀 Observe</h1>
+                        <h1 className="text-2xl font-bold mb-4">{t("personal.notes.section.observe")}</h1>
                         <div className="space-y-4">
                           {currentNote.observe.split("\n").filter(l => l.trim()).map((line, idx) => (
                             <p key={idx} className="text-gray-700 leading-relaxed whitespace-pre-line">
@@ -630,7 +644,7 @@ export default function NotesPage() {
                     {/* GROW Notes - render write field as text */}
                     {currentNote.write && !/<[a-z][\s\S]*>/i.test(currentNote.write) && (
                       <section>
-                        <h1 className="text-2xl font-bold mb-4">✍️ Reflection</h1>
+                        <h1 className="text-2xl font-bold mb-4">{t("personal.notes.section.reflection")}</h1>
                         <div className="space-y-4">
                           {currentNote.write.split(/\n\s*\n/).filter(p => p.trim()).map((para, idx) => (
                             <p key={idx} className="text-gray-700 leading-relaxed whitespace-pre-line">
@@ -666,13 +680,13 @@ export default function NotesPage() {
                       }}
                       className="px-4 py-2 rounded-full bg-blue-600 text-white text-sm font-semibold"
                     >
-                      Edit
+                      {t("personal.notes.edit")}
                     </button>
                     <button
                       onClick={handleDelete}
                       className="px-4 py-2 rounded-full bg-red-600 text-white text-sm font-semibold"
                     >
-                      Delete
+                      {t("personal.notes.delete")}
                     </button>
                   </div>
                 </>
@@ -682,17 +696,17 @@ export default function NotesPage() {
               {(modalMode === "create" || modalMode === "edit") && (
                 <>
                   <h2 className="text-xl font-bold mb-1">
-                    {modalMode === "edit" ? "Edit note" : "New note"}
+                    {modalMode === "edit" ? t("personal.notes.editTitle") : t("personal.notes.newTitle")}
                   </h2>
                   <p className="text-xs text-gray-500 mb-4">
-                    Use the G R O W method to study Scripture.
+                    {t("personal.notes.growHint")}
                   </p>
 
                   <div className="space-y-4">
                     {/* BOOK */}
                     <div>
                       <label className="text-xs text-gray-600 block mb-1">
-                        Book
+                        {t("personal.notes.book")}
                       </label>
                       <select
                         value={form.book}
@@ -703,7 +717,7 @@ export default function NotesPage() {
                       >
                         {BOOKS.filter((b) => b !== "All books").map(
                           (book) => (
-                            <option key={book}>{book}</option>
+                            <option key={book} value={book}>{bookName(book, t.language)}</option>
                           )
                         )}
                       </select>
@@ -712,7 +726,7 @@ export default function NotesPage() {
                     {/* CHAPTER */}
                     <div>
                       <label className="text-xs text-gray-600 block mb-1">
-                        Chapter
+                        {t("personal.notes.chapter")}
                       </label>
                       <select
                         value={form.chapter}
@@ -735,7 +749,7 @@ export default function NotesPage() {
                     <div className="flex gap-2">
                       <div className="flex-1">
                         <label className="text-xs text-gray-600 block mb-1">
-                          From
+                          {t("personal.notes.from")}
                         </label>
                         <select
                           value={form.verseFrom}
@@ -756,7 +770,7 @@ export default function NotesPage() {
 
                       <div className="flex-1">
                         <label className="text-xs text-gray-600 block mb-1">
-                          To
+                          {t("personal.notes.to")}
                         </label>
                         <select
                           value={form.verseTo}
@@ -779,7 +793,7 @@ export default function NotesPage() {
                     {/* GROW FIELDS */}
                     <div>
                       <label className="text-xs font-semibold text-blue-700 block mb-1">
-                        G – Get the passage
+                        {t("personal.notes.grow.g")}
                       </label>
                       <textarea
                         value={form.passage}
@@ -787,13 +801,13 @@ export default function NotesPage() {
                           handleChange("passage", e.target.value)
                         }
                         className="w-full min-h-[70px] rounded-xl border px-3 py-2 text-sm bg-white"
-                        placeholder="Write the verse or short passage you are studying."
+                        placeholder={t("personal.notes.grow.gPlaceholder")}
                       />
                     </div>
 
                     <div>
                       <label className="text-xs font-semibold text-blue-700 block mb-1">
-                        R – Research
+                        {t("personal.notes.grow.r")}
                       </label>
                       <textarea
                         value={form.research}
@@ -801,13 +815,13 @@ export default function NotesPage() {
                           handleChange("research", e.target.value)
                         }
                         className="w-full min-h-[90px] rounded-xl border px-3 py-2 text-sm bg-white"
-                        placeholder="Questions, context, who, what, when, where, why."
+                        placeholder={t("personal.notes.grow.rPlaceholder")}
                       />
                     </div>
 
                     <div>
                       <label className="text-xs font-semibold text-blue-700 block mb-1">
-                        O – Observe
+                        {t("personal.notes.grow.o")}
                       </label>
                       <textarea
                         value={form.observe}
@@ -815,13 +829,13 @@ export default function NotesPage() {
                           handleChange("observe", e.target.value)
                         }
                         className="w-full min-h-[90px] rounded-xl border px-3 py-2 text-sm bg-white"
-                        placeholder="Patterns, big ideas, repeated words, connections."
+                        placeholder={t("personal.notes.grow.oPlaceholder")}
                       />
                     </div>
 
                     <div>
                       <label className="text-xs font-semibold text-blue-700 block mb-1">
-                        W – Write
+                        {t("personal.notes.grow.w")}
                       </label>
                       <textarea
                         value={form.write}
@@ -829,7 +843,7 @@ export default function NotesPage() {
                           handleChange("write", e.target.value)
                         }
                         className="w-full min-h-[110px] rounded-xl border px-3 py-2 text-sm bg-white"
-                        placeholder="Write this like a journal entry."
+                        placeholder={t("personal.notes.grow.wPlaceholder")}
                       />
                     </div>
                   </div>
@@ -840,14 +854,14 @@ export default function NotesPage() {
                       onClick={closeModal}
                       className="px-4 py-2 rounded-full border bg-white text-sm text-gray-600"
                     >
-                      Cancel
+                      {t("personal.notes.cancel")}
                     </button>
                     <button
                       onClick={handleSave}
                       disabled={savingNote}
                       className="px-5 py-2 rounded-full bg-blue-600 text-white text-sm font-semibold disabled:opacity-60"
                     >
-                      {savingNote ? "Saving…" : "Save note"}
+                      {savingNote ? t("personal.notes.saving") : t("personal.notes.save")}
                     </button>
                   </div>
                 </>

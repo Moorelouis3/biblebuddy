@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ModalShell } from "./ModalShell";
 import StreakShareCard, { renderStreakCardFile, shareStreakCardImage, type StreakShareCardProps } from "./StreakShareCard";
+import { useT } from "../lib/i18n/useT";
 
 /**
  * Tap the streak, get the share card (Louis, 2026-11-22: "i want my share your
@@ -14,6 +15,7 @@ export default function StreakShareModal({
   onClose,
   ...card
 }: StreakShareCardProps & { isOpen: boolean; onClose: () => void }) {
+  const t = useT();
   const cardRef = useRef<HTMLDivElement | null>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -37,10 +39,10 @@ export default function StreakShareModal({
     setMessage(null);
     try {
       const ready = prepared.current ? await prepared.current : null;
-      const { message: result } = await shareStreakCardImage(cardRef.current, fileStem, ready);
+      const { message: result } = await shareStreakCardImage(cardRef.current, fileStem, ready, t);
       if (result) setMessage(result);
     } catch {
-      setMessage("Could not make the picture on this device.");
+      setMessage(t("misc.shareCard.couldNotMake"));
     } finally {
       setPending(false);
     }
@@ -53,7 +55,7 @@ export default function StreakShareModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("misc.common.close")}
             className="grid h-9 w-9 place-items-center rounded-full bg-white/90 text-lg font-black text-gray-900 shadow"
           >
             ×
@@ -67,7 +69,7 @@ export default function StreakShareModal({
           className="mt-3 w-full rounded-[18px] px-5 py-3.5 text-sm font-black text-white shadow-[0_12px_24px_rgba(0,86,253,0.25)] transition hover:brightness-95 disabled:cursor-wait disabled:opacity-70"
           style={{ backgroundColor: "#0056FD" }}
         >
-          {pending ? "Preparing Share Image..." : "Share my Streak"}
+          {pending ? t("misc.shareCard.preparing") : t("misc.shareCard.share")}
         </button>
         {message ? <p className="mt-2 text-center text-xs font-bold text-white">{message}</p> : null}
       </div>

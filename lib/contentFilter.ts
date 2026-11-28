@@ -104,9 +104,16 @@ function censoredPattern(term: string) {
   return new RegExp(`\\b${body}\\b`, "i");
 }
 
+/**
+ * The message key for `reason`, so a screen can show it in the reader's
+ * language: `t(check.reasonKey)`. `reason` itself stays the English sentence
+ * for the callers that already show it.
+ */
+export const CONTENT_FILTER_REASON_KEY = "misc.contentFilter.blocked" as const;
+
 export type ContentCheck =
   | { ok: true }
-  | { ok: false; reason: string; matched: string };
+  | { ok: false; reason: string; reasonKey: typeof CONTENT_FILTER_REASON_KEY; matched: string };
 
 /**
  * Is this safe to post?
@@ -129,6 +136,7 @@ export function checkContent(raw: string | null | undefined): ContentCheck {
       return {
         ok: false,
         matched: term,
+        reasonKey: CONTENT_FILTER_REASON_KEY,
         reason:
           "That post contains language we do not allow in the community. Bible Buddy has no tolerance for objectionable content. Please reword it and try again.",
       };

@@ -12,6 +12,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import VerseOfTheDayModal from "../../components/VerseOfTheDayModal";
 import { listBookmarks, onBookmarkChange, setBookmark } from "../../lib/bookmarks";
 import { useSupabaseUser } from "../../lib/useSupabaseUser";
+import { useT } from "../../lib/i18n/useT";
+import type { MessageKey } from "../../lib/i18n/messages/en";
 import {
   fetchVotdEntriesByIds,
   fetchVotdEntryByDate,
@@ -22,20 +24,22 @@ import {
 
 const PAGE_SIZE = 30;
 
-function fullDate(dateKey: string) {
+function fullDate(dateKey: string, locale: string) {
   const [y, m, d] = dateKey.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
+  return new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
     .format(new Date(Date.UTC(y, (m || 1) - 1, d || 1)))
     .toUpperCase();
 }
 
 export default function BookmarksPage() {
+  const t = useT();
   const { userId, loading: userLoading } = useSupabaseUser();
   const [verses, setVerses] = useState<VerseOfTheDayEntry[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [offset, setOffset] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  // A message key, so it shows in the reader's language even when set by a stale callback.
+  const [error, setError] = useState<MessageKey | null>(null);
   const [open, setOpen] = useState<{ entry: VerseOfTheDayEntry; source: "bookmarks" | "today" } | null>(null);
   const tracked = useRef(false);
 
@@ -53,7 +57,7 @@ export default function BookmarksPage() {
         setOffset(from + rows.length);
         setError(null);
       } catch {
-        setError("Could not load your bookmarks. Refresh the page to try again.");
+        setError("personal.bookmarks.loadFailed");
       }
     },
     [userId],
@@ -93,7 +97,7 @@ export default function BookmarksPage() {
     if (!userId) return;
     const ok = await setBookmark(userId, "daily_verse", entry.id, false);
     if (!ok) {
-      setError("Could not remove that bookmark. Please try again.");
+      setError("personal.bookmarks.removeFailed");
       return;
     }
     trackVotdEvent(
@@ -110,45 +114,45 @@ export default function BookmarksPage() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-28 pt-6">
-      <h1 className="text-2xl font-black text-[var(--bb-text-primary,#111827)]">Bookmarks</h1>
+      <h1 className="text-2xl font-black text-[var(--bb-text-primary,#111827)]">{t("personal.bookmarks.title")}</h1>
       <p className="mt-1 text-sm font-semibold text-[var(--bb-text-secondary,#4b5563)]">
-        Everything you&apos;ve saved in Bible Buddy.
+        {t("personal.bookmarks.subtitle")}
       </p>
 
-      {error ? <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-bold text-red-700">{error}</p> : null}
+      {error ? <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-bold text-red-700">{t(error)}</p> : null}
 
       {!loaded ? (
-        <p className="mt-8 text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">Loading...</p>
+        <p className="mt-8 text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">{t("personal.bookmarks.loading")}</p>
       ) : !userId ? (
         <div className="mt-8 rounded-[28px] border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] p-8 text-center">
           <p className="text-3xl">🔖</p>
-          <p className="mt-2 text-lg font-black text-[var(--bb-text-primary,#111827)]">Sign in to see your bookmarks</p>
+          <p className="mt-2 text-lg font-black text-[var(--bb-text-primary,#111827)]">{t("personal.bookmarks.signInTitle")}</p>
           <Link
             href="/login?next=/bookmarks"
             className="mt-5 inline-block rounded-full bg-[var(--bb-button,#2563eb)] px-6 py-3 text-sm font-black text-[var(--bb-button-text,#ffffff)]"
           >
-            Sign in
+            {t("personal.bookmarks.signIn")}
           </Link>
         </div>
       ) : verses.length === 0 ? (
         <div className="mt-8 rounded-[28px] border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] p-8 text-center">
           <p className="text-4xl">🔖</p>
-          <p className="mt-2 text-lg font-black text-[var(--bb-text-primary,#111827)]">No bookmarks yet</p>
+          <p className="mt-2 text-lg font-black text-[var(--bb-text-primary,#111827)]">{t("personal.bookmarks.emptyTitle")}</p>
           <p className="mt-2 text-sm font-semibold text-[var(--bb-text-secondary,#4b5563)]">
-            Save verses you want to come back to and they&apos;ll appear here.
+            {t("personal.bookmarks.emptyBody")}
           </p>
           <button
             type="button"
             onClick={() => void openToday()}
             className="mt-5 rounded-full bg-[var(--bb-button,#2563eb)] px-6 py-3 text-sm font-black text-[var(--bb-button-text,#ffffff)]"
           >
-            View Today&apos;s Daily Verse
+            {t("personal.bookmarks.viewToday")}
           </button>
         </div>
       ) : (
         <section className="mt-6">
           <h2 className="text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-text-muted,#6b7280)]">
-            Saved Daily Verses
+            {t("personal.bookmarks.savedVerses")}
           </h2>
           <ul className="mt-3 space-y-3">
             {verses.map((entry) => (
@@ -162,7 +166,7 @@ export default function BookmarksPage() {
                   className="block w-full p-4 pb-2 text-left"
                 >
                   <p className="text-[11px] font-black tracking-[0.14em] text-[var(--bb-accent,#2563eb)]">
-                    {fullDate(entry.scheduled_date)}
+                    {fullDate(entry.scheduled_date, t.locale)}
                   </p>
                   <p className="mt-1.5 text-[14px] font-black text-[var(--bb-text-primary,#111827)]">{entry.reference}</p>
                   <p className="mt-1 line-clamp-2 font-serif text-[15px] font-bold leading-snug text-[var(--bb-text-secondary,#374151)]">
@@ -170,14 +174,14 @@ export default function BookmarksPage() {
                   </p>
                 </button>
                 <div className="flex items-center justify-between px-4 pb-3">
-                  <span className="text-xs font-black text-[var(--bb-accent,#2563eb)]">🔖 Saved</span>
+                  <span className="text-xs font-black text-[var(--bb-accent,#2563eb)]">{t("personal.bookmarks.saved")}</span>
                   <button
                     type="button"
                     onClick={() => void remove(entry)}
-                    aria-label={`Remove ${entry.reference} from bookmarks`}
+                    aria-label={t("personal.bookmarks.removeLabel", { reference: entry.reference })}
                     className="rounded-full px-3 py-1 text-xs font-black text-[var(--bb-text-muted,#6b7280)] hover:bg-[var(--bb-surface-soft,#f3f4f6)]"
                   >
-                    Remove
+                    {t("personal.bookmarks.remove")}
                   </button>
                 </div>
               </li>
@@ -190,7 +194,7 @@ export default function BookmarksPage() {
                 onClick={() => void loadPage(offset)}
                 className="rounded-full border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] px-6 py-2.5 text-sm font-black"
               >
-                Show more
+                {t("personal.bookmarks.showMore")}
               </button>
             </div>
           ) : null}
@@ -199,7 +203,7 @@ export default function BookmarksPage() {
 
       <div className="mt-6 text-center">
         <Link href="/daily-verses" className="text-sm font-bold text-[var(--bb-accent,#2563eb)] hover:underline">
-          View Previous Daily Verses
+          {t("personal.bookmarks.previous")}
         </Link>
       </div>
 

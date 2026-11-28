@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { isNativeApp } from "@/lib/nativeApp";
 import { homeButtonDestination } from "@/lib/appHome";
+import { useT } from "@/lib/i18n/useT";
 
 type PublicHomeButtonProps = {
   className: string;
@@ -22,6 +23,7 @@ type PublicHomeButtonProps = {
  */
 export default function PublicHomeButton({ className }: PublicHomeButtonProps) {
   const router = useRouter();
+  const t = useT();
 
   return (
     <button
@@ -36,7 +38,7 @@ export default function PublicHomeButton({ className }: PublicHomeButtonProps) {
       }}
       className={className}
     >
-      Home
+      {t("misc.publicHome")}
     </button>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { ModalShell } from "./ModalShell";
+import { useT } from "../lib/i18n/useT";
 
 interface NewNoteModalProps {
   isOpen: boolean;
@@ -10,6 +11,7 @@ interface NewNoteModalProps {
 
 export default function NewNoteModal({ isOpen, onClose }: NewNoteModalProps) {
   const router = useRouter();
+  const t = useT();
 
   function handleGrowNote() {
     onClose();
@@ -26,21 +28,21 @@ export default function NewNoteModal({ isOpen, onClose }: NewNoteModalProps) {
           ✕
         </button>
 
-        <h2 className="text-2xl font-bold mb-2">What kind of note do you want to take today?</h2>
+        <h2 className="text-2xl font-bold mb-2">{t("personal.newNote.title")}</h2>
 
         <div className="mt-6 space-y-3">
           <button
             onClick={handleGrowNote}
             className="w-full px-6 py-4 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition"
           >
-            GROW Note
+            {t("personal.newNote.grow")}
           </button>
 
           <button
             disabled
             className="w-full px-6 py-4 rounded-xl bg-gray-200 text-gray-500 font-semibold cursor-not-allowed"
           >
-            SEARCH Note
+            {t("personal.newNote.search")}
           </button>
 
           <button
@@ -50,7 +52,7 @@ export default function NewNoteModal({ isOpen, onClose }: NewNoteModalProps) {
             }}
             className="w-full px-6 py-4 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition"
           >
-            Advanced Note
+            {t("personal.newNote.advanced")}
           </button>
         </div>
       </div>

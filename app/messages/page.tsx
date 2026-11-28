@@ -33,6 +33,7 @@ import UserBadge from "../../components/UserBadge";
 import StreakFlameBadge from "../../components/StreakFlameBadge";
 import { extractLegacyDirectMessageAction } from "../../lib/directMessageActions";
 import { useBlockedUserIds } from "../../lib/userBlocks";
+import { useT, type Translate } from "../../lib/i18n/useT";
 
 const AVATAR_COLORS = ["#4a9b6f", "#5b8dd9", "#c97b3e", "#9b6bb5", "#d45f7a", "#3ea8a8"];
 const GENERAL_PAGE = 40;
@@ -47,18 +48,18 @@ function avatarColor(uid: string): string {
 }
 
 /** Short, the way a DM list shows it: now, 5m, 2h, 3d, 4w, then a date. */
-function formatTime(dateStr: string | null): string {
+function formatTime(dateStr: string | null, t: Translate): string {
   if (!dateStr) return "";
   const date = new Date(dateStr);
   const mins = Math.floor((Date.now() - date.getTime()) / 60000);
-  if (mins < 1) return "now";
-  if (mins < 60) return `${mins}m`;
+  if (mins < 1) return t("personal.inbox.time.now");
+  if (mins < 60) return t("personal.inbox.time.minutes", { count: mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h`;
+  if (hours < 24) return t("personal.inbox.time.hours", { count: hours });
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d`;
-  if (days < 35) return `${Math.floor(days / 7)}w`;
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (days < 7) return t("personal.inbox.time.days", { count: days });
+  if (days < 35) return t("personal.inbox.time.weeks", { count: Math.floor(days / 7) });
+  return date.toLocaleDateString(t.locale, { month: "short", day: "numeric" });
 }
 
 type InboxBucket = "primary" | "general";
@@ -155,6 +156,7 @@ async function hydrate(uid: string, rows: RawConversation[], replied: Set<string
     return {
       id: row.id,
       otherUserId: otherId ?? "",
+      // "Deleted account" here only feeds the initials; the row shows personal.inbox.deletedAccount.
       otherUserName: otherId ? profile?.display_name || profile?.username || "Bible Buddy" : "Deleted account",
       otherUserImage: profile?.profile_image_url || null,
       otherUserBadge: profile?.member_badge || null,
@@ -280,6 +282,7 @@ function SkeletonRows() {
 
 export default function MessagesPage() {
   const router = useRouter();
+  const t = useT();
   const [inbox, setInbox] = useState<Inbox | null>(inboxCache);
   const [failed, setFailed] = useState(false);
   const [activeTab, setActiveTab] = useState<InboxBucket>("primary");
@@ -461,8 +464,8 @@ export default function MessagesPage() {
   }, [showMore, loadMore, generalConversations.length]);
 
   const tabs: Array<{ key: InboxBucket; label: string; count: number }> = [
-    { key: "primary", label: "Primary", count: primaryConversations.length },
-    { key: "general", label: "General", count: generalTotal },
+    { key: "primary", label: t("personal.inbox.tab.primary"), count: primaryConversations.length },
+    { key: "general", label: t("personal.inbox.tab.general"), count: generalTotal },
   ];
 
   return (
@@ -473,13 +476,13 @@ export default function MessagesPage() {
             type="button"
             onClick={() => router.back()}
             className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-[var(--bb-text-primary,#111827)] transition active:opacity-60"
-            aria-label="Back"
+            aria-label={t("personal.inbox.back")}
           >
             <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <h1 className="text-[22px] font-extrabold tracking-tight text-[var(--bb-text-primary,#111827)]">Messages</h1>
+          <h1 className="text-[22px] font-extrabold tracking-tight text-[var(--bb-text-primary,#111827)]">{t("personal.inbox.title")}</h1>
         </div>
 
         <div className="px-4 pb-2 pt-1">
@@ -492,8 +495,8 @@ export default function MessagesPage() {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search"
-              aria-label="Search messages by name"
+              placeholder={t("personal.inbox.searchPlaceholder")}
+              aria-label={t("personal.inbox.searchLabel")}
               className="w-full min-w-0 border-0 bg-transparent p-0 text-[15px] text-[var(--bb-text-primary,#111827)] placeholder-[var(--bb-text-muted,#9ca3af)] outline-none focus:ring-0"
             />
           </label>
@@ -513,7 +516,7 @@ export default function MessagesPage() {
                   }`}
                 >
                   {tab.label}
-                  {inbox ? <span className="ml-1.5 text-[13px] font-semibold opacity-70">{tab.count.toLocaleString("en-US")}</span> : null}
+                  {inbox ? <span className="ml-1.5 text-[13px] font-semibold opacity-70">{tab.count.toLocaleString(t.locale)}</span> : null}
                   {on ? <span className="absolute inset-x-6 -bottom-px h-[3px] rounded-full bg-[var(--bb-button,#0056FD)]" /> : null}
                 </button>
               );
@@ -526,7 +529,7 @@ export default function MessagesPage() {
             <SkeletonRows />
           ) : failed ? (
             <div className="px-8 py-16 text-center">
-              <p className="text-[15px] font-semibold text-[var(--bb-text-primary,#111827)]">Could not load your messages.</p>
+              <p className="text-[15px] font-semibold text-[var(--bb-text-primary,#111827)]">{t("personal.inbox.loadFailed")}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -535,24 +538,24 @@ export default function MessagesPage() {
                 }}
                 className="mt-4 rounded-full bg-[var(--bb-button,#0056FD)] px-5 py-2.5 text-sm font-bold text-[var(--bb-button-text,#ffffff)]"
               >
-                Try again
+                {t("common.tryAgain")}
               </button>
             </div>
           ) : searching && searchResults === null ? (
             <SkeletonRows />
           ) : searching && visibleConversations.length === 0 ? (
-            <p className="px-8 py-16 text-center text-[15px] text-[var(--bb-text-secondary,#6b7280)]">No chats with “{term}”.</p>
+            <p className="px-8 py-16 text-center text-[15px] text-[var(--bb-text-secondary,#6b7280)]">{t("personal.inbox.noSearchResults", { term })}</p>
           ) : nothingAtAll ? (
             <div className="px-8 py-16 text-center">
               <p className="mb-3 text-5xl">💬</p>
-              <h2 className="text-xl font-extrabold text-[var(--bb-text-primary,#111827)]">No messages yet</h2>
-              <p className="mt-1.5 text-[15px] text-[var(--bb-text-secondary,#6b7280)]">Open a buddy’s profile to start a chat.</p>
+              <h2 className="text-xl font-extrabold text-[var(--bb-text-primary,#111827)]">{t("personal.inbox.emptyTitle")}</h2>
+              <p className="mt-1.5 text-[15px] text-[var(--bb-text-secondary,#6b7280)]">{t("personal.inbox.emptyBody")}</p>
             </div>
           ) : visibleConversations.length === 0 ? (
             <div className="px-8 py-16 text-center">
-              <h2 className="text-lg font-extrabold text-[var(--bb-text-primary,#111827)]">Nothing here yet</h2>
+              <h2 className="text-lg font-extrabold text-[var(--bb-text-primary,#111827)]">{t("personal.inbox.tabEmptyTitle")}</h2>
               <p className="mt-1.5 text-[15px] text-[var(--bb-text-secondary,#6b7280)]">
-                {activeTab === "primary" ? "A chat moves here once the other person writes back." : "Chats nobody has answered yet stay here."}
+                {activeTab === "primary" ? t("personal.inbox.tabEmptyPrimary") : t("personal.inbox.tabEmptyGeneral")}
               </p>
             </div>
           ) : (
@@ -576,7 +579,7 @@ export default function MessagesPage() {
                       href={`/profile/${convo.otherUserId}`}
                       onClick={(event) => event.stopPropagation()}
                       className="flex-shrink-0"
-                      aria-label={`${convo.otherUserName}'s profile`}
+                      aria-label={t("personal.inbox.profileLabel", { name: convo.otherUserName })}
                     >
                       <Avatar convo={convo} />
                     </Link>
@@ -587,27 +590,27 @@ export default function MessagesPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-1.5">
                       <span className={`truncate text-[15px] ${convo.hasUnread ? "font-extrabold" : "font-semibold"} text-[var(--bb-text-primary,#111827)]`}>
-                        {convo.otherUserName}
+                        {convo.otherUserId ? convo.otherUserName : t("personal.inbox.deletedAccount")}
                       </span>
                       <StreakFlameBadge currentStreak={convo.otherUserCurrentStreak} flameId={convo.otherUserSelectedStreakFlame} />
                       <UserBadge customBadge={convo.otherUserBadge} isPaid={convo.otherUserIsPaid} />
                     </div>
                     <div className="mt-0.5 flex min-w-0 items-baseline gap-1.5 text-[14px]">
                       <span className={`truncate ${convo.hasUnread ? "font-bold text-[var(--bb-text-primary,#111827)]" : "text-[var(--bb-text-secondary,#6b7280)]"}`}>
-                        {convo.lastMessagePreview || "Say hello"}
+                        {convo.lastMessagePreview || t("personal.inbox.sayHello")}
                       </span>
                       {convo.lastMessageAt ? (
-                        <span className="flex-shrink-0 text-[var(--bb-text-muted,#9ca3af)]">· {formatTime(convo.lastMessageAt)}</span>
+                        <span className="flex-shrink-0 text-[var(--bb-text-muted,#9ca3af)]">· {formatTime(convo.lastMessageAt, t)}</span>
                       ) : null}
                     </div>
                   </div>
 
-                  {convo.hasUnread ? <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-[var(--bb-button,#0056FD)]" aria-label="Unread" /> : null}
+                  {convo.hasUnread ? <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-[var(--bb-button,#0056FD)]" aria-label={t("personal.inbox.unread")} /> : null}
                 </div>
               ))}
               {showMore ? (
                 <div ref={moreRef} className="py-4 text-center text-[13px] text-[var(--bb-text-muted,#9ca3af)]">
-                  {loadingMore ? "Loading more…" : ""}
+                  {loadingMore ? t("personal.inbox.loadingMore") : ""}
                 </div>
               ) : null}
             </>

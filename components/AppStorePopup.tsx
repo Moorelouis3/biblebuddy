@@ -7,6 +7,7 @@ import { canAskForAppStore, recordAppStoreTap, silenceAppStoreAsk, snoozeAppStor
 import { isIOS, isStandalone } from "../lib/installEnvironment";
 import { isNativeApp } from "../lib/nativeApp";
 import { coordinatorActive } from "../lib/popups/switch";
+import { useT } from "../lib/i18n/useT";
 
 /**
  * "You're on an iPhone - get the real app."
@@ -97,6 +98,7 @@ function AppleGlyph() {
 export default function AppStorePopup({ enabled }: { enabled: boolean }) {
   const [open, setOpen] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
+  const t = useT();
 
   useEffect(() => {
     if (!enabled) return;
@@ -141,7 +143,7 @@ export default function AppStorePopup({ enabled }: { enabled: boolean }) {
       className="fixed inset-0 z-[10002] flex items-center justify-center bg-black/60 px-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Get Bible Buddy on the App Store"
+      aria-label={t("misc.appStore.get")}
     >
       <div className="w-full max-w-sm rounded-[28px] bg-white p-6 text-center shadow-2xl">
         <img
@@ -151,10 +153,9 @@ export default function AppStorePopup({ enabled }: { enabled: boolean }) {
           height={64}
           className="mx-auto h-16 w-16 rounded-[18px] shadow-[0_6px_18px_rgba(14,26,58,0.28)]"
         />
-        <h2 className="mt-3 text-xl font-black text-gray-950">Bible Buddy is on the App Store</h2>
+        <h2 className="mt-3 text-xl font-black text-gray-950">{t("misc.appStore.title")}</h2>
         <p className="mt-2 text-sm font-semibold leading-6 text-gray-600">
-          You&apos;re on an iPhone - get the real app. It&apos;s free, your streak and
-          progress come with you, and it opens straight to today&apos;s reading.
+          {t("misc.appStore.body")}
         </p>
 
         <a
@@ -168,7 +169,7 @@ export default function AppStorePopup({ enabled }: { enabled: boolean }) {
         >
           <AppleGlyph />
           <span className="text-left leading-none">
-            <span className="block text-[0.66rem] font-semibold">Download on the</span>
+            <span className="block text-[0.66rem] font-semibold">{t("misc.appStore.downloadOnThe")}</span>
             <span className="mt-0.5 block text-[1.05rem] font-black leading-none">App Store</span>
           </span>
         </a>
@@ -178,14 +179,14 @@ export default function AppStorePopup({ enabled }: { enabled: boolean }) {
           onClick={() => close(snoozeAppStoreAsk, "appstore_popup_later", "App Store popup - not now")}
           className="mt-2 w-full rounded-2xl px-5 py-2.5 text-sm font-bold text-gray-500 transition hover:text-gray-700"
         >
-          Not now
+          {t("misc.common.notNow")}
         </button>
         <button
           type="button"
           onClick={() => close(silenceAppStoreAsk, "appstore_popup_never", "App Store popup dismissed forever")}
           className="mt-1 w-full px-5 py-1 text-xs font-semibold text-gray-400 transition hover:text-gray-600"
         >
-          Don&apos;t show this again
+          {t("misc.common.dontShowThisAgain")}
         </button>
       </div>
     </div>

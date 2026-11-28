@@ -3,6 +3,33 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { ModalShell } from "./ModalShell";
+import { useT } from "../lib/i18n/useT";
+import type { MessageKey } from "../lib/i18n/messages/en";
+
+/**
+ * What an answer shows. The English option is still what is saved to
+ * user_feedback and quoted in the admin inbox; this only changes the display.
+ * Brand names (Instagram, Threads...) have no entry and show as they are.
+ */
+const OPTION_KEYS: Record<string, MessageKey> = {
+  "Someone I know": "misc.feedback.opt.someoneIKnow",
+  Other: "misc.feedback.opt.other",
+  "Very happy": "misc.feedback.opt.veryHappy",
+  "Somewhat happy": "misc.feedback.opt.somewhatHappy",
+  Neutral: "misc.feedback.opt.neutral",
+  "Not happy": "misc.feedback.opt.notHappy",
+  "Extremely useful": "misc.feedback.opt.extremelyUseful",
+  "Very useful": "misc.feedback.opt.veryUseful",
+  "Somewhat useful": "misc.feedback.opt.somewhatUseful",
+  "Not very useful": "misc.feedback.opt.notVeryUseful",
+  Daily: "misc.feedback.opt.daily",
+  "4–5 days a week": "misc.feedback.opt.4to5",
+  "2–3 days a week": "misc.feedback.opt.2to3",
+  "Once in a while": "misc.feedback.opt.onceInAWhile",
+  "Very likely": "misc.feedback.opt.veryLikely",
+  Likely: "misc.feedback.opt.likely",
+  Unlikely: "misc.feedback.opt.unlikely",
+};
 
 interface FeedbackModalProps {
   userId: string;
@@ -27,6 +54,8 @@ export function FeedbackModal({
   onNo,
   startWithSurvey = false,
 }: FeedbackModalProps) {
+  const t = useT();
+  const showOption = (option: string) => (OPTION_KEYS[option] ? t(OPTION_KEYS[option]) : option);
   const [submitting, setSubmitting] = useState(false);
   const [showSurvey, setShowSurvey] = useState(false);
   useEffect(() => {
@@ -144,7 +173,7 @@ export function FeedbackModal({
       if (insertError) {
         console.error("[FEEDBACK] Error submitting feedback:", insertError);
         console.error("[FEEDBACK] Insert error details:", JSON.stringify(insertError, null, 2));
-        alert("Failed to submit feedback. Please try again.");
+        alert(t("misc.feedback.errSubmit"));
         setSubmitting(false);
         return;
       }
@@ -158,7 +187,7 @@ export function FeedbackModal({
       window.location.reload();
     } catch (err) {
       console.error("[FEEDBACK] Error in submit:", err);
-      alert("Failed to submit feedback. Please try again.");
+      alert(t("misc.feedback.errSubmit"));
       setSubmitting(false);
     }
   };
@@ -270,12 +299,12 @@ export function FeedbackModal({
             <>
               {/* Personal Message (EXACT text) */}
               <div className="mb-6">
-                <h2 className="text-2xl font-bold mb-4">Hey {username},</h2>
+                <h2 className="text-2xl font-bold mb-4">{t("misc.feedback.hey", { name: username })}</h2>
                 <p className="text-gray-700 text-lg">
-                  Thank you for being a user of Bible Buddy. I truly hope it's helping you understand the Bible better.
+                  {t("misc.feedback.thanks")}
                 </p>
                 <p className="text-gray-700 text-lg mt-2">
-                  Would you take 3 minutes to answer a short questionnaire? Your feedback helps make Bible Buddy better for everyone.
+                  {t("misc.feedback.ask")}
                 </p>
               </div>
 
@@ -285,19 +314,19 @@ export function FeedbackModal({
                   onClick={handleNo}
                   className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
-                  No
+                  {t("misc.feedback.no")}
                 </button>
                 <button
                   onClick={handleDoLater}
                   className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
-                  Do later
+                  {t("misc.feedback.doLater")}
                 </button>
                 <button
                   onClick={() => setShowSurvey(true)}
                   className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
-                  Take survey
+                  {t("misc.feedback.takeSurvey")}
                 </button>
               </div>
             </>
@@ -308,8 +337,8 @@ export function FeedbackModal({
                 {questions.map((q) => (
                   <div key={q.id}>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      {q.question}
-                      {q.optional && <span className="text-gray-500 text-xs ml-2">(Optional)</span>}
+                      {t(`misc.feedback.q.${q.id}` as MessageKey)}
+                      {q.optional && <span className="text-gray-500 text-xs ml-2">{t("misc.feedback.optional")}</span>}
                     </label>
                     {q.type === "textarea" ? (
                       <textarea
@@ -319,7 +348,7 @@ export function FeedbackModal({
                         }
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         rows={4}
-                        placeholder={q.optional ? "Your answer (optional)..." : "Your answer..."}
+                        placeholder={q.optional ? t("misc.feedback.answerOptional") : t("misc.feedback.answer")}
                       />
                     ) : q.type === "dropdown" ? (
                       <select
@@ -329,10 +358,10 @@ export function FeedbackModal({
                         }
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
-                        <option value="">Select an option...</option>
+                        <option value="">{t("misc.common.selectOption")}</option>
                         {q.options?.map((option) => (
                           <option key={option} value={option}>
-                            {option}
+                            {showOption(option)}
                           </option>
                         ))}
                       </select>
@@ -353,7 +382,7 @@ export function FeedbackModal({
                               }
                               className="text-blue-600 focus:ring-blue-500"
                             />
-                            <span className="text-gray-700">{option}</span>
+                            <span className="text-gray-700">{showOption(option)}</span>
                           </label>
                         ))}
                       </div>
@@ -372,14 +401,14 @@ export function FeedbackModal({
                   className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
                   disabled={submitting}
                 >
-                  Back
+                  {t("misc.common.back")}
                 </button>
                 <button
                   onClick={handleSubmit}
                   className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={submitting}
                 >
-                  {submitting ? "Sending..." : "Send feedback"}
+                  {submitting ? t("misc.common.sending") : t("misc.feedback.send")}
                 </button>
               </div>
             </>

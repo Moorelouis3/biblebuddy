@@ -1,6 +1,7 @@
 "use client";
 
 import { isNativeApp } from "../lib/nativeApp";
+import { useT } from "../lib/i18n/useT";
 
 // Slim "Add to Home Screen" banner shown under the app header on the home
 // screen. Purely presentational — HomeInstallBanner owns the display rules,
@@ -21,13 +22,17 @@ type InstallBannerProps = {
 export default function InstallBanner({
   onAdd,
   onDontShowAgain,
-  headline = "Add Bible Buddy to your home screen",
-  subline = "Opens like an app. Keeps your streak in reach.",
+  headline: headlineProp,
+  subline: sublineProp,
   showAddLink = true,
-  addLabel = "Add",
+  addLabel: addLabelProp,
 }: InstallBannerProps) {
+  const t = useT();
   // Never shown inside the App Store / Play Store app.
   if (isNativeApp()) return null;
+  const headline = headlineProp ?? t("misc.install.headline");
+  const subline = sublineProp ?? t("misc.install.subline");
+  const addLabel = addLabelProp ?? t("misc.install.add");
   return (
     <div className="mx-auto mb-3 w-full max-w-xl px-1">
       <style>{`
@@ -78,7 +83,7 @@ export default function InstallBanner({
             onClick={onDontShowAgain}
             className="text-xs font-medium text-[color-mix(in_srgb,var(--bb-text-secondary,#4b5563)_60%,transparent)]"
           >
-            Don&apos;t show again
+            {t("misc.install.dontShowAgain")}
           </button>
         </div>
       </section>

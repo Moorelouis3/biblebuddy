@@ -13,6 +13,8 @@ import {
   clearCapturedInstallPrompt,
   useInstallPrompt,
 } from "../hooks/useInstallPrompt";
+import { useT } from "../lib/i18n/useT";
+import type { MessageKey } from "../lib/i18n/messages/en";
 
 // Owns the Add to Home Screen banner's behavior: environment detection, what
 // tapping the links does, and persistence. localStorage decides what renders
@@ -91,9 +93,10 @@ export function shouldOfferAppStore(): boolean {
   return getInstallEnvironment().isIOS;
 }
 
-const APP_STORE_COPY = {
-  headline: "Get Bible Buddy on the App Store",
-  subline: "The real iPhone app. Free, and your streak comes with you.",
+/** Message keys; the words are looked up in the reader's language at render. */
+const APP_STORE_COPY: { headline: MessageKey; subline: MessageKey } = {
+  headline: "misc.appStore.get",
+  subline: "misc.install.appStoreSubline",
 };
 
 /**
@@ -244,8 +247,9 @@ export function recordInstallAskShown() {
 export default function HomeInstallBanner() {
   const [visible, setVisible] = useState<boolean>(() => shouldShowInstallBanner());
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [blockedMessage, setBlockedMessage] = useState<{ headline: string; subline: string } | null>(null);
+  const [blockedMessage, setBlockedMessage] = useState<{ headline: MessageKey; subline: MessageKey } | null>(null);
   const { promptEvent, justInstalled } = useInstallPrompt();
+  const t = useT();
 
   // Background sync (or another tab) may have learned the banner should hide.
   useEffect(() => {
@@ -295,8 +299,8 @@ export default function HomeInstallBanner() {
 
     if (env.isInAppBrowser) {
       setBlockedMessage({
-        headline: "Open in Safari or Chrome first",
-        subline: "This in-app browser can't install apps. Open biblebuddy in your regular browser, then tap Add.",
+        headline: "misc.install.inAppHeadline",
+        subline: "misc.install.inAppSubline",
       });
       return;
     }
@@ -335,8 +339,8 @@ export default function HomeInstallBanner() {
 
     // No captured prompt (browser without install support, or criteria not met).
     setBlockedMessage({
-      headline: "Install isn't available in this browser",
-      subline: "Open Bible Buddy in Chrome to add it to your home screen.",
+      headline: "misc.install.unavailableHeadline",
+      subline: "misc.install.unavailableSubline",
     });
   };
 
@@ -369,10 +373,12 @@ export default function HomeInstallBanner() {
       <InstallBanner
         onAdd={blockedMessage ? undefined : handleAdd}
         onDontShowAgain={handleDontShowAgain}
-        headline={blockedMessage?.headline ?? (appStoreOffer ? APP_STORE_COPY.headline : undefined)}
-        subline={blockedMessage?.subline ?? (appStoreOffer ? APP_STORE_COPY.subline : undefined)}
+        headline={
+          blockedMessage ? t(blockedMessage.headline) : appStoreOffer ? t(APP_STORE_COPY.headline) : undefined
+        }
+        subline={blockedMessage ? t(blockedMessage.subline) : appStoreOffer ? t(APP_STORE_COPY.subline) : undefined}
         showAddLink={!blockedMessage}
-        addLabel={appStoreOffer ? "Get" : "Add"}
+        addLabel={appStoreOffer ? t("misc.install.get") : t("misc.install.add")}
       />
       <InstallIOSSheet isOpen={sheetOpen} onClose={handleSheetClose} />
     </>

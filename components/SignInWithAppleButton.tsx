@@ -4,6 +4,7 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { isNativeApp } from "@/lib/nativeApp";
 import { signInWithAppleNatively } from "@/lib/nativeAuth";
+import { useT } from "@/lib/i18n/useT";
 
 /**
  * Sign in with Apple (Louis, 2026-10-11, rewired 2026-10-13).
@@ -81,6 +82,7 @@ export default function SignInWithAppleButton({
     () => isNativeApp(),
     () => false,
   );
+  const t = useT();
 
   if (!appleSignInEnabled() && !native) return null;
 
@@ -99,12 +101,12 @@ export default function SignInWithAppleButton({
         // the one about the installed build being too old to do this at all.
         onBusyChange?.(false);
         if (native.reason !== "cancelled") {
-          onError?.(native.message ?? "Sign-in did not complete. Please try again.");
+          onError?.(native.message ?? t("misc.apple.notCompleted"));
         }
         return;
       }
     } catch (nativeError) {
-      onError?.(nativeError instanceof Error ? nativeError.message : "Could not start sign-in.");
+      onError?.(nativeError instanceof Error ? nativeError.message : t("misc.apple.couldNotStart"));
       onBusyChange?.(false);
       return;
     }
@@ -135,7 +137,7 @@ export default function SignInWithAppleButton({
       {children ?? (
         <>
           <AppleLogo />
-          <span>Continue with Apple</span>
+          <span>{t("misc.apple.continue")}</span>
         </>
       )}
     </button>

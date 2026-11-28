@@ -6,6 +6,7 @@ import { supabase } from "../../../lib/supabaseClient";
 import { LouisAvatar } from "../../../components/LouisAvatar";
 import { ACTION_TYPE } from "../../../lib/actionTypes";
 import { AiConsentCard, useAiConsent } from "../../../components/AiConsentCard";
+import { useT } from "../../../lib/i18n/useT";
 
 type MessageRole = "user" | "assistant";
 
@@ -16,6 +17,7 @@ type Message = {
 
 export default function GrowNotePage() {
   const router = useRouter();
+  const t = useT();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -364,7 +366,7 @@ export default function GrowNotePage() {
 
       const assistantMessage: Message = {
         role: "assistant",
-        content: data.reply ?? "Sorry, I did not understand that.",
+        content: data.reply ?? t("personal.grow.notUnderstood"),
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
@@ -390,7 +392,7 @@ export default function GrowNotePage() {
         content:
           err?.message?.includes("HTTP") || err?.message?.includes("API")
             ? `Error: ${err.message}`
-            : "Sorry, something went wrong. Please try again in a moment.",
+            : t("personal.grow.sendFailed"),
       };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
@@ -400,7 +402,7 @@ export default function GrowNotePage() {
 
   async function handleSave() {
     if (!userId) {
-      alert("You must be logged in to save notes.");
+      alert(t("personal.grow.mustSignIn"));
       return;
     }
     setSaving(true);
@@ -601,14 +603,14 @@ export default function GrowNotePage() {
       }
     } catch (error: any) {
       console.error("Error:", error);
-      alert(`Failed to save note: ${error.message || "Unknown error"}`);
+      alert(t("personal.grow.saveFailed", { error: error.message || t("personal.grow.unknownError") }));
       setSaving(false);
     }
   }
 
   if (showReview) {
     const formattedNote = extractFormattedNote();
-    const noteContent = formattedNote || "No formatted note found. Please complete the GROW process.";
+    const noteContent = formattedNote || t("personal.grow.noFormattedNote");
 
     // Parse the formatted note to display beautifully
     function renderFormattedNote(content: string) {
@@ -627,7 +629,7 @@ export default function GrowNotePage() {
         const passageContent = passageMatch[1].trim();
         elements.push(
           <div key="passage" className="mb-8">
-            <h1 className="text-2xl font-bold mb-4">📖 Passage</h1>
+            <h1 className="text-2xl font-bold mb-4">{t("personal.notes.section.passage")}</h1>
             <div className="space-y-2">
               {passageContent.split("\n").filter(l => l.trim()).map((line, idx) => (
                 <p key={idx} className="text-gray-700 leading-relaxed whitespace-pre-line">
@@ -645,7 +647,7 @@ export default function GrowNotePage() {
         const researchContent = researchMatch[1].trim();
         elements.push(
           <div key="research" className="mb-8">
-            <h1 className="text-2xl font-bold mb-4">❓ Questions</h1>
+            <h1 className="text-2xl font-bold mb-4">{t("personal.notes.section.questions")}</h1>
             <div className="space-y-4">
               {researchContent.split("\n").filter(l => l.trim()).map((line, idx) => (
                 <p key={idx} className="text-gray-700 leading-relaxed whitespace-pre-line">
@@ -667,7 +669,7 @@ export default function GrowNotePage() {
         const paragraphs = reflectionContent.split(/\n\s*\n/).filter(p => p.trim());
         elements.push(
           <div key="reflection" className="mb-8">
-            <h1 className="text-2xl font-bold mb-4">✍️ Reflection</h1>
+            <h1 className="text-2xl font-bold mb-4">{t("personal.notes.section.reflection")}</h1>
             <div className="space-y-4">
               {paragraphs.map((para, idx) => (
                 <p key={idx} className="text-gray-700 leading-relaxed whitespace-pre-line">
@@ -701,8 +703,8 @@ export default function GrowNotePage() {
           <div className="p-8">
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl font-bold mb-2">Review</h2>
-                <p className="text-gray-600 text-sm">Review your GROW note</p>
+                <h2 className="text-2xl font-bold mb-2">{t("personal.grow.review.title")}</h2>
+                <p className="text-gray-600 text-sm">{t("personal.grow.review.subtitle")}</p>
               </div>
               <div className="bg-gray-50 rounded-xl p-6">
                 <div className="prose prose-sm max-w-none">
@@ -714,14 +716,14 @@ export default function GrowNotePage() {
                   onClick={() => setShowReview(false)}
                   className="px-6 py-3 border rounded-full font-semibold hover:bg-gray-50"
                 >
-                  ← Back to Chat
+                  {t("personal.grow.review.back")}
                 </button>
                 <button
                   onClick={handleSave}
                   disabled={saving}
                   className="px-6 py-3 bg-blue-600 text-white rounded-full font-semibold hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {saving ? "Saving..." : "Save Note"}
+                  {saving ? t("personal.grow.saving") : t("personal.grow.save")}
                 </button>
               </div>
             </div>
@@ -784,7 +786,7 @@ export default function GrowNotePage() {
             <div className="flex justify-start items-start gap-3">
               <LouisAvatar mood="think" size={32} />
               <span className="inline-block bg-gray-100 text-gray-800 px-4 py-3 rounded-2xl">
-                Thinking...
+                {t("personal.grow.thinking")}
               </span>
             </div>
           )}
@@ -801,17 +803,17 @@ export default function GrowNotePage() {
                 className="px-6 py-3 bg-blue-600 text-white rounded-full font-semibold disabled:opacity-60 disabled:cursor-not-allowed hover:bg-blue-700 flex items-center gap-2"
               >
                 <span>←</span>
-                <span>{saving ? "Saving..." : "Save Note Now"}</span>
+                <span>{saving ? t("personal.grow.saving") : t("personal.grow.saveNow")}</span>
               </button>
               <button
                 onClick={() => setShowSaveButton(false)}
                 className="px-6 py-3 bg-red-600 text-white rounded-full font-semibold hover:bg-red-700"
               >
-                No, keep editing
+                {t("personal.grow.keepEditing")}
               </button>
             </div>
           ) : !aiConsent ? (
-            <AiConsentCard featureName="GROW notes" onAccept={acceptAiConsent} />
+            <AiConsentCard featureName={t("personal.grow.featureName")} onAccept={acceptAiConsent} />
           ) : (
             <div className="flex gap-3">
               <input
@@ -820,7 +822,7 @@ export default function GrowNotePage() {
                 onKeyDown={(e) =>
                   e.key === "Enter" && !isSending && handleSend()
                 }
-                placeholder="Type your message..."
+                placeholder={t("personal.grow.placeholder")}
                 className="flex-1 border border-gray-300 rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
               />
               <button
@@ -828,7 +830,7 @@ export default function GrowNotePage() {
                 disabled={isSending || !input.trim()}
                 className="px-6 py-3 bg-blue-600 text-white rounded-full font-semibold disabled:opacity-60 disabled:cursor-not-allowed hover:bg-blue-700"
               >
-                Send
+                {t("personal.grow.send")}
               </button>
             </div>
           )}

@@ -14,13 +14,26 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ModalShell } from "./ModalShell";
 import { supabase } from "../lib/supabaseClient";
 import { checkFullAccount, hasFullName, type AccountGateState } from "../lib/accountGate";
+import { useT } from "../lib/i18n/useT";
+import type { MessageKey } from "../lib/i18n/messages/en";
+
+/**
+ * The English phrases callers already pass, mapped to whole-sentence titles,
+ * so those screens show German without changing. A new caller should pass
+ * `actionKey` instead; a phrase with no entry falls back to the generic title.
+ */
+const KNOWN_ACTION_TITLES: Record<string, MessageKey> = {
+  "join the study": "misc.accountGate.title.joinStudy",
+  "join the discussion": "misc.accountGate.title.joinDiscussion",
+  "share your reflection": "misc.accountGate.title.shareReflection",
+};
 
 /**
  * The one-line way to use the gate: call ensureFullAccount() at the top of
  * a gated action and bail when it returns false - the modal takes over.
  * Render accountGateModal anywhere in the component's tree (it portals).
  */
-export function useAccountGate(actionLabel: string) {
+export function useAccountGate(actionLabel: string, actionKey?: MessageKey) {
   const [gate, setGate] = useState<AccountGateState | null>(null);
   const [open, setOpen] = useState(false);
   // Resolves when the modal closes, so the caller can carry straight on with
@@ -52,6 +65,7 @@ export function useAccountGate(actionLabel: string) {
       onClose={() => settle(false)}
       gate={gate}
       actionLabel={actionLabel}
+      actionKey={actionKey}
       onCompleted={() => settle(true)}
     />
   );
@@ -64,16 +78,23 @@ export default function AccountRequiredModal({
   onClose,
   gate,
   actionLabel,
+  actionKey,
   onCompleted,
 }: {
   isOpen: boolean;
   onClose: () => void;
   gate: AccountGateState | null;
-  /** What they were trying to do, e.g. "post in the group". */
+  /** What they were trying to do, e.g. "post in the group". English; kept for older callers. */
   actionLabel: string;
+  /**
+   * The whole title as a message key, e.g. "misc.accountGate.title.joinStudy".
+   * Wins over actionLabel when given, so the title reads right in every language.
+   */
+  actionKey?: MessageKey;
   /** Called when the account is complete - the caller can retry the action. */
   onCompleted: (gate: AccountGateState) => void;
 }) {
+  const t = useT();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -105,19 +126,19 @@ export default function AccountRequiredModal({
     if (saving || !gate?.userId) return;
     const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
     if (!hasFullName(fullName)) {
-      setError("Please enter your first and last name.");
+      setError(t("misc.accountGate.errName"));
       return;
     }
     if (!photoPreview && !photoFile) {
-      setError("Please add a profile picture.");
+      setError(t("misc.accountGate.errPhoto"));
       return;
     }
     if (gate.missing.email && (!email.trim() || password.trim().length < 6)) {
-      setError("Please enter your email and a password of at least 6 characters.");
+      setError(t("misc.accountGate.errEmailPassword"));
       return;
     }
     if (gate.missing.email && !agreedToTerms) {
-      setError("Please agree to the Terms, Privacy Policy and Community Guidelines.");
+      setError(t("misc.accountGate.errTerms"));
       return;
     }
     setSaving(true);
@@ -196,7 +217,7 @@ export default function AccountRequiredModal({
         setEmailTaken(true);
         setError(null);
       } else {
-        setError(raw || "Could not save your account.");
+        setError(raw || t("misc.accountGate.errSave"));
       }
     } finally {
       setSaving(false);
@@ -204,10 +225,12 @@ export default function AccountRequiredModal({
   }
 
   const rows: Array<[string, boolean]> = [
-    ["Your name", !gate.missing.name],
-    ["Email & password", !gate.missing.email],
-    ["Profile picture", !gate.missing.photo],
+    [t("misc.accountGate.rowName"), !gate.missing.name],
+    [t("misc.accountGate.rowEmail"), !gate.missing.email],
+    [t("misc.accountGate.rowPhoto"), !gate.missing.photo],
   ];
+  const titleKey = actionKey ?? KNOWN_ACTION_TITLES[actionLabel.trim()];
+  const title = titleKey ? t(titleKey) : t("misc.accountGate.title.generic", { action: actionLabel });
 
   return (
     <ModalShell isOpen={isOpen} onClose={saving ? undefined : onClose} backdropColor="bg-black/55">
@@ -215,13 +238,13 @@ export default function AccountRequiredModal({
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.18em] text-[var(--bb-accent,#2f7fe8)]">
-              One quick step
+              {t("misc.accountGate.eyebrow")}
             </p>
             <h2 className="mt-2 text-xl font-black leading-tight text-[var(--bb-text-primary,#111827)]">
-              Finish your account to {actionLabel}
+              {title}
             </h2>
             <p className="mt-2 text-sm font-medium leading-6 text-[var(--bb-text-secondary,#4b5563)]">
-              The community is real people - a name, an email, and a face.
+              {t("misc.accountGate.subtitle")}
             </p>
           </div>
           <button
@@ -229,7 +252,7 @@ export default function AccountRequiredModal({
             onClick={onClose}
             disabled={saving}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--bb-surface-soft,#f4f8ff)] text-lg font-bold text-[var(--bb-text-secondary,#4b5563)]"
-            aria-label="Close"
+            aria-label={t("misc.common.close")}
           >
             ×
           </button>
@@ -250,7 +273,7 @@ export default function AccountRequiredModal({
 
         {emailPendingConfirm ? (
           <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
-            Almost there - we sent a confirmation link to your email. Click it, then come back and try again.
+            {t("misc.accountGate.pendingConfirm")}
           </div>
         ) : (
           <div className="mt-4 grid gap-3">
@@ -258,13 +281,13 @@ export default function AccountRequiredModal({
               <input
                 value={firstName}
                 onChange={(event) => setFirstName(event.target.value)}
-                placeholder="First name"
+                placeholder={t("misc.common.firstName")}
                 className="rounded-xl border border-[var(--bb-card-border,#dbe7f4)] px-3 py-2.5 text-sm font-semibold outline-none focus:border-[var(--bb-accent,#2f7fe8)]"
               />
               <input
                 value={lastName}
                 onChange={(event) => setLastName(event.target.value)}
-                placeholder="Last name"
+                placeholder={t("misc.common.lastName")}
                 className="rounded-xl border border-[var(--bb-card-border,#dbe7f4)] px-3 py-2.5 text-sm font-semibold outline-none focus:border-[var(--bb-accent,#2f7fe8)]"
               />
             </div>
@@ -275,14 +298,14 @@ export default function AccountRequiredModal({
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="Email"
+                  placeholder={t("misc.accountGate.email")}
                   className="rounded-xl border border-[var(--bb-card-border,#dbe7f4)] px-3 py-2.5 text-sm font-semibold outline-none focus:border-[var(--bb-accent,#2f7fe8)]"
                 />
                 <input
                   type="password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  placeholder="Choose a password"
+                  placeholder={t("misc.accountGate.choosePassword")}
                   className="rounded-xl border border-[var(--bb-card-border,#dbe7f4)] px-3 py-2.5 text-sm font-semibold outline-none focus:border-[var(--bb-accent,#2f7fe8)]"
                 />
                 <label className="flex items-start gap-2 text-xs font-semibold leading-5 text-[var(--bb-text-secondary,#4b5563)]">
@@ -293,11 +316,11 @@ export default function AccountRequiredModal({
                     className="mt-0.5 h-4 w-4 shrink-0"
                   />
                   <span>
-                    I agree to the{" "}
-                    <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline">Terms</a>,{" "}
-                    <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">Privacy Policy</a>{" "}
-                    and{" "}
-                    <a href="/community-guidelines" target="_blank" rel="noopener noreferrer" className="underline">Community Guidelines</a>.
+                    {t("misc.accountGate.termsBefore")}{" "}
+                    <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline">{t("misc.accountGate.termsLink")}</a>{t("misc.accountGate.termsBetween1")}{" "}
+                    <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">{t("misc.accountGate.privacyLink")}</a>{" "}
+                    {t("misc.accountGate.termsBetween2")}{" "}
+                    <a href="/community-guidelines" target="_blank" rel="noopener noreferrer" className="underline">{t("misc.accountGate.guidelinesLink")}</a>{t("misc.accountGate.termsAfter")}
                   </span>
                 </label>
               </>
@@ -313,7 +336,7 @@ export default function AccountRequiredModal({
                 </span>
               )}
               <span className="text-sm font-black text-[var(--bb-accent,#2f7fe8)]">
-                {photoPreview ? "Change profile picture" : "Add a profile picture"}
+                {photoPreview ? t("misc.accountGate.changePhoto") : t("misc.accountGate.addPhoto")}
               </span>
               <input
                 type="file"
@@ -329,10 +352,9 @@ export default function AccountRequiredModal({
 
             {emailTaken ? (
               <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-900">
-                <p className="font-black">You already have an account with that email.</p>
+                <p className="font-black">{t("misc.accountGate.emailTakenTitle")}</p>
                 <p className="font-medium leading-relaxed">
-                  You can sign in to it — but it is a different account, so the reading, answers
-                  and streak you have built up here would stay here, not move across.
+                  {t("misc.accountGate.emailTakenBody")}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {/* Plain /login - the page does not read an email query
@@ -342,7 +364,7 @@ export default function AccountRequiredModal({
                     href="/login"
                     className="rounded-xl bg-amber-900 px-4 py-2 text-xs font-black text-white" style={{ color: "#ffffff" }}
                   >
-                    Sign in to that account
+                    {t("misc.accountGate.signInThere")}
                   </a>
                   <button
                     type="button"
@@ -352,12 +374,11 @@ export default function AccountRequiredModal({
                     }}
                     className="rounded-xl border border-amber-300 bg-white px-4 py-2 text-xs font-black text-amber-900"
                   >
-                    Use a different email
+                    {t("misc.accountGate.useDifferentEmail")}
                   </button>
                 </div>
                 <p className="leading-relaxed">
-                  Want to keep everything you have done here and still use that email? Message
-                  Louis and he will move it over for you — that is a normal request, not a bother.
+                  {t("misc.accountGate.emailTakenHelp")}
                 </p>
               </div>
             ) : null}
@@ -375,7 +396,7 @@ export default function AccountRequiredModal({
               className="mt-1 rounded-2xl bg-[#111827] px-5 py-3 text-sm font-black disabled:cursor-wait disabled:opacity-70"
               style={{ color: "#ffffff" }}
             >
-              {saving ? "Saving..." : "Save & continue"}
+              {saving ? t("misc.common.saving") : t("misc.accountGate.saveContinue")}
             </button>
           </div>
         )}

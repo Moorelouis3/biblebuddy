@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { resolveUserBadge } from "../lib/userBadges";
+import { NEW_BUDDY_DAYS, resolveUserBadge } from "../lib/userBadges";
 import { ModalShell } from "./ModalShell";
 import { LouisAvatar } from "./LouisAvatar";
+import { useT } from "../lib/i18n/useT";
+import type { MessageKey } from "../lib/i18n/messages/en";
 
 export default function UserBadge({
   customBadge,
@@ -28,9 +30,20 @@ export default function UserBadge({
 }) {
   const badge = resolveUserBadge({ customBadge, isPaid, groupRole, proExpiresAt, joinedAt, topTenRank });
   const [open, setOpen] = useState(false);
+  const t = useT();
   void _skinId;
 
   if (!badge) return null;
+
+  // Shown in the reader's language, picked by the badge's key. The top-ten
+  // version of Top Buddy is the only one whose title differs from its label;
+  // its title is the one with the rank in it.
+  const label = t(`misc.badge.${badge.key}.label` as MessageKey);
+  const isTopTen = badge.key === "top_buddy" && badge.title !== badge.label;
+  const title = isTopTen ? t("misc.badge.topTen.title", { rank: topTenRank ?? "" }) : label;
+  const description = isTopTen
+    ? t("misc.badge.topTen.description")
+    : t(`misc.badge.${badge.key}.description` as MessageKey, { days: NEW_BUDDY_DAYS });
 
   return (
     <>
@@ -44,7 +57,7 @@ export default function UserBadge({
         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition hover:opacity-90 ${badge.className} ${className}`.trim()}
       >
         <span aria-hidden="true">{badge.emoji}</span>
-        <span>{badge.label}</span>
+        <span>{label}</span>
       </button>
 
       <ModalShell isOpen={open} onClose={() => setOpen(false)} backdropColor="bg-black/60">
@@ -56,11 +69,11 @@ export default function UserBadge({
             <div className="flex items-center gap-3">
               <LouisAvatar mood={badge.louisMood} size={56} />
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Bible Buddy Badge</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t("misc.badge.header")}</p>
                 <div className="mt-1 flex items-center gap-2">
                   <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${badge.className}`}>
                     <span aria-hidden="true">{badge.emoji}</span>
-                    <span>{badge.label}</span>
+                    <span>{label}</span>
                   </span>
                 </div>
               </div>
@@ -75,8 +88,8 @@ export default function UserBadge({
           </div>
 
           <div className="mt-4 rounded-2xl bg-gray-50 px-4 py-3">
-            <p className="text-sm font-semibold text-gray-900">{badge.title}</p>
-            <p className="mt-2 text-sm leading-relaxed text-gray-600">{badge.description}</p>
+            <p className="text-sm font-semibold text-gray-900">{title}</p>
+            <p className="mt-2 text-sm leading-relaxed text-gray-600">{description}</p>
           </div>
         </div>
       </ModalShell>

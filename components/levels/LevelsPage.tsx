@@ -10,6 +10,9 @@ import { ACTION_POINT_WEIGHTS, LEVEL_DEFINITIONS, MAX_LEVEL, getTierForLevel } f
 import { BADGE_TONE_CLASSES, type BadgeStatus } from "@/lib/achievementBadges";
 import BadgeUnlockedToast, { type UnlockedBadge } from "@/components/levels/BadgeUnlockedToast";
 import { claimBadgeAnnouncement, endBadgeAnnouncement } from "@/lib/badgeAnnouncements";
+import { useT } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
+import { levelEncouragementT, levelIdentityT, levelNameFromEnglishT, levelNameT } from "@/components/levels/levelText";
 
 /**
  * The levels page: /levels, opened from the level card on the dashboard.
@@ -59,28 +62,38 @@ const w = (key: keyof typeof ACTION_POINT_WEIGHTS) => ACTION_POINT_WEIGHTS[key] 
  * How XP is earned, read from the real weights so this list cannot drift from
  * what the app pays. The limits are the ones in lib/pointsEngine.ts.
  */
-const WAYS_TO_EARN: Array<{ emoji: string; label: string; xp: string; note?: string }> = [
-  { emoji: "📖", label: "Finish a Bible chapter", xp: `${w("chapter_completed")} XP`, note: "Once per chapter" },
-  { emoji: "📘", label: "Finish a whole book of the Bible", xp: `${w("book_completed")} XP`, note: "On top of its chapters" },
-  { emoji: "🌅", label: "Finish a study day's intro", xp: `${w("devotional_day_completed")} XP` },
-  { emoji: "📝", label: "Review a chapter's study notes", xp: `${w("chapter_notes_reviewed")} XP`, note: "Once per chapter" },
-  { emoji: "✍️", label: "Answer a study day's reflection", xp: `${w("devotional_reflection_saved")} XP` },
-  { emoji: "🧠", label: "Finish a chapter's trivia", xp: `${w("trivia_chapter_completed")} XP`, note: `Plus ${w("trivia_question_correct")} XP per correct answer, up to 10 a day` },
-  { emoji: "🔤", label: "Finish a chapter's Scrambled", xp: `${w("scrambled_chapter_completed")} XP`, note: `Plus ${w("scrambled_word_answered")} XP per word, up to 10 a day` },
+type Phrase = [MessageKey, Record<string, string | number>?];
+
+/** Keys, not words: the text is looked up in the reader's language at render. */
+const WAYS_TO_EARN: Array<{ emoji: string; label: MessageKey; xp: Phrase; note?: Phrase }> = [
+  { emoji: "📖", label: "misc.levels.way.chapter", xp: ["misc.common.xp", { xp: w("chapter_completed") }], note: ["misc.levels.note.oncePerChapter"] },
+  { emoji: "📘", label: "misc.levels.way.book", xp: ["misc.common.xp", { xp: w("book_completed") }], note: ["misc.levels.note.onTopOfChapters"] },
+  { emoji: "🌅", label: "misc.levels.way.studyIntro", xp: ["misc.common.xp", { xp: w("devotional_day_completed") }] },
+  { emoji: "📝", label: "misc.levels.way.notes", xp: ["misc.common.xp", { xp: w("chapter_notes_reviewed") }], note: ["misc.levels.note.oncePerChapter"] },
+  { emoji: "✍️", label: "misc.levels.way.reflection", xp: ["misc.common.xp", { xp: w("devotional_reflection_saved") }] },
+  { emoji: "🧠", label: "misc.levels.way.trivia", xp: ["misc.common.xp", { xp: w("trivia_chapter_completed") }], note: ["misc.levels.note.triviaPlus", { xp: w("trivia_question_correct") }] },
+  { emoji: "🔤", label: "misc.levels.way.scrambled", xp: ["misc.common.xp", { xp: w("scrambled_chapter_completed") }], note: ["misc.levels.note.scrambledPlus", { xp: w("scrambled_word_answered") }] },
   {
     emoji: "📅",
-    label: "A Bible in One Year day",
-    xp: `${w("bible_in_one_year_reading_completed") + w("bible_in_one_year_trivia_completed") + w("bible_in_one_year_reflection_completed")} XP`,
-    note: `Reading ${w("bible_in_one_year_reading_completed")}, trivia ${w("bible_in_one_year_trivia_completed")}, reflection ${w("bible_in_one_year_reflection_completed")}`,
+    label: "misc.levels.way.bibleYear",
+    xp: ["misc.common.xp", { xp: w("bible_in_one_year_reading_completed") + w("bible_in_one_year_trivia_completed") + w("bible_in_one_year_reflection_completed") }],
+    note: [
+      "misc.levels.note.bibleYearSplit",
+      {
+        reading: w("bible_in_one_year_reading_completed"),
+        trivia: w("bible_in_one_year_trivia_completed"),
+        reflection: w("bible_in_one_year_reflection_completed"),
+      },
+    ],
   },
-  { emoji: "🧩", label: "Finish a Bible Word Search book", xp: `${w("word_search_book_completed")} XP`, note: "Once per book" },
-  { emoji: "🏆", label: "Win a Bible Buddy Match board", xp: `${w("match_board_won")} XP`, note: "Once per board" },
-  { emoji: "🧠", label: "Play the Weekly Bible Trivia", xp: `${w("weekly_trivia_played")} XP`, note: "Once a week" },
-  { emoji: "🥇", label: "Win the Weekly Bible Trivia", xp: `${w("weekly_trivia_won")} XP`, note: "Top score of the week" },
-  { emoji: "💭", label: "A Bible Memory practice session", xp: `${w("bible_memory_session_completed")} XP`, note: "Up to 2 a day" },
-  { emoji: "👋", label: "Open the app", xp: `${w("user_login")} XP`, note: "Once a day" },
-  { emoji: "🔥", label: "Keep your streak", xp: "+5 XP per week", note: "Up to +50" },
-  { emoji: "💬", label: "Post, comment or like in the feed", xp: `${w("feed_post_liked")} to ${w("feed_post_thought")} XP`, note: "With a daily limit on each" },
+  { emoji: "🧩", label: "misc.levels.way.wordSearch", xp: ["misc.common.xp", { xp: w("word_search_book_completed") }], note: ["misc.levels.note.oncePerBook"] },
+  { emoji: "🏆", label: "misc.levels.way.match", xp: ["misc.common.xp", { xp: w("match_board_won") }], note: ["misc.levels.note.oncePerBoard"] },
+  { emoji: "🧠", label: "misc.levels.way.weeklyPlay", xp: ["misc.common.xp", { xp: w("weekly_trivia_played") }], note: ["misc.levels.note.onceAWeek"] },
+  { emoji: "🥇", label: "misc.levels.way.weeklyWin", xp: ["misc.common.xp", { xp: w("weekly_trivia_won") }], note: ["misc.levels.note.topScore"] },
+  { emoji: "💭", label: "misc.levels.way.memory", xp: ["misc.common.xp", { xp: w("bible_memory_session_completed") }], note: ["misc.levels.note.upTo2"] },
+  { emoji: "👋", label: "misc.levels.way.login", xp: ["misc.common.xp", { xp: w("user_login") }], note: ["misc.levels.note.onceADay"] },
+  { emoji: "🔥", label: "misc.levels.way.streak", xp: ["misc.levels.way.streakXp"], note: ["misc.levels.note.upTo50"] },
+  { emoji: "💬", label: "misc.levels.way.feed", xp: ["misc.levels.xpRange", { min: w("feed_post_liked"), max: w("feed_post_thought") }], note: ["misc.levels.note.dailyLimit"] },
 ];
 
 async function sessionUserId(): Promise<string | null> {
@@ -117,14 +130,22 @@ function Bar({ percent, className = "", fill = "bg-[var(--bb-progress-fill,#6d5b
 }
 
 function BadgeTile({ badge, onOpen }: { badge: BadgeStatus; onOpen: (badge: BadgeStatus) => void }) {
+  const t = useT();
   const tone = BADGE_TONE_CLASSES[badge.tone];
   const percent = Math.round((badge.current / badge.target) * 100);
   const started = !badge.earned && !badge.ready && badge.current > 0;
+  const status = badge.earned
+    ? t("misc.levels.tile.earned")
+    : badge.ready
+      ? t("misc.levels.tile.ariaDoneSoon")
+      : started
+        ? t("misc.levels.tile.ariaProgress", { current: badge.current, target: badge.target })
+        : t("misc.levels.tile.ariaNotStarted");
   return (
     <button
       type="button"
       onClick={() => onOpen(badge)}
-      aria-label={`${badge.title}. ${badge.earned ? "Earned" : badge.ready ? "Done, unlocks soon" : started ? `${badge.current} of ${badge.target}` : "Not started"}. ${badge.how}`}
+      aria-label={`${badge.title}. ${status}. ${badge.how}`}
       className={`flex min-h-[132px] w-full flex-col items-center rounded-2xl border p-3 text-center outline-none transition focus-visible:ring-2 focus-visible:ring-[var(--bb-accent,#2f7fe8)] motion-safe:hover:-translate-y-0.5 ${
         badge.earned
           ? `${tone.tile} ${tone.glow}`
@@ -138,13 +159,13 @@ function BadgeTile({ badge, onOpen }: { badge: BadgeStatus; onOpen: (badge: Badg
       </span>
       <span className="mt-2 text-[13px] font-black leading-tight">{badge.title}</span>
       {badge.earned ? (
-        <span className="mt-1 text-[11px] font-bold opacity-80">{badge.isNew ? "New!" : "Earned"}</span>
+        <span className="mt-1 text-[11px] font-bold opacity-80">{badge.isNew ? t("misc.levels.tile.new") : t("misc.levels.tile.earned")}</span>
       ) : badge.ready ? (
-        <span className="mt-1 text-[11px] font-bold opacity-80">Done · unlocks soon</span>
+        <span className="mt-1 text-[11px] font-bold opacity-80">{t("misc.levels.tile.doneSoon")}</span>
       ) : (
         <>
           <span className="mt-1 text-[11px] font-bold">
-            {badge.current.toLocaleString()} / {badge.target.toLocaleString()}
+            {badge.current.toLocaleString(t.locale)} / {badge.target.toLocaleString(t.locale)}
           </span>
           <Bar percent={percent} className="mt-1.5 !h-1.5" fill={started ? tone.progress : "bg-transparent"} />
         </>
@@ -155,6 +176,7 @@ function BadgeTile({ badge, onOpen }: { badge: BadgeStatus; onOpen: (badge: Badg
 
 export default function LevelsPage() {
   const router = useRouter();
+  const t = useT();
   const [summary, setSummary] = useState<PointsSummary | null>(null);
   const [summaryFailed, setSummaryFailed] = useState(false);
   const [badges, setBadges] = useState<BadgeSummary | null>(null);
@@ -282,17 +304,17 @@ export default function LevelsPage() {
         onClick={goBack}
         className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-bold text-[var(--bb-accent,#2f7fe8)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--bb-accent,#2f7fe8)]"
       >
-        <span aria-hidden>←</span> Back
+        <span aria-hidden>←</span> {t("misc.common.back")}
       </button>
 
-      <h1 className="mt-1 text-2xl font-black text-[var(--bb-text-primary,#111827)]">Your Level</h1>
+      <h1 className="mt-1 text-2xl font-black text-[var(--bb-text-primary,#111827)]">{t("misc.levels.title")}</h1>
 
       {/* ---- where you are ------------------------------------------------ */}
       <Card className="mt-4">
         {summaryFailed ? (
-          <LoadFailedNotice message="Couldn't load your level." onRetry={retry} />
+          <LoadFailedNotice message={t("misc.levels.loadFailed")} onRetry={retry} />
         ) : !summary ? (
-          <div className="animate-pulse" aria-busy="true" aria-label="Loading your level">
+          <div className="animate-pulse" aria-busy="true" aria-label={t("misc.levels.loading")}>
             <div className="flex items-center gap-4">
               <div className="h-20 w-20 rounded-full bg-[var(--bb-surface-soft,#eef2f7)]" />
               <div className="flex-1 space-y-2">
@@ -315,65 +337,76 @@ export default function LevelsPage() {
               </LevelRing>
               <div className="min-w-0">
                 <p className="text-xs font-black uppercase tracking-[0.14em] text-[var(--bb-text-muted,#6b7280)]">
-                  Level {summary.level} of {MAX_LEVEL}
+                  {t("misc.levels.levelOf", { level: summary.level, max: MAX_LEVEL })}
                 </p>
-                <p className="text-2xl font-black leading-tight text-[var(--bb-text-primary,#111827)]">{summary.levelName}</p>
+                <p className="text-2xl font-black leading-tight text-[var(--bb-text-primary,#111827)]">
+                  {levelNameT(t, summary.level, summary.levelName)}
+                </p>
                 <p className="mt-0.5 text-sm font-bold text-[var(--bb-text-secondary,#4b5563)]">
-                  {summary.totalPoints.toLocaleString()} XP
+                  {t("misc.common.xp", { xp: summary.totalPoints.toLocaleString(t.locale) })}
                 </p>
               </div>
             </div>
 
-            <p className="mt-4 text-[15px] leading-relaxed text-[var(--bb-text-secondary,#4b5563)]">{summary.identityText}</p>
+            <p className="mt-4 text-[15px] leading-relaxed text-[var(--bb-text-secondary,#4b5563)]">
+              {levelIdentityT(t, summary.level, summary.identityText)}
+            </p>
 
             {atTop ? (
               <p className="mt-4 rounded-2xl bg-[var(--bb-surface-soft,#f4f6fa)] px-4 py-3 text-sm font-bold text-[var(--bb-text-primary,#111827)]">
-                This is the highest level. There is no next one to reach.
+                {t("misc.levels.atTop")}
               </p>
             ) : (
               <div className="mt-4">
                 <Bar percent={summary.progressPercent} />
                 <div className="mt-2 flex items-baseline justify-between gap-3 text-sm">
                   <span className="font-black text-[var(--bb-text-primary,#111827)]">
-                    {summary.pointsToNextLevel.toLocaleString()} XP to go
+                    {t("misc.levels.toGo", { points: summary.pointsToNextLevel.toLocaleString(t.locale) })}
                   </span>
                   <span className="text-right font-bold text-[var(--bb-text-muted,#6b7280)]">
-                    Next: Level {summary.nextLevel} · {summary.nextLevelName}
+                    {t("misc.levels.next", {
+                      level: summary.nextLevel ?? "",
+                      name: summary.nextLevel
+                        ? levelNameT(t, summary.nextLevel, summary.nextLevelName ?? "")
+                        : levelNameFromEnglishT(t, summary.nextLevelName),
+                    })}
                   </span>
                 </div>
               </div>
             )}
 
-            <p className="mt-4 text-sm italic leading-relaxed text-[var(--bb-text-muted,#6b7280)]">{summary.encouragementText}</p>
+            <p className="mt-4 text-sm italic leading-relaxed text-[var(--bb-text-muted,#6b7280)]">
+              {levelEncouragementT(t, summary.level, summary.encouragementText)}
+            </p>
           </>
         )}
       </Card>
 
       {/* ---- what a level is, and is not ---------------------------------- */}
+      {/* The page says in words that levels "do not measure your faith"
+          (misc.levels.disclaimer); scripts/verify-badges.ts checks for it. */}
       <p className="mt-4 px-1 text-[13px] leading-relaxed text-[var(--bb-text-muted,#6b7280)]">
-        Levels count what you have done in Bible Buddy. They are a way to see your own progress here. They do not
-        measure your faith or how close you are to God.
+        {t("misc.levels.disclaimer")}
       </p>
 
       {/* ---- badges -------------------------------------------------------- */}
       <Card className="mt-6">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-lg font-black text-[var(--bb-text-primary,#111827)]">Badges</h2>
+          <h2 className="text-lg font-black text-[var(--bb-text-primary,#111827)]">{t("misc.levels.badges")}</h2>
           {badges ? (
             <span className="text-xs font-bold text-[var(--bb-text-muted,#6b7280)]">
-              {badges.earnedCount} of {badges.totalCount} earned
+              {t("misc.levels.earnedOf", { earned: badges.earnedCount, total: badges.totalCount })}
             </span>
           ) : null}
         </div>
         <p className="mt-1 text-sm leading-relaxed text-[var(--bb-text-secondary,#4b5563)]">
-          Badges are separate from your level. Each one marks a particular thing you have done, and adds a little XP
-          when it unlocks. Tap a badge to see how to earn it.
+          {t("misc.levels.badgesIntro")}
         </p>
 
         {badgesFailed ? (
-          <LoadFailedNotice className="mt-4" message="Couldn't load your badges." onRetry={retry} />
+          <LoadFailedNotice className="mt-4" message={t("misc.levels.badgesLoadFailed")} onRetry={retry} />
         ) : !badges ? (
-          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-4" aria-busy="true" aria-label="Loading badges">
+          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-4" aria-busy="true" aria-label={t("misc.levels.badgesLoading")}>
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <div key={i} className="h-[132px] animate-pulse rounded-2xl bg-[var(--bb-surface-soft,#eef2f7)]" />
             ))}
@@ -382,18 +415,22 @@ export default function LevelsPage() {
           <>
             {badges.readyCount > 0 ? (
               <p className="mt-4 rounded-2xl bg-[var(--bb-surface-soft,#f4f6fa)] px-4 py-3 text-sm font-semibold text-[var(--bb-text-secondary,#4b5563)]">
-                {badges.readyCount === 1
-                  ? "You have done enough for 1 more badge."
-                  : `You have done enough for ${badges.readyCount} more badges.`}{" "}
-                Badges unlock one at a time, so the next one will be waiting when you come back.
+                {t.plural(badges.readyCount, "misc.levels.ready.one", "misc.levels.ready.other")}{" "}
+                {t("misc.levels.readyTail")}
               </p>
             ) : badges.earnedCount === 0 ? (
               <p className="mt-4 rounded-2xl bg-[var(--bb-surface-soft,#f4f6fa)] px-4 py-3 text-sm font-semibold text-[var(--bb-text-secondary,#4b5563)]">
-                No badges yet. {closest ? `The first one, ${closest.emoji} ${closest.title}, is one step away: ${closest.how}` : ""}
+                {t("misc.levels.noneYet")}{" "}
+                {closest ? t("misc.levels.firstOne", { emoji: closest.emoji, title: closest.title, how: closest.how }) : ""}
               </p>
             ) : closest ? (
               <p className="mt-4 rounded-2xl bg-[var(--bb-surface-soft,#f4f6fa)] px-4 py-3 text-sm font-semibold text-[var(--bb-text-secondary,#4b5563)]">
-                Next up: {closest.emoji} {closest.title}, {closest.current.toLocaleString()} of {closest.target.toLocaleString()}.
+                {t("misc.levels.nextUp", {
+                  emoji: closest.emoji,
+                  title: closest.title,
+                  current: closest.current.toLocaleString(t.locale),
+                  target: closest.target.toLocaleString(t.locale),
+                })}
               </p>
             ) : null}
 
@@ -408,10 +445,9 @@ export default function LevelsPage() {
 
       {/* ---- how XP is earned --------------------------------------------- */}
       <Card className="mt-6">
-        <h2 className="text-lg font-black text-[var(--bb-text-primary,#111827)]">How you earn XP</h2>
+        <h2 className="text-lg font-black text-[var(--bb-text-primary,#111827)]">{t("misc.levels.howTitle")}</h2>
         <p className="mt-1 text-sm leading-relaxed text-[var(--bb-text-secondary,#4b5563)]">
-          XP comes from studying. Most things count once: reading the same chapter again does not add more XP, so the
-          way up is reading and studying something new.
+          {t("misc.levels.howIntro")}
         </p>
         <ul className="mt-3 divide-y divide-[var(--bb-card-border,#e2e8f0)]">
           {WAYS_TO_EARN.map((way) => (
@@ -420,10 +456,10 @@ export default function LevelsPage() {
                 {way.emoji}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[var(--bb-text-primary,#111827)]">{way.label}</span>
-                {way.note ? <span className="block text-xs text-[var(--bb-text-muted,#6b7280)]">{way.note}</span> : null}
+                <span className="block text-sm font-bold text-[var(--bb-text-primary,#111827)]">{t(way.label)}</span>
+                {way.note ? <span className="block text-xs text-[var(--bb-text-muted,#6b7280)]">{t(way.note[0], way.note[1])}</span> : null}
               </span>
-              <span className="shrink-0 text-sm font-black text-[var(--bb-text-primary,#111827)]">{way.xp}</span>
+              <span className="shrink-0 text-sm font-black text-[var(--bb-text-primary,#111827)]">{t(way.xp[0], way.xp[1])}</span>
             </li>
           ))}
         </ul>
@@ -431,7 +467,7 @@ export default function LevelsPage() {
 
       {/* ---- every level --------------------------------------------------- */}
       <Card className="mt-6">
-        <h2 className="text-lg font-black text-[var(--bb-text-primary,#111827)]">All {MAX_LEVEL} levels</h2>
+        <h2 className="text-lg font-black text-[var(--bb-text-primary,#111827)]">{t("misc.levels.allLevels", { count: MAX_LEVEL })}</h2>
         <ol className="mt-3 space-y-2">
           {LEVEL_DEFINITIONS.map((def) => {
             const state = level === null ? "unknown" : def.level < level ? "done" : def.level === level ? "current" : "ahead";
@@ -457,17 +493,25 @@ export default function LevelsPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-2">
                     <span className="text-[15px] font-black text-[var(--bb-text-primary,#111827)]">
-                      Level {def.level} · {def.levelName}
+                      {t("misc.level.number", { level: def.level })} · {levelNameT(t, def.level, def.levelName)}
                     </span>
                     <span className="text-xs font-bold text-[var(--bb-text-muted,#6b7280)]">
                       {def.maxPoints === null
-                        ? `${def.minPoints.toLocaleString()} XP and up`
-                        : `${def.minPoints.toLocaleString()} to ${def.maxPoints.toLocaleString()} XP`}
+                        ? t("misc.levels.xpAndUp", { min: def.minPoints.toLocaleString(t.locale) })
+                        : t("misc.levels.xpRange", { min: def.minPoints.toLocaleString(t.locale), max: def.maxPoints.toLocaleString(t.locale) })}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-sm leading-relaxed text-[var(--bb-text-secondary,#4b5563)]">{def.identityText}</p>
+                  <p className="mt-0.5 text-sm leading-relaxed text-[var(--bb-text-secondary,#4b5563)]">
+                    {levelIdentityT(t, def.level, def.identityText)}
+                  </p>
                   <p className="mt-1 text-xs font-black uppercase tracking-wide text-[var(--bb-text-muted,#6b7280)]">
-                    {state === "done" ? "Completed" : state === "current" ? "You are here" : state === "ahead" ? "Coming up" : ""}
+                    {state === "done"
+                      ? t("common.completed")
+                      : state === "current"
+                        ? t("misc.levels.youAreHere")
+                        : state === "ahead"
+                          ? t("misc.levels.comingUp")
+                          : ""}
                   </p>
                 </div>
               </li>
@@ -478,7 +522,7 @@ export default function LevelsPage() {
 
       <p className="mt-6 text-center text-sm">
         <Link href="/dashboard" className="font-bold underline" style={{ color: "var(--bb-accent, #2f7fe8)" }}>
-          Back to the dashboard
+          {t("misc.levels.backToDashboard")}
         </Link>
       </p>
 
@@ -508,26 +552,31 @@ export default function LevelsPage() {
               </h3>
             </div>
             <p className="mt-3 text-sm leading-relaxed">{openBadge.description}</p>
-            <p className="mt-3 text-xs font-black uppercase tracking-wide opacity-70">How to earn it</p>
+            <p className="mt-3 text-xs font-black uppercase tracking-wide opacity-70">{t("misc.levels.howToEarn")}</p>
             <p className="text-sm font-semibold leading-relaxed">{openBadge.how}</p>
-            <p className="mt-3 text-xs font-black uppercase tracking-wide opacity-70">Worth</p>
-            <p className="text-sm font-semibold">{openBadge.xp} XP, once</p>
+            <p className="mt-3 text-xs font-black uppercase tracking-wide opacity-70">{t("misc.levels.worth")}</p>
+            <p className="text-sm font-semibold">{t("misc.levels.xpOnce", { xp: openBadge.xp })}</p>
             {openBadge.ready ? (
               <p className="mt-3 text-sm font-black">
-                ✓ Done. Badges unlock one at a time, so this one will unlock on a later visit.
+                {t("misc.levels.readyNote")}
               </p>
             ) : openBadge.earned ? (
               <p className="mt-3 text-sm font-black">
-                ✓ Earned
                 {openBadge.earnedAt
-                  ? ` on ${new Date(openBadge.earnedAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}`
-                  : ""}
+                  ? t("misc.levels.earnedOn", {
+                      date: new Date(openBadge.earnedAt).toLocaleDateString(t.locale, { day: "numeric", month: "long", year: "numeric" }),
+                    })
+                  : t("misc.levels.earned")}
               </p>
             ) : (
               <div className="mt-3">
                 <Bar percent={(openBadge.current / openBadge.target) * 100} fill={BADGE_TONE_CLASSES[openBadge.tone].progress} />
                 <p className="mt-1.5 text-sm font-black">
-                  {openBadge.current.toLocaleString()} of {openBadge.target.toLocaleString()} · {(openBadge.target - openBadge.current).toLocaleString()} to go
+                  {t("misc.levels.progressToGo", {
+                    current: openBadge.current.toLocaleString(t.locale),
+                    target: openBadge.target.toLocaleString(t.locale),
+                    left: (openBadge.target - openBadge.current).toLocaleString(t.locale),
+                  })}
                 </p>
               </div>
             )}
@@ -537,7 +586,7 @@ export default function LevelsPage() {
               onClick={() => setOpenBadge(null)}
               className="mt-4 min-h-11 w-full rounded-full bg-[var(--bb-button,#1f2937)] px-5 text-sm font-black text-[var(--bb-button-text,#ffffff)] outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
             >
-              Close
+              {t("misc.common.close")}
             </button>
           </div>
         </div>

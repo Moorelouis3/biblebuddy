@@ -3,6 +3,8 @@
 import { forwardRef } from "react";
 import { toBlob } from "html-to-image";
 import { shareContent, shareImage, type ShareOutcome } from "@/lib/nativeShare";
+import { translate, useT, type Translate } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
 
 /**
  * The "share your streak" card (Bible Reading Streak, N DAYS, "I have read the
@@ -39,6 +41,7 @@ const StreakShareCard = forwardRef<HTMLDivElement, StreakShareCardProps>(functio
   { streakDays, bibleYear },
   ref,
 ) {
+  const t = useT();
   const shareStreakDays = Math.max(streakDays, 0);
   const currentDay = Math.max(1, Math.min(365, bibleYear?.currentDay ?? 1));
   const dayProgressPercent = Math.max(0, Math.min(100, Math.round((currentDay / 365) * 100)));
@@ -83,7 +86,7 @@ const StreakShareCard = forwardRef<HTMLDivElement, StreakShareCardProps>(functio
           </div>
 
           <p className="mt-4 text-center text-[10px] font-bold uppercase tracking-[0.32em] text-[#496ab3]">
-            Bible Reading Streak
+            {t("misc.shareCard.title")}
           </p>
 
           <div className="relative mx-auto mt-3 flex max-w-[300px] flex-col items-center text-center">
@@ -105,12 +108,12 @@ const StreakShareCard = forwardRef<HTMLDivElement, StreakShareCardProps>(functio
               {shareStreakDays}
             </div>
             <div className="relative mt-[-8px] min-w-[116px] rounded-[6px] bg-[linear-gradient(180deg,#2567ff_0%,#1253eb_100%)] px-5 py-1.5 text-[16px] font-black uppercase tracking-[0.2em] text-white shadow-[0_10px_20px_rgba(37,103,255,0.18)]">
-              {shareStreakDays === 1 ? "DAY" : "DAYS"}
+              {t.plural(shareStreakDays, "misc.shareCard.day.one", "misc.shareCard.day.other")}
             </div>
             <p className="mt-4 text-[20px] font-black leading-tight tracking-[-0.03em] text-[#10224b]">
-              I have read the Bible
+              {t("misc.shareCard.readLine1")}
               <br />
-              {shareStreakDays} {shareStreakDays === 1 ? "day" : "days"} straight!
+              {t.plural(shareStreakDays, "misc.shareCard.readLine2.one", "misc.shareCard.readLine2.other")}
             </p>
           </div>
 
@@ -123,8 +126,8 @@ const StreakShareCard = forwardRef<HTMLDivElement, StreakShareCardProps>(functio
           </div>
 
           <div className="mt-4 text-center">
-            <p className="text-[11px] font-black uppercase tracking-[0.26em] text-[#185cff]">Bible In One Year</p>
-            <p className="mt-2 text-[28px] font-black leading-none tracking-[-0.04em] text-[#10224b] sm:text-[31px]">Day {currentDay} of 365</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.26em] text-[#185cff]">{t("misc.shareCard.bibleYear")}</p>
+            <p className="mt-2 text-[28px] font-black leading-none tracking-[-0.04em] text-[#10224b] sm:text-[31px]">{t("misc.shareCard.dayOf365", { day: currentDay })}</p>
           </div>
 
           <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#e7efff]">
@@ -132,8 +135,8 @@ const StreakShareCard = forwardRef<HTMLDivElement, StreakShareCardProps>(functio
           </div>
 
           <div className="mt-2 flex items-center justify-between gap-3 text-[13px] font-semibold text-[#2f4c8c]">
-            <span>{overallPercent}% completed</span>
-            <span>{remainingDays} days left</span>
+            <span>{t("misc.shareCard.percentCompleted", { percent: overallPercent })}</span>
+            <span>{t.plural(remainingDays, "misc.shareCard.daysLeft.one", "misc.shareCard.daysLeft.other")}</span>
           </div>
 
           {startDateLabel || expectedFinishDateLabel ? (
@@ -146,11 +149,11 @@ const StreakShareCard = forwardRef<HTMLDivElement, StreakShareCardProps>(functio
 
           <div className="mt-4 grid grid-cols-2 gap-4 text-center">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#185cff]">Started</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#185cff]">{t("misc.shareCard.started")}</p>
               <p className="mt-1 text-[15px] font-black text-[#10224b]">{startDateLabel}</p>
             </div>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#185cff]">Progress</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#185cff]">{t("misc.shareCard.progress")}</p>
               <p className="mt-1 text-[13px] font-black text-[#10224b]">{expectedFinishDateLabel}</p>
             </div>
           </div>
@@ -160,7 +163,7 @@ const StreakShareCard = forwardRef<HTMLDivElement, StreakShareCardProps>(functio
           ) : null}
 
           <div className="mt-4 border-t border-[#dbe7ff] pt-3 text-center">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#496ab3]">Start your Bible study streak at</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#496ab3]">{t("misc.shareCard.startAt")}</p>
             <p className="mt-1 text-[14px] font-black uppercase tracking-[0.12em] text-[#1860ff] sm:text-[16px]">MyBibleBuddy.net</p>
           </div>
         </div>
@@ -214,13 +217,17 @@ export async function shareStreakCardImage(
   node: HTMLElement,
   fileStem: string,
   prepared?: File | null,
+  /** The reader's language for the share text and messages. Left out, they are English as before. */
+  t?: Translate,
 ): Promise<{ outcome: ShareOutcome | "downloaded"; message: string | null }> {
-  const shareText = "Check out my Bible progress from https://www.mybiblebuddy.net/";
+  const say = (key: MessageKey) => (t ? t(key) : translate("en", key));
+  const shareText = say("misc.shareCard.shareText");
+  const shareTitle = say("misc.shareCard.shareTitle");
   const file = prepared ?? (await renderStreakCardFile(node, fileStem));
 
   if (!file) {
-    const outcome = await shareContent({ title: "Bible Buddy Progress", text: shareText });
-    return { outcome, message: outcome === "copied" ? "Share text copied. Image export was not available on this device." : null };
+    const outcome = await shareContent({ title: shareTitle, text: shareText });
+    return { outcome, message: outcome === "copied" ? say("misc.shareCard.copiedNoImage") : null };
   }
 
   const canShareFile =
@@ -230,8 +237,8 @@ export async function shareStreakCardImage(
     navigator.canShare({ files: [file] });
 
   if (canShareFile) {
-    const outcome = await shareImage({ title: "Bible Buddy Progress", text: shareText, file });
-    return { outcome, message: outcome === "copied" ? "Share text copied." : null };
+    const outcome = await shareImage({ title: shareTitle, text: shareText, file });
+    return { outcome, message: outcome === "copied" ? say("misc.shareCard.copied") : null };
   }
 
   // A desktop browser with no file sharing: save the picture, copy the words.
@@ -248,7 +255,7 @@ export async function shareStreakCardImage(
     } catch {
       // The download is the main thing.
     }
-    return { outcome: "downloaded", message: "Progress image downloaded and share text copied." };
+    return { outcome: "downloaded", message: say("misc.shareCard.downloaded") };
   } finally {
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   }

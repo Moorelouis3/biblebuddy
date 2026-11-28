@@ -1,6 +1,8 @@
 "use client";
 
 import { getRingColorsForLevel, getTierForLevel, getTierStep, clampLevel, getLevelDefinition } from "@/lib/levelSystem";
+import { useT } from "@/lib/i18n/useT";
+import { levelNameT, tierNameT } from "@/components/levels/levelText";
 
 /**
  * The coloured ring that goes around a profile photo to show a level.
@@ -42,6 +44,7 @@ export default function LevelRing({
   children?: React.ReactNode;
   className?: string;
 }) {
+  const t = useT();
   if (!level || level < 1) {
     // No level yet: render the avatar with no ring rather than a grey one,
     // which would read as "Level 1" to anybody who knows the system.
@@ -74,8 +77,8 @@ export default function LevelRing({
       className={`relative inline-block shrink-0 ${className}`}
       style={{ width: size, height: size }}
       role="img"
-      aria-label={`Level ${safe} — ${def.levelName}`}
-      title={`Level ${safe} — ${def.levelName}`}
+      aria-label={t("misc.level.titleEmDash", { level: safe, name: levelNameT(t, safe, def.levelName) })}
+      title={t("misc.level.titleEmDash", { level: safe, name: levelNameT(t, safe, def.levelName) })}
     >
       <svg
         viewBox={`0 0 ${size} ${size}`}
@@ -160,7 +163,7 @@ export default function LevelRing({
       {/* Tier is in the aria-label via the level name; this keeps the tier
           name available to anything reading the DOM without duplicating it
           for screen readers. */}
-      <span className="sr-only">{`Tier ${tier.romanNumeral}, ${tier.tierName}`}</span>
+      <span className="sr-only">{t("misc.level.tierComma", { roman: tier.romanNumeral, name: tierNameT(t, tier.tier, tier.tierName) })}</span>
     </span>
   );
 }

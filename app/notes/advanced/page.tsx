@@ -6,6 +6,8 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import Image from "@tiptap/extension-image";
+import { useT } from "@/lib/i18n/useT";
+import { bookName } from "@/lib/i18n/bookNames";
 
 // Custom Image extension with resizing
 const ResizableImage = Image.extend({
@@ -116,6 +118,7 @@ const MAX_VERSE = 176; // Psalms 119 has 176 verses, the highest in any chapter
 
 export default function AdvancedNotePage() {
   const router = useRouter();
+  const t = useT();
   const [noteId, setNoteId] = useState<string | null>(null);
   const [book, setBook] = useState("Matthew");
   const [chapter, setChapter] = useState(1);
@@ -262,33 +265,33 @@ export default function AdvancedNotePage() {
 
   async function handleSave() {
     if (!editor) {
-      setError("Editor not ready");
+      setError(t("personal.advanced.error.editorNotReady"));
       return;
     }
 
     const content = editor.getHTML();
     if (!content || content === "<p></p>") {
-      setError("Please add some content");
+      setError(t("personal.advanced.error.noContent"));
       return;
     }
 
     if (!book) {
-      setError("Please select a book");
+      setError(t("personal.advanced.error.noBook"));
       return;
     }
 
     if (!chapter || chapter < 1) {
-      setError("Please select a chapter");
+      setError(t("personal.advanced.error.noChapter"));
       return;
     }
 
     if (!verseFrom || verseFrom < 1) {
-      setError("Please select a verse");
+      setError(t("personal.advanced.error.noVerse"));
       return;
     }
 
     if (verseTo < verseFrom) {
-      setError("Verse 'to' must be greater than or equal to verse 'from'");
+      setError(t("personal.advanced.error.verseOrder"));
       return;
     }
 
@@ -298,7 +301,7 @@ export default function AdvancedNotePage() {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        throw new Error("Not authenticated");
+        throw new Error(t("personal.advanced.error.notSignedIn"));
       }
 
       // Save or update note - same structure as GROW notes
@@ -346,7 +349,7 @@ export default function AdvancedNotePage() {
       router.push("/notes");
     } catch (err: any) {
       console.error("Error saving note:", err);
-      setError(err.message || "Failed to save note");
+      setError(err.message || t("personal.advanced.error.saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -374,7 +377,7 @@ export default function AdvancedNotePage() {
   if (!editor) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-gray-600">Loading editor...</p>
+        <p className="text-gray-600">{t("personal.advanced.loadingEditor")}</p>
       </div>
     );
   }
@@ -384,12 +387,12 @@ export default function AdvancedNotePage() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-3xl font-bold">Advanced Note</h1>
+          <h1 className="text-3xl font-bold">{t("personal.advanced.title")}</h1>
           <button
             onClick={() => router.push("/notes")}
             className="text-sm text-gray-600 hover:text-gray-800"
           >
-            ← Back to Notes
+            {t("personal.advanced.back")}
           </button>
         </div>
 
@@ -398,16 +401,16 @@ export default function AdvancedNotePage() {
           {/* Book Dropdown */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Book
+              {t("personal.advanced.book")}
             </label>
             <select
               value={book}
               onChange={(e) => setBook(e.target.value)}
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
             >
-              {BOOK_NAMES.map((bookName) => (
-                <option key={bookName} value={bookName}>
-                  {bookName}
+              {BOOK_NAMES.map((name) => (
+                <option key={name} value={name}>
+                  {bookName(name, t.language)}
                 </option>
               ))}
             </select>
@@ -416,7 +419,7 @@ export default function AdvancedNotePage() {
           {/* Chapter Dropdown */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Chapter
+              {t("personal.advanced.chapter")}
             </label>
             <select
               value={chapter}
@@ -434,7 +437,7 @@ export default function AdvancedNotePage() {
           {/* Verse From Dropdown */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Verse From
+              {t("personal.advanced.verseFrom")}
             </label>
             <select
               value={verseFrom}
@@ -458,7 +461,7 @@ export default function AdvancedNotePage() {
           {/* Verse To Dropdown */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Verse To
+              {t("personal.advanced.verseTo")}
             </label>
             <select
               value={verseTo}
@@ -516,7 +519,7 @@ export default function AdvancedNotePage() {
             disabled={!editor.can().chain().focus().undo().run()}
             className="px-3 py-1.5 rounded text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            ↺ Undo
+            {t("personal.advanced.toolbar.undo")}
           </button>
 
           <div className="w-px h-6 bg-gray-300 mx-1" />
@@ -530,7 +533,7 @@ export default function AdvancedNotePage() {
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
             }`}
           >
-            Text
+            {t("personal.advanced.toolbar.text")}
           </button>
           <button
             onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
@@ -574,7 +577,7 @@ export default function AdvancedNotePage() {
               : "bg-gray-100 text-gray-700 hover:bg-gray-200"
           }`}
         >
-          ❝ Quote
+          {t("personal.advanced.toolbar.quote")}
         </button>
 
         <div className="w-px h-6 bg-gray-300 mx-1" />
@@ -588,7 +591,7 @@ export default function AdvancedNotePage() {
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
             }`}
           >
-            • List
+            {t("personal.advanced.toolbar.bulletList")}
           </button>
           <button
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
@@ -598,7 +601,7 @@ export default function AdvancedNotePage() {
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
             }`}
           >
-            1. List
+            {t("personal.advanced.toolbar.numberedList")}
           </button>
 
           <div className="w-px h-6 bg-gray-300 mx-1" />
@@ -608,20 +611,20 @@ export default function AdvancedNotePage() {
             onClick={handleImageUpload}
             className="px-3 py-1.5 rounded text-sm bg-gray-100 text-gray-700 hover:bg-gray-200"
           >
-            📷 Image
+            {t("personal.advanced.toolbar.image")}
           </button>
 
           {/* Emoji button */}
           <button
             onClick={() => {
-              const emoji = prompt("Type or paste an emoji:");
+              const emoji = prompt(t("personal.advanced.emojiPrompt"));
               if (emoji && editor) {
                 editor.chain().focus().insertContent(emoji).run();
               }
             }}
             className="px-3 py-1.5 rounded text-sm bg-gray-100 text-gray-700 hover:bg-gray-200"
           >
-            😀 Emoji
+            {t("personal.advanced.toolbar.emoji")}
           </button>
         </div>
 
@@ -643,14 +646,14 @@ export default function AdvancedNotePage() {
             onClick={() => router.push("/notes")}
             className="px-5 py-2.5 rounded-full border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-50"
           >
-            Cancel
+            {t("personal.advanced.cancel")}
           </button>
           <button
             onClick={handleSave}
             disabled={saving}
             className="px-5 py-2.5 rounded-full bg-blue-600 text-white text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed hover:bg-blue-700"
           >
-            {saving ? "Saving..." : "Save Note"}
+            {saving ? t("personal.advanced.saving") : t("personal.advanced.save")}
           </button>
         </div>
       </div>

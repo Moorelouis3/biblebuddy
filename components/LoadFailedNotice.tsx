@@ -22,9 +22,11 @@
  * component without reasoning about the rest of the file.
  */
 
+import { useT } from "../lib/i18n/useT";
+
 export default function LoadFailedNotice({
-  /** Overrides the default sentence where a screen needs to name what failed. */
-  message = "Couldn't load.",
+  /** Overrides the default sentence ("Couldn't load.") where a screen needs to name what failed. */
+  message,
   /** Runs the load again. The screen owns what that means. */
   onRetry,
   className = "",
@@ -33,19 +35,20 @@ export default function LoadFailedNotice({
   onRetry: () => void;
   className?: string;
 }) {
+  const t = useT();
   return (
     <div
       role="alert"
       className={`rounded-2xl bg-[var(--bb-surface-soft,#f8fbff)] px-4 py-6 text-center ${className}`}
     >
-      <p className="text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">{message}</p>
+      <p className="text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">{message ?? t("misc.loadFailed.message")}</p>
       <button
         type="button"
         onClick={onRetry}
         className="mt-3 inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[var(--bb-accent,#2f7fe8)] px-5 text-sm font-black text-white shadow-sm transition active:scale-[0.98]"
         style={{ color: "#ffffff" }}
       >
-        Try Again
+        {t("misc.loadFailed.tryAgain")}
       </button>
     </div>
   );

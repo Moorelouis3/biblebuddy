@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { ModalShell } from "@/components/ModalShell";
 import { BLOCKS_CHANGED_EVENT, blockUser, getUsersIBlocked, unblockUser } from "@/lib/userBlocks";
+import { useT, type Translate } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
 
 // Report / block menu for community content (2026-09-21, App Store guideline
 // 1.2). Drop it next to any post, comment, profile or member. It hides itself
@@ -33,6 +35,17 @@ export const REPORT_REASONS = [
   "False information",
   "Something else",
 ] as const;
+
+/** What each reason shows. The English above is what is saved and what the admin page reads. */
+const REPORT_REASON_KEYS: Record<(typeof REPORT_REASONS)[number], MessageKey> = {
+  Spam: "misc.report.reason.spam",
+  "Harassment or bullying": "misc.report.reason.harassment",
+  "Hate speech": "misc.report.reason.hate",
+  "Sexual content": "misc.report.reason.sexual",
+  "Violence or threats": "misc.report.reason.violence",
+  "False information": "misc.report.reason.false",
+  "Something else": "misc.report.reason.other",
+};
 
 type Props = {
   targetUserId: string | null | undefined;
@@ -64,10 +77,10 @@ async function submitReport(input: {
   contentId?: string | null;
   reason: string;
   note: string;
-}): Promise<{ ok: boolean; error?: string }> {
+}, t: Translate): Promise<{ ok: boolean; error?: string }> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
-  if (!token) return { ok: false, error: "Please sign in to report." };
+  if (!token) return { ok: false, error: t("misc.report.signInToReport") };
 
   try {
     const response = await fetch("/api/reports", {
@@ -83,7 +96,7 @@ async function submitReport(input: {
     });
     if (response.ok) return { ok: true };
     const payload = await response.json().catch(() => null);
-    if (response.status < 500) return { ok: false, error: payload?.error || "Could not send the report." };
+    if (response.status < 500) return { ok: false, error: payload?.error || t("misc.report.couldNotSend") };
   } catch {
     // Network/server problem: fall through to the direct insert below.
   }
@@ -98,7 +111,7 @@ async function submitReport(input: {
   });
   if (error) {
     console.error("[REPORTS] Direct insert error:", error);
-    return { ok: false, error: "Could not send the report. Please try again." };
+    return { ok: false, error: t("misc.report.couldNotSendRetry") };
   }
   return { ok: true };
 }
@@ -129,9 +142,10 @@ export default function ReportBlockMenu({
   const [reported, setReported] = useState(false);
   const [blockedByMe, setBlockedByMe] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const t = useT();
 
   const viewerId = currentUserId !== undefined ? currentUserId : sessionUserId;
-  const name = (targetName || "").trim() || "this user";
+  const name = (targetName || "").trim() || t("misc.report.thisUser");
 
   useEffect(() => {
     if (currentUserId !== undefined) return;
@@ -206,10 +220,10 @@ export default function ReportBlockMenu({
       contentId,
       reason,
       note,
-    });
+    }, t);
     setBusy(false);
     if (!result.ok) {
-      setError(result.error || "Could not send the report.");
+      setError(result.error || t("misc.report.couldNotSend"));
       return;
     }
     setReported(true);
@@ -222,7 +236,7 @@ export default function ReportBlockMenu({
     const result = await blockUser(targetUserId);
     setBusy(false);
     if (!result.ok) {
-      setError(result.error || "Could not block.");
+      setError(result.error || t("misc.report.couldNotBlock"));
       return;
     }
     setBlockedByMe(true);
@@ -242,7 +256,13 @@ export default function ReportBlockMenu({
   const buttonSize = size === "sm" ? "h-7 w-7" : "h-9 w-9";
   const dotSize = size === "sm" ? "h-4 w-4" : "h-5 w-5";
   const defaultReportLabel =
-    contentType === "profile" ? `Report ${name}` : contentType === "event_member" ? "Report" : contentType === "group_post" ? "Report post" : "Report comment";
+    contentType === "profile"
+      ? t("misc.report.reportName", { name })
+      : contentType === "event_member"
+        ? t("misc.report.report")
+        : contentType === "group_post"
+          ? t("misc.report.reportPost")
+          : t("misc.report.reportComment");
 
   return (
     <div
@@ -261,7 +281,7 @@ export default function ReportBlockMenu({
           setMenuOpen((open) => !open);
         }}
         className={`flex ${buttonSize} items-center justify-center rounded-full text-[var(--bb-text-muted,#9ca3af)] transition hover:bg-[var(--bb-surface-soft,#f3f4f6)] hover:text-[var(--bb-text-secondary,#4b5563)]`}
-        aria-label="More options"
+        aria-label={t("misc.report.moreOptions")}
         aria-haspopup="menu"
         aria-expanded={menuOpen}
       >
@@ -306,7 +326,7 @@ export default function ReportBlockMenu({
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--bb-text-primary,#111827)] transition hover:bg-[var(--bb-surface-soft,#f3f4f6)] disabled:opacity-50"
               >
                 <span aria-hidden="true">↩</span>
-                {busy ? "Unblocking..." : `Unblock ${blockLabel || name}`}
+                {busy ? t("misc.report.unblocking") : t("misc.report.unblockName", { name: blockLabel || name })}
               </button>
             ) : (
               <button
@@ -320,7 +340,7 @@ export default function ReportBlockMenu({
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50"
               >
                 <span aria-hidden="true">⛔</span>
-                Block {blockLabel || name}
+                {t("misc.report.blockName", { name: blockLabel || name })}
               </button>
             ))}
         </div>
@@ -333,13 +353,13 @@ export default function ReportBlockMenu({
         >
           {reported ? (
             <>
-              <h2 className="text-xl font-bold">Thanks for letting us know</h2>
+              <h2 className="text-xl font-bold">{t("misc.report.thanksTitle")}</h2>
               <p className="mt-2 text-sm text-[var(--bb-text-secondary,#6b7280)]">
-                Thanks — we review reports within 24 hours.
+                {t("misc.report.thanksBody")}
               </p>
               {allowBlock && !blockedByMe && (
                 <p className="mt-3 text-sm text-[var(--bb-text-secondary,#6b7280)]">
-                  Don&apos;t want to see {name} at all? You can block them too.
+                  {t("misc.report.blockToo", { name })}
                 </p>
               )}
               <div className="mt-6 flex gap-3">
@@ -352,7 +372,7 @@ export default function ReportBlockMenu({
                     }}
                     className="flex-1 rounded-2xl border border-red-200 bg-[var(--bb-card,#ffffff)] px-4 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50"
                   >
-                    Block {name}
+                    {t("misc.report.blockName", { name })}
                   </button>
                 )}
                 <button
@@ -360,15 +380,19 @@ export default function ReportBlockMenu({
                   onClick={closeReport}
                   className="flex-1 rounded-2xl bg-[var(--bb-button,#4a9b6f)] px-4 py-3 text-sm font-semibold text-[var(--bb-button-text,#ffffff)] transition hover:opacity-90"
                 >
-                  Done
+                  {t("misc.common.done")}
                 </button>
               </div>
             </>
           ) : (
             <>
-              <h2 className="text-xl font-bold">Report</h2>
+              <h2 className="text-xl font-bold">{t("misc.report.report")}</h2>
               <p className="mt-2 text-sm text-[var(--bb-text-secondary,#6b7280)]">
-                What&apos;s wrong with this {contentType === "profile" || contentType === "event_member" ? "profile" : contentType === "group_post" ? "post" : "comment"}?
+                {contentType === "profile" || contentType === "event_member"
+                  ? t("misc.report.whatsWrong.profile")
+                  : contentType === "group_post"
+                    ? t("misc.report.whatsWrong.post")
+                    : t("misc.report.whatsWrong.comment")}
               </p>
 
               <div className="mt-4 space-y-2">
@@ -388,7 +412,7 @@ export default function ReportBlockMenu({
                       onChange={() => setReason(option)}
                       className="h-4 w-4 accent-[var(--bb-accent,#4a9b6f)]"
                     />
-                    <span>{option}</span>
+                    <span>{t(REPORT_REASON_KEYS[option])}</span>
                   </label>
                 ))}
               </div>
@@ -398,7 +422,7 @@ export default function ReportBlockMenu({
                 onChange={(event) => setNote(event.target.value)}
                 maxLength={1000}
                 rows={3}
-                placeholder="Add a note (optional)"
+                placeholder={t("misc.report.notePlaceholder")}
                 className="mt-4 w-full resize-none rounded-2xl border border-[var(--bb-card-border,#e5e7eb)] bg-[var(--bb-surface,#ffffff)] px-4 py-3 text-sm text-[var(--bb-text-primary,#111827)] placeholder-[var(--bb-text-muted,#9ca3af)] focus:outline-none focus:ring-2 focus:ring-[var(--bb-accent,#4a9b6f)]"
               />
 
@@ -410,7 +434,7 @@ export default function ReportBlockMenu({
                   onClick={closeReport}
                   className="flex-1 rounded-2xl border border-[var(--bb-card-border,#e5e7eb)] bg-[var(--bb-card,#ffffff)] px-4 py-3 text-sm font-semibold text-[var(--bb-text-secondary,#374151)] transition hover:bg-[var(--bb-surface-soft,#f3f4f6)]"
                 >
-                  Cancel
+                  {t("misc.common.cancel")}
                 </button>
                 <button
                   type="button"
@@ -418,7 +442,7 @@ export default function ReportBlockMenu({
                   disabled={!reason || busy}
                   className="flex-1 rounded-2xl bg-[var(--bb-button,#4a9b6f)] px-4 py-3 text-sm font-semibold text-[var(--bb-button-text,#ffffff)] transition hover:opacity-90 disabled:opacity-50"
                 >
-                  {busy ? "Sending..." : "Send report"}
+                  {busy ? t("misc.common.sending") : t("misc.report.sendReport")}
                 </button>
               </div>
             </>
@@ -431,10 +455,9 @@ export default function ReportBlockMenu({
           className="mx-2 w-full max-w-md rounded-[28px] border border-[var(--bb-card-border,#e5e7eb)] bg-[var(--bb-card,#ffffff)] px-6 py-6 text-left text-[var(--bb-text-primary,#111827)] shadow-2xl"
           onClick={stop}
         >
-          <h2 className="text-xl font-bold">Block {name}?</h2>
+          <h2 className="text-xl font-bold">{t("misc.report.blockConfirmTitle", { name })}</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--bb-text-secondary,#6b7280)]">
-            You won&apos;t see their posts, comments or messages anymore, and they won&apos;t be able to message you.
-            They aren&apos;t told that you blocked them. You can unblock them any time from their profile.
+            {t("misc.report.blockConfirmBody")}
           </p>
           {error && <p className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
           <div className="mt-6 flex gap-3">
@@ -443,7 +466,7 @@ export default function ReportBlockMenu({
               onClick={() => setBlockOpen(false)}
               className="flex-1 rounded-2xl border border-[var(--bb-card-border,#e5e7eb)] bg-[var(--bb-card,#ffffff)] px-4 py-3 text-sm font-semibold text-[var(--bb-text-secondary,#374151)] transition hover:bg-[var(--bb-surface-soft,#f3f4f6)]"
             >
-              Cancel
+              {t("misc.common.cancel")}
             </button>
             <button
               type="button"
@@ -451,7 +474,7 @@ export default function ReportBlockMenu({
               disabled={busy}
               className="flex-1 rounded-2xl bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
             >
-              {busy ? "Blocking..." : "Block"}
+              {busy ? t("misc.report.blocking") : t("misc.report.block")}
             </button>
           </div>
         </div>

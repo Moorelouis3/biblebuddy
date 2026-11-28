@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { BADGE_TONE_CLASSES, type BadgeTone } from "@/lib/achievementBadges";
 import { BADGE_ANNOUNCE_VISIBLE_MS } from "@/lib/badgeAnnouncements";
+import { useT } from "@/lib/i18n/useT";
 
 /**
  * "You earned a badge": one small card, for one badge, shown once.
@@ -46,6 +47,7 @@ export default function BadgeUnlockedToast({
   onDismiss: () => void;
   showLink?: boolean;
 }) {
+  const t = useT();
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -72,14 +74,14 @@ export default function BadgeUnlockedToast({
           {badge.emoji}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-black uppercase tracking-[0.14em] opacity-70">Badge earned</p>
+          <p className="text-[11px] font-black uppercase tracking-[0.14em] opacity-70">{t("misc.badgeToast.earned")}</p>
           <p className="text-lg font-black leading-tight">{badge.title}</p>
           <p className="mt-1 text-sm leading-snug">{badge.description}</p>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-black">
             <span>+{badge.xp} XP</span>
             {showLink ? (
               <Link href="/levels" onClick={onDismiss} className="underline" style={{ color: "inherit" }}>
-                See your badges
+                {t("misc.badgeToast.seeBadges")}
               </Link>
             ) : null}
           </p>
@@ -87,7 +89,7 @@ export default function BadgeUnlockedToast({
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="Close"
+          aria-label={t("misc.common.close")}
           className="-mr-1 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-black opacity-70 outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current"
         >
           ×

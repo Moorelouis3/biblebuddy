@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { useT } from "../lib/i18n/useT";
 
 interface FeedbackBannerProps {
   userId: string;
@@ -11,6 +12,7 @@ interface FeedbackBannerProps {
 export function FeedbackBanner({ userId, onBannerClick }: FeedbackBannerProps) {
   const [shouldShow, setShouldShow] = useState(false);
   const [loading, setLoading] = useState(true);
+  const t = useT();
 
   useEffect(() => {
     async function checkFeedbackEligibility() {
@@ -106,7 +108,7 @@ export function FeedbackBanner({ userId, onBannerClick }: FeedbackBannerProps) {
       className="w-full bg-red-600 text-white py-3 px-4 text-center cursor-pointer hover:bg-red-700 transition-colors z-50"
       onClick={onBannerClick}
     >
-      <span className="font-medium">New message</span>
+      <span className="font-medium">{t("misc.feedback.bannerNewMessage")}</span>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { canAskForPlayStore, recordPlayStoreTap, silencePlayStoreAsk, snoozePlay
 import { isAndroid, isStandalone } from "../lib/installEnvironment";
 import { isNativeApp } from "../lib/nativeApp";
 import { coordinatorActive } from "../lib/popups/switch";
+import { useT } from "../lib/i18n/useT";
 
 /**
  * "You're on Android - help us launch."
@@ -87,6 +88,7 @@ function logTapBeacon(session: Session | null) {
 export default function AndroidBetaPopup({ enabled }: { enabled: boolean }) {
   const [open, setOpen] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
+  const t = useT();
 
   useEffect(() => {
     if (!enabled) return;
@@ -132,7 +134,7 @@ export default function AndroidBetaPopup({ enabled }: { enabled: boolean }) {
       className="fixed inset-0 z-[10002] flex items-center justify-center bg-black/60 px-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Help us launch Bible Buddy on Android"
+      aria-label={t("misc.android.aria")}
     >
       <div className="w-full max-w-sm rounded-[28px] bg-white p-6 text-center shadow-2xl">
         <img
@@ -142,11 +144,9 @@ export default function AndroidBetaPopup({ enabled }: { enabled: boolean }) {
           height={64}
           className="mx-auto h-16 w-16 rounded-[18px] shadow-[0_6px_18px_rgba(14,26,58,0.28)]"
         />
-        <h2 className="mt-3 text-xl font-black text-gray-950">Bible Buddy is coming to Android</h2>
+        <h2 className="mt-3 text-xl font-black text-gray-950">{t("misc.android.title")}</h2>
         <p className="mt-2 text-sm font-semibold leading-6 text-gray-600">
-          It is built and approved &mdash; but Google will not list it publicly until{" "}
-          {TESTERS_NEEDED} people install it and keep it for {TESTER_DAYS} days.
-          You&apos;re on Android. Would you be one of them?
+          {t("misc.android.body", { testers: TESTERS_NEEDED, days: TESTER_DAYS })}
         </p>
 
         <a
@@ -158,7 +158,7 @@ export default function AndroidBetaPopup({ enabled }: { enabled: boolean }) {
           }}
           className="mt-5 flex w-full items-center justify-center rounded-2xl bg-[#0056FD] px-5 py-3.5 text-[1.02rem] font-black text-white transition hover:opacity-90"
         >
-          Yes, show me how
+          {t("misc.android.yes")}
         </a>
 
         <button
@@ -166,14 +166,14 @@ export default function AndroidBetaPopup({ enabled }: { enabled: boolean }) {
           onClick={() => close(snoozePlayStoreAsk, "android_beta_popup_later", "Android beta popup - not now")}
           className="mt-2 w-full rounded-2xl px-5 py-2.5 text-sm font-bold text-gray-500 transition hover:text-gray-700"
         >
-          Not now
+          {t("misc.common.notNow")}
         </button>
         <button
           type="button"
           onClick={() => close(silencePlayStoreAsk, "android_beta_popup_never", "Android beta popup dismissed forever")}
           className="mt-1 w-full px-5 py-1 text-xs font-semibold text-gray-400 transition hover:text-gray-600"
         >
-          Don&apos;t show this again
+          {t("misc.common.dontShowThisAgain")}
         </button>
       </div>
     </div>

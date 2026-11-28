@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { isGuestUser } from "@/lib/guestSession";
+import { useT } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
 
 /**
  * "Only Bible Buddy members can comment."
@@ -28,13 +30,14 @@ import { isGuestUser } from "@/lib/guestSession";
 
 type GuestAction = "comment" | "post" | "like" | "reply" | "message" | "join in";
 
-const ACTION_COPY: Record<GuestAction, string> = {
-  comment: "comment",
-  post: "post",
-  like: "like posts",
-  reply: "reply",
-  message: "send messages",
-  "join in": "join in",
+/** The whole heading per action, so each language can build its own sentence. */
+const ACTION_TITLE: Record<GuestAction, MessageKey> = {
+  comment: "misc.guest.title.comment",
+  post: "misc.guest.title.post",
+  like: "misc.guest.title.like",
+  reply: "misc.guest.title.reply",
+  message: "misc.guest.title.message",
+  "join in": "misc.guest.title.joinIn",
 };
 
 export function GuestAccountPrompt({
@@ -47,6 +50,7 @@ export function GuestAccountPrompt({
   onClose: () => void;
 }) {
   const router = useRouter();
+  const t = useT();
 
   useEffect(() => {
     if (!open) return;
@@ -73,22 +77,20 @@ export function GuestAccountPrompt({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t("misc.common.close")}
           className="absolute right-4 top-4 text-xl text-gray-400 transition hover:text-gray-700"
         >
           ✕
         </button>
 
         <p className="text-xs font-black uppercase tracking-[0.18em] text-[#0056FD]">
-          Members only
+          {t("misc.guest.eyebrow")}
         </p>
         <h2 className="mt-2 text-xl font-black text-gray-950">
-          Only Bible Buddy members can {ACTION_COPY[action]}
+          {t(ACTION_TITLE[action])}
         </h2>
         <p className="mt-3 text-sm font-medium leading-6 text-gray-600">
-          Create a free account to join the conversation. It takes a few seconds,
-          it costs nothing, and <strong>everything you have studied so far is
-          kept</strong> — your progress carries straight over.
+          {t("misc.guest.bodyBefore")} <strong>{t("misc.guest.bodyBold")}</strong> {t("misc.guest.bodyAfter")}
         </p>
 
         <div className="mt-6 flex flex-col gap-3">
@@ -97,14 +99,14 @@ export function GuestAccountPrompt({
             onClick={() => router.push("/signup")}
             className="w-full rounded-xl bg-[#0056FD] py-3 font-black text-white transition hover:bg-blue-700"
           >
-            Create my free account
+            {t("misc.guest.create")}
           </button>
           <button
             type="button"
             onClick={onClose}
             className="w-full rounded-xl bg-gray-100 py-3 font-bold text-gray-700 transition hover:bg-gray-200"
           >
-            Keep studying
+            {t("misc.guest.keepStudying")}
           </button>
         </div>
       </div>

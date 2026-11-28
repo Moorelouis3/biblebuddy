@@ -21,7 +21,12 @@
  * until Louis says German is ready to be seen (GERMAN_IS_PUBLIC below).
  */
 
-import { supabase } from "../supabaseClient";
+/**
+ * The database client, loaded only when a choice has to reach the account.
+ * Importing it at the top made every screen that shows translated text, and
+ * the offline verify scripts that load those screens, need the Supabase keys.
+ */
+const db = () => import("../supabaseClient").then((m) => m.supabase);
 
 export type AppLanguage = "en" | "de";
 
@@ -93,9 +98,9 @@ export function saveAppLanguage(language: AppLanguage) {
   const changed = readAppLanguage() !== language;
   writeLocal(language);
   if (!changed) return;
-  void supabase.auth
-    .getSession()
-    .then(({ data }) => {
+  void db()
+    .then((supabase) => supabase.auth.getSession().then((result) => ({ supabase, ...result })))
+    .then(({ supabase, data }) => {
       if (!data.session?.user) return;
       tellEmailList(language, data.session.access_token);
       if (data.session.user.user_metadata?.[ACCOUNT_FIELD] === language) return;
@@ -108,25 +113,41 @@ export function saveAppLanguage(language: AppLanguage) {
 
 let pulled: Promise<void> | null = null;
 
-/** Once per page load: adopt the language saved on the account. */
+/**
+ * Once per page load: line the phone and the account up.
+ *
+ * - A phone that has never chosen takes the account's language (a new
+ *   device, or a fresh install), so the choice follows the reader.
+ * - A phone that HAS chosen keeps its own choice and, if the account says
+ *   something else, tells the account. The session the phone holds can be a
+ *   few minutes behind the account (it is refreshed, not re-read, on each
+ *   load), and trusting it flipped a reader straight back to English after
+ *   they had picked Deutsch. Found in testing, 2026-11-28.
+ */
 export function pullAppLanguageFromAccount(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   if (!pulled) {
-    pulled = supabase.auth
-      .getSession()
-      .then(({ data }) => {
+    pulled = db()
+      .then((supabase) => supabase.auth.getSession().then((result) => ({ supabase, ...result })))
+      .then(({ supabase, data }) => {
         const session = data.session;
-        const saved = session?.user?.user_metadata?.[ACCOUNT_FIELD];
-        if (isAppLanguage(saved)) {
-          if (saved !== readAppLanguage()) writeLocal(saved);
+        if (!session?.user) return;
+        const saved = session.user.user_metadata?.[ACCOUNT_FIELD];
+        let phoneChoice: string | null = null;
+        try {
+          phoneChoice = window.localStorage.getItem(KEY);
+        } catch {
+          phoneChoice = null;
+        }
+        if (!isAppLanguage(phoneChoice)) {
+          if (isAppLanguage(saved) && saved !== "en") writeLocal(saved);
           return;
         }
-        // Picked German on the phone before signing up or in: the account and
-        // the email list learn it now, so the first emails arrive in German.
-        const local = readAppLanguage();
-        if (session?.user && local !== "en") {
-          tellEmailList(local, session.access_token);
-          return supabase.auth.updateUser({ data: { [ACCOUNT_FIELD]: local } }).then(() => undefined);
+        if (saved === phoneChoice) return;
+        // The phone's choice wins; the account and the email list catch up.
+        if (phoneChoice !== "en" || isAppLanguage(saved)) {
+          tellEmailList(phoneChoice, session.access_token);
+          return supabase.auth.updateUser({ data: { [ACCOUNT_FIELD]: phoneChoice } }).then(() => undefined);
         }
       })
       .catch(() => {

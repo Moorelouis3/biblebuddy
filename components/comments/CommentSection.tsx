@@ -20,8 +20,17 @@ import {
   type MentionCatalogItem,
 } from "@/lib/groupPostMentions";
 import { buildFullName, hasRequiredFullName, splitFullName } from "@/lib/profileName";
+import { useT, type Translate } from "@/lib/i18n/useT";
 
 const ADMIN_EMAIL = "moorelouis3@gmail.com";
+
+/**
+ * The stand-in name for somebody without a full name. It is also what gets
+ * saved as article_comments.user_name, so the English stays the stored value
+ * and only the display is translated.
+ */
+const MEMBER_FALLBACK = "Bible Buddy Member";
+const LOAD_FAILED_MARKER = "__comments_load_failed__";
 
 function uuidv4() {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
@@ -85,14 +94,14 @@ function groupComments(comments: Comment[]): Comment[] {
   return roots;
 }
 
-function timeAgo(date: string) {
+function timeAgo(date: string, t: Translate) {
   const now = new Date();
   const then = new Date(date);
   const diff = (now.getTime() - then.getTime()) / 1000;
-  if (diff < 60) return "just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-  return then.toLocaleDateString();
+  if (diff < 60) return t("misc.comments.justNow");
+  if (diff < 3600) return t("misc.comments.minutesAgo", { count: Math.floor(diff / 60) });
+  if (diff < 86400) return t("misc.comments.hoursAgo", { count: Math.floor(diff / 3600) });
+  return then.toLocaleDateString(t.locale);
 }
 
 function avatarColor(seed: string) {
@@ -106,13 +115,19 @@ function avatarColor(seed: string) {
 
 export default function CommentSection({
   articleSlug,
-  headingText = "Comments",
-  placeholderText = "Write a comment...",
-  submitButtonText = "Post Comment",
+  headingText: headingTextProp,
+  placeholderText: placeholderTextProp,
+  submitButtonText: submitButtonTextProp,
   variant = "default",
   onPosted,
   onUserHasPosted,
 }: CommentSectionProps) {
+  const t = useT();
+  // Callers that pass their own wording keep it; the defaults follow the reader's language.
+  const headingText = headingTextProp ?? t("misc.comments.heading");
+  const placeholderText = placeholderTextProp ?? t("misc.comments.placeholder");
+  const submitButtonText = submitButtonTextProp ?? t("misc.comments.submit");
+  const showName = (name: string) => (name === MEMBER_FALLBACK ? t("misc.comments.member") : name);
   const [comments, setComments] = useState<Comment[]>([]);
   const blockedUserIds = useBlockedUserIds();
   const [user, setUser] = useState<{ id: string; name: string } | null>(null);
@@ -132,7 +147,7 @@ export default function CommentSection({
   const [likersOpen, setLikersOpen] = useState(false);
   const [likersLoading, setLikersLoading] = useState(false);
   const [likers, setLikers] = useState<CommentLiker[]>([]);
-  const [likersTitle, setLikersTitle] = useState("Likes");
+  const [likersCount, setLikersCount] = useState<number | null>(null);
   const [completeProfileOpen, setCompleteProfileOpen] = useState(false);
   const [profileFirstName, setProfileFirstName] = useState("");
   const [profileLastName, setProfileLastName] = useState("");
@@ -188,7 +203,7 @@ export default function CommentSection({
       setCurrentUserIsAdmin((email || "").toLowerCase() === ADMIN_EMAIL);
     }
 
-    const safeName = displayName || "Bible Buddy Member";
+    const safeName = displayName || MEMBER_FALLBACK;
     const nameParts = splitFullName(displayName);
     setProfileFirstName(nameParts.firstName);
     setProfileLastName(nameParts.lastName);
@@ -205,13 +220,15 @@ export default function CommentSection({
       .order("created_at", { ascending: true });
     setLoading(false);
     if (error) {
-      setError("Couldn't load comments. Please try again.");
+      // A marker rather than the sentence: this callback can outlive the
+      // render whose language it saw, so the words are picked when shown.
+      setError(LOAD_FAILED_MARKER);
       return;
     }
 
     const rows = ((data || []) as Comment[]).map((row) => ({
       ...row,
-      user_name: hasRequiredFullName(row.user_name) ? row.user_name : "Bible Buddy Member",
+      user_name: hasRequiredFullName(row.user_name) ? row.user_name : MEMBER_FALLBACK,
       like_count: Math.max(0, Number(row.like_count || 0)),
       liked: false,
     }));
@@ -272,7 +289,7 @@ export default function CommentSection({
       setComments((prev) =>
         prev.map((c) => ({
           ...c,
-          user_name: profileMap[c.user_id]?.display_name ?? "Bible Buddy Member",
+          user_name: profileMap[c.user_id]?.display_name ?? MEMBER_FALLBACK,
           profile_image_url: profileMap[c.user_id]?.profile_image_url ?? null,
           member_badge: profileMap[c.user_id]?.member_badge ?? null,
           is_paid: profileMap[c.user_id]?.is_paid ?? false,
@@ -397,7 +414,7 @@ export default function CommentSection({
     // Guideline 1.2: objectionable content is filtered before it is stored.
     const filtered = checkContent(content);
     if (!filtered.ok) {
-      window.alert(filtered.reason);
+      window.alert(t(filtered.reasonKey));
       return;
     }
     setLoading(true);
@@ -438,7 +455,7 @@ export default function CommentSection({
       setContent("");
       setReplyTo(null);
       await notifyMentionedUsers(postedCommentId, trimmedContent);
-      triggerToast("Comment posted!");
+      triggerToast(t("misc.comments.posted"));
       onPosted?.();
     }
   };
@@ -449,11 +466,11 @@ export default function CommentSection({
 
     const fullName = buildFullName(profileFirstName, profileLastName);
     if (!hasRequiredFullName(fullName)) {
-      setProfileCompletionError("Please add your first and last name.");
+      setProfileCompletionError(t("misc.comments.errName"));
       return;
     }
     if (!profileImageFile && !currentUserProfileImage) {
-      setProfileCompletionError("Please add a profile picture before posting.");
+      setProfileCompletionError(t("misc.comments.errPhoto"));
       return;
     }
 
@@ -501,9 +518,9 @@ export default function CommentSection({
       setProfileImageFile(null);
       setProfileImagePreview(imageUrl);
       setCompleteProfileOpen(false);
-      triggerToast("Profile updated. You can post your reflection now.");
+      triggerToast(t("misc.comments.profileUpdated"));
     } catch (err) {
-      setProfileCompletionError(err instanceof Error ? err.message : "Could not update your profile.");
+      setProfileCompletionError(err instanceof Error ? err.message : t("misc.comments.profileFailed"));
     } finally {
       setProfileSaving(false);
     }
@@ -517,7 +534,7 @@ export default function CommentSection({
       const accessToken = sessionData.session?.access_token;
 
       if (!accessToken) {
-        throw new Error("Could not verify your session.");
+        throw new Error(t("misc.comments.sessionFailed"));
       }
 
       const response = await fetch("/api/comments/delete", {
@@ -534,12 +551,12 @@ export default function CommentSection({
 
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(payload.error || "Could not delete comment.");
+        throw new Error(payload.error || t("misc.comments.deleteFailed"));
       }
 
       void fetchComments();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete comment.");
+      setError(err instanceof Error ? err.message : t("misc.comments.deleteFailed"));
     }
     setLoading(false);
   };
@@ -570,7 +587,7 @@ export default function CommentSection({
       const accessToken = sessionData.session?.access_token;
 
       if (!accessToken) {
-        throw new Error("Could not verify your session.");
+        throw new Error(t("misc.comments.sessionFailed"));
       }
 
       const response = await fetch("/api/comments/edit", {
@@ -588,7 +605,7 @@ export default function CommentSection({
 
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(payload.error || "Could not save comment.");
+        throw new Error(payload.error || t("misc.comments.saveFailed"));
       }
 
       setComments((prev) =>
@@ -605,7 +622,7 @@ export default function CommentSection({
       setEditingCommentId(null);
       setEditingCommentText("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save comment.");
+      setError(err instanceof Error ? err.message : t("misc.comments.saveFailed"));
     }
     setSavingCommentId(null);
   };
@@ -619,14 +636,15 @@ export default function CommentSection({
 
     try {
       const draft = await requestAutoReplyDraft({
-        originalPostTitle: headingText || articleSlug,
+        // The draft prompt stays English, as it always was.
+        originalPostTitle: (headingTextProp ?? "Comments") || articleSlug,
         originalPostContent: `Article: ${articleSlug}`,
         targetCommentContent: comment.content,
         targetDisplayName: comment.user_name,
       });
       setContent(draft);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not generate a reply draft.");
+      setError(err instanceof Error ? err.message : t("misc.comments.draftFailed"));
     }
 
     setAutoReplyLoadingId(null);
@@ -652,7 +670,7 @@ export default function CommentSection({
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
-      if (!token) throw new Error("Please sign in to like reflections.");
+      if (!token) throw new Error(t("misc.comments.signInToLike"));
 
       const response = await fetch("/api/comments/like", {
         method: "POST",
@@ -663,7 +681,7 @@ export default function CommentSection({
         body: JSON.stringify({ commentId: comment.id, liked: !wasLiked }),
       });
       const payload = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(payload?.error || "Could not update like.");
+      if (!response.ok) throw new Error(payload?.error || t("misc.comments.likeFailed"));
 
       setComments((prev) =>
         prev.map((item) =>
@@ -688,7 +706,7 @@ export default function CommentSection({
             : item,
         ),
       );
-      triggerToast(err instanceof Error ? err.message : "Could not update like.");
+      triggerToast(err instanceof Error ? err.message : t("misc.comments.likeFailed"));
     } finally {
       setLikeLoadingIds((prev) => {
         const next = new Set(prev);
@@ -704,7 +722,7 @@ export default function CommentSection({
     setLikersOpen(true);
     setLikersLoading(true);
     setLikers([]);
-    setLikersTitle(`${comment.like_count} ${comment.like_count === 1 ? "Like" : "Likes"}`);
+    setLikersCount(comment.like_count);
 
     try {
       const { data: likeRows, error: likeError } = await supabase
@@ -741,13 +759,13 @@ export default function CommentSection({
           return {
             user_id: userId,
             username: null,
-            display_name: profile?.display_name || "Bible Buddy Member",
+            display_name: profile?.display_name || MEMBER_FALLBACK,
             profile_image_url: profile?.profile_image_url ?? null,
           };
         }),
       );
     } catch (err) {
-      triggerToast(err instanceof Error ? err.message : "Could not load likes.");
+      triggerToast(err instanceof Error ? err.message : t("misc.comments.likesFailed"));
     } finally {
       setLikersLoading(false);
     }
@@ -767,7 +785,7 @@ export default function CommentSection({
           >
             <Link href={`/profile/${c.user_id}`} className="mt-0.5 flex-shrink-0">
               {c.profile_image_url ? (
-                <img src={c.profile_image_url} alt={c.user_name} className="h-7 w-7 rounded-full object-cover transition hover:opacity-80 sm:h-8 sm:w-8" />
+                <img src={c.profile_image_url} alt={showName(c.user_name)} className="h-7 w-7 rounded-full object-cover transition hover:opacity-80 sm:h-8 sm:w-8" />
               ) : (
                 <div
                   className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white transition hover:opacity-80 sm:h-8 sm:w-8 sm:text-sm"
@@ -787,7 +805,7 @@ export default function CommentSection({
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link href={`/profile/${c.user_id}`} className="text-xs font-semibold text-[var(--bb-text-primary,#1f2937)] hover:underline">
-                        {c.user_name}
+                        {showName(c.user_name)}
                       </Link>
                       {/* Identity first, then the earned level. Founder Buddy
                           must never be replaced or outranked by a level number
@@ -797,7 +815,7 @@ export default function CommentSection({
                           not a ring: this row is dense. */}
                       <UserBadge customBadge={c.member_badge} isPaid={c.is_paid} />
                       <LevelBadge currentLevel={c.current_level} />
-                      <span className="text-xs text-gray-400">{timeAgo(c.created_at)}</span>
+                      <span className="text-xs text-gray-400">{timeAgo(c.created_at, t)}</span>
                     </div>
                     {editingCommentId === c.id ? (
                       <div className="mt-2 space-y-2">
@@ -807,7 +825,7 @@ export default function CommentSection({
                           value={editingCommentText}
                           onChange={setEditingCommentText}
                           mentionItems={mentionItems}
-                          placeholder="Edit your comment..."
+                          placeholder={t("misc.comments.editPlaceholder")}
                           required
                         />
                         <div className="flex items-center gap-2">
@@ -818,7 +836,7 @@ export default function CommentSection({
                             className="rounded-xl px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
                             style={{ backgroundColor: "var(--bb-cv-action-bg, #5a9a5a)" }}
                           >
-                            {savingCommentId === c.id ? "Saving..." : "Save"}
+                            {savingCommentId === c.id ? t("misc.common.saving") : t("misc.common.save")}
                           </button>
                           <button
                             type="button"
@@ -828,7 +846,7 @@ export default function CommentSection({
                             }}
                             className="rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-50"
                           >
-                            Cancel
+                            {t("misc.common.cancel")}
                           </button>
                         </div>
                       </div>
@@ -851,7 +869,7 @@ export default function CommentSection({
                     c.liked ? "text-red-500" : "text-gray-400 hover:text-red-500"
                   }`}
                 >
-                  {c.liked ? "Liked" : "Like"}
+                  {c.liked ? t("misc.comments.liked") : t("misc.comments.like")}
                 </button>
                 {(c.like_count || 0) > 0 ? (
                   <button
@@ -859,7 +877,7 @@ export default function CommentSection({
                     onClick={() => void openLikers(c)}
                     className="text-xs font-semibold text-gray-400 transition hover:text-gray-700"
                   >
-                    {c.like_count} {(c.like_count || 0) === 1 ? "like" : "likes"}
+                    {t.plural(c.like_count || 0, "misc.comments.likeCount.one", "misc.comments.likeCount.other")}
                   </button>
                 ) : null}
                 <button
@@ -869,7 +887,7 @@ export default function CommentSection({
                     setContent("");
                   }}
                 >
-                  Reply
+                  {t("misc.comments.reply")}
                 </button>
                 {currentUserIsAdmin && (
                   <button
@@ -878,7 +896,7 @@ export default function CommentSection({
                     disabled={autoReplyLoadingId === c.id}
                     className="text-xs font-semibold text-gray-400 transition hover:text-[#4a9b6f] disabled:opacity-50"
                   >
-                    {autoReplyLoadingId === c.id ? "Writing..." : "Auto Reply"}
+                    {autoReplyLoadingId === c.id ? t("misc.comments.writing") : t("misc.comments.autoReply")}
                   </button>
                 )}
                 {canEditComment(c) && editingCommentId !== c.id && (
@@ -892,7 +910,7 @@ export default function CommentSection({
                     }}
                     className="text-xs font-semibold text-gray-400 transition hover:text-[#4a9b6f]"
                   >
-                    Edit
+                    {t("misc.comments.edit")}
                   </button>
                 )}
                 {canDeleteComment(c) && (
@@ -902,7 +920,7 @@ export default function CommentSection({
                     disabled={loading}
                     className="text-xs font-semibold text-gray-400 transition hover:text-red-500 disabled:opacity-50"
                   >
-                    Delete
+                    {t("misc.comments.delete")}
                   </button>
                 )}
                 {user && c.user_id !== user.id && (
@@ -927,7 +945,7 @@ export default function CommentSection({
                     onChange={setContent}
                     mentionItems={mentionItems}
                     onEnterSubmit={() => void handlePost({ preventDefault() {} } as React.FormEvent)}
-                    placeholder="Write a reply..."
+                    placeholder={t("misc.comments.replyPlaceholder")}
                     required
                   />
                   <button
@@ -935,7 +953,7 @@ export default function CommentSection({
                     className="flex-shrink-0 rounded-xl bg-[#4a9b6f] px-3 py-2 text-sm font-semibold text-white transition disabled:opacity-40"
                     disabled={loading || !content.trim()}
                   >
-                    Reply
+                    {t("misc.comments.reply")}
                   </button>
                 </form>
               )}
@@ -948,7 +966,11 @@ export default function CommentSection({
     <section className="mt-0">
       <div className="mx-auto max-w-2xl">
         {headingText ? <h2 className="mb-2 text-xl font-bold text-gray-900">{headingText}</h2> : null}
-        {error && <div className="mb-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">{error}</div>}
+        {error && (
+          <div className="mb-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+            {error === LOAD_FAILED_MARKER ? t("misc.comments.loadFailed") : error}
+          </div>
+        )}
         {user && !replyTo && (
           <form
             onSubmit={handlePost}
@@ -963,7 +985,7 @@ export default function CommentSection({
                 {currentUserProfileImage ? (
                   <img
                     src={currentUserProfileImage}
-                    alt={user.name}
+                    alt={showName(user.name)}
                     className={`${variant === "plain" ? "h-12 w-12" : "h-9 w-9"} rounded-full object-cover`}
                   />
                 ) : (
@@ -1016,25 +1038,25 @@ export default function CommentSection({
                 variant === "plain" ? "border-gray-200 bg-white" : "border-dashed border-[#ead8c4] bg-[#fffaf4]"
               }`}
             >
-              No comments yet. Be the first to share your reflection.
+              {t("misc.comments.empty")}
             </div>
           ) : (
             <div className="mt-4 flex flex-col gap-3">{renderComments(groupComments(visibleComments))}</div>
           )}
         </div>
-        {!user && <div className="mt-4 text-center text-sm text-gray-500">Sign in to comment.</div>}
+        {!user && <div className="mt-4 text-center text-sm text-gray-500">{t("misc.comments.signIn")}</div>}
       </div>
       <ModalShell isOpen={completeProfileOpen} onClose={() => setCompleteProfileOpen(false)} zIndex="z-[120]" backdropColor="bg-black/50">
         <form onSubmit={handleCompleteProfile} className="mx-4 w-full max-w-md rounded-3xl bg-white p-6 text-gray-950 shadow-2xl">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#2f7fe8]">Complete Profile</p>
-              <h3 className="mt-1 text-2xl font-black">Before you post</h3>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#2f7fe8]">{t("misc.comments.completeProfile")}</p>
+              <h3 className="mt-1 text-2xl font-black">{t("misc.comments.beforePost")}</h3>
               <p className="mt-2 text-sm font-semibold leading-6 text-gray-600">
-                Reflections show your real first and last name with a profile picture.
+                {t("misc.comments.beforePostBody")}
               </p>
             </div>
-            <button type="button" onClick={() => setCompleteProfileOpen(false)} className="text-2xl leading-none text-gray-500 hover:text-gray-900" aria-label="Close profile setup">
+            <button type="button" onClick={() => setCompleteProfileOpen(false)} className="text-2xl leading-none text-gray-500 hover:text-gray-900" aria-label={t("misc.comments.closeProfile")}>
               ×
             </button>
           </div>
@@ -1044,7 +1066,7 @@ export default function CommentSection({
               {profileImagePreview ? <img src={profileImagePreview} alt="" className="h-full w-full object-cover" /> : "?"}
             </div>
             <label className="cursor-pointer rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-black text-blue-700">
-              Add Profile Picture
+              {t("misc.comments.addPhoto")}
               <input
                 type="file"
                 accept="image/*"
@@ -1060,21 +1082,21 @@ export default function CommentSection({
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-xs font-black uppercase tracking-[0.12em] text-gray-500">First Name</span>
+              <span className="text-xs font-black uppercase tracking-[0.12em] text-gray-500">{t("misc.comments.firstNameLabel")}</span>
               <input
                 value={profileFirstName}
                 onChange={(event) => setProfileFirstName(event.target.value)}
                 className="mt-2 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100"
-                placeholder="First name"
+                placeholder={t("misc.common.firstName")}
               />
             </label>
             <label className="block">
-              <span className="text-xs font-black uppercase tracking-[0.12em] text-gray-500">Last Name</span>
+              <span className="text-xs font-black uppercase tracking-[0.12em] text-gray-500">{t("misc.comments.lastNameLabel")}</span>
               <input
                 value={profileLastName}
                 onChange={(event) => setProfileLastName(event.target.value)}
                 className="mt-2 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100"
-                placeholder="Last name"
+                placeholder={t("misc.common.lastName")}
               />
             </label>
           </div>
@@ -1086,35 +1108,39 @@ export default function CommentSection({
             disabled={profileSaving}
             className="mt-5 w-full rounded-2xl bg-[#2f7fe8] px-5 py-3.5 text-sm font-black text-white shadow-[0_12px_26px_rgba(47,127,232,0.22)] disabled:opacity-60"
           >
-            {profileSaving ? "Saving..." : "Save and Continue"}
+            {profileSaving ? t("misc.common.saving") : t("misc.comments.saveContinue")}
           </button>
         </form>
       </ModalShell>
       <ModalShell isOpen={likersOpen} onClose={() => setLikersOpen(false)} zIndex="z-[110]" backdropColor="bg-black/50">
         <div className="mx-4 w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h3 className="text-xl font-black text-gray-950">{likersTitle}</h3>
-            <button type="button" onClick={() => setLikersOpen(false)} className="text-2xl leading-none text-gray-500 hover:text-gray-900" aria-label="Close likes">
+            <h3 className="text-xl font-black text-gray-950">
+              {likersCount === null
+                ? t("misc.comments.likesTitle")
+                : t.plural(likersCount, "misc.comments.likersTitle.one", "misc.comments.likersTitle.other")}
+            </h3>
+            <button type="button" onClick={() => setLikersOpen(false)} className="text-2xl leading-none text-gray-500 hover:text-gray-900" aria-label={t("misc.comments.closeLikes")}>
               ×
             </button>
           </div>
           {likersLoading ? (
-            <p className="py-6 text-center text-sm text-gray-500">Loading likes...</p>
+            <p className="py-6 text-center text-sm text-gray-500">{t("misc.comments.loadingLikes")}</p>
           ) : likers.length === 0 ? (
-            <p className="py-6 text-center text-sm text-gray-500">No likes yet.</p>
+            <p className="py-6 text-center text-sm text-gray-500">{t("misc.comments.noLikes")}</p>
           ) : (
             <div className="space-y-3">
               {likers.map((liker) => (
                 <Link key={liker.user_id} href={`/profile/${liker.user_id}`} className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white px-3 py-2 transition hover:bg-gray-50">
                   {liker.profile_image_url ? (
-                    <img src={liker.profile_image_url} alt={liker.display_name} className="h-10 w-10 rounded-full object-cover" />
+                    <img src={liker.profile_image_url} alt={showName(liker.display_name)} className="h-10 w-10 rounded-full object-cover" />
                   ) : (
                     <div className="flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold text-white" style={{ backgroundColor: avatarColor(liker.user_id) }}>
                       {liker.display_name.charAt(0).toUpperCase()}
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-gray-900">{liker.display_name}</p>
+                    <p className="truncate text-sm font-bold text-gray-900">{showName(liker.display_name)}</p>
                     {liker.username ? <p className="truncate text-xs text-gray-500">@{liker.username}</p> : null}
                   </div>
                 </Link>

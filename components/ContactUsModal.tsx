@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { ModalShell } from "./ModalShell";
+import { useT } from "../lib/i18n/useT";
+import type { MessageKey } from "../lib/i18n/messages/en";
 
 interface ContactUsModalProps {
   userId: string;
@@ -22,13 +24,16 @@ export function ContactUsModal({
   const [screenshot, setScreenshot] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
 
-  const subjectOptions = [
-    { value: "bug", label: "🐞 Report a bug", emoji: "🐞" },
-    { value: "feature", label: "✨ Request a feature", emoji: "✨" },
-    { value: "question", label: "❓ Ask a question", emoji: "❓" },
-    { value: "improvement", label: "💡 Suggest an improvement", emoji: "💡" },
-    { value: "other", label: "🧠 Other", emoji: "🧠" },
+  // `label` is the English that is saved to user_requests.subject (the admin
+  // inbox reads it); `labelKey` is what the reader sees.
+  const subjectOptions: Array<{ value: string; label: string; labelKey: MessageKey; emoji: string }> = [
+    { value: "bug", label: "🐞 Report a bug", labelKey: "misc.contact.subject.bug", emoji: "🐞" },
+    { value: "feature", label: "✨ Request a feature", labelKey: "misc.contact.subject.feature", emoji: "✨" },
+    { value: "question", label: "❓ Ask a question", labelKey: "misc.contact.subject.question", emoji: "❓" },
+    { value: "improvement", label: "💡 Suggest an improvement", labelKey: "misc.contact.subject.improvement", emoji: "💡" },
+    { value: "other", label: "🧠 Other", labelKey: "misc.contact.subject.other", emoji: "🧠" },
   ];
 
   const handleScreenshotChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -36,19 +41,19 @@ export function ContactUsModal({
     if (file && file.type.startsWith("image/")) {
       setScreenshot(file);
     } else if (file) {
-      alert("Please select an image file.");
+      alert(t("misc.contact.imageOnly"));
       e.target.value = "";
     }
   };
 
   const handleSubmit = async () => {
     if (!subject) {
-      setError("Please select a subject.");
+      setError(t("misc.contact.errSubject"));
       return;
     }
 
     if (!message.trim()) {
-      setError("Please enter a message.");
+      setError(t("misc.contact.errMessage"));
       return;
     }
 
@@ -94,7 +99,7 @@ export function ContactUsModal({
 
       if (insertError) {
         console.error("[CONTACT_US] Error submitting request:", insertError);
-        setError("Failed to send message. Please try again.");
+        setError(t("misc.contact.errSend"));
         setSubmitting(false);
         return;
       }
@@ -107,10 +112,10 @@ export function ContactUsModal({
       onClose();
       
       // Show success message
-      alert("Thank you! Your message has been sent. We'll get back to you soon.");
+      alert(t("misc.contact.sent"));
     } catch (err) {
       console.error("[CONTACT_US] Error in submit:", err);
-      setError("Failed to send message. Please try again.");
+      setError(t("misc.contact.errSend"));
       setSubmitting(false);
     }
   };
@@ -121,9 +126,9 @@ export function ContactUsModal({
         <div className="p-6">
           {/* Header */}
           <div className="mb-6">
-            <h2 className="text-2xl font-bold mb-2">📬 Contact Us</h2>
+            <h2 className="text-2xl font-bold mb-2">{t("misc.contact.title")}</h2>
             <p className="text-gray-600">
-              Have a question, idea, or found an issue? Send it directly to the developer.
+              {t("misc.contact.intro")}
             </p>
           </div>
 
@@ -137,7 +142,7 @@ export function ContactUsModal({
           {/* Username (Read-only) */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              From
+              {t("misc.contact.from")}
             </label>
             <input
               type="text"
@@ -150,17 +155,17 @@ export function ContactUsModal({
           {/* Subject (Dropdown) */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              What is this about?
+              {t("misc.contact.about")}
             </label>
             <select
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="">Select an option...</option>
+              <option value="">{t("misc.common.selectOption")}</option>
               {subjectOptions.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {t(option.labelKey)}
                 </option>
               ))}
             </select>
@@ -169,21 +174,21 @@ export function ContactUsModal({
           {/* Message Body */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Message
+              {t("misc.contact.message")}
             </label>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               rows={6}
-              placeholder="Describe your message here…"
+              placeholder={t("misc.contact.messagePlaceholder")}
             />
           </div>
 
           {/* Optional Screenshot Upload */}
           <div className="mb-6">
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Screenshot (Optional)
+              {t("misc.contact.screenshot")}
             </label>
             <input
               type="file"
@@ -193,7 +198,7 @@ export function ContactUsModal({
             />
             {screenshot && (
               <p className="mt-2 text-sm text-gray-600">
-                Selected: {screenshot.name}
+                {t("misc.contact.selected", { name: screenshot.name })}
               </p>
             )}
           </div>
@@ -205,14 +210,14 @@ export function ContactUsModal({
               className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
               disabled={submitting}
             >
-              Cancel
+              {t("misc.common.cancel")}
             </button>
             <button
               onClick={handleSubmit}
               className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={submitting}
             >
-              {submitting ? "Sending..." : "Send message"}
+              {submitting ? t("misc.common.sending") : t("misc.contact.send")}
             </button>
           </div>
         </div>

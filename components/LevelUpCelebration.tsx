@@ -11,6 +11,9 @@ import {
   clampLevel,
   MAX_LEVEL,
 } from "@/lib/levelSystem";
+import { useT, type Translate } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
+import { levelEncouragementT, levelNameFromEnglishT, levelNameT, tierNameT } from "@/components/levels/levelText";
 
 /**
  * "You reached Level 10" - the Golden Badge celebration, approved by Louis on
@@ -112,17 +115,21 @@ export type LevelUpCelebrationProps = {
  * accounts since onboarding was removed in October 2026, so every line has to
  * work without a name.
  */
-function personalLine(level: number, name: string | null | undefined): string {
+function personalLine(t: Translate, level: number, name: string | null | undefined): string {
   const first = (name || "").trim().split(/\s+/)[0] || "";
-  const you = first ? `${first}, ` : "";
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-  if (level >= 20) return first ? `${you}you've read a Bible's worth.` : "You've read a Bible's worth.";
-  if (level === 15) return first ? `${you}a year of daily study.` : "A year of daily study.";
-  if (level === 10) return first ? `${you}four months in the Word.` : "Four months in the Word.";
-  if (level === 5) return first ? `${you}you've read your first month.` : "You've read your first month.";
-  if (level === 2) return first ? `Well done, ${first}. You read your first chapter.` : "You read your first chapter.";
-  return first ? cap(`${you}that is another level of steady study.`) : "That is another level of steady study.";
+  // One whole sentence per level, with and without the name.
+  const line = (key: string, nameValue = first) =>
+    first ? t(`misc.levelUp.${key}.named` as MessageKey, { name: nameValue }) : t(`misc.levelUp.${key}` as MessageKey);
+
+  if (level >= 20) return line("l20");
+  if (level === 15) return line("l15");
+  if (level === 10) return line("l10");
+  if (level === 5) return line("l5");
+  if (level === 2) return line("l2");
+  // This sentence starts with the name, so it is capitalised, as before.
+  return line("other", cap(first));
 }
 
 export default function LevelUpCelebration({
@@ -134,6 +141,7 @@ export default function LevelUpCelebration({
   displayName,
   onDismiss,
 }: LevelUpCelebrationProps) {
+  const t = useT();
   const safeLevel = clampLevel(level);
   const def = getLevelDefinition(safeLevel);
   const tier = getTierForLevel(safeLevel);
@@ -246,7 +254,9 @@ export default function LevelUpCelebration({
                 border: "1px solid var(--bb-card-border, #d8e3ec)",
               }}
             >
-              {isTop ? "Top level" : `Tier ${tier.romanNumeral} · ${tier.tierName}`}
+              {isTop
+                ? t("misc.levelUp.topLevel")
+                : t("misc.level.tierDot", { roman: tier.romanNumeral, name: tierNameT(t, tier.tier, tier.tierName) })}
             </p>
           ) : null}
 
@@ -263,28 +273,29 @@ export default function LevelUpCelebration({
 
         {/* ── Body ───────────────────────────────────────────────────────── */}
         <div className="px-4 pb-4 pt-0 text-center sm:px-5 sm:pb-5">
-          <Ribbon label={isTop ? "Top of the ladder" : "Level up"} animate={!reduced} />
+          <Ribbon label={isTop ? t("misc.levelUp.ribbonTop") : t("misc.levelUp.ribbon")} animate={!reduced} />
 
           <h2
             id={headingId}
             className="mt-2 text-[21px] font-black leading-tight sm:text-[23px]"
             style={{ color: "var(--bb-text-primary, #101827)" }}
           >
-            {def.levelName}
+            {levelNameT(t, safeLevel, def.levelName)}
           </h2>
           <p
             className="mt-0.5 text-[11px] font-bold"
             style={{ color: "var(--bb-text-muted, #64748b)" }}
           >
-            {`Level ${safeLevel}`}
-            {milestone && !isTop ? " · a new tier" : ""}
+            {milestone && !isTop
+              ? t("misc.levelUp.levelNewTier", { level: safeLevel })
+              : t("misc.level.number", { level: safeLevel })}
           </p>
 
           <p
             className="mt-2 text-[12.5px] font-semibold leading-relaxed"
             style={{ color: "var(--bb-text-secondary, #334155)" }}
           >
-            {personalLine(safeLevel, displayName)}
+            {personalLine(t, safeLevel, displayName)}
           </p>
 
           <p
@@ -294,7 +305,7 @@ export default function LevelUpCelebration({
               color: "var(--bb-text-primary, #101827)",
             }}
           >
-            {def.encouragementText}
+            {levelEncouragementT(t, safeLevel, def.encouragementText)}
           </p>
 
           {nextLevelName ? (
@@ -313,16 +324,19 @@ export default function LevelUpCelebration({
               </div>
               <div className="mt-1.5 flex items-center justify-between">
                 <span className="text-[10.5px] font-bold" style={{ color: "var(--bb-text-muted, #64748b)" }}>
-                  {`${totalPoints.toLocaleString()} XP`}
+                  {t("misc.common.xp", { xp: totalPoints.toLocaleString(t.locale) })}
                 </span>
                 <span className="text-[10.5px] font-bold" style={{ color: "var(--bb-text-muted, #64748b)" }}>
-                  {`${pointsToNextLevel.toLocaleString()} to ${nextLevelName}`}
+                  {t("misc.levelUp.toNext", {
+                    points: pointsToNextLevel.toLocaleString(t.locale),
+                    name: levelNameFromEnglishT(t, nextLevelName),
+                  })}
                 </span>
               </div>
             </div>
           ) : (
             <p className="mt-3 text-[17px] font-black" style={{ color: "var(--bb-accent, #0056fd)" }}>
-              {`${totalPoints.toLocaleString()} XP`}
+              {t("misc.common.xp", { xp: totalPoints.toLocaleString(t.locale) })}
             </p>
           )}
 
@@ -335,7 +349,7 @@ export default function LevelUpCelebration({
               color: "var(--bb-button-text, #ffffff)",
             }}
           >
-            {isTop ? "Amen" : "Keep going"}
+            {isTop ? t("misc.levelUp.amen") : t("misc.levelUp.keepGoing")}
           </button>
         </div>
       </div>
