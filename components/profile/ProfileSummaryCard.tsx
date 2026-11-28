@@ -7,6 +7,7 @@ import UserBadge from "@/components/UserBadge";
 import StreakFlameBadge from "@/components/StreakFlameBadge";
 import AdminBadgeEditor from "./AdminBadgeEditor";
 import { useTopTenRank } from "@/components/feed/useTopTenRank";
+import { useT, type Translate } from "@/lib/i18n/useT";
 
 /**
  * Who this is, and how they are doing - above their posts.
@@ -74,11 +75,11 @@ function StatCard({
   );
 }
 
-function joinedLabel(iso: string | null): string | null {
+function joinedLabel(iso: string | null, t: Translate): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return `Joined ${d.toLocaleDateString(undefined, { month: "short", year: "numeric" })}`;
+  return t("feed.profile.joined", { date: d.toLocaleDateString(t.locale, { month: "short", year: "numeric" }) });
 }
 
 export default function ProfileSummaryCard({
@@ -97,6 +98,7 @@ export default function ProfileSummaryCard({
   const [chapters, setChapters] = useState(0);
   const [buddyCount, setBuddyCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const t = useT();
 
   useEffect(() => {
     let cancelled = false;
@@ -142,7 +144,7 @@ export default function ProfileSummaryCard({
     };
   }, [userId]);
 
-  const displayName = summary?.display_name || summary?.username || "Bible Buddy Member";
+  const displayName = summary?.display_name || summary?.username || t("feed.wall.memberFallback");
   const initials = displayName
     .split(" ")
     .map((w) => w[0])
@@ -150,7 +152,7 @@ export default function ProfileSummaryCard({
     .slice(0, 2)
     .toUpperCase();
   const completion = chapters > 0 ? Math.round((chapters / TOTAL_BIBLE_CHAPTERS) * 1000) / 10 : 0;
-  const joined = joinedLabel(summary?.created_at ?? null);
+  const joined = joinedLabel(summary?.created_at ?? null, t);
 
   if (loading && !summary) {
     // A quiet placeholder the same height as the card, so the tabs below do
@@ -210,7 +212,7 @@ export default function ProfileSummaryCard({
                   {summary?.location ? <span>📍 {summary.location}</span> : null}
                   {joined ? <span>🗓 {joined}</span> : null}
                   <span>
-                    {buddyCount} {buddyCount === 1 ? "buddy" : "buddies"}
+                    {t.plural(buddyCount, "feed.profile.buddies.one", "feed.profile.buddies.other")}
                   </span>
                 </div>
 
@@ -233,7 +235,7 @@ export default function ProfileSummaryCard({
                     href={`/profile/${userId}?details=1`}
                     className="profile-skin-button inline-flex min-h-[36px] items-center justify-center rounded-lg border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50" style={{ color: "var(--bb-cv-ink, #374151)" }}
                   >
-                    Edit Profile
+                    {t("feed.profile.edit")}
                   </Link>
                 </div>
               ) : null}
@@ -271,25 +273,25 @@ export default function ProfileSummaryCard({
             tone="bg-[#eaf1ff] border-[#cfe0ff]"
             icon="🔥"
             value={String(summary?.current_streak ?? 0)}
-            label="Day Streak"
+            label={t("feed.profile.stat.streak")}
           />
           <StatCard
             tone="bg-[#f1ecff] border-[#ddd2f8]"
             icon="👥"
             value={String(summary?.total_actions ?? 0)}
-            label="Total Actions"
+            label={t("feed.profile.stat.actions")}
           />
           <StatCard
             tone="bg-[#e7f7ee] border-[#c7ebd7]"
             icon="📖"
             value={String(summary?.chapters_completed_count ?? chapters)}
-            label="Chapters Read"
+            label={t("feed.profile.stat.chapters")}
           />
           <StatCard
             tone="bg-[#fff0e3] border-[#ffd9bb]"
             icon="◐"
-            value={`${completion}%`}
-            label="Bible Completion"
+            value={t("feed.profile.stat.percent", { value: completion.toLocaleString(t.locale) })}
+            label={t("feed.profile.stat.completion")}
           />
         </div>
 
@@ -301,7 +303,7 @@ export default function ProfileSummaryCard({
               href={`/profile/${userId}?details=1`}
               className="text-xs font-medium text-green-700 hover:underline"
             >
-              Activity, groups and full profile →
+              {t("feed.profile.fullProfile")}
             </Link>
           </div>
         ) : null}

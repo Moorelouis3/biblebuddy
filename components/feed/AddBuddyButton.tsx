@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
+import { useT } from "@/lib/i18n/useT";
 
 /**
  * "Add buddy", on the post itself.
@@ -49,6 +50,7 @@ export default function AddBuddyButton({
   variant?: "pill" | "profile";
 }) {
   const [busy, setBusy] = useState(false);
+  const t = useT();
   /**
    * What the sender is told afterwards (Louis, 2026-10-18: "a pop up saying
    * your buddy request has been sent"). Sending used to be silent in both
@@ -93,19 +95,19 @@ export default function AddBuddyButton({
                 id="buddy-request-sent-title"
                 className="mt-2 text-lg font-bold text-[#10213a]"
               >
-                {result === "sent" ? "Buddy request sent" : "That did not send"}
+                {result === "sent" ? t("feed.buddy.sentTitle") : t("feed.buddy.failedTitle")}
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-[#5b6c84]">
                 {result === "sent"
-                  ? `${targetName} will see it in their notifications. You will be buddies as soon as they accept.`
-                  : `We could not send your request to ${targetName}. Have another go in a moment.`}
+                  ? t("feed.buddy.sentBody", { name: targetName })
+                  : t("feed.buddy.failedBody", { name: targetName })}
               </p>
               <button
                 type="button"
                 onClick={() => setResult(null)}
                 className="mt-4 w-full rounded-full bg-[#2f7fe8] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#2566bd]"
               >
-                Got it
+                {t("feed.buddy.gotIt")}
               </button>
             </div>
           </div>,
@@ -132,7 +134,7 @@ export default function AddBuddyButton({
           <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M20 6 9 17l-5-5" />
           </svg>
-          Buddies
+          {t("feed.buddy.buddies")}
         </span>
       </>
     );
@@ -144,11 +146,11 @@ export default function AddBuddyButton({
         {confirmation}
         {isProfile ? (
           <span className={profileButton} style={{ color: "#6b7280" }}>
-            Requested
+            {t("feed.buddy.requested")}
           </span>
         ) : (
           <span className="flex-shrink-0 text-xs font-bold text-gray-400">
-            Requested
+            {t("feed.buddy.requested")}
           </span>
         )}
       </>
@@ -173,7 +175,7 @@ export default function AddBuddyButton({
           }
           style={{ color: "#2f8f5b" }}
         >
-          Accept
+          {t("feed.buddy.accept")}
         </Link>
       </>
     );
@@ -213,7 +215,7 @@ export default function AddBuddyButton({
           }
           setBusy(false);
         }}
-        aria-label={`Add ${targetName} as a buddy`}
+        aria-label={t("feed.buddy.addAria", { name: targetName })}
         className={
           isProfile
             ? profileButton
@@ -244,7 +246,7 @@ export default function AddBuddyButton({
             />
           </svg>
         )}
-        {isProfile ? "Add Buddy" : "Add"}
+        {isProfile ? t("feed.buddy.addBuddy") : t("feed.buddy.add")}
       </button>
     </>
   );

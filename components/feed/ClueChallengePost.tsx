@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "@/lib/i18n/useT";
 
 /**
  * A Bible Trivia challenge on the Feed (the game was called Bible Clue until
@@ -100,6 +101,7 @@ export function readClueChallenge(content: string | null | undefined): ClueChall
 function WeeklyTriviaCard({ info }: { info: ClueChallengeInfo }) {
   const w = info.weekly!;
   const leader = info.leader ? info.leader.split(/\s+/)[0] : null;
+  const t = useT();
   return (
     <div className="relative overflow-hidden rounded-2xl border-2 border-[#d9a843] shadow-[0_14px_30px_-12px_rgba(60,30,5,0.65)]">
       <div
@@ -110,7 +112,7 @@ function WeeklyTriviaCard({ info }: { info: ClueChallengeInfo }) {
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#1b0f05]/40 via-[#1b0f05]/45 to-[#1b0f05]/85" />
       <div className="relative p-5">
         <p className="inline-flex items-center gap-1.5 rounded-full bg-[#b8860b] px-3 py-1 text-[11px] font-black uppercase tracking-wide text-[#fff7dd] shadow">
-          <span aria-hidden>🏆</span> {w.closed ? "Last week's Bible Trivia" : "Weekly Bible Trivia"}
+          <span aria-hidden>🏆</span> {w.closed ? t("feed.trivia.lastWeek") : t("feed.trivia.weekly")}
         </p>
         <div className="mt-3 flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -122,33 +124,33 @@ function WeeklyTriviaCard({ info }: { info: ClueChallengeInfo }) {
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 text-center">
           <div className="rounded-xl bg-black/35 px-2 py-2">
-            <p className="text-[11px] font-black uppercase tracking-wide text-[#f6d36b]">{w.closed ? "Winner" : "Leading"}</p>
+            <p className="text-[11px] font-black uppercase tracking-wide text-[#f6d36b]">{w.closed ? t("feed.trivia.winner") : t("feed.trivia.leading")}</p>
             <p className="truncate text-[15px] font-black text-white">
               {w.closed
                 ? w.winner
-                  ? `🥇 ${w.winner.name.split(/\s+/)[0]} · ${w.winner.score.toLocaleString()}`
-                  : "Nobody played"
+                  ? `🥇 ${w.winner.name.split(/\s+/)[0]} · ${w.winner.score.toLocaleString(t.locale)}`
+                  : t("feed.trivia.nobodyPlayed")
                 : leader
-                  ? `👑 ${leader} · ${info.leaderScore?.toLocaleString()}`
-                  : "Be the first!"}
+                  ? `👑 ${leader} · ${info.leaderScore?.toLocaleString(t.locale)}`
+                  : t("feed.trivia.beFirst")}
             </p>
           </div>
           <div className="rounded-xl bg-black/35 px-2 py-2">
-            <p className="text-[11px] font-black uppercase tracking-wide text-[#f6d36b]">Played</p>
+            <p className="text-[11px] font-black uppercase tracking-wide text-[#f6d36b]">{t("feed.trivia.played")}</p>
             <p className="text-[15px] font-black text-white">
-              {info.played} {info.played === 1 ? "Buddy" : "Buddies"}
+              {t.plural(info.played, "feed.trivia.buddies.one", "feed.trivia.buddies.other")}
             </p>
           </div>
         </div>
         <p className="mt-2 text-[12px] font-semibold text-[#f3e6cc]">
-          {w.closed ? "This week is over. You can still play it for practice." : "10 questions · everyone gets the same ones · top score by Tuesday wins · +XP for playing"}
+          {w.closed ? t("feed.trivia.weekOver") : t("feed.trivia.weeklyRules")}
         </p>
         <Link
           href={`/bible-study-games/clue/challenge/${info.id}`}
           className="mt-3 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full text-[17px] font-black text-[#fff7dd] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.6)] transition active:scale-[0.98]"
           style={{ background: "linear-gradient(180deg, #34a35a, #1d6a34)", boxShadow: "inset 0 0 0 2px #f6d36b" }}
         >
-          ▶ {w.closed ? "Play for practice" : "Play this week's trivia"}
+          ▶ {w.closed ? t("feed.trivia.playPractice") : t("feed.trivia.playWeekly")}
         </Link>
       </div>
     </div>
@@ -156,6 +158,7 @@ function WeeklyTriviaCard({ info }: { info: ClueChallengeInfo }) {
 }
 
 export default function ClueChallengePost({ info }: { info: ClueChallengeInfo }) {
+  const t = useT();
   if (info.weekly) return <WeeklyTriviaCard info={info} />;
   const first = info.name.split(/\s+/)[0];
   const ch = info.chain;
@@ -172,26 +175,30 @@ export default function ClueChallengePost({ info }: { info: ClueChallengeInfo })
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#1b0f05]/25 via-[#1b0f05]/35 to-[#1b0f05]/75" />
       <div className="relative p-4">
         <p className="inline-flex items-center gap-1.5 rounded-full bg-[#1d5a37] px-3 py-1 text-[11px] font-black uppercase tracking-wide text-[#fff3cf] shadow">
-          <span aria-hidden>{ch ? "🔗" : "⚔️"}</span> {ch ? "Bible Trivia Chain" : "Bible Trivia Challenge"}
+          <span aria-hidden>{ch ? "🔗" : "⚔️"}</span> {ch ? t("feed.trivia.chain") : t("feed.trivia.challenge")}
         </p>
         <div className="mt-3 flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/games/clue/ui/icon-trophy.webp" alt="" className="h-14 w-14 flex-shrink-0 drop-shadow-lg" />
           <div className="min-w-0">
             <p className="font-serif text-[22px] font-black leading-tight text-white drop-shadow">
-              {ch ? (perfect ? `${first} got a perfect ${ch.won}/${ch.total}!` : `${first} got ${ch.won}/${ch.total} right`) : `${first} scored ${info.score.toLocaleString()}`}
+              {ch
+                ? (perfect
+                  ? t("feed.trivia.gotPerfect", { name: first, won: ch.won, total: ch.total })
+                  : t("feed.trivia.gotRight", { name: first, won: ch.won, total: ch.total }))
+                : t("feed.trivia.scored", { name: first, score: info.score.toLocaleString(t.locale) })}
             </p>
-            {ch ? <p className="text-[13px] font-bold text-[#f3e6cc] drop-shadow">took {ch.from}’s challenge</p> : null}
-            <p className="text-[15px] font-black text-[#f6d36b] drop-shadow">{perfect ? "Can you get a perfect one too?" : "Can you beat it?"}</p>
+            {ch ? <p className="text-[13px] font-bold text-[#f3e6cc] drop-shadow">{t("feed.trivia.tookChallenge", { name: ch.from })}</p> : null}
+            <p className="text-[15px] font-black text-[#f6d36b] drop-shadow">{perfect ? t("feed.trivia.canYouPerfect") : t("feed.trivia.canYouBeat")}</p>
           </div>
         </div>
         <p className="mt-2 text-[13px] font-semibold text-[#f3e6cc]">
-          {info.selection} · the same {ch?.total ?? 10} questions · 10 seconds each
+          {t("feed.trivia.challengeRules", { selection: info.selection, count: ch?.total ?? 10 })}
         </p>
         {ch && ch.names.length > 1 ? <p className="mt-1 text-[13px] font-bold text-[#f3e6cc]">🔗 {ch.names.join(" → ")}</p> : null}
         {info.leader && info.played > 1 ? (
           <p className="mt-1 text-[13px] font-bold text-[#f3e6cc]">
-            👑 {info.leader.split(/\s+/)[0]} leads with {info.leaderScore?.toLocaleString()} · {info.played} Buddies have played
+            👑 {t("feed.trivia.leadsWith", { name: info.leader.split(/\s+/)[0], score: info.leaderScore?.toLocaleString(t.locale) ?? "", count: info.played })}
           </p>
         ) : null}
         <Link
@@ -199,7 +206,7 @@ export default function ClueChallengePost({ info }: { info: ClueChallengeInfo })
           className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full text-[16px] font-black text-[#fff7dd] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.6)] transition active:scale-[0.98]"
           style={{ background: "linear-gradient(180deg, #34a35a, #1d6a34)", boxShadow: "inset 0 0 0 2px #f6d36b" }}
         >
-          ▶ {ch ? "Take the challenge" : "Play the challenge"}
+          ▶ {ch ? t("feed.trivia.take") : t("feed.trivia.play")}
         </Link>
       </div>
     </div>

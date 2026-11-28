@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
+import { useT } from "@/lib/i18n/useT";
 
 /**
  * "Message", on a member's profile (2026-11-06).
@@ -27,6 +28,7 @@ export default function MessageBuddyButton({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
 
   async function open() {
     if (busy || !targetUserId) return;
@@ -49,9 +51,9 @@ export default function MessageBuddyButton({
         router.push(`/messages/${json.conversationId}`);
         return;
       }
-      setError(json?.error || "Could not open the conversation.");
+      setError(json?.error || t("feed.message.error"));
     } catch {
-      setError("Could not open the conversation.");
+      setError(t("feed.message.error"));
     } finally {
       setBusy(false);
     }
@@ -80,7 +82,7 @@ export default function MessageBuddyButton({
         >
           <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
         </svg>
-        {busy ? "Opening..." : "Message"}
+        {busy ? t("feed.message.opening") : t("feed.message.button")}
       </button>
       {error ? (
         <p role="alert" className="basis-full text-xs text-red-500">

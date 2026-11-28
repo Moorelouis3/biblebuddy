@@ -19,6 +19,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
+import { useT } from "@/lib/i18n/useT";
 import type { WeeklyGroupPollOption } from "@/lib/groupWeeklyPoll";
 
 type PollRow = {
@@ -63,6 +64,7 @@ export default function FeedPollBlock({ pollId, userId }: { pollId: string; user
   const [busy, setBusy] = useState<string | null>(null);
   const [showNames, setShowNames] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
 
   /**
    * `justVoted` is the option this person has just chosen, if they have.
@@ -145,7 +147,7 @@ export default function FeedPollBlock({ pollId, userId }: { pollId: string; user
         const { data } = await supabase.auth.getSession();
         const token = data.session?.access_token;
         if (!token) {
-          setError("Sign in again to answer this one.");
+          setError(t("feed.poll.signInAgain"));
           return;
         }
         const res = await fetch(`/api/groups/${poll.group_id}/weekly-poll/vote`, {
@@ -159,7 +161,7 @@ export default function FeedPollBlock({ pollId, userId }: { pollId: string; user
           // there was nothing on screen or in the console to tell anyone
           // which it was.
           const detail = (await res.json().catch(() => null)) as { error?: string } | null;
-          setError(detail?.error || "That did not save. Try again in a moment.");
+          setError(detail?.error || t("feed.poll.notSaved"));
           return;
         }
         // Reload so the new face appears with everyone else's and the counts
@@ -168,11 +170,12 @@ export default function FeedPollBlock({ pollId, userId }: { pollId: string; user
         setMyVote(optionKey);
         await loadVotes(optionKey);
       } catch {
-        setError("That did not save. Try again in a moment.");
+        setError(t("feed.poll.notSaved"));
       } finally {
         setBusy(null);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [busy, loadVotes, myVote, poll],
   );
 
@@ -232,7 +235,7 @@ export default function FeedPollBlock({ pollId, userId }: { pollId: string; user
             {myVote && showNames && count > 0 ? (
               <p className="mt-1 px-1 text-xs leading-relaxed text-gray-500">
                 {list
-                  .map((voter) => (voter.user_id === userId ? "You" : voter.display_name))
+                  .map((voter) => (voter.user_id === userId ? t("feed.poll.you") : voter.display_name))
                   .join(", ")}
               </p>
             ) : null}
@@ -249,8 +252,8 @@ export default function FeedPollBlock({ pollId, userId }: { pollId: string; user
       <div className="flex items-center justify-between gap-3 pt-0.5">
         <p className="text-xs text-gray-400">
           {total === 0
-            ? "Be the first to answer"
-            : `${total} ${total === 1 ? "answer" : "answers"}${myVote ? " · thanks for voting" : ""}`}
+            ? t("feed.poll.beFirst")
+            : `${t.plural(total, "feed.poll.answers.one", "feed.poll.answers.other")}${myVote ? ` · ${t("feed.poll.thanks")}` : ""}`}
         </p>
         {myVote && anyNames ? (
           <button
@@ -258,7 +261,7 @@ export default function FeedPollBlock({ pollId, userId }: { pollId: string; user
             onClick={() => setShowNames((prev) => !prev)}
             className="text-xs font-semibold text-[#2f7fe8] transition hover:underline"
           >
-            {showNames ? "Hide names" : "See who voted"}
+            {showNames ? t("feed.poll.hideNames") : t("feed.poll.showNames")}
           </button>
         ) : null}
       </div>

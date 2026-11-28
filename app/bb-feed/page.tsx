@@ -32,6 +32,8 @@ import ProfileSummaryCard from "../../components/profile/ProfileSummaryCard";
 import MessageBuddyButton from "../../components/profile/MessageBuddyButton";
 import LoadFailedNotice from "../../components/LoadFailedNotice";
 import { COMMUNITY_GROUP_ID } from "../../lib/communityMilestones";
+import { useT, type Translate } from "../../lib/i18n/useT";
+import type { MessageKey } from "../../lib/i18n/messages/en";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -121,17 +123,17 @@ function avatarColor(uid: string): string {
   return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 }
 
-function timeAgo(dateStr: string): string {
+function timeAgo(dateStr: string, t: Translate): string {
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
   const hours = Math.floor(mins / 60);
   const days = Math.floor(hours / 24);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  if (hours < 24) return `${hours}h ago`;
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days}d ago`;
-  return new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (mins < 1) return t("feed.time.justNow");
+  if (mins < 60) return t("feed.time.minutesAgo", { count: mins });
+  if (hours < 24) return t("feed.time.hoursAgo", { count: hours });
+  if (days === 1) return t("feed.time.yesterday");
+  if (days < 7) return t("feed.time.daysAgo", { count: days });
+  return new Date(dateStr).toLocaleDateString(t.locale, { month: "short", day: "numeric" });
 }
 
 // ── Video URL parsing ─────────────────────────────────────────────────────────
@@ -162,6 +164,7 @@ function parseVideoEmbed(url: string): { platform: VideoPlatform; embedUrl: stri
   return { platform: "unknown", embedUrl: null, portrait: false };
 }
 
+// Platform names stay as they are; only the generic "Video" is translated (at render).
 const VIDEO_PLATFORM_META: Record<VideoPlatform, { icon: string; label: string }> = {
   youtube:       { icon: "▶️", label: "YouTube" },
   youtube_short: { icon: "▶️", label: "YouTube Shorts" },
@@ -278,11 +281,11 @@ function rankCommunityFeed(
 // ── Post Composer ─────────────────────────────────────────────────────────────
 
 type ComposerTab = "thought" | "prayer" | "photo" | "video";
-const COMPOSER_TABS: { key: ComposerTab; emoji: string; label: string }[] = [
-  { key: "thought", emoji: "💭", label: "Thought" },
-  { key: "prayer",  emoji: "🙏", label: "Prayer"  },
-  { key: "photo",   emoji: "📷", label: "Photo"   },
-  { key: "video",   emoji: "🎬", label: "Video"   },
+const COMPOSER_TABS: { key: ComposerTab; emoji: string; labelKey: MessageKey }[] = [
+  { key: "thought", emoji: "💭", labelKey: "feed.composer.tab.thought" },
+  { key: "prayer",  emoji: "🙏", labelKey: "feed.composer.tab.prayer"  },
+  { key: "photo",   emoji: "📷", labelKey: "feed.composer.tab.photo"   },
+  { key: "video",   emoji: "🎬", labelKey: "feed.composer.tab.video"   },
 ];
 
 function PostComposer({ userId, userProfile, onPosted }: {
@@ -305,6 +308,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
+  const t = useT();
 
   const displayName = userProfile?.display_name || userProfile?.username || "Bible Buddy";
 
@@ -332,7 +336,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 3221225472) {
-      setUploadError("Video must be under 3 GB.");
+      setUploadError(t("feed.composer.error.videoTooBig"));
       return;
     }
     if (videoPreview) URL.revokeObjectURL(videoPreview);
@@ -377,7 +381,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
         const path = `${userId}/${Date.now()}.${ext}`;
         const { error: uploadErr } = await supabase.storage.from("post-media").upload(path, photoFile, { upsert: false });
         if (uploadErr) {
-          setUploadError("Photo upload failed. Please try again.");
+          setUploadError(t("feed.composer.error.photoFailed"));
           setSubmitting(false);
           return;
         }
@@ -385,7 +389,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
         mediaUrl = pub.publicUrl;
       } catch (err) {
         console.error("[FEED] Photo upload threw:", err);
-        setUploadError("Photo upload failed. Check your connection and try again.");
+        setUploadError(t("feed.composer.error.photoConnection"));
         setSubmitting(false);
         return;
       }
@@ -435,7 +439,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
         setUploadProgress(null);
       } catch (err) {
         console.error("Bunny video upload error:", err);
-        setUploadError(`Video upload failed: ${err instanceof Error ? err.message : "Unknown error"}`);
+        setUploadError(t("feed.composer.error.videoFailed", { reason: err instanceof Error ? err.message : t("feed.composer.error.unknown") }));
         setSubmitting(false);
         setUploadProgress(null);
         return;
@@ -468,7 +472,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
 
     if (error) {
       console.error("Post insert error:", error);
-      setUploadError(`Failed to post: ${error.message}`);
+      setUploadError(t("feed.composer.error.postFailed", { reason: error.message }));
       setSubmitting(false);
       return;
     }
@@ -481,7 +485,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
         profile_image_url: userProfile?.profile_image_url ?? null,
       } as FeedPost);
       triggerPostSuccess();
-      triggerToast("Shared to the feed! 🙌");
+      triggerToast(t("feed.composer.sharedToast"));
 
       void supabase.rpc("log_feed_activity", {
         p_activity_type: "post_created",
@@ -518,7 +522,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
           // of placeholder.
           className="min-w-0 flex-1 truncate rounded-full border border-gray-200 bg-gray-50/70 px-4 py-2.5 text-left text-sm text-gray-400 transition hover:border-gray-300 hover:bg-gray-50"
         >
-          Share something with the community...
+          {t("feed.composer.placeholder")}
         </button>
         {/* Photo gets its own way in, because "add a picture" is a different
             intention from "write something" and finding it behind a tab you
@@ -531,7 +535,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
           <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
           </svg>
-          <span className="hidden sm:inline">Photo</span>
+          <span className="hidden sm:inline">{t("feed.composer.tab.photo")}</span>
         </button>
       </div>
     );
@@ -541,17 +545,17 @@ function PostComposer({ userId, userProfile, onPosted }: {
     <div className="bb-community-composer bg-white border border-gray-200 rounded-xl shadow-sm mb-6 overflow-hidden">
       {/* Tab selector */}
       <div className="flex border-b border-gray-100">
-        {COMPOSER_TABS.map((t) => (
+        {COMPOSER_TABS.map((item) => (
           <button
-            key={t.key}
-            onClick={() => setTab(t.key)}
+            key={item.key}
+            onClick={() => setTab(item.key)}
             className={`flex-1 py-2.5 text-xs font-semibold transition border-b-2 ${
-              tab === t.key
+              tab === item.key
                 ? "border-green-500 text-green-700 bg-green-50"
                 : "border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50"
             }`}
           >
-            {t.emoji} {t.label}
+            {item.emoji} {t(item.labelKey)}
           </button>
         ))}
       </div>
@@ -567,7 +571,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
                 !prayerIsRequest ? "bg-white shadow-sm text-gray-800" : "text-gray-400 hover:text-gray-600"
               }`}
             >
-              🙏 Prayer
+              🙏 {t("feed.composer.tab.prayer")}
             </button>
             <button
               onClick={() => setPrayerIsRequest(true)}
@@ -575,7 +579,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
                 prayerIsRequest ? "bg-white shadow-sm text-gray-800" : "text-gray-400 hover:text-gray-600"
               }`}
             >
-              🤲 Prayer Request
+              🤲 {t("feed.composer.prayerRequest")}
             </button>
           </div>
         )}
@@ -596,12 +600,12 @@ function PostComposer({ userId, userProfile, onPosted }: {
                 className="w-full border-2 border-dashed border-gray-200 rounded-xl py-8 flex flex-col items-center gap-2 hover:border-green-400 hover:bg-green-50/50 transition"
               >
                 <span className="text-3xl">📷</span>
-                <span className="text-sm font-semibold text-gray-600">Tap to add a photo</span>
-                <span className="text-xs text-gray-400">Choose from library or take a new one</span>
+                <span className="text-sm font-semibold text-gray-600">{t("feed.composer.photo.add")}</span>
+                <span className="text-xs text-gray-400">{t("feed.composer.photo.hint")}</span>
               </button>
             ) : (
               <div className="relative">
-                <img src={photoPreview} alt="Preview" className="w-full rounded-xl object-cover max-h-64" />
+                <img src={photoPreview} alt={t("feed.composer.previewAlt")} className="w-full rounded-xl object-cover max-h-64" />
                 <button
                   onClick={() => { setPhotoFile(null); setPhotoPreview(null); }}
                   className="absolute top-2 right-2 w-7 h-7 bg-black/60 rounded-full flex items-center justify-center text-white text-xs hover:bg-black/80 transition"
@@ -629,8 +633,8 @@ function PostComposer({ userId, userProfile, onPosted }: {
                 className="w-full border-2 border-dashed border-gray-200 rounded-xl py-8 flex flex-col items-center gap-2 hover:border-green-400 hover:bg-green-50/50 transition"
               >
                 <span className="text-3xl">🎬</span>
-                <span className="text-sm font-semibold text-gray-600">Tap to upload a video</span>
-                <span className="text-xs text-gray-400">MP4, MOV, or WebM · up to 3 GB</span>
+                <span className="text-sm font-semibold text-gray-600">{t("feed.composer.video.add")}</span>
+                <span className="text-xs text-gray-400">{t("feed.composer.video.hint")}</span>
               </button>
             ) : (
               <div className="relative">
@@ -643,7 +647,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
                   onLoadedMetadata={(e) => {
                     if (e.currentTarget.duration > 90) {
                       setVideoDurationError(true);
-                      setUploadError("Video must be 90 seconds or shorter.");
+                      setUploadError(t("feed.composer.error.videoTooLong"));
                     } else {
                       setVideoDurationError(false);
                       setUploadError(null);
@@ -670,10 +674,10 @@ function PostComposer({ userId, userProfile, onPosted }: {
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder={
-            tab === "thought" ? "What's on your heart?" :
-            tab === "prayer"  ? (prayerIsRequest ? "What would you like prayer for?" : "Share your prayer...") :
-            tab === "photo"   ? "Add a caption... (optional)" :
-            "Say something about this video... (optional)"
+            tab === "thought" ? t("feed.composer.placeholder.thought") :
+            tab === "prayer"  ? (prayerIsRequest ? t("feed.composer.placeholder.prayerRequest") : t("feed.composer.placeholder.prayer")) :
+            tab === "photo"   ? t("feed.composer.placeholder.photo") :
+            t("feed.composer.placeholder.video")
           }
           rows={tab === "photo" || tab === "video" ? 2 : 3}
           autoFocus={tab !== "photo"}
@@ -685,7 +689,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
         {/* Footer */}
         <div className="flex items-center justify-end gap-2">
             <button onClick={reset} className="px-4 py-2 rounded-lg text-xs font-semibold text-gray-500 hover:bg-gray-100 transition">
-              Cancel
+              {t("feed.action.cancel")}
             </button>
             <button
               onClick={handleSubmit}
@@ -694,8 +698,8 @@ function PostComposer({ userId, userProfile, onPosted }: {
               style={{ backgroundColor: "var(--bb-cv-action-bg, #4a9b6f)" }}
             >
               {submitting && tab === "video" && uploadProgress !== null
-                ? `Uploading ${uploadProgress}%`
-                : submitting ? "Posting..." : "Post"}
+                ? t("feed.composer.uploading", { percent: uploadProgress })
+                : submitting ? t("feed.composer.posting") : t("feed.action.post")}
             </button>
         </div>
         {/* Video upload progress bar */}
@@ -707,7 +711,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
                 style={{ width: `${uploadProgress}%`, backgroundColor: "var(--bb-cv-action-bg, #4a9b6f)" }}
               />
             </div>
-            <p className="text-xs text-gray-400 mt-1 text-center">Uploading to Bible Buddy Feed… {uploadProgress}%</p>
+            <p className="text-xs text-gray-400 mt-1 text-center">{t("feed.composer.uploadingToFeed", { percent: uploadProgress })}</p>
           </div>
         )}
       </div>
@@ -795,6 +799,7 @@ function CommentSection({ postId, postUserId, postTitle, postContent, myId, myPr
   const [autoCommentLoading, setAutoCommentLoading] = useState(false);
   const [autoCommentTurn, setAutoCommentTurn] = useState(0);
   const currentUserBadge = myProfile?.member_badge ?? null;
+  const t = useT();
 
   useEffect(() => {
     async function load() {
@@ -912,7 +917,7 @@ function CommentSection({ postId, postUserId, postTitle, postContent, myId, myPr
     // nothing on screen to say why. Keep their words and tell them.
     if (error || !data) {
       console.error("[FEED] Comment could not be saved:", error?.message);
-      setCommentError("That didn't send. Check your connection and try again — your comment is still here.");
+      setCommentError(t("feed.comments.error.notSent"));
       setSubmitting(false);
       return;
     }
@@ -1073,7 +1078,7 @@ function CommentSection({ postId, postUserId, postTitle, postContent, myId, myPr
       });
       setReplyText(draft);
     } catch (error) {
-      triggerToast(error instanceof Error ? error.message : "Could not generate a reply draft.");
+      triggerToast(error instanceof Error ? error.message : t("feed.comments.error.replyDraft"));
     }
 
     setAutoReplyLoadingId(null);
@@ -1095,14 +1100,14 @@ function CommentSection({ postId, postUserId, postTitle, postContent, myId, myPr
     try {
       const draft = await requestAutoCommentDraft(postId, autoCommentTurn);
       if (draft.route === "none" || !draft.reply) {
-        triggerToast(draft.message || "There is nothing to draft a comment for on this post.");
+        triggerToast(draft.message || t("feed.comments.error.nothingToDraft"));
       } else {
         setNewComment(draft.reply);
         // Pressing again asks for the next prepared line instead of the same one.
         setAutoCommentTurn((turn) => turn + 1);
       }
     } catch (error) {
-      triggerToast(error instanceof Error ? error.message : "Could not write a comment draft.");
+      triggerToast(error instanceof Error ? error.message : t("feed.comments.error.commentDraft"));
     }
 
     setAutoCommentLoading(false);
@@ -1145,7 +1150,7 @@ function CommentSection({ postId, postUserId, postTitle, postContent, myId, myPr
   return (
     <div className="mt-3 pt-3 border-t border-gray-100">
       {loading ? (
-        <p className="text-xs text-gray-400 text-center py-2">Loading comments...</p>
+        <p className="text-xs text-gray-400 text-center py-2">{t("feed.comments.loading")}</p>
       ) : (
         <div>
           {topLevel.map((c) => <CommentRow key={c.id} comment={c} ctx={commentRowContext} />)}
@@ -1154,11 +1159,11 @@ function CommentSection({ postId, postUserId, postTitle, postContent, myId, myPr
 
       {/* New top-level comment input */}
       <div className="flex gap-2 items-end mt-3">
-        <Avatar userId={myId} displayName={myProfile?.display_name || myProfile?.username || "You"} imageUrl={myProfile?.profile_image_url ?? null} size={8} />
+        <Avatar userId={myId} displayName={myProfile?.display_name || myProfile?.username || t("feed.comments.you")} imageUrl={myProfile?.profile_image_url ?? null} size={8} />
         <textarea
           value={newComment}
           onChange={(e) => setNewComment(e.target.value)}
-          placeholder="Write a comment..."
+          placeholder={t("feed.comments.placeholder")}
           rows={1}
           className="flex-1 rounded-full border border-gray-200 px-4 py-2.5 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-green-400"
           onKeyDown={(e) => {
@@ -1175,7 +1180,7 @@ function CommentSection({ postId, postUserId, postTitle, postContent, myId, myPr
             disabled={autoCommentLoading}
             className="text-xs font-semibold text-gray-500 px-3 py-2 rounded-xl border border-gray-200 transition hover:text-[#4a9b6f] hover:border-[#cfe4d8] disabled:opacity-50 flex-shrink-0"
           >
-            {autoCommentLoading ? "Writing..." : "Auto Comment"}
+            {autoCommentLoading ? t("feed.comments.writing") : t("feed.comments.autoComment")}
           </button>
         )}
         <button
@@ -1184,7 +1189,7 @@ function CommentSection({ postId, postUserId, postTitle, postContent, myId, myPr
           className="text-xs font-semibold text-white px-3 py-2 rounded-xl transition disabled:opacity-40 flex-shrink-0"
           style={{ backgroundColor: "var(--bb-cv-action-bg, #4a9b6f)" }}
         >
-          Post
+          {t("feed.action.post")}
         </button>
       </div>
       {commentError && !replyingTo && (
@@ -1247,12 +1252,13 @@ function CommentRow({
   const name = comment.display_name || comment.username || "Bible Buddy";
   const isHighlightComment = comment.id === ctx.highlightCommentId;
   const commentRowRef = useRef<HTMLDivElement>(null);
+  const t = useT();
   useEffect(() => {
     if (isHighlightComment && commentRowRef.current) {
-      const t = setTimeout(() => {
+      const timer = setTimeout(() => {
         commentRowRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }, 700);
-      return () => clearTimeout(t);
+      return () => clearTimeout(timer);
     }
   }, [isHighlightComment]);
   return (
@@ -1286,7 +1292,7 @@ function CommentRow({
                   disabled={ctx.savingCommentId === comment.id || !ctx.editingCommentText.trim()}
                   className="rounded-xl bg-[#4a9b6f] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
                 >
-                  {ctx.savingCommentId === comment.id ? "Saving..." : "Save"}
+                  {ctx.savingCommentId === comment.id ? t("feed.action.saving") : t("feed.action.save")}
                 </button>
                 <button
                   type="button"
@@ -1296,7 +1302,7 @@ function CommentRow({
                   }}
                   className="rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-100"
                 >
-                  Cancel
+                  {t("feed.action.cancel")}
                 </button>
               </div>
             </div>
@@ -1305,7 +1311,7 @@ function CommentRow({
           )}
         </div>
         <div className="flex items-center gap-3 mt-0.5 px-1">
-          <span className="text-xs text-gray-400">{timeAgo(comment.created_at)}</span>
+          <span className="text-xs text-gray-400">{timeAgo(comment.created_at, t)}</span>
           {/* Liking a comment. The group had it and the feed never did, so
               "somebody liked your comment" had nothing to fire on (Louis,
               2026-10-18). The notification is written by a trigger on
@@ -1327,7 +1333,7 @@ function CommentRow({
             >
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
-            Like
+            {t("feed.action.like")}
             {(ctx.commentLikeCounts[comment.id] ?? 0) > 0 ? ` ${ctx.commentLikeCounts[comment.id]}` : ""}
           </button>
           <button
@@ -1340,7 +1346,7 @@ function CommentRow({
             }}
             className="text-xs text-gray-400 hover:text-green-600 font-semibold transition"
           >
-            Reply
+            {t("feed.action.reply")}
           </button>
           {/* Auto Reply sits on replies too, not just on the top comment:
               a thread is where someone answers back, and that answer is the
@@ -1352,7 +1358,7 @@ function CommentRow({
               disabled={ctx.autoReplyLoadingId === comment.id}
               className="text-xs text-gray-400 hover:text-[#4a9b6f] font-semibold transition disabled:opacity-50"
             >
-              {ctx.autoReplyLoadingId === comment.id ? "Writing..." : "Auto Reply"}
+              {ctx.autoReplyLoadingId === comment.id ? t("feed.comments.writing") : t("feed.comments.autoReply")}
             </button>
           )}
           {ctx.canEditComment(comment) && ctx.editingCommentId !== comment.id && (
@@ -1366,7 +1372,7 @@ function CommentRow({
               }}
               className="text-xs text-gray-400 hover:text-green-600 font-semibold transition"
             >
-              Edit
+              {t("feed.action.edit")}
             </button>
           )}
           {ctx.canDeleteComment(comment) && (
@@ -1375,7 +1381,7 @@ function CommentRow({
               onClick={() => void ctx.handleDeleteComment(comment)}
               className="text-xs text-gray-400 hover:text-red-500 font-semibold transition"
             >
-              Delete
+              {t("feed.action.delete")}
             </button>
           )}
           {/* A comment needs reporting as much as a post does, and this is
@@ -1387,7 +1393,7 @@ function CommentRow({
             contentType="feed_comment"
             contentId={comment.id}
             currentUserId={ctx.myId}
-            reportLabel="Report comment"
+            reportLabel={t("feed.report.comment")}
             size="sm"
             align="left"
           />
@@ -1404,7 +1410,7 @@ function CommentRow({
                   void ctx.submitComment(ctx.replyText, indent ? comment.parent_comment_id ?? comment.id : comment.id);
                 }
               }}
-              placeholder={`Reply to ${name}...`}
+              placeholder={t("feed.comments.replyTo", { name })}
               rows={1}
               autoFocus
               className="flex-1 text-xs px-3 py-2 border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-green-400"
@@ -1415,7 +1421,7 @@ function CommentRow({
               className="text-xs font-semibold text-white px-3 py-2 rounded-xl transition disabled:opacity-40 flex-shrink-0"
               style={{ backgroundColor: "var(--bb-cv-action-bg, #4a9b6f)" }}
             >
-              Reply
+              {t("feed.action.reply")}
             </button>
           </div>
         )}
@@ -1439,6 +1445,7 @@ function VideoBlock({ post }: { post: FeedPost }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
   const [everInView, setEverInView] = useState(false);
+  const t = useT();
 
   // Intersection Observer — fire when 40% of the block is visible
   useEffect(() => {
@@ -1564,7 +1571,7 @@ function VideoBlock({ post }: { post: FeedPost }) {
       <a href={post.link_url} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition">
         <span className="text-2xl">{meta.icon}</span>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-gray-800">{meta.label}</p>
+          <p className="text-sm font-semibold text-gray-800">{meta.label === "Video" ? t("feed.composer.tab.video") : meta.label}</p>
           <p className="text-xs text-gray-400 truncate">{post.link_url}</p>
         </div>
         <svg className="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1662,6 +1669,7 @@ function renderWithLinks(text: string, keyPrefix: string): ReactNode[] {
 
 function PostBody({ content }: { content: string }) {
   const [expanded, setExpanded] = useState(false);
+  const t = useT();
 
   const blocks = content.split(/\n{2,}/).map((block) => block.trim()).filter(Boolean);
   const foldable = content.length > FOLD_AFTER_CHARS || blocks.length > FOLD_AFTER_BLOCKS;
@@ -1741,7 +1749,7 @@ function PostBody({ content }: { content: string }) {
           // outrank a utility class - see components/home/BibleLockBanner.
           style={{ color: "var(--bb-cv-link, #2f7fe8)" }}
         >
-          {expanded ? "Show less" : "Read more"}
+          {expanded ? t("feed.post.showLess") : t("feed.post.readMore")}
         </button>
       )}
     </div>
@@ -1774,15 +1782,16 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
   const isHighlighted = post.id === highlightPostId;
   const cardRef = useRef<HTMLDivElement>(null);
   const [showComments, setShowComments] = useState(false);
+  const t = useT();
 
   // Auto-scroll and open comments when this post is the deep-link target
   useEffect(() => {
     if (isHighlighted) {
       setShowComments(true);
-      const t = setTimeout(() => {
+      const timer = setTimeout(() => {
         cardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 400);
-      return () => clearTimeout(t);
+      return () => clearTimeout(timer);
     }
   }, [isHighlighted]);
   const [localCommentCount, setLocalCommentCount] = useState(post.comment_count);
@@ -1871,7 +1880,7 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
           <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
             <path d="M9.5 1a1 1 0 0 0-1 1v1.1L6.2 5.4A3 3 0 0 0 5.3 7.5v.8a1 1 0 0 0 1 1h2.7v6.2a1 1 0 0 0 2 0V9.3h2.7a1 1 0 0 0 1-1v-.8a3 3 0 0 0-.9-2.1L11.5 3.1V2a1 1 0 0 0-1-1h-1Z" />
           </svg>
-          Pinned
+          {t("feed.post.pinned")}
         </p>
       ) : null}
 
@@ -1894,7 +1903,7 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
             </Link>
             <AuthorBadges userId={post.user_id} />
           </div>
-          <p className="mt-0.5 text-xs text-gray-400">{timeAgo(post.created_at)}</p>
+          <p className="mt-0.5 text-xs text-gray-400">{timeAgo(post.created_at, t)}</p>
           {/* The "Study Activity" label moved into the milestone card below,
               where it sits beside the cover. Repeating it under the timestamp
               said the same thing twice (2026-10-25). */}
@@ -1940,7 +1949,7 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
                     onClick={() => { setMenuOpen(false); setShowDeleteModal(true); }}
                     className="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition"
                   >
-                    🗑️ Delete post
+                    🗑️ {t("feed.post.deletePost")}
                   </button>
                 </div>
               </>
@@ -1953,7 +1962,7 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
             contentType="feed_post"
             contentId={post.id}
             currentUserId={myId}
-            reportLabel="Report post"
+            reportLabel={t("feed.report.post")}
             align="right"
             className="flex-shrink-0"
             // Blocking somebody should take their posts off the screen there
@@ -1966,7 +1975,7 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
       {/* Content */}
       {post.post_type === "prayer_request" && (
         <div className="flex items-center gap-1.5 mb-2">
-          <span className="text-xs font-semibold text-purple-700 bg-purple-50 border border-purple-100 px-2.5 py-0.5 rounded-full">🤲 Prayer Request</span>
+          <span className="text-xs font-semibold text-purple-700 bg-purple-50 border border-purple-100 px-2.5 py-0.5 rounded-full">🤲 {t("feed.composer.prayerRequest")}</span>
         </div>
       )}
       {post.post_type === "verse" && post.verse_ref && (
@@ -2018,7 +2027,7 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
             )}
             <div className="min-w-0">
               <p className="bb-study-activity-pill mb-1 inline-flex items-center gap-1.5 rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-bold text-[#6b5ba8]">
-                <span aria-hidden>📘</span> Study Activity
+                <span aria-hidden>📘</span> {t("feed.post.studyActivity")}
               </p>
               <p className="bb-study-activity-headline text-[19px] font-black leading-tight text-gray-900">
                 {milestoneHeadline}
@@ -2047,7 +2056,7 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
         >
           <img
             src={post.media_url}
-            alt="Post image"
+            alt={t("feed.post.imageAlt")}
             className="w-full h-auto"
             style={{ maxHeight: "500px", objectFit: "contain" }}
           />
@@ -2100,7 +2109,7 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
             >
               <path strokeLinecap="round" strokeLinejoin="round" d="M6.633 10.25c.806 0 1.533-.446 2.031-1.08a9.04 9.04 0 0 1 2.861-2.4c.723-.384 1.35-.956 1.653-1.715a4.5 4.5 0 0 0 .322-1.672V2.75a.75.75 0 0 1 .75-.75 2.25 2.25 0 0 1 2.25 2.25c0 1.152-.26 2.243-.723 3.218-.266.558.107 1.282.725 1.282h3.126c1.026 0 1.945.694 2.054 1.715.045.422.068.85.068 1.285a11.95 11.95 0 0 1-2.649 7.521c-.388.482-.987.729-1.605.729H14.23c-.483 0-.964-.078-1.423-.23l-3.114-1.04a4.501 4.501 0 0 0-1.423-.23H5.904M6.633 10.25a2.25 2.25 0 0 1 .4 1.286c0 .414-.055.815-.159 1.197-.147.541.244 1.102.805 1.102H8.25M6.633 10.25H5.904m0 0a2.25 2.25 0 0 0-2.15 1.588 10.5 10.5 0 0 0-.454 3.065c0 1.456.296 2.843.832 4.104.306.721 1.030 1.143 1.812 1.143h.657" />
             </svg>
-            <span>Like</span>
+            <span>{t("feed.action.like")}</span>
           </button>
           {loveCount > 0 ? (
             <button
@@ -2122,7 +2131,7 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
             <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
-            <span>Comment</span>
+            <span>{t("feed.action.comment")}</span>
           </button>
           {localCommentCount > 0 ? (
             <span className="text-sm font-semibold text-gray-500">{localCommentCount}</span>
@@ -2150,7 +2159,7 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
               ))}
             </span>
             <span className="text-sm font-semibold" style={{ color: "var(--bb-cv-link, #2f7fe8)" }}>
-              New comment {timeAgo(preview.lastAt)}
+              {t("feed.post.newComment", { time: timeAgo(preview.lastAt, t) })}
             </span>
           </button>
         ) : null}
@@ -2177,21 +2186,21 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
       {showDeleteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 modal-backdrop-in" onClick={() => setShowDeleteModal(false)}>
           <div className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full mx-4 modal-panel-in" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-bold text-gray-900 text-lg mb-2">Delete this post?</h3>
-            <p className="text-sm text-gray-500 mb-5">This can&apos;t be undone. Your post, reactions, and comments will be permanently removed.</p>
+            <h3 className="font-bold text-gray-900 text-lg mb-2">{t("feed.post.deleteTitle")}</h3>
+            <p className="text-sm text-gray-500 mb-5">{t("feed.post.deleteBody")}</p>
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setShowDeleteModal(false)}
                 className="px-4 py-2 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition"
               >
-                Cancel
+                {t("feed.action.cancel")}
               </button>
               <button
                 onClick={handleDelete}
                 disabled={deleting}
                 className="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-red-500 hover:bg-red-600 disabled:opacity-50 transition"
               >
-                {deleting ? "Deleting..." : "Delete"}
+                {deleting ? t("feed.action.deleting") : t("feed.action.delete")}
               </button>
             </div>
           </div>
@@ -2214,7 +2223,7 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
           </button>
           <img
             src={post.media_url}
-            alt="Full size"
+            alt={t("feed.post.fullSizeAlt")}
             className="max-w-full max-h-[90vh] rounded-2xl object-contain shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           />
@@ -2225,14 +2234,14 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
       <ModalShell isOpen={likersOpen} onClose={() => setLikersOpen(false)} zIndex="z-[110]" backdropColor="bg-black/50">
         <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm">
           <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-            <h3 className="font-bold text-gray-900 text-base">❤️ Liked by</h3>
+            <h3 className="font-bold text-gray-900 text-base">❤️ {t("feed.likers.title")}</h3>
             <button onClick={() => setLikersOpen(false)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 text-sm transition">✕</button>
           </div>
           <div className="max-h-80 overflow-y-auto py-2">
             {likersLoading ? (
-              <p className="text-sm text-gray-400 text-center py-6">Loading...</p>
+              <p className="text-sm text-gray-400 text-center py-6">{t("feed.likers.loading")}</p>
             ) : likers.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-6">No likes yet.</p>
+              <p className="text-sm text-gray-400 text-center py-6">{t("feed.likers.empty")}</p>
             ) : (
               likers.map((u) => {
                 const name = u.display_name || u.username || "Bible Buddy";
@@ -2251,7 +2260,7 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
                       onClick={() => setLikersOpen(false)}
                       className="text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition flex-shrink-0"
                     >
-                      View
+                      {t("feed.likers.view")}
                     </Link>
                   </div>
                 );
@@ -2274,6 +2283,7 @@ function PostCard({ post, myId, myProfile, currentUserIsAdmin, myReactions, onRe
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 function FeedUpgradeCard({ compact = false }: { compact?: boolean }) {
+  const t = useT();
   return (
     <Link
       href="/upgrade"
@@ -2283,14 +2293,14 @@ function FeedUpgradeCard({ compact = false }: { compact?: boolean }) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-gray-900">Go deeper with Bible Buddy Pro</p>
+          <p className="text-sm font-semibold text-gray-900">{t("feed.upgrade.title")}</p>
           <p className="text-sm text-gray-600 mt-1 leading-relaxed">
-            Unlock unlimited study, open every Bible study, and keep going when God is already meeting you here.
+            {t("feed.upgrade.body")}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <span className="text-xs px-2.5 py-1 rounded-full font-medium bg-[#f5e3d0] text-[#9a5b1f]">Unlimited study access</span>
-            <span className="text-xs px-2.5 py-1 rounded-full font-medium bg-[#f5e3d0] text-[#9a5b1f]">Full Bible study library</span>
-            <span className="text-xs px-2.5 py-1 rounded-full font-medium bg-[#f5e3d0] text-[#9a5b1f]">No daily credit wall</span>
+            <span className="text-xs px-2.5 py-1 rounded-full font-medium bg-[#f5e3d0] text-[#9a5b1f]">{t("feed.upgrade.perk.unlimited")}</span>
+            <span className="text-xs px-2.5 py-1 rounded-full font-medium bg-[#f5e3d0] text-[#9a5b1f]">{t("feed.upgrade.perk.library")}</span>
+            <span className="text-xs px-2.5 py-1 rounded-full font-medium bg-[#f5e3d0] text-[#9a5b1f]">{t("feed.upgrade.perk.noWall")}</span>
           </div>
         </div>
         <div className="text-xl flex-shrink-0">👑</div>
@@ -2300,7 +2310,7 @@ function FeedUpgradeCard({ compact = false }: { compact?: boolean }) {
           className="inline-flex rounded-xl px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
           style={{ backgroundColor: "var(--bb-cv-action-bg, #4a9b6f)" }}
         >
-          Upgrade to Pro
+          {t("feed.upgrade.cta")}
         </span>
       </div>
     </Link>
@@ -2450,6 +2460,7 @@ function FeedSelect<T extends string>({ value, onChange, options }: {
 
 export default function BbFeedPage() {
   const router = useRouter();
+  const t = useT();
   const [userId, setUserId] = useState<string | null>(null);
   const [myProfile, setMyProfile] = useState<MyProfile>(null);
   const [currentUserIsAdmin, setCurrentUserIsAdmin] = useState(false);
@@ -2499,6 +2510,8 @@ export default function BbFeedPage() {
   const [wallPosts, setWallPosts] = useState<FeedPost[]>([]);
   const [wallLoading, setWallLoading] = useState(false);
   const [wallName, setWallName] = useState<string>("");
+  const [wallNoName, setWallNoName] = useState(false);
+  const wallLabel = wallNoName ? t("feed.wall.memberFallback") : wallName;
   const [highlightCommentId, setHighlightCommentId] = useState<string | null>(null);
   useEffect(() => {
     const openFromUrl = () => {
@@ -3060,7 +3073,9 @@ export default function BbFeedPage() {
       if (cancelled) return;
 
       const prof = profRes.data as { user_id: string; display_name: string | null; username: string | null; profile_image_url: string | null } | null;
-      setWallName(prof?.display_name || prof?.username || "Bible Buddy Member");
+      // A member with no name gets the fallback at render, in the reader's language.
+      setWallName(prof?.display_name || prof?.username || "");
+      setWallNoName(!(prof?.display_name || prof?.username));
       const posts = (await enrichWithProfiles(postsRes.data || [], prof ? [prof] : [])) as FeedPost[];
       if (cancelled) return;
 
@@ -3303,7 +3318,7 @@ export default function BbFeedPage() {
    */
   function renderFriendsTab() {
     if (buddiesLoading) {
-      return <div className="text-sm text-gray-400 text-center py-16">Loading your buddies&apos; posts...</div>;
+      return <div className="text-sm text-gray-400 text-center py-16">{t("feed.buddies.loading")}</div>;
     }
 
     const posts = applyFeedControls(rankedBuddiesFeed);
@@ -3312,16 +3327,16 @@ export default function BbFeedPage() {
         <div className="bb-community-panel bg-white border border-gray-200 rounded-xl p-10 text-center shadow-sm">
           <p className="text-3xl mb-3">👥</p>
           <h3 className="font-bold text-gray-900 mb-1">
-            {postFilter === "all" ? "No buddy posts yet" : "Nothing here yet"}
+            {postFilter === "all" ? t("feed.buddies.emptyTitle") : t("feed.empty.filteredTitle")}
           </h3>
           <p className="text-sm text-gray-500 mb-5">
             {postFilter === "all"
-              ? "Add Buddies from their profile to see their posts here."
-              : "Try All posts."}
+              ? t("feed.buddies.emptyBody")
+              : t("feed.empty.filteredBody")}
           </p>
           {postFilter === "all" ? (
             <button type="button" onClick={() => setTab("community")} className="inline-block px-4 py-2 rounded-xl text-sm font-semibold text-white transition hover:opacity-90" style={{ backgroundColor: "var(--bb-cv-action-bg, #4a9b6f)" }}>
-              Find People
+              {t("feed.buddies.findPeople")}
             </button>
           ) : null}
         </div>
@@ -3363,10 +3378,10 @@ export default function BbFeedPage() {
         <div className="bb-community-panel bg-white border border-gray-200 rounded-xl p-10 text-center shadow-sm">
           <p className="text-3xl mb-3">🌎</p>
           <h3 className="font-bold text-gray-900 mb-1">
-            {postFilter === "all" ? "Community is quiet" : "Nothing here yet"}
+            {postFilter === "all" ? t("feed.community.emptyTitle") : t("feed.empty.filteredTitle")}
           </h3>
           <p className="text-sm text-gray-500">
-            {postFilter === "all" ? "Be the first to share something!" : "Try All posts."}
+            {postFilter === "all" ? t("feed.community.emptyBody") : t("feed.empty.filteredBody")}
           </p>
         </div>
       );
@@ -3432,15 +3447,15 @@ export default function BbFeedPage() {
    */
   function renderWall() {
     if (wallLoading) {
-      return <div className="py-16 text-center text-sm text-gray-400">Loading posts…</div>;
+      return <div className="py-16 text-center text-sm text-gray-400">{t("feed.wall.loading")}</div>;
     }
     if (wallPosts.length === 0) {
       return (
         <div className="bb-community-panel rounded-xl border border-gray-200 bg-white p-10 text-center shadow-sm">
           <p className="mb-3 text-3xl">🕊️</p>
-          <h3 className="mb-1 font-bold text-gray-900">No posts yet</h3>
+          <h3 className="mb-1 font-bold text-gray-900">{t("feed.wall.emptyTitle")}</h3>
           <p className="text-sm text-gray-500">
-            {(wallName || "This member").split(" ")[0]} has not shared anything with the community yet.
+            {t("feed.wall.emptyBody", { name: (wallLabel || t("feed.wall.thisMember")).split(" ")[0] })}
           </p>
         </div>
       );
@@ -3472,7 +3487,7 @@ export default function BbFeedPage() {
 
   function renderMyFeedTab() {
     if (myFeedLoading) {
-      return <div className="text-sm text-gray-400 text-center py-16">Loading your feed...</div>;
+      return <div className="text-sm text-gray-400 text-center py-16">{t("feed.myFeed.loading")}</div>;
     }
 
     const items = applyFeedControls(
@@ -3489,9 +3504,9 @@ export default function BbFeedPage() {
            2026-10-24). */
         <div className="bb-community-panel bg-white border border-gray-200 rounded-xl p-10 text-center shadow-sm">
           <p className="text-3xl mb-3">✨</p>
-          <h3 className="font-bold text-gray-900 mb-1">Nothing here yet</h3>
+          <h3 className="font-bold text-gray-900 mb-1">{t("feed.empty.filteredTitle")}</h3>
           <p className="text-sm text-gray-500">
-            Your own posts and activity show up here. Share something above, or see what everyone else is reading.
+            {t("feed.myFeed.emptyBody")}
           </p>
           <button
             type="button"
@@ -3499,7 +3514,7 @@ export default function BbFeedPage() {
             className="mt-4 inline-flex min-h-[40px] items-center rounded-xl px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
             style={{ backgroundColor: "var(--bb-cv-action-bg, #4a9b6f)" }}
           >
-            Go to Community
+            {t("feed.myFeed.goToCommunity")}
           </button>
         </div>
       );
@@ -3606,17 +3621,17 @@ export default function BbFeedPage() {
               onClick={() => router.push("/bb-feed")}
               className="mb-1 inline-flex min-h-[32px] items-center gap-1 text-sm font-bold text-[#4a3f7a] hover:underline"
             >
-              ← Back to the feed
+              {t("feed.wall.back")}
             </button>
           ) : null}
           <h1 className="bb-cv-hero-title text-[26px] font-black leading-tight text-[#2b2150] sm:text-3xl">
             {viewingUserId
-              ? wallName || "Loading…"
+              ? wallLabel || t("feed.wall.titleLoading")
               : tab === "myfeed"
-                ? "My Bible Buddy Feed"
+                ? t("feed.title.myFeed")
                 : tab === "buddies"
-                  ? "My Buddy Feed"
-                  : "Bible Buddy Community"}
+                  ? t("feed.title.buddies")
+                  : t("feed.title.community")}
           </h1>
 
           {/* Pills inside the card: the selected one white with the accent
@@ -3627,9 +3642,9 @@ export default function BbFeedPage() {
                 2026-10-25, which also puts the tab that opens first in the
                 row rather than third. */}
             {([
-              { key: "community", label: "Community" },
-              { key: "buddies",   label: "Buddies" },
-              { key: "myfeed",    label: "My Feed" },
+              { key: "community", label: t("feed.tab.community") },
+              { key: "buddies",   label: t("feed.tab.buddies") },
+              { key: "myfeed",    label: t("feed.tab.myFeed") },
             ] as { key: Tab; label: string }[]).map(({ key, label }) => (
               <button
                 key={key}
@@ -3674,7 +3689,7 @@ export default function BbFeedPage() {
                     <MessageBuddyButton targetUserId={viewingUserId} />
                     <AddBuddyButton
                       targetUserId={viewingUserId}
-                      targetName={wallName || "Bible Buddy Member"}
+                      targetName={wallLabel || t("feed.wall.memberFallback")}
                       myId={userId}
                       myName={myProfile?.display_name || myProfile?.username || "A Bible Buddy"}
                       state={buddyStates[viewingUserId] ?? "none"}
@@ -3692,10 +3707,10 @@ export default function BbFeedPage() {
                         happened to post. */}
                     <ReportBlockMenu
                       targetUserId={viewingUserId}
-                      targetName={wallName || "Bible Buddy Member"}
+                      targetName={wallLabel || t("feed.wall.memberFallback")}
                       contentType="profile"
                       currentUserId={userId}
-                      reportLabel="Report Buddy"
+                      reportLabel={t("feed.report.buddy")}
                       blockLabel="Buddy"
                       orientation="vertical"
                       className="flex-shrink-0"
@@ -3757,9 +3772,9 @@ export default function BbFeedPage() {
               value={postFilter}
               onChange={setPostFilter}
               options={[
-                { value: "all", label: "All posts" },
-                { value: "photos", label: "Photos" },
-                { value: "study", label: "Study activity" },
+                { value: "all", label: t("feed.filter.all") },
+                { value: "photos", label: t("feed.filter.photos") },
+                { value: "study", label: t("feed.filter.study") },
               ]}
             />
             {tab !== "myfeed" ? (
@@ -3767,8 +3782,8 @@ export default function BbFeedPage() {
                 value={sortBy}
                 onChange={setSortBy}
                 options={[
-                  { value: "ranked", label: "Top picks" },
-                  { value: "recent", label: "Most recent" },
+                  { value: "ranked", label: t("feed.sort.top") },
+                  { value: "recent", label: t("feed.sort.recent") },
                 ]}
               />
             ) : null}
@@ -3777,9 +3792,9 @@ export default function BbFeedPage() {
 
         {/* Content */}
         {feedLoadFailed ? (
-          <LoadFailedNotice className="my-10" message="Couldn't load the feed." onRetry={retryFeedLoad} />
+          <LoadFailedNotice className="my-10" message={t("feed.loadFailed")} onRetry={retryFeedLoad} />
         ) : loading ? (
-          <div className="text-sm text-gray-400 text-center py-16">Loading feed...</div>
+          <div className="text-sm text-gray-400 text-center py-16">{t("feed.loading")}</div>
         ) : viewingUserId ? (
           renderWall()
         ) : (

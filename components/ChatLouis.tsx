@@ -12,6 +12,9 @@ import { useFeatureRenderPriority } from "./FeatureRenderPriorityContext";
 import { getDailyRecommendation, type DailyRecommendation } from "../lib/dailyRecommendation";
 import { buildLouisGuideChatMessage, getLouisPageGuide } from "../lib/louisGuidance";
 import { isNativeApp } from "../lib/nativeApp";
+import { useT, type Translate } from "../lib/i18n/useT";
+import { bookName } from "../lib/i18n/bookNames";
+import type { MessageKey } from "../lib/i18n/messages/en";
 
 const AI_CONSENT_KEY = "bb:ai-consent-v1";
 import { getVerseIntro, getVerseOfTheDay, type VerseOfTheDayEntry } from "../lib/verseOfTheDay";
@@ -293,6 +296,27 @@ const LOUIS_OPENING_GREETINGS = [
 
 const LOUIS_OPENING_GREETING_SET = new Set<string>(LOUIS_OPENING_GREETINGS);
 
+/**
+ * The same opening lines in the reader's language, in the same order.
+ *
+ * The English wording above is what gets SAVED (local storage and
+ * bible_buddy_chat_threads), because the chat recognises an opening line by
+ * that wording (normalizeOpeningGreetingMessages, hasOpeningGreeting) and old
+ * threads hold it. Only what is shown is translated: see displayMessageContent.
+ */
+const LOUIS_OPENING_GREETING_KEYS: MessageKey[] = [
+  "chat.greeting.1",
+  "chat.greeting.2",
+  "chat.greeting.3",
+  "chat.greeting.4",
+  "chat.greeting.5",
+  "chat.greeting.6",
+  "chat.greeting.7",
+  "chat.greeting.8",
+  "chat.greeting.9",
+  "chat.greeting.10",
+];
+
 const DASHBOARD_VERSE_MODAL_EVENT = "bb:dashboard-verse-modal-state";
 
 // Type for SpeechRecognition (Web Speech API)
@@ -515,24 +539,26 @@ function findBibleBookInText(text: string) {
   return null;
 }
 
-function buildDirectRouteFromMessage(message: string, currentPage: LouisPageContext): LouisDirectRoute {
+function buildDirectRouteFromMessage(message: string, currentPage: LouisPageContext, t: Translate): LouisDirectRoute {
   const trimmed = message.trim();
   const normalized = trimmed.toLowerCase();
+  // The book as the reader's language writes it; the English name stays in the link.
+  const reference = (bookTitle: string, chapterNumber: number) => `${bookName(bookTitle, t.language)} ${chapterNumber}`;
 
   const simpleRoutes: Array<{ match: RegExp; href: string; reply: string }> = [
-    { match: /\b(dashboard|home)\b/, href: "/dashboard", reply: "Okay.\n\nI’m taking you to the dashboard now." },
-    { match: /\b(the )?bible( reader)?\b/, href: "/bible", reply: "Okay.\n\nI’m opening the Bible reader now." },
-    { match: /\b(devotionals?|bible studies?)\b/, href: "/plans", reply: "Okay.\n\nI’m taking you to Plans now." },
-    { match: /\b(reading plans?|plans?)\b/, href: "/plans", reply: "Okay.\n\nI’m opening Plans now." },
+    { match: /\b(dashboard|home)\b/, href: "/dashboard", reply: t("chat.route.dashboard") },
+    { match: /\b(the )?bible( reader)?\b/, href: "/bible", reply: t("chat.route.bible") },
+    { match: /\b(devotionals?|bible studies?)\b/, href: "/plans", reply: t("chat.route.devotionals") },
+    { match: /\b(reading plans?|plans?)\b/, href: "/plans", reply: t("chat.route.plans") },
     // Asking for the group gets the Feed, because that is where the group
     // went (2026-10-18). Lil Louis was the last thing in the app that would
     // still offer to take somebody there.
-    { match: /\b(group|bible study group|the group|community feed)\b/, href: "/bb-feed", reply: "The group moved — everybody posts in the Feed now.\n\nI’m opening it for you." },
-    { match: /\b(profile)\b/, href: "/profile", reply: "Okay.\n\nI’m taking you to your profile now." },
-    { match: /\b(settings?)\b/, href: "/settings", reply: "Okay.\n\nI’m opening settings now." },
-    { match: /\b(study tools?|guided studies?)\b/, href: "/guided-studies", reply: "Okay.\n\nI’m taking you to the study tools now." },
-    { match: /\b(trivia)\b/, href: "/bible-study-games/clue", reply: "Okay.\n\nI’m opening Bible Trivia now." },
-    { match: /\b(scrambled)\b/, href: "/bible-study-games/clue", reply: "Scrambled moved into Bible Trivia.\n\nI’m opening that for you now." },
+    { match: /\b(group|bible study group|the group|community feed)\b/, href: "/bb-feed", reply: t("chat.route.group") },
+    { match: /\b(profile)\b/, href: "/profile", reply: t("chat.route.profile") },
+    { match: /\b(settings?)\b/, href: "/settings", reply: t("chat.route.settings") },
+    { match: /\b(study tools?|guided studies?)\b/, href: "/guided-studies", reply: t("chat.route.studyTools") },
+    { match: /\b(trivia)\b/, href: "/bible-study-games/clue", reply: t("chat.route.trivia") },
+    { match: /\b(scrambled)\b/, href: "/bible-study-games/clue", reply: t("chat.route.scrambled") },
   ];
 
   const wantsNavigation = /\b(show|open|take me|go to|bring me|load)\b/.test(normalized);
@@ -543,49 +569,49 @@ function buildDirectRouteFromMessage(message: string, currentPage: LouisPageCont
   if (book && chapter && /\btrivia\b/.test(normalized)) {
     return {
       href: `/bible-trivia/${toGameBookSlug(book)}/${chapter}`,
-      reply: `Okay.\n\nI’m opening ${book} ${chapter} trivia now.`,
+      reply: t("chat.route.chapterTrivia", { reference: reference(book, chapter) }),
     };
   }
 
   if (book && chapter && /\bscrambled\b/.test(normalized)) {
     return {
       href: `/bible-trivia/${toGameBookSlug(book)}/${chapter}`,
-      reply: `Scrambled moved into Bible Trivia.\n\nI’m opening ${book} ${chapter} trivia now.`,
+      reply: t("chat.route.chapterScrambled", { reference: reference(book, chapter) }),
     };
   }
 
   if (book && chapter && /\b(notes|chapter notes)\b/.test(normalized)) {
     return {
       href: `/bible/${toBibleBookSegment(book)}/${chapter}`,
-      reply: `Okay.\n\nI’m opening ${book} ${chapter}.\n\nTap Chapter Notes on that page and you’ll be right where you need to be.`,
+      reply: t("chat.route.chapterNotes", { reference: reference(book, chapter) }),
     };
   }
 
   if (book && chapter && wantsNavigation) {
     return {
       href: `/bible/${toBibleBookSegment(book)}/${chapter}`,
-      reply: `Okay.\n\nI’m opening ${book} ${chapter} now.`,
+      reply: t("chat.route.chapter", { reference: reference(book, chapter) }),
     };
   }
 
   if (!book && chapter && currentPage.book && /\btrivia\b/.test(normalized)) {
     return {
       href: `/bible-trivia/${toGameBookSlug(currentPage.book)}/${chapter}`,
-      reply: `Okay.\n\nI’m opening ${currentPage.book} ${chapter} trivia now.`,
+      reply: t("chat.route.chapterTrivia", { reference: reference(currentPage.book, chapter) }),
     };
   }
 
   if (!book && chapter && currentPage.book && /\bscrambled\b/.test(normalized)) {
     return {
       href: `/bible-trivia/${toGameBookSlug(currentPage.book)}/${chapter}`,
-      reply: `Scrambled moved into Bible Trivia.\n\nI’m opening ${currentPage.book} ${chapter} trivia now.`,
+      reply: t("chat.route.chapterScrambled", { reference: reference(currentPage.book, chapter) }),
     };
   }
 
   if (!book && chapter && currentPage.routeKind === "bible_chapter" && wantsNavigation) {
     return {
       href: `/bible/${toBibleBookSegment(currentPage.book || "")}/${chapter}`,
-      reply: `Okay.\n\nI’m opening ${currentPage.book} ${chapter} now.`,
+      reply: t("chat.route.chapter", { reference: reference(currentPage.book || "", chapter) }),
     };
   }
 
@@ -830,6 +856,32 @@ function buildBuddySelectedMessage(buddyId: BuddyAvatarId, studyContext: LouisSt
   const nextTask = studyContext?.nextTaskTitle || (studyContext?.allDone ? "getting ready for the next chapter" : "your next Bible Study task");
 
   return buildBuddySelectedChatMessage(buddyId, { chapterStudy, nextTask });
+}
+
+/**
+ * The buddy's first message in the reader's language. English keeps reading
+ * lib/buddyAvatars.ts above, which stays the source. Only used to SHOW the
+ * starter (see displayMessageContent): what is saved stays the English one,
+ * and the chat recognises it by its eventKey.
+ */
+const BUDDY_STARTER_KEYS: Record<string, MessageKey> = {
+  louis: "chat.starter.louis",
+  walter: "chat.starter.walter",
+  lindsey: "chat.starter.lindsey",
+  steve: "chat.starter.steve",
+};
+
+function buildBuddySelectedMessageFor(buddyId: BuddyAvatarId, studyContext: LouisStudyContext | null, t: Translate) {
+  const key = BUDDY_STARTER_KEYS[buddyId];
+  if (t.language === "en" || !key) return buildBuddySelectedMessage(buddyId, studyContext);
+  const chapterStudy = studyContext?.chapterLabel
+    ? studyContext.studyTitle
+      ? t("chat.starter.chapterInStudy", { chapter: studyContext.chapterLabel, study: studyContext.studyTitle })
+      : studyContext.chapterLabel
+    : studyContext?.studyTitle || t("chat.starter.yourStudy");
+  const nextTask =
+    studyContext?.nextTaskTitle || (studyContext?.allDone ? t("chat.starter.nextChapter") : t("chat.starter.nextTask"));
+  return t(key, { chapterStudy, nextTask });
 }
 
 function normalizeOnboardingGoal(value: string | null | undefined) {
@@ -1613,6 +1665,7 @@ function buildLouisJourneyRecommendation({
 
 export function ChatLouis({ displayMode = "floating", studyContext = null, fill = false }: ChatLouisProps) {
   const { featureToursEnabled } = useFeatureRenderPriority();
+  const t = useT();
   const isEmbedded = displayMode === "embedded";
   // App Store 5.1.2: say plainly that Little Louis is an AI and that messages
   // go to OpenAI, and get consent once before the first message.
@@ -1726,8 +1779,8 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
     if (lastUserMessage) return lastUserMessage.charAt(0).toUpperCase();
     const trimmed = input.trim();
     if (trimmed) return trimmed.charAt(0).toUpperCase();
-    return "Y";
-  }, [input, messages]);
+    return t("chat.youInitial");
+  }, [input, messages, t.language]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1851,6 +1904,11 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
       }
     };
   }, []);
+
+  // Voice input listens in the app's language ("en-US" stays the English one).
+  useEffect(() => {
+    if (recognitionRef.current) recognitionRef.current.lang = t.locale;
+  }, [t.locale]);
 
   // Initialize audio visualization
   useEffect(() => {
@@ -2577,7 +2635,7 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
     ? "Type today or tomorrow."
     : hasPendingDevotionalChallengePrompt || hasPendingDashboardDailyPrompt
       ? "Type yes or no."
-      : "Ask me a question about your Bible reading.";
+      : t("chat.empty");
 
   const inputPlaceholder = louisInputPrompt.mode === "today_tomorrow"
     ? "Type today or tomorrow..."
@@ -2588,8 +2646,8 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
     : hasPendingDevotionalChallengePrompt || hasPendingDashboardDailyPrompt
       ? "Type yes or no..."
       : isEmbedded
-        ? "Ask a question, share a verse, or talk about what you're studying..."
-        : `Talk to ${selectedBuddy.name}...`;
+        ? t("chat.placeholder.embedded")
+        : t("chat.placeholder.floating", { name: selectedBuddy.name });
 
   function formatInboxMessage(row: LouisInboxMessageRow) {
     const actionLine =
@@ -2640,6 +2698,25 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
 
   function hasOpeningGreeting(nextMessages: Message[]) {
     return nextMessages.some((message) => message.role === "assistant" && LOUIS_OPENING_GREETING_SET.has(message.content.trim()));
+  }
+
+  /**
+   * What a message SHOWS, in the reader's language. The two scripted lines,
+   * the opening greeting and the buddy's starter, are saved in English
+   * because the chat recognises them by that wording or by their eventKey
+   * (normalizeOpeningGreetingMessages above), and old threads hold them in
+   * English. So they are translated here, on screen only: the saved thread
+   * and what is sent to /api/chat are unchanged. Every other message is shown
+   * exactly as it was written.
+   */
+  function displayMessageContent(message: Message) {
+    if (t.language === "en" || message.role !== "assistant") return message.content;
+    const greetingIndex = LOUIS_OPENING_GREETINGS.indexOf(message.content.trim() as (typeof LOUIS_OPENING_GREETINGS)[number]);
+    if (greetingIndex >= 0) return t(LOUIS_OPENING_GREETING_KEYS[greetingIndex]);
+    if (typeof message.eventKey === "string" && message.eventKey.startsWith("buddy-selected:")) {
+      return buildBuddySelectedMessageFor(selectedBuddy.id, studyContext, t);
+    }
+    return message.content;
   }
 
   function appendAssistantMessage(content: string) {
@@ -3420,7 +3497,7 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
       return;
     }
 
-    const directRoute = buildDirectRouteFromMessage(trimmed, louisPageContext);
+    const directRoute = buildDirectRouteFromMessage(trimmed, louisPageContext, t);
     if (directRoute) {
       appendAssistantMessage(directRoute.reply);
       setIsSending(false);
@@ -3466,6 +3543,9 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
             recommendationHref: louisRecommendation?.primaryButtonHref ?? null,
             studyContext,
           },
+          // The app's language, so Lil Louis answers a German reader in
+          // German. The route treats a missing value as English.
+          appLanguage: t.language,
         }),
       });
 
@@ -3477,7 +3557,7 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
 
       const assistantMessage: Message = {
         role: "assistant",
-        content: data.reply ?? "Sorry, I did not understand that.",
+        content: data.reply ?? t("chat.error.noReply"),
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
@@ -3488,8 +3568,7 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
     } catch (err) {
       const errorMessage: Message = {
         role: "assistant",
-        content:
-          "Sorry, something went wrong. Please try again in a moment.",
+        content: t("chat.error.generic"),
       };
       setMessages((prev) => [...prev, errorMessage]);
       void logLouisAction(
@@ -3653,7 +3732,7 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
   function startNewChat() {
     if (isSending) return;
     const hasSaidSomething = messages.some((message) => message.role === "user");
-    if (hasSaidSomething && !window.confirm("Start a new chat? This clears the conversation you have now.")) return;
+    if (hasSaidSomething && !window.confirm(t("chat.newChat.confirm"))) return;
     setInput("");
     setMessages([
       {
@@ -3690,7 +3769,7 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
           className={`z-[70] rounded-full flex items-center justify-center transition-all duration-300 ${
             hasPendingLouisMoment ? "animate-[bounce_1.25s_ease-in-out_infinite]" : "scale-95"
           }`}
-          aria-label={`Chat with ${selectedBuddy.name}`}
+          aria-label={t("chat.header.chatWith", { name: selectedBuddy.name })}
         >
           <div className={`relative ${bubbleOuterSize} rounded-full flex items-center justify-center`}>
             {hasPendingLouisMoment ? (
@@ -3742,7 +3821,7 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
                   <LouisAvatar buddyId={selectedBuddy.id} mood="peace" size={34} />
                 </div>
                 <div>
-                  <span className="block text-sm font-black text-[var(--bb-text-primary,#111827)]">Chat with {selectedBuddy.name}</span>
+                  <span className="block text-sm font-black text-[var(--bb-text-primary,#111827)]">{t("chat.header.chatWith", { name: selectedBuddy.name })}</span>
                 </div>
               </div>
               <button
@@ -3761,13 +3840,13 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
               </span>
               <div className="min-w-0">
                 <h1 className="bbll-title">{selectedBuddy.id === "louis" ? "Lil Louis" : selectedBuddy.name}</h1>
-                <p className="bbll-sub">My Bible Chat</p>
+                <p className="bbll-sub">{t("chat.header.subtitle")}</p>
               </div>
               <button type="button" onClick={startNewChat} disabled={isSending} className="bbll-new">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
-                New Chat
+                {t("chat.newChat")}
               </button>
             </header>
           )}
@@ -3799,7 +3878,7 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
               const userAvatar = userProfileImageUrl ? (
                 <img
                   src={userProfileImageUrl}
-                  alt="Your profile picture"
+                  alt={t("chat.yourPhoto")}
                   className="h-8 w-8 shrink-0 rounded-full border border-[var(--bb-card-border,#b8d9ef)] object-cover shadow-sm"
                 />
               ) : (
@@ -3830,7 +3909,7 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
                   <div className={isUserMessage ? "max-w-[78%] text-right" : "max-w-[78%]"}>
                     {startsMessageRun ? (
                       <div className="bbll-name mb-1 text-[10px] font-medium text-[var(--bb-text-muted,#64748b)]">
-                        {isUserMessage ? "You" : isEmbedded && selectedBuddy.id === "louis" ? "Lil Louis" : selectedBuddy.name}
+                        {isUserMessage ? t("chat.you") : isEmbedded && selectedBuddy.id === "louis" ? "Lil Louis" : selectedBuddy.name}
                       </div>
                     ) : null}
                     <div
@@ -3841,7 +3920,7 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
                       }
                     >
                       {m.role === "assistant" ? (
-                        <div>{renderLouisFormattedText(m.content)}</div>
+                        <div>{renderLouisFormattedText(displayMessageContent(m))}</div>
                       ) : (
                         <p className="text-xs whitespace-pre-line leading-relaxed break-words">
                           {m.content}
@@ -3867,7 +3946,7 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
                     <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--bb-accent,#94a3b8)] [animation-delay:-0.2s]" />
                     <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--bb-accent,#94a3b8)] [animation-delay:-0.1s]" />
                     <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--bb-accent,#94a3b8)]" />
-                    <span className="ml-2 text-[11px] text-[var(--bb-text-muted,#64748b)]">{selectedBuddy.name} is typing...</span>
+                    <span className="ml-2 text-[11px] text-[var(--bb-text-muted,#64748b)]">{t("chat.typing", { name: selectedBuddy.name })}</span>
                   </div>
                 </div>
               </div>
@@ -3904,17 +3983,17 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
           >
             {!aiConsent ? (
               <div className="rounded-2xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] p-3 text-xs leading-relaxed text-[var(--bb-text-primary,#111827)]">
-                <p className="font-bold">Little Louis is an AI helper</p>
+                <p className="font-bold">{t("chat.consent.title")}</p>
                 <p className="mt-1 text-[var(--bb-text-secondary,#4b5563)]">
-                  It is not a real person and can make mistakes. To reply, your messages are sent to OpenAI and saved to your Bible Buddy account. Please don&apos;t share private details like addresses or health information.{" "}
-                  <a href="/privacy" className="underline">Privacy Policy</a>
+                  {t("chat.consent.body")}{" "}
+                  <a href="/privacy" className="underline">{t("chat.consent.privacy")}</a>
                 </p>
                 <button
                   type="button"
                   onClick={acceptAiConsent}
                   className="mt-2 rounded-full bg-[var(--bb-button,var(--bb-accent,#2f7fe8))] px-4 py-2 text-xs font-black text-[var(--bb-button-text,#ffffff)] transition hover:brightness-95"
                 >
-                  I understand, start chatting
+                  {t("chat.consent.accept")}
                 </button>
               </div>
             ) : null}
@@ -3953,7 +4032,7 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
                     ? "bg-red-500 hover:bg-red-600 text-white"
                     : "bg-[var(--bb-accent-soft,#eaf5ff)] hover:brightness-95 text-[var(--bb-accent,#2f7fe8)]"
                 }`}
-                aria-label={isListening ? "Stop listening" : "Start listening"}
+                aria-label={isListening ? t("chat.voice.stop") : t("chat.voice.start")}
               >
                 {isListening ? (
                   <svg
@@ -3984,19 +4063,19 @@ export function ChatLouis({ displayMode = "floating", studyContext = null, fill 
               <button
                 onClick={handleSend}
                 disabled={isSending || !input.trim()}
-                aria-label={isSending ? "Sending" : "Send"}
+                aria-label={isSending ? t("chat.sending") : t("chat.send")}
                 className="bbll-send rounded-full bg-[var(--bb-button,var(--bb-accent,#2f7fe8))] px-4 py-2 text-xs font-black text-[var(--bb-button-text,#ffffff)] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isEmbedded ? (
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M3.4 20.4 21 12 3.4 3.6 3 10l12 2-12 2z" />
                   </svg>
-                ) : isSending ? "Sending..." : "Send"}
+                ) : isSending ? t("chat.sendingButton") : t("chat.send")}
               </button>
             </div>
             {aiConsent ? (
               <p className="bbll-note mt-1.5 text-center text-[10px] text-[var(--bb-text-secondary,#6b7280)]">
-                Little Louis is an AI and can make mistakes.
+                {t("chat.aiNote")}
               </p>
             ) : null}
           </div>

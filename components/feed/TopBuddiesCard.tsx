@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
+import { useT } from "@/lib/i18n/useT";
 
 /**
  * Top Buddies, at the top of the feed.
@@ -128,6 +129,7 @@ export default function TopBuddiesCard({
   const [expanded, setExpanded] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const loadedAt = useRef(0);
+  const t = useT();
 
   const load = useCallback(async () => {
     // Already have a board, and it is not stale: toggling must not refetch.
@@ -168,14 +170,14 @@ export default function TopBuddiesCard({
   if (failed) {
     return (
       <div className="mb-3 flex items-center justify-between rounded-2xl border border-[#f4dcc8] bg-[#fff3e6] px-4 py-3 shadow-sm">
-        <p className="text-sm font-bold text-gray-500">Top Buddies could not load.</p>
+        <p className="text-sm font-bold text-gray-500">{t("feed.topBuddies.failed")}</p>
         <button
           type="button"
           onClick={() => { setBuddies(null); loadedAt.current = 0; void load(); }}
           className="rounded-full border border-[#dbe7f4] px-3 py-1 text-xs font-black"
           style={{ color: "var(--bb-cv-link, #2f7fe8)" }}
         >
-          Try again
+          {t("common.tryAgain")}
         </button>
       </div>
     );
@@ -202,9 +204,9 @@ export default function TopBuddiesCard({
   if (buddiesOf && buddies.length === 0) {
     return (
       <div className="mb-3 rounded-2xl border border-[#f4dcc8] bg-[#fff3e6] px-4 py-3 shadow-sm">
-        <p className="text-[15px] font-black text-[#5b3a21]">🏆 Top Buddies · yours</p>
+        <p className="text-[15px] font-black text-[#5b3a21]">🏆 {t("feed.topBuddies.titleYours")}</p>
         <p className="mt-1 text-sm font-medium text-[#8a6a4e]">
-          None of your buddies have been active this week yet.
+          {t("feed.topBuddies.emptyYours")}
         </p>
       </div>
     );
@@ -227,7 +229,7 @@ export default function TopBuddiesCard({
       }}
     >
       <h2 id="top-buddies-heading" className="flex items-center gap-2 px-4 pt-3 text-[15px] font-black text-[#5b3a21]">
-        <span aria-hidden>🏆</span> {buddiesOf ? "Top Buddies · yours" : "Top Buddies"}
+        <span aria-hidden>🏆</span> {buddiesOf ? t("feed.topBuddies.titleYours") : t("feed.topBuddies.title")}
       </h2>
 
       {expanded ? (
@@ -291,7 +293,7 @@ export default function TopBuddiesCard({
           className="text-sm font-black transition"
           style={{ color: "var(--bb-cv-link, #2f7fe8)" }}
         >
-          {expanded ? "Hide rankings ˄" : "View rankings ˅"}
+          {expanded ? t("feed.topBuddies.hide") : t("feed.topBuddies.view")}
         </button>
 
         {/* Top 100 opens here rather than on a rankings page: the only full
@@ -304,7 +306,7 @@ export default function TopBuddiesCard({
             className="text-sm font-black transition"
             style={{ color: "var(--bb-cv-link, #2f7fe8)" }}
           >
-            View Top 100 →
+            {t("feed.topBuddies.viewTop100")}
           </button>
         ) : null}
       </div>

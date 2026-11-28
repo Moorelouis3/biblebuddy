@@ -33,6 +33,8 @@ import StreakFlameBadge from "@/components/StreakFlameBadge";
 import ReportBlockMenu from "@/components/ReportBlockMenu";
 import { BLOCKS_CHANGED_EVENT, getUsersIBlocked, unblockUser } from "@/lib/userBlocks";
 import { CUSTOM_MEMBER_BADGE_OPTIONS, normalizeCustomMemberBadge } from "@/lib/userBadges";
+import { useT, type Translate } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
 
 // --- Avatar color helpers ---
 const AVATAR_COLORS = ["#4a9b6f", "#5b8dd9", "#c97b3e", "#9b6bb5", "#d45f7a", "#3ea8a8"];
@@ -43,38 +45,34 @@ function avatarColor(uid: string): string {
 }
 
 // --- Time helpers ---
-function formatLastActive(dateStr: string | null | undefined): string {
-  if (!dateStr) return "Unknown";
+function formatLastActive(dateStr: string | null | undefined, t: Translate): string {
+  if (!dateStr) return t("feed.profile.active.unknown");
   const date = new Date(dateStr);
   const diffMs = Date.now() - date.getTime();
   const diffMins = Math.floor(diffMs / 60000);
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
-  if (diffMins < 60) return "Active today";
-  if (diffHours < 24) return `Active ${diffHours} hour${diffHours === 1 ? "" : "s"} ago`;
-  if (diffDays === 1) return "Active yesterday";
-  if (diffDays < 7) return `Active ${diffDays} days ago`;
-  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  return `Active ${months[date.getMonth()]} ${date.getDate()}`;
+  if (diffMins < 60) return t("feed.profile.active.today");
+  if (diffHours < 24) return t.plural(diffHours, "feed.profile.active.hours.one", "feed.profile.active.hours.other");
+  if (diffDays === 1) return t("feed.profile.active.yesterday");
+  if (diffDays < 7) return t("feed.profile.active.days", { count: diffDays });
+  return t("feed.profile.active.on", { date: date.toLocaleDateString(t.locale, { month: "short", day: "numeric" }) });
 }
 
-function formatJoined(dateStr: string | null | undefined): string {
+function formatJoined(dateStr: string | null | undefined, t: Translate): string {
   if (!dateStr) return "";
   const date = new Date(dateStr);
-  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-  return `${months[date.getMonth()]} ${date.getFullYear()}`;
+  return date.toLocaleDateString(t.locale, { month: "long", year: "numeric" });
 }
 
 type BuddyState = "none" | "pending_sent" | "pending_received" | "buddies";
 
-const HEATMAP_MONTH_FORMATTER = new Intl.DateTimeFormat("en-US", { month: "short" });
-const HEATMAP_TOOLTIP_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
-  weekday: "long",
-  month: "long",
-  day: "numeric",
-  year: "numeric",
-});
-const HEATMAP_WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+// Formatters in the reader's language (t.locale). The weekday labels are
+// Sunday-first, matching buildHeatMapWeeks; 2026-11-01 was a Sunday.
+function heatMapWeekdayLabels(locale: string) {
+  const format = new Intl.DateTimeFormat(locale, { weekday: "short" });
+  return Array.from({ length: 7 }, (_, i) => format.format(new Date(2026, 10, 1 + i)));
+}
 
 function getHeatMapCellClasses(level: HeatMapDay["level"]): string {
   if (level === 2) return "bg-[#4a9b6f] border-[#4a9b6f]";
@@ -107,7 +105,8 @@ function buildHeatMapWeeks(days: HeatMapDay[]) {
   return weeks;
 }
 
-function getHeatMapMonthLabels(weeks: Array<Array<HeatMapDay | null>>) {
+function getHeatMapMonthLabels(weeks: Array<Array<HeatMapDay | null>>, locale: string) {
+  const HEATMAP_MONTH_FORMATTER = new Intl.DateTimeFormat(locale, { month: "short" });
   let lastMonth = "";
   return weeks.map((week, index) => {
     const firstDay = week.find(Boolean);
@@ -121,12 +120,20 @@ function getHeatMapMonthLabels(weeks: Array<Array<HeatMapDay | null>>) {
   });
 }
 
-function getHeatMapTooltip(day: HeatMapDay) {
+function getHeatMapTooltip(day: HeatMapDay, t: Translate) {
   return {
-    countLabel: `${day.actions} ${day.actions === 1 ? "activity" : "activities"}`,
-    dateLabel: HEATMAP_TOOLTIP_DATE_FORMATTER.format(new Date(`${day.date}T00:00:00`)),
+    countLabel: t.plural(day.actions, "feed.profile.heatmap.activities.one", "feed.profile.heatmap.activities.other"),
+    dateLabel: new Date(`${day.date}T00:00:00`).toLocaleDateString(t.locale, {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    }),
   };
 }
+
+/** An action-log line, kept as a key so it draws in the reader's language. */
+type ActionText = { key: MessageKey; vars: Record<string, string> };
 
 function getBrowserDateKey(date: Date) {
   const year = date.getFullYear();
@@ -149,6 +156,7 @@ interface BuddyProfile {
 export default function PublicProfilePage() {
   const params = useParams();
   const router = useRouter();
+  const t = useT();
   const profileUserId = params.userId as string;
 
   /**
@@ -218,7 +226,7 @@ export default function PublicProfilePage() {
   const [bibleCompletion, setBibleCompletion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const [actionLog, setActionLog] = useState<Array<{ date: string; text: string; sortKey: number; actionType: string; url?: string }>>([]);
+  const [actionLog, setActionLog] = useState<Array<{ date: string; text: ActionText; sortKey: number; actionType: string; url?: string }>>([]);
   const [userGroups, setUserGroups] = useState<Array<{ id: string; name: string; cover_emoji: string | null; cover_color: string | null; member_count: number }>>([]);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editFirstName, setEditFirstName] = useState("");
@@ -454,7 +462,7 @@ export default function PublicProfilePage() {
       const profileActorName =
         (typeof profileData.display_name === "string" && profileData.display_name.trim()) ||
         (typeof profileData.username === "string" && profileData.username.trim()) ||
-        "Bible Buddy Member";
+        "";
 
       await buildActionLog(profileUserId, profileActorName);
 
@@ -733,7 +741,7 @@ export default function PublicProfilePage() {
       const accessToken = sessionData.session?.access_token;
 
       if (!accessToken) {
-        setBadgeSaveMessage("Could not verify admin session.");
+        setBadgeSaveMessage(t("feed.profile.badge.sessionError"));
         return;
       }
 
@@ -751,7 +759,7 @@ export default function PublicProfilePage() {
 
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setBadgeSaveMessage(payload.error || "Could not save badge.");
+        setBadgeSaveMessage(payload.error || t("feed.profile.badge.saveError"));
         return;
       }
 
@@ -766,9 +774,9 @@ export default function PublicProfilePage() {
             }
           : prev
       ));
-      setBadgeSaveMessage("Badge updated.");
+      setBadgeSaveMessage(t("feed.profile.badge.saved"));
     } catch (_error) {
-      setBadgeSaveMessage("Could not save badge.");
+      setBadgeSaveMessage(t("feed.profile.badge.saveError"));
     } finally {
       setSavingBadge(false);
     }
@@ -776,7 +784,7 @@ export default function PublicProfilePage() {
 
   async function buildActionLog(uid: string, actorNameOverride?: string) {
     const ACTION_LOG_LIMIT = 500;
-    const actions: Array<{ date: string; text: string; sortKey: number; actionType: string; url?: string }> = [];
+    const actions: Array<{ date: string; text: ActionText; sortKey: number; actionType: string; url?: string }> = [];
     // Bounded on purpose. This read had no limit, so it was already being
     // cut at PostgREST's 1,000-row cap without saying so - and for the most
     // active readers that cut was arbitrary. An activity log wants the most
@@ -791,7 +799,10 @@ export default function PublicProfilePage() {
     if (error || !masterActions) { setActionLog([]); return; }
 
       const loginDates = new Set<string>();
-      const actorName = actorNameOverride || stats?.display_name || stats?.username || "Bible Buddy Member";
+      // Empty falls back to "Bible Buddy Member" when drawn, in the reader's language.
+      const actorName = actorNameOverride || stats?.display_name || stats?.username || "";
+      const line = (key: MessageKey, withLabel?: string | null): ActionText =>
+        ({ key, vars: withLabel ? { name: actorName, label: withLabel } : { name: actorName } });
       for (const action of masterActions) {
         const actionDate = new Date(action.created_at);
         const dateKey = getBrowserDateKey(actionDate);
@@ -804,51 +815,51 @@ export default function PublicProfilePage() {
           const match = label.match(/^(.+?)\s+(\d+)$/);
           if (match) url = `/bible/${encodeURIComponent(match[1])}/${match[2]}`;
         }
-        actions.push({ date: d, text: label ? `${actorName} completed ${label}` : `${actorName} completed a chapter`, sortKey: actionDate.getTime(), actionType: "chapter_completed", url });
+        actions.push({ date: d, text: label ? line("feed.log.chapterCompleted", label) : line("feed.log.chapterCompletedAny"), sortKey: actionDate.getTime(), actionType: "chapter_completed", url });
       } else if (action.action_type === "book_completed") {
-        actions.push({ date: d, text: label ? `${actorName} finished ${label}` : `${actorName} finished a book`, sortKey: actionDate.getTime(), actionType: "book_completed" });
+        actions.push({ date: d, text: label ? line("feed.log.bookCompleted", label) : line("feed.log.bookCompletedAny"), sortKey: actionDate.getTime(), actionType: "book_completed" });
       } else if (action.action_type === "person_learned") {
-        actions.push({ date: d, text: label ? `${actorName} learned about ${label}` : `${actorName} learned about a Bible person`, sortKey: actionDate.getTime(), actionType: "person_learned" });
+        actions.push({ date: d, text: label ? line("feed.log.personLearned", label) : line("feed.log.personLearnedAny"), sortKey: actionDate.getTime(), actionType: "person_learned" });
       } else if (action.action_type === "place_discovered") {
-        actions.push({ date: d, text: label ? `${actorName} discovered ${label}` : `${actorName} discovered a Bible place`, sortKey: actionDate.getTime(), actionType: "place_discovered" });
+        actions.push({ date: d, text: label ? line("feed.log.placeDiscovered", label) : line("feed.log.placeDiscoveredAny"), sortKey: actionDate.getTime(), actionType: "place_discovered" });
       } else if (action.action_type === "keyword_mastered") {
-        actions.push({ date: d, text: label ? `${actorName} mastered the keyword "${label}"` : `${actorName} mastered a Bible keyword`, sortKey: actionDate.getTime(), actionType: "keyword_mastered" });
+        actions.push({ date: d, text: label ? line("feed.log.keywordMastered", label) : line("feed.log.keywordMasteredAny"), sortKey: actionDate.getTime(), actionType: "keyword_mastered" });
       } else if (action.action_type === "note_created") {
-        actions.push({ date: d, text: label ? `${actorName} created a note: "${label}"` : `${actorName} created a note`, sortKey: actionDate.getTime(), actionType: "note_created" });
+        actions.push({ date: d, text: label ? line("feed.log.noteCreated", label) : line("feed.log.noteCreatedAny"), sortKey: actionDate.getTime(), actionType: "note_created" });
       } else if (action.action_type === "verse_highlighted") {
-        actions.push({ date: d, text: label ? `${actorName} highlighted ${label}` : `${actorName} highlighted a verse`, sortKey: actionDate.getTime(), actionType: "verse_highlighted" });
+        actions.push({ date: d, text: label ? line("feed.log.verseHighlighted", label) : line("feed.log.verseHighlightedAny"), sortKey: actionDate.getTime(), actionType: "verse_highlighted" });
       } else if (action.action_type === "devotional_day_completed") {
-        actions.push({ date: d, text: label ? `${actorName} completed ${label}` : `${actorName} completed a devotional day`, sortKey: actionDate.getTime(), actionType: "devotional_day_completed" });
+        actions.push({ date: d, text: label ? line("feed.log.chapterCompleted", label) : line("feed.log.devotionalDayAny"), sortKey: actionDate.getTime(), actionType: "devotional_day_completed" });
       } else if (action.action_type === "trivia_question_answered") {
-        actions.push({ date: d, text: label ? `${actorName} answered a trivia question: "${label}"` : `${actorName} answered a trivia question`, sortKey: actionDate.getTime(), actionType: "trivia_question_answered" });
+        actions.push({ date: d, text: label ? line("feed.log.triviaAnswered", label) : line("feed.log.triviaAnsweredAny"), sortKey: actionDate.getTime(), actionType: "trivia_question_answered" });
       } else if (action.action_type === "feed_post_thought") {
-        actions.push({ date: d, text: label ? `${actorName} posted a thought: "${label}"` : `${actorName} posted a thought`, sortKey: actionDate.getTime(), actionType: "feed_post_thought", url: "/dashboard" });
+        actions.push({ date: d, text: label ? line("feed.log.postedThought", label) : line("feed.log.postedThoughtAny"), sortKey: actionDate.getTime(), actionType: "feed_post_thought", url: "/dashboard" });
       } else if (action.action_type === "feed_post_prayer") {
-        actions.push({ date: d, text: `${actorName} posted a prayer`, sortKey: actionDate.getTime(), actionType: "feed_post_prayer", url: "/dashboard" });
+        actions.push({ date: d, text: line("feed.log.postedPrayer"), sortKey: actionDate.getTime(), actionType: "feed_post_prayer", url: "/dashboard" });
       } else if (action.action_type === "feed_post_prayer_request") {
-        actions.push({ date: d, text: `${actorName} posted a prayer request`, sortKey: actionDate.getTime(), actionType: "feed_post_prayer_request", url: "/dashboard" });
+        actions.push({ date: d, text: line("feed.log.postedPrayerRequest"), sortKey: actionDate.getTime(), actionType: "feed_post_prayer_request", url: "/dashboard" });
       } else if (action.action_type === "feed_post_photo") {
-        actions.push({ date: d, text: `${actorName} posted a photo`, sortKey: actionDate.getTime(), actionType: "feed_post_photo", url: "/dashboard" });
+        actions.push({ date: d, text: line("feed.log.postedPhoto"), sortKey: actionDate.getTime(), actionType: "feed_post_photo", url: "/dashboard" });
       } else if (action.action_type === "feed_post_video") {
-        actions.push({ date: d, text: `${actorName} posted a video`, sortKey: actionDate.getTime(), actionType: "feed_post_video", url: "/dashboard" });
+        actions.push({ date: d, text: line("feed.log.postedVideo"), sortKey: actionDate.getTime(), actionType: "feed_post_video", url: "/dashboard" });
       } else if (action.action_type === "feed_post_liked") {
         const postUrl = label ? `/dashboard#post-${label}` : "/dashboard";
-        actions.push({ date: d, text: `${actorName} liked a post`, sortKey: actionDate.getTime(), actionType: "feed_post_liked", url: postUrl });
+        actions.push({ date: d, text: line("feed.log.likedPost"), sortKey: actionDate.getTime(), actionType: "feed_post_liked", url: postUrl });
       } else if (action.action_type === "feed_post_commented") {
         const postUrl = label ? `/dashboard#post-${label}` : "/dashboard";
-        actions.push({ date: d, text: `${actorName} commented on a post`, sortKey: actionDate.getTime(), actionType: "feed_post_commented", url: postUrl });
+        actions.push({ date: d, text: line("feed.log.commented"), sortKey: actionDate.getTime(), actionType: "feed_post_commented", url: postUrl });
       } else if (action.action_type === "feed_post_replied") {
         const postUrl = label ? `/dashboard#post-${label}` : "/dashboard";
-        actions.push({ date: d, text: `${actorName} replied to a comment`, sortKey: actionDate.getTime(), actionType: "feed_post_replied", url: postUrl });
+        actions.push({ date: d, text: line("feed.log.replied"), sortKey: actionDate.getTime(), actionType: "feed_post_replied", url: postUrl });
       } else if (action.action_type === "group_message_sent") {
-        actions.push({ date: d, text: label ? `${actorName} sent a message in ${label}` : `${actorName} sent a group message`, sortKey: actionDate.getTime(), actionType: "group_message_sent", url: "/dashboard" });
+        actions.push({ date: d, text: label ? line("feed.log.groupMessage", label) : line("feed.log.groupMessageAny"), sortKey: actionDate.getTime(), actionType: "group_message_sent", url: "/dashboard" });
       } else if (action.action_type === "buddy_added") {
-        actions.push({ date: d, text: label ? `${actorName} added ${label} as a Bible Buddy` : `${actorName} added a Bible Buddy`, sortKey: actionDate.getTime(), actionType: "buddy_added" });
+        actions.push({ date: d, text: label ? line("feed.log.buddyAdded", label) : line("feed.log.buddyAddedAny"), sortKey: actionDate.getTime(), actionType: "buddy_added" });
       } else if (action.action_type === "series_week_started") {
-        actions.push({ date: d, text: label ? `${actorName} started ${label}` : `${actorName} started a Bible series week`, sortKey: actionDate.getTime(), actionType: "series_week_started", url: "/dashboard" });
+        actions.push({ date: d, text: label ? line("feed.log.seriesStarted", label) : line("feed.log.seriesStartedAny"), sortKey: actionDate.getTime(), actionType: "series_week_started", url: "/dashboard" });
       } else if (action.action_type === "user_login" && !loginDates.has(dateKey)) {
         loginDates.add(dateKey);
-        actions.push({ date: d, text: `${actorName} logged in`, sortKey: actionDate.getTime(), actionType: "user_login" });
+        actions.push({ date: d, text: line("feed.log.loggedIn"), sortKey: actionDate.getTime(), actionType: "user_login" });
       }
     }
     actions.sort((a, b) => b.sortKey - a.sortKey);
@@ -878,7 +889,7 @@ export default function PublicProfilePage() {
     if (!viewerUserId || viewerUserId !== profileUserId) return;
     const nextDisplayName = buildFullName(editFirstName, editLastName);
     if (!hasRequiredFullName(nextDisplayName)) {
-      setEditProfileError("Please add both your first and last name.");
+      setEditProfileError(t("feed.profile.edit.nameError"));
       return;
     }
     setSaving(true);
@@ -985,7 +996,7 @@ export default function PublicProfilePage() {
     return (
       <div className="min-h-screen bg-gray-50 pb-12">
         <div className="max-w-2xl mx-auto px-4 py-8">
-          <div className="text-center py-12 text-gray-500">Loading profile...</div>
+          <div className="text-center py-12 text-gray-500">{t("feed.profile.loading")}</div>
         </div>
       </div>
     );
@@ -997,16 +1008,16 @@ export default function PublicProfilePage() {
       <div className="min-h-screen bg-gray-50 pb-12">
         <div className="max-w-2xl mx-auto px-4 py-8">
           <nav className="text-sm text-gray-500 mb-6">
-            <Link href="/dashboard" className="hover:text-gray-700 transition">Dashboard</Link>
+            <Link href="/dashboard" className="hover:text-gray-700 transition">{t("feed.profile.crumb.dashboard")}</Link>
             <span className="mx-2">&gt;</span>
-            <span className="text-gray-800 font-medium">Profile</span>
+            <span className="text-gray-800 font-medium">{t("feed.profile.crumb.profile")}</span>
           </nav>
           <div className="bg-white border border-gray-200 rounded-xl p-12 shadow-sm text-center">
             <p className="text-4xl mb-4">🔍</p>
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">Profile not found</h1>
-            <p className="text-gray-500">This user doesn't exist or their profile isn't available.</p>
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">{t("feed.profile.notFound.title")}</h1>
+            <p className="text-gray-500">{t("feed.profile.notFound.body")}</p>
             <Link href="/dashboard" className="inline-block mt-6 px-5 py-2.5 bg-gray-900 text-white rounded-xl text-sm font-medium hover:bg-gray-700 transition" style={{ color: "#ffffff" }}>
-              Back to Dashboard
+              {t("feed.profile.notFound.back")}
             </Link>
           </div>
         </div>
@@ -1033,8 +1044,9 @@ export default function PublicProfilePage() {
       };
   const displayStreak = streak || { currentStreak: 0, last7Days: [] };
   const heatMapWeeks = buildHeatMapWeeks(heatMapDays);
-  const heatMapMonthLabels = getHeatMapMonthLabels(heatMapWeeks);
-  const displayName = stats?.display_name || stats?.username || "Bible Buddy Member";
+  const heatMapMonthLabels = getHeatMapMonthLabels(heatMapWeeks, t.locale);
+  const heatMapWeekdays = heatMapWeekdayLabels(t.locale);
+  const displayName = stats?.display_name || stats?.username || t("feed.wall.memberFallback");
   const username = stats?.username || null;
   const isOwner = viewerUserId === profileUserId;
   const canAssignBadges = viewerEmail === "moorelouis3@gmail.com";
@@ -1051,9 +1063,9 @@ export default function PublicProfilePage() {
 
         {/* Breadcrumb */}
         <nav className="profile-skin-breadcrumb text-sm text-gray-500 mb-6">
-          <Link href="/dashboard" className="hover:text-gray-700 transition">Dashboard</Link>
+          <Link href="/dashboard" className="hover:text-gray-700 transition">{t("feed.profile.crumb.dashboard")}</Link>
           <span className="mx-2">›</span>
-          <Link href="/profile" className="hover:text-gray-700 transition">Profile</Link>
+          <Link href="/profile" className="hover:text-gray-700 transition">{t("feed.profile.crumb.profile")}</Link>
           <span className="mx-2">›</span>
           <span className="text-gray-800 font-medium">{displayName}</span>
         </nav>
@@ -1103,14 +1115,14 @@ export default function PublicProfilePage() {
                       onClick={openEditModal}
                       className="profile-skin-button px-4 py-1.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
                     >
-                      Edit Profile
+                      {t("feed.profile.edit")}
                     </button>
                     {stats?.member_badge === "buddy_partner" && (
                       <Link
                         href="/ambassador"
                         className="profile-skin-button inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-teal-50 border border-teal-200 text-teal-700 hover:bg-teal-100 transition" style={{ color: "#0f766e" }}
                       >
-                        ðŸ¤ Partner Dashboard
+                        ðŸ¤ {t("feed.profile.partnerDashboard")}
                       </Link>
                     )}
                   </div>
@@ -1123,7 +1135,7 @@ export default function PublicProfilePage() {
                           disabled={unblockingProfile}
                           className="profile-skin-inner px-4 py-1.5 rounded-lg text-sm font-medium text-gray-700 bg-gray-100 border border-gray-200 hover:bg-gray-200 transition disabled:opacity-60"
                         >
-                          {unblockingProfile ? "Unblocking..." : "Unblock"}
+                          {unblockingProfile ? t("feed.profile.unblocking") : t("feed.profile.unblock")}
                         </button>
                       )}
                       <ReportBlockMenu
@@ -1131,11 +1143,11 @@ export default function PublicProfilePage() {
                         targetName={displayName}
                         contentType="profile"
                         currentUserId={viewerUserId}
-                        reportLabel="Report profile"
+                        reportLabel={t("feed.report.profile")}
                       />
                     </div>
                     {blockedByViewer && (
-                      <p className="text-xs text-gray-500">You blocked {displayName}.</p>
+                      <p className="text-xs text-gray-500">{t("feed.profile.youBlocked", { name: displayName })}</p>
                     )}
                     {!blockedByViewer && buddyState === "none" && (
                       <button
@@ -1144,20 +1156,20 @@ export default function PublicProfilePage() {
                         className="profile-skin-button px-4 py-1.5 rounded-lg text-sm font-medium text-white transition disabled:opacity-60"
                         style={{ backgroundColor: "var(--bb-cv-action-bg, #4a9b6f)" }}
                       >
-                        Add Buddy
+                        {t("feed.buddy.addBuddy")}
                       </button>
                     )}
                     {buddyState === "pending_sent" && (
                       <>
                         <span className="profile-skin-inner px-4 py-1.5 rounded-lg text-sm font-medium text-gray-500 bg-gray-100 border border-gray-200">
-                          Request Sent
+                          {t("feed.profile.requestSent")}
                         </span>
                         <button
                           onClick={handleCancelRequest}
                           disabled={buddyActionLoading}
                           className="profile-skin-danger text-xs text-red-500 hover:underline disabled:opacity-60"
                         >
-                          Cancel Request
+                          {t("feed.profile.cancelRequest")}
                         </button>
                       </>
                     )}
@@ -1169,14 +1181,14 @@ export default function PublicProfilePage() {
                           className="profile-skin-button px-4 py-1.5 rounded-lg text-sm font-medium text-white transition disabled:opacity-60"
                           style={{ backgroundColor: "var(--bb-cv-action-bg, #4a9b6f)" }}
                         >
-                          Accept
+                          {t("feed.buddy.accept")}
                         </button>
                         <button
                           onClick={handleDeclineRequest}
                           disabled={buddyActionLoading}
                           className="profile-skin-inner px-4 py-1.5 rounded-lg text-sm font-medium text-gray-600 bg-gray-100 border border-gray-200 hover:bg-gray-200 transition disabled:opacity-60"
                         >
-                          Decline
+                          {t("feed.profile.decline")}
                         </button>
                       </div>
                     )}
@@ -1188,7 +1200,7 @@ export default function PublicProfilePage() {
                             className="profile-skin-button px-4 py-1.5 rounded-lg text-sm font-medium text-white transition"
                             style={{ backgroundColor: "var(--bb-cv-action-bg, #4a9b6f)" }}
                           >
-                            Message
+                            {t("feed.message.button")}
                           </button>
                         ) : (
                           <button
@@ -1196,14 +1208,14 @@ export default function PublicProfilePage() {
                             className="profile-skin-button px-4 py-1.5 rounded-lg text-sm font-medium text-white transition"
                             style={{ backgroundColor: "var(--bb-cv-action-bg, #4a9b6f)" }}
                           >
-                            Message
+                            {t("feed.message.button")}
                           </button>
                         )}
                         <button
                           onClick={() => setShowRemoveBuddyConfirm(true)}
                           className="profile-skin-danger text-xs text-red-500 hover:underline"
                         >
-                          Remove Buddy
+                          {t("feed.profile.removeBuddy")}
                         </button>
                       </>
                     )}
@@ -1221,9 +1233,9 @@ export default function PublicProfilePage() {
                 {stats?.location && (
                   <span>📍 {stats.location}</span>
                 )}
-                <span>⏱️ {formatLastActive(stats?.last_active_at || stats?.last_active_date)}</span>
+                <span>⏱️ {formatLastActive(stats?.last_active_at || stats?.last_active_date, t)}</span>
                 {stats?.created_at && (
-                  <span>🎉 Joined {formatJoined(stats.created_at)}</span>
+                  <span>🎉 {t("feed.profile.joined", { date: formatJoined(stats.created_at, t) })}</span>
                 )}
                 <button
                   onClick={() => {
@@ -1233,7 +1245,7 @@ export default function PublicProfilePage() {
                   }}
                   className="hover:text-gray-700 transition font-medium"
                 >
-                  {"\u{1F91D}"} {buddyCount} {buddyCount === 1 ? "Buddy" : "Buddies"}
+                  {"\u{1F91D}"} {t.plural(buddyCount, "feed.profile.buddyCount.one", "feed.profile.buddyCount.other")}
                 </button>
               </div>
 
@@ -1241,9 +1253,9 @@ export default function PublicProfilePage() {
                 <div className="profile-skin-admin mt-4 rounded-2xl border border-gray-200 bg-gray-50 p-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                     <div className="flex-1">
-                      <p className="text-sm font-semibold text-gray-900">Buddy Badge</p>
+                      <p className="text-sm font-semibold text-gray-900">{t("feed.profile.badge.title")}</p>
                       <p className="mt-1 text-xs text-gray-500">
-                        Anyone who paid when Bible Buddy was a paid app shows Founder Buddy automatically.
+                        {t("feed.profile.badge.hint")}
                       </p>
                       <select
                         value={badgeDraft}
@@ -1263,7 +1275,7 @@ export default function PublicProfilePage() {
                       className="profile-skin-button rounded-xl px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-60"
                       style={{ backgroundColor: "var(--bb-cv-action-bg, #4a9b6f)" }}
                     >
-                      {savingBadge ? "Saving..." : "Save Badge"}
+                      {savingBadge ? t("feed.action.saving") : t("feed.profile.badge.save")}
                     </button>
                   </div>
                   {badgeSaveMessage && (
@@ -1319,18 +1331,18 @@ export default function PublicProfilePage() {
 
         {/* â”€â”€ DAILY STREAK â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         <CollapsibleSection
-          title="Daily activity"
-          summary={`${displayStreak.currentStreak} day streak · past 6 months`}
+          title={t("feed.profile.heatmap.title")}
+          summary={t("feed.profile.heatmap.summary", { streak: t.plural(displayStreak.currentStreak, "feed.profile.streak.one", "feed.profile.streak.other") })}
         >
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-xl font-semibold mb-1">{displayStreak.currentStreak} day streak</h2>
+              <h2 className="text-xl font-semibold mb-1">{t.plural(displayStreak.currentStreak, "feed.profile.streak.one", "feed.profile.streak.other")}</h2>
               <p className="text-sm text-gray-600">
-                {displayStreak.currentStreak === 0 ? "No active streak" : "Active streak"}
+                {displayStreak.currentStreak === 0 ? t("feed.profile.heatmap.noStreak") : t("feed.profile.heatmap.activeStreak")}
               </p>
             </div>
             <span className="profile-skin-inner rounded-full border border-[#d9eadf] bg-[#f3faf5] px-3 py-1 text-xs font-medium text-[#356c50]">
-              Past 6 months
+              {t("feed.profile.heatmap.past6")}
             </span>
           </div>
           {heatMapWeeks.length > 0 ? (
@@ -1344,10 +1356,10 @@ export default function PublicProfilePage() {
                   }}
                 >
                   <p className="text-[13px] font-semibold leading-none">
-                    {getHeatMapTooltip(hoveredHeatMapDay.day).countLabel}
+                    {getHeatMapTooltip(hoveredHeatMapDay.day, t).countLabel}
                   </p>
                   <p className="mt-2 text-[13px] text-[#5b6f63]">
-                    {getHeatMapTooltip(hoveredHeatMapDay.day).dateLabel}
+                    {getHeatMapTooltip(hoveredHeatMapDay.day, t).dateLabel}
                   </p>
                 </div>
               ) : null}
@@ -1364,8 +1376,8 @@ export default function PublicProfilePage() {
 
                   <div className="flex gap-2 sm:gap-3">
                     <div className="grid grid-rows-7 gap-0.5 pt-[1px] text-[11px] text-gray-400 sm:gap-1 sm:text-xs">
-                      {HEATMAP_WEEKDAY_LABELS.map((label, index) => (
-                        <div key={label} className="h-3 w-5 leading-3 sm:h-3.5 sm:w-7 sm:leading-4">
+                      {heatMapWeekdays.map((label, index) => (
+                        <div key={`${label}-${index}`} className="h-3 w-5 leading-3 sm:h-3.5 sm:w-7 sm:leading-4">
                           {index === 1 || index === 3 || index === 5 ? label : ""}
                         </div>
                       ))}
@@ -1403,7 +1415,7 @@ export default function PublicProfilePage() {
                               className={`h-3 w-3 rounded-[3px] border transition-transform hover:scale-110 focus:scale-110 focus:outline-none sm:h-3.5 sm:w-3.5 ${
                                 day ? getHeatMapCellClasses(day.level) : "border-transparent bg-transparent"
                               } ${day ? "" : "pointer-events-none"}`}
-                              aria-label={day ? `${getHeatMapTooltip(day).countLabel} on ${getHeatMapTooltip(day).dateLabel}` : undefined}
+                              aria-label={day ? t("feed.profile.heatmap.cellAria", { count: getHeatMapTooltip(day, t).countLabel, date: getHeatMapTooltip(day, t).dateLabel }) : undefined}
                             />
                           ))}
                         </div>
@@ -1419,19 +1431,19 @@ export default function PublicProfilePage() {
                   onClick={() => setShowHeatMapInfoModal(true)}
                   className="w-fit text-sm font-medium text-[var(--profile-skin-accent,#4a9b6f)] transition hover:brightness-110"
                 >
-                  What is this?
+                  {t("feed.profile.heatmap.whatIsThis")}
                 </button>
                 <div className="flex items-center gap-2 whitespace-nowrap">
-                  <span>Less</span>
+                  <span>{t("feed.profile.heatmap.less")}</span>
                   <span className="h-3.5 w-3.5 rounded-[4px] border border-[color-mix(in_srgb,var(--profile-skin-accent,#4a9b6f)_18%,transparent)] bg-[color-mix(in_srgb,var(--profile-skin-card,#f8fcf9)_70%,transparent)]" />
                   <span className="h-3.5 w-3.5 rounded-[4px] border border-[color-mix(in_srgb,var(--profile-skin-accent,#4a9b6f)_42%,transparent)] bg-[color-mix(in_srgb,var(--profile-skin-accent,#4a9b6f)_34%,transparent)]" />
                   <span className="h-3.5 w-3.5 rounded-[4px] border border-[var(--profile-skin-accent,#4a9b6f)] bg-[var(--profile-skin-accent,#4a9b6f)]" />
-                  <span>More</span>
+                  <span>{t("feed.profile.heatmap.more")}</span>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="text-sm text-gray-500 text-center py-2">No streak data available</div>
+            <div className="text-sm text-gray-500 text-center py-2">{t("feed.profile.heatmap.noData")}</div>
           )}
         </CollapsibleSection>
 
@@ -1440,19 +1452,19 @@ export default function PublicProfilePage() {
           <div className="flex snap-x gap-4 sm:grid sm:grid-cols-4">
           <div className="profile-skin-stat-card w-[72vw] shrink-0 snap-start bg-blue-100 border border-blue-200 rounded-xl p-5 shadow-sm sm:w-auto">
             <div className="text-2xl font-bold mb-1">{displayStats.total_actions}</div>
-            <div className="text-sm text-gray-700">Total Actions</div>
+            <div className="text-sm text-gray-700">{t("feed.profile.stat.actions")}</div>
           </div>
           <div className="profile-skin-stat-card w-[72vw] shrink-0 snap-start bg-purple-100 border border-purple-200 rounded-xl p-5 shadow-sm sm:w-auto">
             <div className="text-2xl font-bold mb-1">{booksCompleted}</div>
-            <div className="text-sm text-gray-700">Books Completed</div>
+            <div className="text-sm text-gray-700">{t("feed.profile.stat.books")}</div>
           </div>
           <div className="profile-skin-stat-card w-[72vw] shrink-0 snap-start bg-green-100 border border-green-200 rounded-xl p-5 shadow-sm sm:w-auto">
             <div className="text-2xl font-bold mb-1">{displayStats.chapters_completed_count}</div>
-            <div className="text-sm text-gray-700">Chapters Read</div>
+            <div className="text-sm text-gray-700">{t("feed.profile.stat.chapters")}</div>
           </div>
           <div className="profile-skin-stat-card w-[72vw] shrink-0 snap-start bg-orange-100 border border-orange-200 rounded-xl p-5 shadow-sm sm:w-auto">
-            <div className="text-2xl font-bold mb-1">{bibleCompletion}%</div>
-            <div className="text-sm text-gray-700">Bible Completion</div>
+            <div className="text-2xl font-bold mb-1">{t("feed.profile.stat.percent", { value: bibleCompletion.toLocaleString(t.locale) })}</div>
+            <div className="text-sm text-gray-700">{t("feed.profile.stat.completion")}</div>
           </div>
           </div>
         </div>
@@ -1462,16 +1474,13 @@ export default function PublicProfilePage() {
             <div className="w-full max-w-lg rounded-3xl border border-[#d9eadf] bg-[#f8fcf9] p-6 shadow-2xl">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h3 className="text-2xl font-bold text-gray-900">Daily activity</h3>
+                  <h3 className="text-2xl font-bold text-gray-900">{t("feed.profile.heatmap.title")}</h3>
                   <div className="mt-4 space-y-4 text-base leading-8 text-[#43584b]">
                     <p>
-                      This chart shows daily activity on Bible Buddy over the past 6 months.
-                      It includes when you show up, study, post, like, comment, reply,
-                      and take part in group activity.
+                      {t("feed.profile.heatmap.info1")}
                     </p>
                     <p>
-                      Light green means you logged in that day. Dark green means you took at least
-                      one real action that day.
+                      {t("feed.profile.heatmap.info2")}
                     </p>
                   </div>
                 </div>
@@ -1479,7 +1488,7 @@ export default function PublicProfilePage() {
                   type="button"
                   onClick={() => setShowHeatMapInfoModal(false)}
                   className="rounded-full p-2 text-gray-400 transition hover:bg-white hover:text-gray-600"
-                  aria-label="Close activity info"
+                  aria-label={t("feed.profile.heatmap.closeInfo")}
                 >
                   <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -1494,33 +1503,33 @@ export default function PublicProfilePage() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
           <div className="profile-skin-stat-card bg-yellow-100 border border-yellow-200 rounded-xl p-5 shadow-sm">
             <div className="text-2xl font-bold mb-1">{displayStats.notes_created_count}</div>
-            <div className="text-sm text-gray-700">Notes Created</div>
+            <div className="text-sm text-gray-700">{t("feed.profile.stat.notes")}</div>
           </div>
           <div className="profile-skin-stat-card bg-pink-100 border border-pink-200 rounded-xl p-5 shadow-sm">
             <div className="text-2xl font-bold mb-1">{displayStats.people_learned_count}</div>
-            <div className="text-sm text-gray-700">People Learned</div>
+            <div className="text-sm text-gray-700">{t("feed.profile.stat.people")}</div>
           </div>
           <div className="profile-skin-stat-card bg-cyan-100 border border-cyan-200 rounded-xl p-5 shadow-sm">
             <div className="text-2xl font-bold mb-1">{displayStats.places_discovered_count}</div>
-            <div className="text-sm text-gray-700">Places Found</div>
+            <div className="text-sm text-gray-700">{t("feed.profile.stat.places")}</div>
           </div>
           <div className="profile-skin-stat-card bg-indigo-100 border border-indigo-200 rounded-xl p-5 shadow-sm">
             <div className="text-2xl font-bold mb-1">{displayStats.keywords_mastered_count}</div>
-            <div className="text-sm text-gray-700">Keywords</div>
+            <div className="text-sm text-gray-700">{t("feed.profile.stat.keywords")}</div>
           </div>
           <div className="profile-skin-stat-card bg-teal-100 border border-teal-200 rounded-xl p-5 shadow-sm">
             <div className="text-2xl font-bold mb-1">{displayStats.trivia_questions_answered}</div>
-            <div className="text-sm text-gray-700">Trivia Q&A</div>
+            <div className="text-sm text-gray-700">{t("feed.profile.stat.trivia")}</div>
           </div>
         </div>
 
         {/* â”€â”€ STUDY GROUPS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         <CollapsibleSection
-          title="Study Groups"
-          summary={userGroups.length ? `${userGroups.length} group${userGroups.length === 1 ? "" : "s"}` : "none yet"}
+          title={t("feed.profile.groups.title")}
+          summary={userGroups.length ? t.plural(userGroups.length, "feed.profile.groups.count.one", "feed.profile.groups.count.other") : t("feed.profile.groups.noneYet")}
         >
           {userGroups.length === 0 ? (
-            <p className="text-sm text-gray-400">Not in any groups yet.</p>
+            <p className="text-sm text-gray-400">{t("feed.profile.groups.empty")}</p>
           ) : (
             <div className="flex flex-col gap-3">
               {userGroups.map((group) => (
@@ -1537,7 +1546,7 @@ export default function PublicProfilePage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-gray-900 text-sm truncate">{group.name}</p>
-                      <p className="text-xs text-gray-500">{group.member_count} member{group.member_count === 1 ? "" : "s"}</p>
+                      <p className="text-xs text-gray-500">{t.plural(group.member_count, "feed.profile.groups.members.one", "feed.profile.groups.members.other")}</p>
                     </div>
                     <svg className="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -1559,7 +1568,7 @@ export default function PublicProfilePage() {
                 wrong destination. */}
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-lg font-semibold text-gray-900">
-                {isOwner ? "Your posts" : `${displayName.split(" ")[0]}'s posts`}
+                {isOwner ? t("feed.profile.posts.yours") : t("feed.profile.posts.theirs", { name: displayName.split(" ")[0] })}
               </h2>
             </div>
             <div className="flex flex-col gap-2">
@@ -1570,7 +1579,7 @@ export default function PublicProfilePage() {
                 const icon = post.kind === "activity" ? "✅" : POST_TYPE_ICONS[post.post_type] || "💬";
                 const diffMs = Date.now() - new Date(post.created_at).getTime();
                 const diffDays = Math.floor(diffMs / 86400000);
-                const timeStr = diffDays === 0 ? "Today" : diffDays === 1 ? "Yesterday" : `${diffDays}d ago`;
+                const timeStr = diffDays === 0 ? t("feed.time.today") : diffDays === 1 ? t("feed.time.yesterday") : t("feed.time.daysAgo", { count: diffDays });
                 return (
                   <div key={`${post.kind}-${post.id}`} className="flex items-start gap-3 px-3 py-2.5 rounded-xl bg-gray-50">
                     <span className="text-base flex-shrink-0 mt-0.5">{icon}</span>
@@ -1596,7 +1605,7 @@ export default function PublicProfilePage() {
                       <div className="flex items-center gap-2 mt-0.5">
                         <span className="text-[10px] text-gray-400">{timeStr}</span>
                         {post.visibility === "buddies" && (
-                          <span className="text-[10px] text-blue-400 bg-blue-50 rounded-full px-1.5 py-px">Buddies only</span>
+                          <span className="text-[10px] text-blue-400 bg-blue-50 rounded-full px-1.5 py-px">{t("feed.profile.posts.buddiesOnly")}</span>
                         )}
                       </div>
                     </div>
@@ -1609,11 +1618,11 @@ export default function PublicProfilePage() {
 
         {/* --- ACTION LOG --- */}
         <CollapsibleSection
-          title="Action Log"
-          summary={actionLog.length ? `${actionLog.length} recent` : "nothing yet"}
+          title={t("feed.profile.log.title")}
+          summary={actionLog.length ? t("feed.profile.log.recent", { count: actionLog.length }) : t("feed.profile.log.nothingYet")}
         >
           {actionLog.length === 0 ? (
-            <p className="text-sm text-gray-500">No actions recorded yet.</p>
+            <p className="text-sm text-gray-500">{t("feed.profile.log.empty")}</p>
           ) : (
             <div className="-mx-5 overflow-y-auto max-h-96">
               {actionLog.map((action, index) => (
@@ -1625,8 +1634,8 @@ export default function PublicProfilePage() {
                       index < actionLog.length - 1 ? "border-b border-gray-100" : ""
                     }`}
                   >
-                    <span>{action.text}</span>
-                    <span className="text-xs text-blue-500 flex-shrink-0">View →</span>
+                    <span>{t(action.text.key, { ...action.text.vars, name: action.text.vars.name || t("feed.wall.memberFallback") })}</span>
+                    <span className="text-xs text-blue-500 flex-shrink-0">{t("feed.profile.log.view")}</span>
                   </a>
                 ) : (
                   <div
@@ -1635,7 +1644,7 @@ export default function PublicProfilePage() {
                       index < actionLog.length - 1 ? "border-b border-gray-100" : ""
                     }`}
                   >
-                    {action.text}
+                    {t(action.text.key, { ...action.text.vars, name: action.text.vars.name || t("feed.wall.memberFallback") })}
                   </div>
                 )
               ))}
@@ -1649,7 +1658,7 @@ export default function PublicProfilePage() {
             <div className="bg-white rounded-2xl shadow-xl w-full sm:max-w-md max-h-[90vh] overflow-y-auto">
 
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                <h2 className="text-lg font-bold text-gray-900">Edit Profile</h2>
+                <h2 className="text-lg font-bold text-gray-900">{t("feed.profile.edit")}</h2>
                 <button
                   onClick={() => setShowEditModal(false)}
                   className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition text-gray-500 text-xl"
@@ -1664,7 +1673,7 @@ export default function PublicProfilePage() {
                 <div className="flex flex-col items-center gap-3">
                   <div className="relative">
                     {editImagePreview ? (
-                      <img src={editImagePreview} alt="Preview" className="w-20 h-20 rounded-full object-cover" />
+                      <img src={editImagePreview} alt={t("feed.composer.previewAlt")} className="w-20 h-20 rounded-full object-cover" />
                     ) : (
                       <div
                         className="w-20 h-20 rounded-full flex items-center justify-center text-white text-2xl font-bold"
@@ -1681,30 +1690,30 @@ export default function PublicProfilePage() {
                       <input type="file" accept="image/*" className="hidden" onChange={handleImageSelect} />
                     </label>
                   </div>
-                  <p className="text-xs text-gray-400">Tap the camera to change your photo</p>
+                  <p className="text-xs text-gray-400">{t("feed.profile.edit.photoHint")}</p>
                 </div>
 
                 {/* Profile name */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("feed.profile.edit.firstName")}</label>
                   <input
                     type="text"
                     value={editFirstName}
                     onChange={(e) => setEditFirstName(e.target.value)}
-                    placeholder="First name"
+                    placeholder={t("feed.profile.edit.firstNamePlaceholder")}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-400"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("feed.profile.edit.lastName")}</label>
                   <input
                     type="text"
                     value={editLastName}
                     onChange={(e) => setEditLastName(e.target.value)}
-                    placeholder="Last name"
+                    placeholder={t("feed.profile.edit.lastNamePlaceholder")}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-400"
                   />
-                  <p className="mt-1 text-xs text-gray-400">Use your first and last name so Buddies can recognize you.</p>
+                  <p className="mt-1 text-xs text-gray-400">{t("feed.profile.edit.nameHint")}</p>
                 </div>
 
                 {editProfileError ? (
@@ -1713,11 +1722,11 @@ export default function PublicProfilePage() {
 
                 {/* Bio */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Bio</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("feed.profile.edit.bio")}</label>
                   <textarea
                     value={editBio}
                     onChange={(e) => setEditBio(e.target.value.slice(0, 160))}
-                    placeholder="A short bio about yourself..."
+                    placeholder={t("feed.profile.edit.bioPlaceholder")}
                     rows={3}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-400 resize-none"
                   />
@@ -1728,12 +1737,12 @@ export default function PublicProfilePage() {
 
                 {/* Location */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("feed.profile.edit.location")}</label>
                   <input
                     type="text"
                     value={editLocation}
                     onChange={(e) => setEditLocation(e.target.value)}
-                    placeholder="City, Country"
+                    placeholder={t("feed.profile.edit.locationPlaceholder")}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-400"
                   />
                 </div>
@@ -1744,7 +1753,7 @@ export default function PublicProfilePage() {
                     onClick={() => setShowEditModal(false)}
                     className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
                   >
-                    Cancel
+                    {t("feed.action.cancel")}
                   </button>
                   <button
                     onClick={handleSaveProfile}
@@ -1752,7 +1761,7 @@ export default function PublicProfilePage() {
                     className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white transition disabled:opacity-60"
                     style={{ backgroundColor: "var(--bb-cv-action-bg, #4a9b6f)" }}
                   >
-                    {uploadingImage ? "Uploading..." : saving ? "Saving..." : "Save"}
+                    {uploadingImage ? t("feed.profile.edit.uploading") : saving ? t("feed.action.saving") : t("feed.action.save")}
                   </button>
                 </div>
 
@@ -1769,8 +1778,8 @@ export default function PublicProfilePage() {
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
                 <h2 className="text-lg font-bold text-gray-900">
-                  {isOwner ? "Your Buddies" : `${displayName}'s Buddies`}
-                  {buddyCount > 0 && <span className="ml-2 text-sm font-normal text-gray-400">({buddyCount.toLocaleString()})</span>}
+                  {isOwner ? t("feed.profile.buddies.yours") : t("feed.profile.buddies.theirs", { name: displayName })}
+                  {buddyCount > 0 && <span className="ml-2 text-sm font-normal text-gray-400">({buddyCount.toLocaleString(t.locale)})</span>}
                 </h2>
                 <button
                   onClick={() => { setShowBuddiesModal(false); setBuddiesSearch(""); setBuddiesPage(1); }}
@@ -1786,7 +1795,7 @@ export default function PublicProfilePage() {
                   type="text"
                   value={buddiesSearch}
                   onChange={(e) => setBuddiesSearch(e.target.value)}
-                  placeholder="Search buddies..."
+                  placeholder={t("feed.profile.buddies.search")}
                   className="w-full px-4 py-2 bg-gray-100 rounded-xl text-sm text-gray-900 placeholder-gray-400 outline-none"
                 />
               </div>
@@ -1794,19 +1803,19 @@ export default function PublicProfilePage() {
               {/* List */}
               <div className="overflow-y-auto flex-1 px-4 pb-2">
                 {buddiesLoadingPage ? (
-                  <p className="text-sm text-gray-400 text-center py-8">Loading...</p>
+                  <p className="text-sm text-gray-400 text-center py-8">{t("feed.likers.loading")}</p>
                 ) : buddiesList.length === 0 ? (
-                  <p className="text-sm text-gray-400 text-center py-8">No buddies yet.</p>
+                  <p className="text-sm text-gray-400 text-center py-8">{t("feed.profile.buddies.empty")}</p>
                 ) : (() => {
                   const q = buddiesSearch.toLowerCase();
                   const filtered = buddiesSearch
                     ? buddiesList.filter((b) => (b.display_name || b.username || "").toLowerCase().includes(q))
                     : buddiesList;
-                  if (filtered.length === 0) return <p className="text-sm text-gray-400 text-center py-8">No results for "{buddiesSearch}".</p>;
+                  if (filtered.length === 0) return <p className="text-sm text-gray-400 text-center py-8">{t("feed.profile.buddies.noResults", { query: buddiesSearch })}</p>;
                   return (
                     <div className="divide-y divide-gray-100">
                       {filtered.map((buddy) => {
-                        const buddyDisplay = buddy.display_name || buddy.username || "Member";
+                        const buddyDisplay = buddy.display_name || buddy.username || t("feed.profile.buddies.memberFallback");
                         const buddyInitials = buddyDisplay.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase();
                         return (
                           <div key={buddy.user_id} className="flex items-center gap-3 py-3">
@@ -1830,7 +1839,7 @@ export default function PublicProfilePage() {
                               onClick={() => { setShowBuddiesModal(false); setBuddiesSearch(""); setBuddiesPage(1); }}
                               className="text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition flex-shrink-0"
                             >
-                              View Profile
+                              {t("feed.profile.buddies.viewProfile")}
                             </Link>
                           </div>
                         );
@@ -1891,23 +1900,23 @@ export default function PublicProfilePage() {
         {showRemoveBuddyConfirm && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
             <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
-              <h2 className="text-lg font-bold text-gray-900 mb-2">Remove Buddy?</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-2">{t("feed.profile.remove.title")}</h2>
               <p className="text-sm text-gray-500 mb-5">
-                Are you sure you want to remove {displayName} as a buddy? You can always add them again later.
+                {t("feed.profile.remove.body", { name: displayName })}
               </p>
               <div className="flex gap-3">
                 <button
                   onClick={() => setShowRemoveBuddyConfirm(false)}
                   className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
                 >
-                  Cancel
+                  {t("feed.action.cancel")}
                 </button>
                 <button
                   onClick={handleRemoveBuddy}
                   disabled={buddyActionLoading}
                   className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-500 hover:bg-red-600 transition disabled:opacity-60"
                 >
-                  Remove
+                  {t("feed.profile.remove.confirm")}
                 </button>
               </div>
             </div>

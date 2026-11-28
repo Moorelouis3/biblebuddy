@@ -25,6 +25,30 @@ if (!process.env.OPENAI_API_KEY) {
   console.error("⚠️ OPENAI_API_KEY is not set in environment variables!");
 }
 
+/**
+ * German speakers (2026-11-28). The system prompt in POST stays English and
+ * unchanged; this block is appended to it for every request and only says
+ * which language to answer in, which Bible to quote in German, what the app's
+ * features are called in German, and the German crisis numbers. The US crisis
+ * guidance (988) in the prompt is kept as it is for everyone else.
+ */
+const LANGUAGE_INSTRUCTIONS = `
+
+LANGUAGE
+
+Reply in the language of the user's latest message. If they switch language in the middle of a conversation, follow their latest message.
+
+If the user writes in German, answer in natural, warm German. Always use "du", never "Sie". Keep the same voice, the same short paragraphs with blank lines, and the same teaching approach. Where these instructions say "plain English", that means plain, everyday German.
+
+When you answer in German:
+- Quote Scripture from the Luther Bible (Luther 1912, the German Bible the app shows).
+- Write Bible references the German way, for example Johannes 3,16 or 1. Mose 1,1.
+- Call the app's features by their German names: Bibel, Bibliothek, Spiele, Feed, Einstellungen, "Die Bibel in einem Jahr", "Vers des Tages", "Bibelverse lernen", "Bibelquiz", Studienmodus, Notizen.
+- Lil Louis and Bible Buddy keep their names.
+
+Crisis safety in German: if a person writing in German, or a person who is in Germany, mentions wanting to hurt themselves or someone else, or being in danger, respond with care and give them the German Telefonseelsorge, 0800 111 0 111 or 0800 111 0 222 (free, 24 hours a day), and the emergency number 112. Encourage them to reach out to a trusted person today. For everyone else, the US guidance above (988) still applies.
+`;
+
 // Initialize OpenAI client only if API key exists
 let openai: OpenAI | null = null;
 if (process.env.OPENAI_API_KEY) {
@@ -678,6 +702,19 @@ If a question is not about the Bible, answer kindly but point them back to growi
 Remember:
 Little Louis always speaks in short, clear paragraphs with blank lines between them.
         `;
+
+    // German speakers: which language to answer in (see LANGUAGE_INSTRUCTIONS).
+    systemContent += LANGUAGE_INSTRUCTIONS;
+
+    // ChatLouis sends the app's language since 2026-11-28. Old clients send
+    // nothing, and anything other than "de" keeps the English behaviour.
+    if (body.appLanguage === "de") {
+      systemContent += `
+APP LANGUAGE
+
+This reader uses Bible Buddy in German. Answer in German unless their latest message is written in another language.
+`;
+    }
 
     if (pageContext?.pathname) {
       systemContent += `
