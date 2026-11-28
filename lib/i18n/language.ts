@@ -70,6 +70,21 @@ export function onAppLanguageChange(listener: () => void) {
 }
 
 /**
+ * Copy the choice to the email list (email_subscribers.locale), which the
+ * reader cannot write to directly; see app/api/preferences/language. Quietly
+ * gives up when signed out or offline.
+ */
+function tellEmailList(language: AppLanguage, accessToken: string) {
+  void fetch(`${window.location.origin}/api/preferences/language`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ language }),
+  }).catch(() => {
+    // The next change will try again.
+  });
+}
+
+/**
  * The reader picked a language. Kept on the phone at once, told to every
  * screen that is listening, and written to the account in the background.
  */
@@ -82,6 +97,7 @@ export function saveAppLanguage(language: AppLanguage) {
     .getSession()
     .then(({ data }) => {
       if (!data.session?.user) return;
+      tellEmailList(language, data.session.access_token);
       if (data.session.user.user_metadata?.[ACCOUNT_FIELD] === language) return;
       return supabase.auth.updateUser({ data: { [ACCOUNT_FIELD]: language } });
     })
@@ -99,8 +115,19 @@ export function pullAppLanguageFromAccount(): Promise<void> {
     pulled = supabase.auth
       .getSession()
       .then(({ data }) => {
-        const saved = data.session?.user?.user_metadata?.[ACCOUNT_FIELD];
-        if (isAppLanguage(saved) && saved !== readAppLanguage()) writeLocal(saved);
+        const session = data.session;
+        const saved = session?.user?.user_metadata?.[ACCOUNT_FIELD];
+        if (isAppLanguage(saved)) {
+          if (saved !== readAppLanguage()) writeLocal(saved);
+          return;
+        }
+        // Picked German on the phone before signing up or in: the account and
+        // the email list learn it now, so the first emails arrive in German.
+        const local = readAppLanguage();
+        if (session?.user && local !== "en") {
+          tellEmailList(local, session.access_token);
+          return supabase.auth.updateUser({ data: { [ACCOUNT_FIELD]: local } }).then(() => undefined);
+        }
       })
       .catch(() => {
         // No session to read: the phone's own choice stands.

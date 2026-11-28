@@ -76,6 +76,7 @@ import { ACTIVE_STREAK_FLAME_STORAGE_KEY, normalizeFlameCosmeticId, persistActiv
 import { getActivePopupFromQueue, markPopupShown, POPUP_QUEUE_PRIORITIES, type PopupQueueItem } from "../lib/popupQueue";
 import { BIRTHDAY_HAT_SRC, isBirthdayWindow, msUntilBirthdayChange } from "../lib/birthday";
 import { OPEN_REVIEW_FORM_EVENT } from "../lib/reviewForm";
+import { localizeNotificationText } from "@/lib/i18n/notificationText";
 import { useT } from "../lib/i18n/useT";
 import {
   clearPendingSignupAttribution,
@@ -2097,7 +2098,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     message: string | null;
   }) {
     const actorName = notif.from_user_name?.trim() || "";
-    const body = cleanNotificationMessageBody(actorName || null, notif.message);
+    // Stored as an English phrase; translated here, for the reader (lib/i18n/notificationText.ts).
+    const body = localizeNotificationText(cleanNotificationMessageBody(actorName || null, notif.message), t.language);
 
     if (!actorName) {
       return body;

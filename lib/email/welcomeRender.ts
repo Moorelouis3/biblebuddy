@@ -51,7 +51,41 @@ function inline(text: string): string {
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 }
 
-export function renderWelcomeHtml(step: WelcomeStep): string {
+/**
+ * The renderer's own fixed words, per language (German added 2026-11-28).
+ * English is the default and its strings are exactly what was here before, so
+ * English output is byte-for-byte unchanged. The {{UNSUBSCRIBE}} token is the
+ * same in both: only the words around it change.
+ */
+export type WelcomeLanguage = "en" | "de";
+const SHELL: Record<WelcomeLanguage, {
+  lang: string;
+  greeting: string;
+  footerHtml: string;
+  unsubscribeHtml: string;
+  footerText: string;
+  unsubscribeText: string;
+}> = {
+  en: {
+    lang: "en",
+    greeting: "Hey ",
+    footerHtml: "Bible Buddy &middot; You are receiving this because you created a Bible Buddy account.",
+    unsubscribeHtml: "Unsubscribe",
+    footerText: "Bible Buddy. You are receiving this because you created a Bible Buddy account.",
+    unsubscribeText: "Unsubscribe",
+  },
+  de: {
+    lang: "de",
+    greeting: "Hallo",
+    footerHtml: "Bible Buddy &middot; Du bekommst diese E-Mail, weil du ein Bible Buddy Konto erstellt hast.",
+    unsubscribeHtml: "Abmelden",
+    footerText: "Bible Buddy. Du bekommst diese E-Mail, weil du ein Bible Buddy Konto erstellt hast.",
+    unsubscribeText: "Abmelden",
+  },
+};
+
+export function renderWelcomeHtml(step: WelcomeStep, language: WelcomeLanguage = "en"): string {
+  const shell = SHELL[language] ?? SHELL.en;
   const parts: string[] = [];
   const lines = step.body.split("\n");
   let bullets: string[] = [];
@@ -130,10 +164,10 @@ export function renderWelcomeHtml(step: WelcomeStep): string {
   flushBullets();
 
   // First line of the body, as the hidden preview text.
-  const preheader = lines.find((l) => l.trim() && !l.startsWith("Hey ")) ?? step.subject;
+  const preheader = lines.find((l) => l.trim() && !l.startsWith(shell.greeting)) ?? step.subject;
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${shell.lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -155,8 +189,8 @@ ${parts.join("\n")}
 <td align="center" style="padding:0 12px 28px;">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;"><tr>
 <td style="padding:16px 28px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#667085;text-align:center;">
-Bible Buddy &middot; You are receiving this because you created a Bible Buddy account.<br>
-<a href="{{UNSUBSCRIBE}}" style="color:#667085;">Unsubscribe</a>
+${shell.footerHtml}<br>
+<a href="{{UNSUBSCRIBE}}" style="color:#667085;">${shell.unsubscribeHtml}</a>
 </td>
 </tr></table>
 </td>
@@ -166,7 +200,8 @@ Bible Buddy &middot; You are receiving this because you created a Bible Buddy ac
 }
 
 /** The plain-text alternative. Every send carries both. */
-export function renderWelcomeText(step: WelcomeStep): string {
+export function renderWelcomeText(step: WelcomeStep, language: WelcomeLanguage = "en"): string {
+  const shell = SHELL[language] ?? SHELL.en;
   const body = step.body
     .split("\n")
     .map((line) => {
@@ -182,6 +217,6 @@ export function renderWelcomeText(step: WelcomeStep): string {
   return `${body}
 
 ---
-Bible Buddy. You are receiving this because you created a Bible Buddy account.
-Unsubscribe: {{UNSUBSCRIBE}}`;
+${shell.footerText}
+${shell.unsubscribeText}: {{UNSUBSCRIBE}}`;
 }

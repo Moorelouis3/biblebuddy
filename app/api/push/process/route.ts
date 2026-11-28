@@ -7,6 +7,8 @@ import {
   repairNotificationUrl,
   resolveCommunityStudyTargets,
 } from "@/lib/notificationTargets";
+import { localizeNotificationText } from "@/lib/i18n/notificationText";
+import type { AppLanguage } from "@/lib/i18n/language";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -163,11 +165,34 @@ export async function GET(request: NextRequest) {
     subsByUser.set(subscription.user_id, current);
   });
 
+  /**
+   * Who reads German. The language lives on the account (auth metadata,
+   * lib/i18n/language.ts) and is copied to email_subscribers.locale. While
+   * nobody on the list has picked German, this is one small count and no
+   * account is looked up at all.
+   */
+  const languageByUser = new Map<string, AppLanguage>();
+  const { count: germanReaders } = await supabase
+    .from("email_subscribers")
+    .select("email", { count: "exact", head: true })
+    .eq("locale", "de");
+  if (germanReaders) {
+    const userIds = [...new Set(pendingJobs.map((job) => job.user_id))];
+    await Promise.all(
+      userIds.map(async (userId) => {
+        const { data } = await supabase.auth.admin.getUserById(userId);
+        if (data.user?.user_metadata?.app_language === "de") languageByUser.set(userId, "de");
+      }),
+    );
+  }
+
   let processed = 0;
 
   for (const job of pendingJobs) {
     const userSubscriptions = subsByUser.get(job.user_id) || [];
     const normalizedPayload = normalizePushPayload(job.payload);
+    const readerLanguage = languageByUser.get(job.user_id) ?? "en";
+    normalizedPayload.body = localizeNotificationText(normalizedPayload.body, readerLanguage);
     const link = jobLinks.get(job.id);
     const repaired = repairNotificationUrl(
       normalizedPayload.url,

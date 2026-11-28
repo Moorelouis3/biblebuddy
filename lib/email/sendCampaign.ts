@@ -156,6 +156,32 @@ export async function sendCampaign(options: {
     queue = queue.filter((r) => keep.has(r.email));
   }
 
+  // Language guard (2026-11-28). A campaign whose id ends in "-de" is the
+  // German version and goes ONLY to subscribers whose locale is "de". When a
+  // German twin "<id>-de" exists, the English campaign skips German readers,
+  // who get the twin instead. With no twin, German readers get the English one
+  // as before. So the English list can never receive a German email.
+  if (queue.length) {
+    const isGerman = campaignId.endsWith("-de");
+    const { data: twin } = isGerman
+      ? { data: null }
+      : await db.from("email_campaigns").select("campaign_id").eq("campaign_id", `${campaignId}-de`).maybeSingle();
+    if (isGerman || twin) {
+      const german = new Set<string>();
+      const emails = queue.map((r) => r.email);
+      for (let i = 0; i < emails.length; i += 200) {
+        const { data: rows, error: localeError } = await db
+          .from("email_subscribers")
+          .select("email")
+          .eq("locale", "de")
+          .in("email", emails.slice(i, i + 200));
+        if (localeError) throw new Error(`language filter: ${localeError.message}`);
+        for (const row of rows ?? []) german.add(String(row.email));
+      }
+      queue = queue.filter((r) => (isGerman ? german.has(r.email) : !german.has(r.email)));
+    }
+  }
+
   const result: CampaignResult = {
     campaignId,
     eligible,

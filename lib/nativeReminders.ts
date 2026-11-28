@@ -1,4 +1,5 @@
 import { isNativeApp } from "@/lib/nativeApp";
+import { readAppLanguage } from "@/lib/i18n/language";
 
 /**
  * The daily reading reminder, inside the iOS/Android app (Louis, 2026-10-11).
@@ -93,8 +94,10 @@ export async function scheduleDailyReminder(hour = DEFAULT_REMINDER_HOUR): Promi
       notifications: [
         {
           id: DAILY_REMINDER_ID,
-          title: "Time with God",
-          body: "Today's reading is ready in Bible Buddy.",
+          // In the reader's app language at the time it is scheduled (it is
+          // scheduled again whenever the app opens, so a change catches up).
+          title: readAppLanguage() === "de" ? "Zeit mit Gott" : "Time with God",
+          body: readAppLanguage() === "de" ? "Deine Lesung für heute ist bereit in Bible Buddy." : "Today's reading is ready in Bible Buddy.",
           // `on` with no date fields repeats: every day at this hour.
           schedule: { on: { hour, minute: 0 }, allowWhileIdle: true },
           // Tapping it opens the dashboard rather than wherever the app was

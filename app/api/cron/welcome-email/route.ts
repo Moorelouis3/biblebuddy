@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sendEmail } from "@/lib/email/sesSender";
 import { unsubscribeUrl } from "@/lib/email/unsubscribeLink";
-import { WELCOME_SEQUENCE, FINAL_WELCOME_STEP } from "@/lib/email/welcomeSequence";
+import { WELCOME_SEQUENCE, FINAL_WELCOME_STEP, isReadyToSend } from "@/lib/email/welcomeSequence";
+import { WELCOME_SEQUENCE_DE, fillGerman } from "@/lib/email/welcomeSequence.de";
+import { renderWelcomeHtml, renderWelcomeText } from "@/lib/email/welcomeRender";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -74,7 +76,24 @@ type Candidate = {
   first_name: string | null;
   subscribed_at: string | null;
   welcome_step: number | null;
+  /** "de" gets the German welcome; anything else, or missing, gets English. */
+  locale?: string | null;
 };
+
+/**
+ * The German version of a step, rendered at send time, or null to fall back to
+ * the English row (added 2026-11-28).
+ *
+ * Same campaign id as the English step, so the claim, the send record, the
+ * step pointer and the tags are shared: a step is one email in two languages,
+ * never two emails. Everyone else still gets exactly the subject and html
+ * stored on the email_campaigns row.
+ */
+function germanStep(stepNumber: number, campaignId: string) {
+  const de = WELCOME_SEQUENCE_DE.find((s) => s.step === stepNumber && s.campaignId === campaignId);
+  if (!de || !isReadyToSend(de)) return null;
+  return { subject: de.subject, html: renderWelcomeHtml(de, "de"), text: renderWelcomeText(de, "de") };
+}
 
 export async function GET(request: NextRequest) {
   if (!isAuthorized(request)) {
@@ -116,13 +135,24 @@ export async function GET(request: NextRequest) {
   // is the whole condition - the migration set it for everyone who predates
   // the cutoff, so only genuinely new subscribers appear here.
   const backstop = new Date(Date.now() - MAX_AGE_DAYS * 86400000).toISOString();
-  const { data: candidateRows, error: candidateError } = await db
-    .from("email_subscribers")
-    .select("email, first_name, subscribed_at, welcome_step")
-    .is("welcome_completed_at", null)
-    .gte("subscribed_at", backstop)
-    .order("subscribed_at", { ascending: true })
-    .limit(MAX_CANDIDATES);
+  const loadCandidates = (columns: string) =>
+    db
+      .from("email_subscribers")
+      .select(columns)
+      .is("welcome_completed_at", null)
+      .gte("subscribed_at", backstop)
+      .order("subscribed_at", { ascending: true })
+      .limit(MAX_CANDIDATES);
+  let { data: candidateRows, error: candidateError } = await loadCandidates(
+    "email, first_name, subscribed_at, welcome_step, locale",
+  );
+  // locale only decides German or English. If the column were ever missing,
+  // read without it and send everyone English rather than failing the run.
+  if (candidateError && /locale/.test(candidateError.message)) {
+    ({ data: candidateRows, error: candidateError } = await loadCandidates(
+      "email, first_name, subscribed_at, welcome_step",
+    ));
+  }
 
   if (candidateError) {
     // The migration has not run yet. Idle rather than fail, so this route can
@@ -137,7 +167,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ ok: false, error: candidateError.message }, { status: 500 });
   }
 
-  const candidates = (candidateRows as Candidate[]) || [];
+  const candidates = (candidateRows as unknown as Candidate[]) || [];
   if (candidates.length === 0) {
     return NextResponse.json({ ok: true, sent: 0, reason: "nobody in the funnel" });
   }
@@ -220,6 +250,20 @@ export async function GET(request: NextRequest) {
 
     const name = (person.first_name || "friend").trim() || "friend";
     const fill = (value: string) => String(value || "").replace(/\{\{\s*first_name\s*\}\}/g, name);
+    // German when the subscriber's language is German and the German step
+    // exists; otherwise exactly the English row, as before.
+    const german = person.locale === "de" ? germanStep(step.step, step.campaignId) : null;
+    const message = german
+      ? {
+          subject: fillGerman(german.subject, person.first_name),
+          html: fillGerman(german.html, person.first_name),
+          text: fillGerman(german.text, person.first_name),
+        }
+      : {
+          subject: fill(campaign.subject as string),
+          html: fill(campaign.html as string),
+          text: fill(campaign.text as string),
+        };
 
     let status: "sent" | "failed" | "skipped" = "failed";
     let detail: string | null = null;
@@ -228,9 +272,9 @@ export async function GET(request: NextRequest) {
     try {
       const result = await sendEmail({
         to: person.email,
-        subject: fill(campaign.subject as string),
-        html: fill(campaign.html as string),
-        text: fill(campaign.text as string),
+        subject: message.subject,
+        html: message.html,
+        text: message.text,
         // Suppression is checked inside sendEmail, so somebody who
         // unsubscribed cannot be reached by the funnel.
         unsubscribeUrl: unsubscribeUrl(person.email),
