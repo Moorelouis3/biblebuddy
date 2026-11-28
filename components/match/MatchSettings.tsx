@@ -11,8 +11,10 @@
 import { useEffect, useState } from "react";
 import { matchMusicOn, setMatchMusicOn } from "@/lib/match/sound";
 import MatchRules from "./MatchRules";
+import { useT } from "@/lib/i18n/useT";
 
 export default function MatchSettings({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const [sound, setSound] = useState(true);
   const [music, setMusic] = useState(true);
   // How to Play opens over Settings (2026-11-27), so the rules are one tap
@@ -37,7 +39,7 @@ export default function MatchSettings({ onClose }: { onClose: () => void }) {
   return (
     <div className="bbm-panelwrap" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="bbm-panel" onClick={(e) => e.stopPropagation()}>
-        <h2>Settings</h2>
+        <h2>{t("play.match.settings.title")}</h2>
         <button
           type="button"
           className="bbm-btn-cream"
@@ -46,16 +48,16 @@ export default function MatchSettings({ onClose }: { onClose: () => void }) {
             setMusic(!music);
           }}
         >
-          Music: {music ? "On" : "Off"}
+          {t(music ? "play.match.settings.musicOn" : "play.match.settings.musicOff")}
         </button>
         <button type="button" className="bbm-btn-cream" onClick={toggleSound}>
-          Sound effects: {sound ? "On" : "Off"}
+          {t(sound ? "play.match.settings.soundOn" : "play.match.settings.soundOff")}
         </button>
         <button type="button" className="bbm-btn-cream" onClick={() => setRules(true)}>
-          How to play
+          {t("play.match.settings.howToPlay")}
         </button>
         <button type="button" className="bbm-btn-green" onClick={onClose}>
-          Done
+          {t("play.match.settings.done")}
         </button>
       </div>
       {rules ? <MatchRules onClose={() => setRules(false)} /> : null}

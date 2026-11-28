@@ -12,6 +12,8 @@ import { clueSound } from "@/lib/clueGame/sound";
 import type { PublicCard, PublicMatch } from "@/lib/clueGame/engine";
 import { trackClue } from "@/lib/clueGame/track";
 import { fireConfettiBurst } from "@/lib/celebration";
+import { useT } from "@/lib/i18n/useT";
+import { refLabel, shownBook } from "./triviaText";
 
 /**
  * The whole game, question by question, for after the last round: the
@@ -32,6 +34,7 @@ export function ReviewList({
   /** Whose answers to mark. */
   youId?: string;
 }) {
+  const t = useT();
   const L = ["A", "B", "C", "D"];
   return (
     <ol className="space-y-4 text-left">
@@ -40,15 +43,17 @@ export function ReviewList({
         const right = c.quiz.correct;
         const result = c.tiebreak
           ? c.winnerId
-            ? `Tiebreaker · ${nameOf ? nameOf(c.winnerId) : "Won"}`
-            : "Tiebreaker · nobody got it"
+            ? nameOf
+              ? t("games.trivia.results.tbName", { name: nameOf(c.winnerId) })
+              : t("games.trivia.results.tbWon")
+            : t("games.trivia.results.tbNobody")
           : mine === undefined
-            ? "No answer · 0"
+            ? t("games.trivia.table.noAnswerZero")
             : mine === right
-              ? `Right · +${(youId ? c.points[youId] ?? 1 : 1).toLocaleString()}`
+              ? t("games.trivia.results.rightPoints", { points: (youId ? c.points[youId] ?? 1 : 1).toLocaleString(t.locale) })
               : (youId ? c.points[youId] ?? -1 : -1) < 0
-                ? "Wrong · −1"
-                : "Wrong · 0";
+                ? t("games.trivia.table.wrongMinus")
+                : t("games.trivia.table.wrongZero");
         const color = mine !== undefined && mine === right ? "#1d5a34" : mine !== undefined ? "#a3261b" : "#8a5a1a";
         return (
           <li key={`${c.id}-${i}`} className="bb-clue-review">
@@ -56,7 +61,7 @@ export function ReviewList({
 
               <div className="min-w-0 flex-1">
                 <div className="text-[11px] font-black uppercase tracking-[0.12em] opacity-60">
-                  {c.tiebreak ? "Tiebreaker" : `Question ${i + 1}`} · {c.quiz.book ?? c.quiz.ref?.book ?? "Genesis"} {c.quiz.chapter}
+                  {c.tiebreak ? t("games.trivia.table.tiebreaker") : t("games.trivia.results.question", { number: i + 1 })} · {shownBook(t, c.quiz.book ?? c.quiz.ref?.book ?? "Genesis")} {c.quiz.chapter}
                 </div>
                 <div className="bb-clue-serif text-[17px] font-bold leading-snug">{c.quiz.question}</div>
                 {youId ? <div className="text-[12px] font-black" style={{ color }}>{result}</div> : null}
@@ -84,10 +89,10 @@ export function ReviewList({
               {c.quiz.ref ? (
                 onOpenRef ? (
                   <button type="button" className="bb-clue-ref" onClick={() => onOpenRef(c.quiz.ref!)}>
-                    {c.quiz.ref.label}
+                    {refLabel(t, c.quiz.ref)}
                   </button>
                 ) : (
-                  <span className="bb-clue-ref">{c.quiz.ref.label}</span>
+                  <span className="bb-clue-ref">{refLabel(t, c.quiz.ref)}</span>
                 )
               ) : null}
               {c.study ? (
@@ -108,7 +113,8 @@ export default function ClueResults({
   score,
   won,
   total,
-  heading = "Game Complete",
+  heading,
+  lost,
   standings,
   primary,
   secondary,
@@ -122,12 +128,15 @@ export default function ClueResults({
   /** No longer drawn (no cards since the trivia version); kept so callers need not change. */
   wonCards?: PublicCard[];
   heading?: string;
+  /** A lost room game plays the quiet fanfare. Defaults to the English heading "Game Over". */
+  lost?: boolean;
   standings?: ReactNode;
   primary?: ReactNode;
   secondary?: ReactNode;
   onReview: () => void;
   mode: "solo" | "room" | "challenge";
 }) {
+  const t = useT();
   const [feedback, setFeedback] = useState<null | "up" | "down">(null);
   const [wantMore, setWantMore] = useState(false);
   // 1 to 3 stars by how many were right (2026-11-23: "a better ending").
@@ -135,7 +144,7 @@ export default function ClueResults({
   const stars = mode === "room" ? 0 : share >= 0.9 ? 3 : share >= 0.6 ? 2 : share >= 0.3 ? 1 : 0;
   const [shownScore, setShownScore] = useState(0);
   useEffect(() => {
-    clueSound.fanfare(heading !== "Game Over" && score > 0);
+    clueSound.fanfare(!(lost ?? heading === "Game Over") && score > 0);
     // Confetti for a good game, like a won Match board.
     const stop = won > 0 && share >= 0.6 ? fireConfettiBurst({ durationMs: 1800, origins: 2, peakParticleCount: share === 1 ? 90 : 55, colors: ["#f6d36b", "#fff3cf", "#34a35a", "#0056FD", "#e8743b"] }) : () => {};
     // The score counts up.
@@ -156,10 +165,10 @@ export default function ClueResults({
   }, []);
   return (
     <div className="bb-clue-parchment bb-clue-panel text-center">
-      <h2 className="bb-clue-serif bb-clue-title" style={{ color: "#2a1a0c" }}>{heading}</h2>
+      <h2 className="bb-clue-serif bb-clue-title" style={{ color: "#2a1a0c" }}>{heading ?? t("games.trivia.results.gameComplete")}</h2>
       <span className="bb-clue-logo-pill mx-auto inline-block" style={{ fontSize: 16, padding: "4px 22px" }}>{deckName}</span>
       {mode !== "room" ? (
-        <div className="bb-clue-stars" aria-label={`${stars} of 3 stars`}>
+        <div className="bb-clue-stars" aria-label={t("games.stage.stars", { stars })}>
           {[0, 1, 2].map((i) => (
             <span key={i} className={i < stars ? "is-on" : ""} style={{ animationDelay: `${0.25 + i * 0.28}s` }}>
               ★
@@ -169,11 +178,11 @@ export default function ClueResults({
       ) : null}
       <div className="mt-3 flex justify-center">
         <span className="bb-clue-pointsbadge" style={{ fontSize: 30, padding: "8px 26px" }}>
-          ⭐ {shownScore.toLocaleString()} point{Math.abs(score) === 1 ? "" : "s"}
+          ⭐ {t.plural(Math.abs(score), "games.trivia.results.points.one", "games.trivia.results.points.other", { points: shownScore.toLocaleString(t.locale) })}
         </span>
       </div>
       <p className="bb-clue-serif mt-3 text-[22px] font-bold">
-        {won} of {total} right
+        {t("games.trivia.results.rightOf", { won, total })}
       </p>
 
       {standings ? <div className="mt-4">{standings}</div> : null}
@@ -181,24 +190,24 @@ export default function ClueResults({
         {primary}
         {secondary}
         <button type="button" onClick={onReview} className="bb-clue-link mx-auto text-[17px]">
-          📖 Review all {total} questions
+          {t("games.trivia.results.reviewAll", { total })}
         </button>
       </div>
       <div className="mt-5 border-t pt-4" style={{ borderColor: "#d7b26b" }}>
         {feedback ? (
-          <p className="text-[14px] font-bold">Thank you{feedback === "up" ? "!" : ". We’ll keep working on it."}</p>
+          <p className="text-[14px] font-bold">{feedback === "up" ? t("games.trivia.results.thanks") : t("games.trivia.results.thanksWorking")}</p>
         ) : (
           <div className="flex items-center justify-center gap-3 text-[14px] font-bold">
-            <span>Did you enjoy this game?</span>
-            <button type="button" aria-label="Yes" className="bb-clue-x" style={{ width: 40, height: 40, fontSize: 20 }} onClick={() => { setFeedback("up"); trackClue("clue_game_feedback", { mode, enjoyed: true }); }}>👍</button>
-            <button type="button" aria-label="No" className="bb-clue-x" style={{ width: 40, height: 40, fontSize: 20 }} onClick={() => { setFeedback("down"); trackClue("clue_game_feedback", { mode, enjoyed: false }); }}>👎</button>
+            <span>{t("games.trivia.results.enjoy")}</span>
+            <button type="button" aria-label={t("games.trivia.results.yes")} className="bb-clue-x" style={{ width: 40, height: 40, fontSize: 20 }} onClick={() => { setFeedback("up"); trackClue("clue_game_feedback", { mode, enjoyed: true }); }}>👍</button>
+            <button type="button" aria-label={t("games.trivia.results.no")} className="bb-clue-x" style={{ width: 40, height: 40, fontSize: 20 }} onClick={() => { setFeedback("down"); trackClue("clue_game_feedback", { mode, enjoyed: false }); }}>👎</button>
           </div>
         )}
         {wantMore ? (
-          <p className="mt-2 text-[13px] font-bold">Noted. More questions are being written.</p>
+          <p className="mt-2 text-[13px] font-bold">{t("games.trivia.results.noted")}</p>
         ) : (
           <button type="button" className="mt-2 text-[13px] font-bold underline" onClick={() => { setWantMore(true); trackClue("clue_game_feedback", { mode, want_more_decks: true }); }}>
-            I want more questions like this
+            {t("games.trivia.results.wantMore")}
           </button>
         )}
       </div>

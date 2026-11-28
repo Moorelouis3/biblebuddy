@@ -16,6 +16,8 @@
  * Opened from the ? beside the gear on every board, and from Settings.
  */
 
+import { useT } from "@/lib/i18n/useT";
+
 type Shape = { cols: number; rows: number; on: Array<[number, number]> };
 
 const SHAPES: Record<string, Shape> = {
@@ -48,25 +50,21 @@ function Diagram({ shapes }: { shapes: string[] }) {
   );
 }
 
-const POWERS: Array<{ shapes: string[]; make: string; icon: string; name: string; does: string }> = [
-  { shapes: ["fourAcross"], make: "4 in a row, across", icon: "✨", name: "Light Burst", does: "Clears its whole row." },
-  { shapes: ["fourDown"], make: "4 in a row, up and down", icon: "🔥", name: "Pillar of Fire", does: "Clears its whole column." },
-  { shapes: ["ell", "tee"], make: "5 in an L or a T", icon: "📯", name: "Trumpet Blast", does: "Clears the 3 by 3 square around it." },
-  { shapes: ["square"], make: "4 in a square", icon: "🕊️", name: "Dove", does: "Flies to a tile you still need and takes it and the four around it." },
-  { shapes: ["five"], make: "5 in a straight row", icon: "🌟", name: "All Match orb", does: "Swap it with any tile and every tile of that kind clears." },
+// The words are in lib/i18n/messages/en/play.ts (play.match.rules.*).
+const POWERS: Array<{ id: "light" | "pillar" | "blast" | "dove" | "orb"; shapes: string[]; icon: string }> = [
+  { id: "light", shapes: ["fourAcross"], icon: "✨" },
+  { id: "pillar", shapes: ["fourDown"], icon: "🔥" },
+  { id: "blast", shapes: ["ell", "tee"], icon: "📯" },
+  { id: "dove", shapes: ["square"], icon: "🕊️" },
+  { id: "orb", shapes: ["five"], icon: "🌟" },
 ];
 
-const COMBOS: Array<{ pair: string; does: string }> = [
-  { pair: "Light Burst + Pillar of Fire", does: "A cross: one row and one column." },
-  { pair: "Trumpet Blast + Light Burst or Pillar", does: "Three rows and three columns." },
-  { pair: "Trumpet Blast + Trumpet Blast", does: "A 5 by 5 blast." },
-  { pair: "All Match orb + a power-up", does: "Every tile of that kind becomes that power-up, and they all go off." },
-  { pair: "All Match orb + All Match orb", does: "The whole board clears." },
-];
+const COMBOS = ["lightPillar", "blastLine", "blastBlast", "orbPower", "orbOrb"] as const;
 
 export default function MatchRules({ onClose }: { onClose: () => void }) {
+  const t = useT();
   return (
-    <div className="bbmr-wrap" role="dialog" aria-modal="true" aria-label="How to play"
+    <div className="bbmr-wrap" role="dialog" aria-modal="true" aria-label={t("play.match.rules.aria")}
       onClick={(event) => {
         // Opened over Settings too: a tap outside closes this, not Settings under it.
         event.stopPropagation();
@@ -75,83 +73,83 @@ export default function MatchRules({ onClose }: { onClose: () => void }) {
     >
       <style>{RULES_CSS}</style>
       <div className="bbmr-sheet" onClick={(event) => event.stopPropagation()}>
-        <h2>How to Play</h2>
+        <h2>{t("play.match.rules.title")}</h2>
 
         <section>
-          <h3>The basics</h3>
+          <h3>{t("play.match.rules.basics")}</h3>
           <p className="bbmr-row">
             <Diagram shapes={["three"]} />
             <span>
-              Swap two tiles that are side by side to line up <b>3 or more</b> of the same kind. They clear, and new tiles fall in.
+              {t("play.match.rules.basicsBefore")} <b>{t("play.match.rules.basicsBold")}</b> {t("play.match.rules.basicsAfter")}
             </span>
           </p>
           <ul>
             <li>
-              <b>Collect the three kinds shown at the top</b> before you run out of moves. Only those kinds count. A match of any other
-              kind clears tiles but does not move the count.
+              <b>{t("play.match.rules.goalsBold")}</b> {t("play.match.rules.goalsRest")}
             </li>
             <li>
-              <b>Chains count.</b> When falling tiles make new matches by themselves, those are counted too, if they are a kind you need.
+              <b>{t("play.match.rules.chainsBold")}</b> {t("play.match.rules.chainsRest")}
             </li>
-            <li>A swap that lines nothing up slides back and does not use a move.</li>
+            <li>{t("play.match.rules.slideBack")}</li>
           </ul>
         </section>
 
         <section>
-          <h3>Bigger matches make power-ups</h3>
+          <h3>{t("play.match.rules.powerUps")}</h3>
           <div className="bbmr-list">
             {POWERS.map((power) => (
-              <div key={power.name} className="bbmr-power">
+              <div key={power.id} className="bbmr-power">
                 <Diagram shapes={power.shapes} />
                 <div>
-                  <p className="bbmr-make">{power.make}</p>
+                  <p className="bbmr-make">{t(`play.match.rules.make.${power.id}`)}</p>
                   <p className="bbmr-name">
-                    <span aria-hidden="true">{power.icon}</span> {power.name}
+                    <span aria-hidden="true">{power.icon}</span> {t(`play.match.power.${power.id}`)}
                   </p>
-                  <p className="bbmr-does">{power.does}</p>
+                  <p className="bbmr-does">{t(`play.match.rules.does.${power.id}`)}</p>
                 </div>
               </div>
             ))}
           </div>
           <ul>
             <li>
-              A new power-up <b>drops in at the top of its column</b>, with a glowing edge. Look up for it.
+              {t("play.match.rules.dropBefore")} <b>{t("play.match.rules.dropBold")}</b>
+              {t("play.match.rules.dropAfter")}
             </li>
             <li>
-              Light Burst, Pillar of Fire and Trumpet Blast go off when they are <b>part of a match</b> or get caught in another clear.
+              {t("play.match.rules.goOffBefore")} <b>{t("play.match.rules.goOffBold")}</b> {t("play.match.rules.goOffAfter")}
             </li>
             <li>
-              The Dove and the All Match orb go off when you <b>swap them with any tile next to them</b>.
+              {t("play.match.rules.swapOffBefore")} <b>{t("play.match.rules.swapOffBold")}</b>
+              {t("play.match.rules.swapOffAfter")}
             </li>
           </ul>
         </section>
 
         <section>
-          <h3>Swap two power-ups together</h3>
+          <h3>{t("play.match.rules.combos")}</h3>
           <div className="bbmr-combos">
             {COMBOS.map((combo) => (
-              <p key={combo.pair}>
-                <b>{combo.pair}</b>
-                <span>{combo.does}</span>
+              <p key={combo}>
+                <b>{t(`play.match.rules.combo.${combo}`)}</b>
+                <span>{t(`play.match.rules.combo.${combo}Does`)}</span>
               </p>
             ))}
           </div>
         </section>
 
         <section>
-          <h3>Good to know</h3>
+          <h3>{t("play.match.rules.goodToKnow")}</h3>
           <ul>
             <li>
-              <b>Jubilee.</b> Finish a board with moves to spare and every one of them is spent for you: each becomes a power-up and
-              bonus points, the count runs down to zero, and then they all go off.
+              <b>{t("play.match.rules.jubileeBold")}</b> {t("play.match.rules.jubileeRest")}
             </li>
-            <li>Stuck? A hint shows by itself after 10 seconds.</li>
-            <li>If no swap is left, the board shuffles for free.</li>
+            <li>{t("play.match.rules.hint")}</li>
+            <li>{t("play.match.rules.shuffle")}</li>
           </ul>
         </section>
 
         <button type="button" className="bbmr-done" onClick={onClose}>
-          Got it
+          {t("play.match.rules.gotIt")}
         </button>
       </div>
     </div>

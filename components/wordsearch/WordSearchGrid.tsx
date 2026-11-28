@@ -32,6 +32,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { matchSound } from "@/lib/match/sound";
+import { useT } from "@/lib/i18n/useT";
 import { cellsBetween, matchSelection, placementCells, snapEnd, type Cell, type Placement, type Puzzle } from "@/lib/wordSearchGame";
 
 type Props = {
@@ -55,6 +56,7 @@ type Selection = { start: Cell; end: Cell };
 const sameCell = (a: Cell | null, b: Cell | null) => Boolean(a && b && a.row === b.row && a.col === b.col);
 
 export default function WordSearchGrid({ puzzle, found, onFound, disabled = false, onMiss, hint = null, newest = null }: Props) {
+  const t = useT();
   const size = puzzle.size;
   const gridRef = useRef<HTMLDivElement | null>(null);
   // The live drag. `end` lives here, not only in state, so pointerup reads
@@ -101,18 +103,18 @@ export default function WordSearchGrid({ puzzle, found, onFound, disabled = fals
     (start: Cell, end: Cell) => {
       const placement: Placement | null = matchSelection(puzzle, start, end);
       if (placement && !foundSet.has(placement.letters)) {
-        setMessage(`Found ${placement.letters}`);
+        setMessage(t("play.wordSearch.grid.found", { word: placement.letters }));
         onFound(placement.letters);
       } else if (placement) {
-        setMessage("Already found");
+        setMessage(t("play.wordSearch.grid.already"));
       } else {
-        setMessage("Not one of the words");
+        setMessage(t("play.wordSearch.grid.miss"));
         setShake((n) => n + 1);
         matchSound.nope();
         onMiss?.();
       }
     },
-    [puzzle, foundSet, onFound, onMiss],
+    [puzzle, foundSet, onFound, onMiss, t],
   );
 
   /** One tap (or one Enter) on a cell, in tap-tap mode. */
@@ -120,7 +122,7 @@ export default function WordSearchGrid({ puzzle, found, onFound, disabled = fals
     (cell: Cell) => {
       if (!anchor) {
         setAnchor(cell);
-        setMessage("Now tap the last letter");
+        setMessage(t("play.wordSearch.grid.tapLast"));
         return;
       }
       if (sameCell(anchor, cell)) {
@@ -134,10 +136,10 @@ export default function WordSearchGrid({ puzzle, found, onFound, disabled = fals
       } else {
         // Not on a line with the first letter: treat it as a new first letter.
         setAnchor(cell);
-        setMessage("Now tap the last letter");
+        setMessage(t("play.wordSearch.grid.tapLast"));
       }
     },
-    [anchor, commit],
+    [anchor, commit, t],
   );
 
   function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
@@ -249,7 +251,7 @@ export default function WordSearchGrid({ puzzle, found, onFound, disabled = fals
         ref={gridRef}
         role="grid"
         tabIndex={disabled ? -1 : 0}
-        aria-label={`Word search grid, ${size} by ${size}. Drag across a word, or tap its first and last letter.`}
+        aria-label={t("play.wordSearch.grid.aria", { size })}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { trackWisdomBookEvent } from "../../lib/wisdomOfProverbsProducts";
+import { useT, type Translate } from "../../lib/i18n/useT";
 
 /**
  * The pieces every Library study guide is built from.
@@ -83,6 +84,7 @@ export function ReadersCard({
   readersPath: string;
   title: string;
 }) {
+  const t = useT();
   const [total, setTotal] = useState<number | null>(null);
   const [readers, setReaders] = useState<Array<{ name: string; image: string | null }>>([]);
 
@@ -114,10 +116,10 @@ export function ReadersCard({
   return (
     <section className="mt-8 rounded-3xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] px-5 py-7">
       <h2 className="text-center text-lg font-black text-[var(--bb-text-primary,#111827)] sm:text-xl">
-        {total.toLocaleString()} Bible Buddies are studying {shortTitle}
+        {t("library.readers.title", { count: total.toLocaleString(t.locale), title: shortTitle })}
       </h2>
       <p className="mt-1 text-center text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">
-        You will not be doing this on your own.
+        {t("library.readers.subtitle")}
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-5">
         {readers.map((reader, index) => (
@@ -151,35 +153,36 @@ export function ReadersCard({
  * than hardcoded, so a 31-day guide and a 365-day one both read correctly.
  */
 export function HowItWorks({ totalDays }: { totalDays: number }) {
+  const t = useT();
   const whatItIs = [
-    ["📱", "It all happens inside Bible Buddy, on your phone or your computer. No Zoom, no video calls, no meetings to show up to."],
-    ["📅", `${totalDays} days, one a day.`],
-    ["⏱️", "About fifteen minutes a day, whenever suits you. Morning, lunch break, last thing at night."],
-    ["🔓", `All ${totalDays} days are open from the start. Begin today or next month, go fast or slow. Nothing locks and nothing expires.`],
-    ["💾", "Your place and your answers save as you go, so you can stop mid-day and pick it back up on any device."],
+    ["📱", t("library.how.inside")],
+    ["📅", t("library.how.daysOneADay", { count: totalDays })],
+    ["⏱️", t("library.how.fifteenMinutes")],
+    ["🔓", t("library.how.allOpen", { count: totalDays })],
+    ["💾", t("library.how.saves")],
   ];
 
   const dailySteps = [
-    ["🎧", "Read or listen", "A short study of the day — read it, or let Bible Buddy read it to you."],
-    ["📜", "Read the passage", "The Scripture itself, with study notes beside the text."],
-    ["💬", "Sit with the question", "One question about your own life, not somebody else's."],
-    ["✍️", "Do the one thing, then pray", "One small, concrete action you can check off, and a prayer to close it."],
+    ["🎧", t("library.how.step.listen.title"), t("library.how.step.listen.text")],
+    ["📜", t("library.how.step.passage.title"), t("library.how.step.passage.text")],
+    ["💬", t("library.how.step.question.title"), t("library.how.step.question.text")],
+    ["✍️", t("library.how.step.act.title"), t("library.how.step.act.text")],
   ];
 
   // Only promises the app actually keeps.
   const whatYouGet = [
-    `${totalDays} days of guided study`,
-    "Daily Scripture and clear explanations",
-    "Reflection questions",
-    "Practical application for real life",
-    "Track your progress in the app",
+    t("library.how.get.guided", { count: totalDays }),
+    t("library.how.get.scripture"),
+    t("library.how.get.questions"),
+    t("library.how.get.application"),
+    t("library.how.get.progress"),
   ];
 
   return (
     <Disclosure
       icon="📖"
-      title="How this Bible study works"
-      subtitle="Digital, self-paced, and free — here is exactly what happens"
+      title={t("library.how.title")}
+      subtitle={t("library.how.subtitle")}
     >
       <ul className="space-y-4">
         {whatItIs.map(([icon, text]) => (
@@ -191,7 +194,7 @@ export function HowItWorks({ totalDays }: { totalDays: number }) {
       </ul>
 
       <p className="mt-7 text-sm font-black uppercase tracking-[0.1em] text-[var(--bb-text-muted,#6b7280)]">
-        What a day looks like
+        {t("library.how.dayLooksLike")}
       </p>
       <ol className="mt-4 space-y-4">
         {dailySteps.map(([icon, title, text], index) => (
@@ -213,7 +216,7 @@ export function HowItWorks({ totalDays }: { totalDays: number }) {
       </ol>
 
       <p className="mt-7 text-sm font-black uppercase tracking-[0.1em] text-[var(--bb-text-muted,#6b7280)]">
-        What you get
+        {t("library.how.whatYouGet")}
       </p>
       <ul className="mt-4 space-y-2.5">
         {whatYouGet.map((item) => (
@@ -228,7 +231,7 @@ export function HowItWorks({ totalDays }: { totalDays: number }) {
       </ul>
 
       <p className="mt-6 rounded-2xl bg-[var(--bb-surface-soft,#f3f8ff)] px-4 py-3 text-sm font-medium text-[var(--bb-text-secondary,#2c3e55)]">
-        All {totalDays} days are open. Go at your own pace, one day at a time.
+        {t("library.how.footer", { count: totalDays })}
       </p>
     </Disclosure>
   );
@@ -260,6 +263,7 @@ export function AmazonBookCta({
   guideTitle: string;
   placement: string;
 }) {
+  const t = useT();
   if (!url) {
     return (
       <div
@@ -267,7 +271,7 @@ export function AmazonBookCta({
         className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-dashed border-[#d3b884] bg-[var(--bb-card,#ffffff)] px-6 py-4 text-center text-base font-black text-[#8a6124]"
       >
         <span aria-hidden>📕</span>
-        Physical copy coming soon
+        {t("library.book.comingSoon")}
       </div>
     );
   }
@@ -284,20 +288,20 @@ export function AmazonBookCta({
       style={{ background: AMAZON_GOLD, color: AMAZON_INK }}
     >
       <span aria-hidden>📕</span>
-      Buy the Physical Copy on Amazon
+      {t("library.book.buyOnAmazon")}
       <span aria-hidden>↗</span>
     </a>
   );
 }
 
 /** The five lines beside the cover on every guide's detail page. */
-export function guideFeatures(totalDays: number): Array<[string, string]> {
+export function guideFeatures(totalDays: number, t: Translate): Array<[string, string]> {
   return [
-    ["📘", `${totalDays} Days`],
-    ["📄", "Daily readings"],
-    ["💬", "Simple explanations"],
-    ["🌱", "Practical application"],
-    ["❤️", "Grow closer to God"],
+    ["📘", t.plural(totalDays, "library.days.count.one", "library.days.count.other")],
+    ["📄", t("library.features.dailyReadings")],
+    ["💬", t("library.features.explanations")],
+    ["🌱", t("library.features.application")],
+    ["❤️", t("library.features.growCloser")],
   ];
 }
 
@@ -321,6 +325,7 @@ export function StudyProgressHeader({
   percentLabel: string;
   countLabel: string;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-col items-center gap-6 md:flex-row md:items-start md:gap-8">
       <div className="w-40 shrink-0 sm:w-44">
@@ -328,7 +333,7 @@ export function StudyProgressHeader({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={cover}
-            alt={`${title} cover`}
+            alt={t("library.coverAlt", { title })}
             className="aspect-[3/4] w-full rounded-2xl object-contain drop-shadow-xl"
           />
         ) : (

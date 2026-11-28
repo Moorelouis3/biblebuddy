@@ -41,17 +41,39 @@ import {
   type Tile,
 } from "@/lib/match/engine";
 
-/** The power-ups by name, for the moment one is earned or goes off. */
-const POWER_NAMES: Record<string, string> = {
-  light: "Light Burst!",
-  pillar: "Pillar of Fire!",
-  blast: "Trumpet Blast!",
-  orb: "All Match orb!",
-  dove: "Dove!",
-};
 import { matchSound } from "@/lib/match/sound";
 import { trackMatch } from "@/lib/match/track";
 import WinStory, { winStoryFor } from "./WinStory";
+import { useT } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
+import { useMatchNames } from "./matchNames";
+
+type PowerKind = "light" | "pillar" | "blast" | "orb" | "dove";
+/**
+ * The power-ups by name (lib/i18n/messages/en/play.ts): the name, the shout
+ * when one goes off, and the toast when one is made.
+ */
+const POWER_NAME: Record<PowerKind, MessageKey> = {
+  light: "play.match.power.light",
+  pillar: "play.match.power.pillar",
+  blast: "play.match.power.blast",
+  orb: "play.match.power.orb",
+  dove: "play.match.power.dove",
+};
+const POWER_SHOUT: Record<PowerKind, MessageKey> = {
+  light: "play.match.power.lightShout",
+  pillar: "play.match.power.pillarShout",
+  blast: "play.match.power.blastShout",
+  orb: "play.match.power.orbShout",
+  dove: "play.match.power.doveShout",
+};
+const POWER_MADE: Record<PowerKind, MessageKey> = {
+  light: "play.match.power.lightMade",
+  pillar: "play.match.power.pillarMade",
+  blast: "play.match.power.blastMade",
+  orb: "play.match.power.orbMade",
+  dove: "play.match.power.doveMade",
+};
 
 /**
  * A board in progress, kept on the device so closing the app does not start
@@ -113,6 +135,10 @@ export default function MatchBoard({
   alreadyWon?: boolean;
 }) {
   const reduced = useReducedMotion();
+  const t = useT();
+  const names = useMatchNames(t.language);
+  const title = names.title(level);
+  const reference = names.reference(level.reference);
   // Tile ids for this board: one object, only ever read and bumped in handlers.
   // A board this player left halfway (the app closed) picks up where it was.
   const [resume] = useState(() => {
@@ -219,17 +245,17 @@ export default function MatchBoard({
       }
       if (step.orbType) matchSound.orb();
       else if (step.beams.length) matchSound.beam();
-      const fired = step.beams.map((b) => (b.dove ? "dove" : b.blast ? "blast" : b.col !== undefined ? "pillar" : "light"));
+      const fired = step.beams.map((b): PowerKind => (b.dove ? "dove" : b.blast ? "blast" : b.col !== undefined ? "pillar" : "light"));
       // The combos get their own names (2026-11-23).
       const combo =
         step.orbType && step.beams.length > 1
-          ? "Mighty orb combo!"
+          ? t("play.match.combo.orb")
           : step.beams.some((b) => b.radius === 2)
-            ? "Great Trumpet Blast!"
+            ? t("play.match.combo.bigBlast")
             : i === 0 && step.beams.filter((b) => b.row !== undefined).length >= 1 && step.beams.filter((b) => b.col !== undefined).length >= 1 && step.beams.length >= 4
-              ? "Cross of Light!"
+              ? t("play.match.combo.cross")
               : null;
-      const shout = combo ?? (step.orbType ? POWER_NAMES.orb : fired.length ? POWER_NAMES[fired[0]] : null);
+      const shout = combo ?? (step.orbType ? t(POWER_SHOUT.orb) : fired.length ? t(POWER_SHOUT[fired[0]]) : null);
       if (step.beams.some((b) => b.dove)) setDoves(step.beams.filter((b) => b.dove).map((b) => b.dove!));
       if (shout && !reduced) {
         setToast(shout);
@@ -250,9 +276,9 @@ export default function MatchBoard({
       for (const m of step.made) trackMatch("match_power_made", { board: level.id, power: m.tile.power });
       if (step.made.length) {
         matchSound.power();
-        const name = POWER_NAMES[step.made[0].tile.power || "light"];
-        if (name && !reduced) {
-          setToast(`You made a ${name.replace("!", "")}!`);
+        const made = POWER_MADE[(step.made[0].tile.power || "light") as PowerKind];
+        if (made && !reduced) {
+          setToast(t(made));
           window.setTimeout(() => setToast(null), 1300);
         }
       }
@@ -270,12 +296,12 @@ export default function MatchBoard({
       await sleep(T.fall);
       if (i > 0 && !reduced) {
         // Chain callouts (2026-11-23): each link of a chain louder than the last.
-        setToast(i >= 3 ? "Glory!" : i === 2 ? "Hallelujah!" : "Amen!");
+        setToast(t(i >= 3 ? "play.callout.glory" : i === 2 ? "play.callout.hallelujah" : "play.callout.amen"));
         window.setTimeout(() => setToast(null), 700);
       }
     }
     if (res.reshuffled) {
-      setToast("No swaps left. Shuffling…");
+      setToast(t("play.match.board.shuffling"));
       await sleep(reduced ? 200 : 700);
       setDrops({});
       setBoard(res.final);
@@ -292,7 +318,7 @@ export default function MatchBoard({
         if (j.valid) {
           setBusy(true);
           setHint(null);
-          if (!reduced) setToast("Jubilee!");
+          if (!reduced) setToast(t("play.match.board.jubilee"));
           await sleep(reduced ? 80 : 500);
           // 1. The countdown. Faster as it goes, so 20 moves do not drag.
           let left = movesLeft;
@@ -308,7 +334,7 @@ export default function MatchBoard({
           }
           matchSound.power();
           if (!reduced) {
-            setToast(`+${j.placed.length * JUBILEE_BONUS} bonus`);
+            setToast(t("play.match.board.bonus", { points: j.placed.length * JUBILEE_BONUS }));
             fireConfettiBurst({ durationMs: 1400, origins: 2, peakParticleCount: 40, colors: ["#f6d36b", "#fff3cf", "#ff9a3c", "#b98cff", "#34a35a"] });
           }
           await sleep(reduced ? 80 : 450);
@@ -458,15 +484,15 @@ export default function MatchBoard({
     >
       <div className="bbm-board-bg" aria-hidden="true" />
 
-      <div className={`bbm-plaque bbm-board-title ${level.title.length > 16 ? "is-long is-xlong" : level.title.length > 10 ? "is-long" : ""}`}>
-        <h1>{level.title}</h1>
-        <p>— {level.reference} —</p>
-        {level.hard ? <span className="bbm-hardtag">Hard board</span> : null}
+      <div className={`bbm-plaque bbm-board-title ${title.length > 16 ? "is-long is-xlong" : title.length > 10 ? "is-long" : ""}`}>
+        <h1>{title}</h1>
+        <p>— {reference} —</p>
+        {level.hard ? <span className="bbm-hardtag">{t("play.match.board.hardBoard")}</span> : null}
       </div>
 
       <div className="bbm-hud">
         <div className="bbm-hud-moves">
-          <span className="bbm-hud-label">Moves</span>
+          <span className="bbm-hud-label">{t("play.match.board.moves")}</span>
           <span className={`bbm-hud-count ${moves <= 5 ? "is-low" : ""}`}>{moves}</span>
         </div>
         <span className="bbm-hud-sep" />
@@ -477,7 +503,7 @@ export default function MatchBoard({
               return (
                 <span key={g.type} className={`bbm-goal ${left === 0 ? "is-done" : ""}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={tileArt(g.type)} alt={g.type} />
+                  <img src={tileArt(g.type)} alt={names.tile(g.type)} />
                   {left === 0 ? <b className="bbm-goal-check">✓</b> : <b>×{left}</b>}
                 </span>
               );
@@ -496,7 +522,7 @@ export default function MatchBoard({
           onPointerUp={finish}
           onPointerCancel={finish}
           role="grid"
-          aria-label={`${level.title} board: swap two tiles to line up three or more`}
+          aria-label={t("play.match.board.gridAria", { title })}
         >
           {Array.from({ length: ROWS * COLS }).map((_, i) => (
             <span key={`s${i}`} className="bbm-socket" style={{ ["--r" as string]: Math.floor(i / COLS), ["--c" as string]: i % COLS } as React.CSSProperties} />
@@ -550,7 +576,15 @@ export default function MatchBoard({
                   inList(hint, r, c) ? "is-hint" : "",
                 ].join(" ")}
                 style={{ ["--r" as string]: r, ["--c" as string]: c, ["--d" as string]: drop ?? 0 } as React.CSSProperties}
-                aria-label={tile.type === ORB ? "All Match orb" : tile.type === DOVE ? "Dove" : tile.power ? `${tile.type}, ${POWER_NAMES[tile.power].replace("!", "")}` : tile.type}
+                aria-label={
+                  tile.type === ORB
+                    ? t(POWER_NAME.orb)
+                    : tile.type === DOVE
+                      ? t(POWER_NAME.dove)
+                      : tile.power
+                        ? t("play.match.tileWithPower", { tile: names.tile(tile.type), power: t(POWER_NAME[tile.power as PowerKind]) })
+                        : names.tile(tile.type)
+                }
               >
                 {tile.type === ORB ? (
                   <span className="bbm-orb" />
@@ -599,17 +633,17 @@ export default function MatchBoard({
         {/* Back to the map, and Settings (music and sounds). Louis, 2026-11-23:
             "the map button should be a back button, and the other one a settings
             button". A hint still shows by itself after 10 seconds without a move. */}
-        <button type="button" className="bbm-backbtn" onClick={exit} aria-label="Back to the map">
-          <span aria-hidden="true">←</span> Back
+        <button type="button" className="bbm-backbtn" onClick={exit} aria-label={t("play.match.board.backToMapAria")}>
+          <span aria-hidden="true">←</span> {t("play.match.board.back")}
         </button>
-        <span className="bbm-score">Score {score}</span>
+        <span className="bbm-score">{t("play.match.board.score", { score })}</span>
         {/* How to Play beside Settings (Louis, 2026-11-27: "add like a rules or
             something on the game about matches, what they get"). */}
         <span className="bbm-foot-right">
-          <button type="button" className="bbm-gearbtn" onClick={() => setRules(true)} aria-label="How to play" title="How to play">
+          <button type="button" className="bbm-gearbtn" onClick={() => setRules(true)} aria-label={t("play.match.board.howToPlay")} title={t("play.match.board.howToPlay")}>
             <span aria-hidden="true">?</span>
           </button>
-          <button type="button" className="bbm-gearbtn" onClick={() => setSettings(true)} aria-label="Settings: music and sounds" title="Settings">
+          <button type="button" className="bbm-gearbtn" onClick={() => setSettings(true)} aria-label={t("play.match.board.settingsAria")} title={t("play.match.board.settingsTitle")}>
             <span aria-hidden="true">⚙</span>
           </button>
         </span>
@@ -620,37 +654,43 @@ export default function MatchBoard({
       {/* A Genesis board won: its story screen (WinStory); other boards: the scroll. */}
       {celebrate ? (
         <div className="bbm-winburst" role="status" aria-live="polite">
-          <p className="bbm-winburst-title">Board complete!</p>
-          {celebrate.xp ? <p className="bbm-winburst-xp">+{celebrate.xp} XP</p> : <p className="bbm-winburst-sub">Played again</p>}
+          <p className="bbm-winburst-title">{t("play.match.win.boardComplete")}</p>
+          {celebrate.xp ? <p className="bbm-winburst-xp">{t("play.match.win.xp", { xp: celebrate.xp })}</p> : <p className="bbm-winburst-sub">{t("play.match.win.playedAgain")}</p>}
         </div>
       ) : outcome?.won && winStoryFor(level.book, level.number, level.id) ? (
-        <WinStory src={winStoryFor(level.book, level.number, level.id)!} alt={`Well done! ${level.title} complete`} onContinue={onExit} />
+        // The win-screen picture has its English words painted in; only its alt text follows the language.
+        <WinStory src={winStoryFor(level.book, level.number, level.id)!} alt={t("play.match.win.storyAlt", { title })} onContinue={onExit} />
       ) : outcome ? (
         <div className="bbm-panelwrap" role="dialog" aria-modal="true">
           <div className="bbm-panel">
             {outcome.won ? (
               <>
-                <p className="bbm-panel-kicker">{level.reference}</p>
-                <h2>{`${level.title} complete!`}</h2>
+                <p className="bbm-panel-kicker">{reference}</p>
+                <h2>{t("play.match.win.title", { title })}</h2>
+                {/* The story line is board content from Drive, English only for now. */}
                 {level.line ? <p className="bbm-panel-line">{level.line}</p> : null}
-                {isLastLevel ? <p className="bbm-panel-line">That’s every board so far. More are coming!</p> : null}
+                {isLastLevel ? <p className="bbm-panel-line">{t("play.match.win.lastBoard")}</p> : null}
                 <p className="bbm-panel-score">
-                  Score <b>{outcome.score}</b>
-                  {outcome.movesLeft ? <span> · {outcome.movesLeft} moves to spare</span> : <span> · on the last move!</span>}
+                  {t("play.match.win.scoreLabel")} <b>{outcome.score}</b>
+                  {outcome.movesLeft ? (
+                    <span> · {t.plural(outcome.movesLeft, "play.match.win.movesToSpare.one", "play.match.win.movesToSpare.other")}</span>
+                  ) : (
+                    <span> · {t("play.match.win.lastMove")}</span>
+                  )}
                 </p>
                 <button type="button" className="bbm-btn-green" onClick={onExit}>
-                  {isLastLevel ? "Back to the map" : "Continue"}
+                  {isLastLevel ? t("play.match.win.backToMap") : t("play.match.win.continue")}
                 </button>
                 <button type="button" className="bbm-btn-cream" onClick={restart}>
-                  Play again
+                  {t("play.match.win.playAgain")}
                 </button>
                 <Link className="bbm-panel-link" href={`/bible/${level.chapter.book}/${level.chapter.chapter}`}>
-                  📖 Read {level.reference} in Bible Buddy
+                  {t("play.match.win.read", { reference })}
                 </Link>
               </>
             ) : (
               <>
-                <h2>Out of moves</h2>
+                <h2>{t("play.match.lose.title")}</h2>
                 <ul className="bbm-panel-goals">
                   {level.goals.map((g) => (
                     <li key={g.type}>
@@ -671,14 +711,14 @@ export default function MatchBoard({
                       trackMatch("match_extra_moves", { board: level.id, number: level.number });
                     }}
                   >
-                    So close! +5 moves
+                    {t("play.match.lose.extraMoves")}
                   </button>
                 ) : null}
                 <button type="button" className={extraUsed || level.goals.reduce((n, g) => n + Math.max(0, g.count - (collected[g.type] || 0)), 0) > 8 ? "bbm-btn-green" : "bbm-btn-cream"} onClick={restart}>
-                  Try again
+                  {t("common.tryAgain")}
                 </button>
                 <button type="button" className="bbm-btn-cream" onClick={onExit}>
-                  Map
+                  {t("play.match.lose.map")}
                 </button>
               </>
             )}

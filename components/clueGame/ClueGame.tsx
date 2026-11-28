@@ -17,22 +17,23 @@ import { ALL_CLUE_CARDS, deckById } from "@/lib/clueGame/catalog";
 import {
   DEFAULT_SELECTION,
   bookItems,
-  bookName,
   booksWithQuestions,
   chaptersWithQuestions,
   cleanSelection,
   loadBook,
-  selectionLabel,
   selectionStatus,
   selectionToKeys,
 } from "@/lib/clueGame/bank";
-import { CLUE_LEVELS, LEVEL_LABEL, LEVEL_PICKER, type ClueLevel } from "@/lib/clueGame/types";
+import { CLUE_LEVELS, LEVEL_PICKER, type ClueLevel } from "@/lib/clueGame/types";
+import { useT } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
+import { levelLabel, selectionText, shownBankBook, shownBook } from "./triviaText";
 
 /** What each level asks (Louis, 2026-11-23: Hard, "but not super hard"). */
-const LEVEL_HINT: Record<ClueLevel, string> = {
-  beginner: "The main people and events of each chapter.",
-  medium: "Details you remember from reading it.",
-  hard: "Details a careful reader remembers. Never trick questions.",
+const LEVEL_HINT: Record<ClueLevel, MessageKey> = {
+  beginner: "games.trivia.levelHint.beginner",
+  medium: "games.trivia.levelHint.medium",
+  hard: "games.trivia.levelHint.hard",
 };
 
 /** The menu's card: Joseph, mystery then revealed (Louis's mockup). */
@@ -96,17 +97,18 @@ const newRoundId = () =>
 /* ---------- How to Play ---------- */
 
 function HowToPlay({ onBack }: { onBack: () => void }) {
+  const t = useT();
   const steps: Array<[string, string]> = [
-    ["📚", LEVEL_PICKER ? "Pick a book, all chapters or just the ones you want, and Easy, Medium or Hard." : "Pick a book, and all chapters or just the ones you want."],
-    ["❓", "A game is up to 10 questions. Each one has four choices, A to D."],
-    ["⏱️", "You have 10 seconds to pick an answer. The clock always runs the full 10 seconds."],
-    ["✅", "The fastest right answer earns the point. Only one player scores each question. Wrong costs 1 point. No answer is 0."],
-    ["📖", "Then the answer shows, with a short explanation and the verse."],
-    ["🏆", "Most points at the end wins. A tie is settled by a tiebreaker: first right answer wins."],
+    ["📚", LEVEL_PICKER ? t("games.trivia.how.pickLevel") : t("games.trivia.how.pick")],
+    ["❓", t("games.trivia.how.questions")],
+    ["⏱️", t("games.trivia.how.clock")],
+    ["✅", t("games.trivia.how.scoring")],
+    ["📖", t("games.trivia.how.reveal")],
+    ["🏆", t("games.trivia.how.winner")],
   ];
   return (
     <div className="bb-clue-panel bb-clue-parchment">
-      <h2 className="bb-clue-serif bb-clue-title" style={{ color: "#2a1a0c" }}>How to Play</h2>
+      <h2 className="bb-clue-serif bb-clue-title" style={{ color: "#2a1a0c" }}>{t("games.trivia.how.title")}</h2>
       <ul className="mt-4 space-y-3">
         {steps.map(([icon, text]) => (
           <li key={text} className="flex gap-3 text-left text-[16px] leading-snug">
@@ -116,7 +118,7 @@ function HowToPlay({ onBack }: { onBack: () => void }) {
         ))}
       </ul>
       <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big mt-5" onClick={onBack}>
-        Got it
+        {t("games.trivia.how.gotIt")}
       </button>
     </div>
   );
@@ -138,6 +140,7 @@ function SetupPicker({
   /** A preset (a link like ?book=exodus&chapters=3): it wins over the saved setup. */
   initial?: ClueSelection | null;
 }) {
+  const t = useT();
   const [sel, setSel] = useState<ClueSelection>(DEFAULT_SELECTION);
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
@@ -171,12 +174,12 @@ function SetupPicker({
   };
   return (
     <div className="bb-clue-panel bb-clue-parchment bb-clue-setup">
-      <p className="bb-clue-setup-step">1 · Book</p>
+      <p className="bb-clue-setup-step">{t("games.trivia.setup.stepBook")}</p>
       <select
         className="bb-clue-input w-full text-center font-bold"
         style={{ height: 48, fontSize: 18 }}
         value={sel.book}
-        aria-label="Book"
+        aria-label={t("games.trivia.setup.book")}
         onChange={(e) => {
           setSel((s) => ({ ...s, book: e.target.value }));
           setPicked([]);
@@ -184,18 +187,18 @@ function SetupPicker({
       >
         {books.map((b) => (
           <option key={b.id} value={b.id}>
-            {b.name}
+            {shownBook(t, b.name)}
           </option>
         ))}
       </select>
 
-      <p className="bb-clue-setup-step">2 · Chapters</p>
+      <p className="bb-clue-setup-step">{t("games.trivia.setup.stepChapters")}</p>
       <div className="bb-clue-tabs">
-        <button type="button" className={!picking ? "is-on" : ""} onClick={() => setPicking(false)}>All Chapters</button>
-        <button type="button" className={picking ? "is-on" : ""} onClick={() => setPicking(true)}>Select Chapters</button>
+        <button type="button" className={!picking ? "is-on" : ""} onClick={() => setPicking(false)}>{t("games.trivia.setup.allChapters")}</button>
+        <button type="button" className={picking ? "is-on" : ""} onClick={() => setPicking(true)}>{t("games.trivia.setup.selectChapters")}</button>
       </div>
       {picking ? (
-        <div className="bb-clue-chapters" role="group" aria-label="Chapters">
+        <div className="bb-clue-chapters" role="group" aria-label={t("games.trivia.setup.chapters")}>
           {chapters.map((n) => (
             <button key={n} type="button" className={picked.includes(n) ? "is-on" : ""} aria-pressed={picked.includes(n)} onClick={() => toggle(n)}>
               {n}
@@ -207,38 +210,38 @@ function SetupPicker({
       {/* Hidden while the levels are being filled: every game mixes them (LEVEL_PICKER). */}
       {LEVEL_PICKER ? (
         <>
-          <p className="bb-clue-setup-step">3 · Level</p>
+          <p className="bb-clue-setup-step">{t("games.trivia.setup.stepLevel")}</p>
           <div className="bb-clue-tabs">
             {CLUE_LEVELS.map((lv) => (
               <button key={lv} type="button" className={sel.level === lv ? "is-on" : ""} onClick={() => setSel((s) => ({ ...s, level: lv }))}>
-                {LEVEL_LABEL[lv]}
+                {levelLabel(t, lv)}
               </button>
             ))}
           </div>
-          <p className="mt-1 text-center text-[12.5px] font-bold opacity-75">{LEVEL_HINT[sel.level]}</p>
+          <p className="mt-1 text-center text-[12.5px] font-bold opacity-75">{t(LEVEL_HINT[sel.level])}</p>
         </>
       ) : null}
 
       <div className="bb-clue-setup-summary" aria-live="polite">
         {!status ? (
-          <p>Tap the chapters you want to play.</p>
+          <p>{t("games.trivia.setup.tapChapters")}</p>
         ) : status.enough ? (
           <>
-            <p className="font-black">{selectionLabel(current)}</p>
+            <p className="font-black">{selectionText(t, current)}</p>
             <p className="text-[13px]">
-              {status.round} questions from {status.count} · 10 seconds each
+              {t("games.trivia.setup.summary", { round: status.round, count: status.count })}
             </p>
           </>
         ) : (
           <p className="font-bold" style={{ color: "#8a1f12" }}>
             {status.count === 0
-              ? `${selectionLabel(current)} has no questions yet. Pick more chapters.`
-              : `${selectionLabel(current)} has only ${status.count} questions. A game needs ${status.needed}. Add chapters.`}
+              ? t("games.trivia.setup.noQuestions", { selection: selectionText(t, current) })
+              : t("games.trivia.setup.onlyCount", { selection: selectionText(t, current), count: status.count, needed: status.needed })}
           </p>
         )}
       </div>
       <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big mt-3" disabled={!status?.enough || busy || loadingBook} onClick={() => void start()}>
-        {loadingBook ? "Loading questions…" : startLabel}
+        {loadingBook ? t("games.trivia.setup.loading") : startLabel}
       </button>
       {error ? (
         <p className="mt-3 rounded-xl px-3 py-2 text-center text-[14px] font-bold" style={{ background: "#fde2dc", color: "#8a1f12" }} role="alert">
@@ -252,7 +255,9 @@ function SetupPicker({
 /* ---------- a solo round ---------- */
 
 function SoloRound({ selection, onExit }: { selection: ClueSelection; onExit: () => void }) {
-  const [me, setMe] = useState<{ id: string; name: string; avatar: string | null }>({ id: "me", name: "You", avatar: null });
+  const t = useT();
+  // An empty name shows as "You" in the reader's language.
+  const [me, setMe] = useState<{ id: string; name: string; avatar: string | null }>({ id: "me", name: "", avatar: null });
   const [roundId, setRoundId] = useState(newRoundId);
   const deckIds = selectionToKeys(selection);
   // Questions from your last game come back only when the selection runs out of fresh ones.
@@ -277,7 +282,7 @@ function SoloRound({ selection, onExit }: { selection: ClueSelection; onExit: ()
       const id = await clueUserId();
       if (!id) return;
       const { data } = await supabase.from("profile_stats").select("display_name, profile_image_url").eq("user_id", id).maybeSingle();
-      setMe({ id: "me", name: (data?.display_name as string) || "You", avatar: (data?.profile_image_url as string) || null });
+      setMe({ id: "me", name: (data?.display_name as string) || "", avatar: (data?.profile_image_url as string) || null });
     })();
   }, []);
 
@@ -303,12 +308,12 @@ function SoloRound({ selection, onExit }: { selection: ClueSelection; onExit: ()
     <>
       <ClueTable
         view={view}
-        players={[me]}
+        players={[{ ...me, name: me.name || t("games.trivia.table.you") }]}
         youId="me"
         now={now}
         cardBack={GENESIS_BACK}
         deckIds={deckIds}
-        roundLabel={bookName(selection.book)}
+        roundLabel={shownBankBook(t, selection.book)}
         onAnswer={(choice) => act({ type: "answer", playerId: "me", choice })}
         onNext={() => act({ type: "next" })}
         onLifeline={(kind) => act({ type: kind, playerId: "me" })}
@@ -319,16 +324,16 @@ function SoloRound({ selection, onExit }: { selection: ClueSelection; onExit: ()
         onStudy={openStudy}
         overlay={view.phase !== "over" ? undefined : review ? (
         <div className="bb-clue-panel bb-clue-parchment">
-          <h2 className="bb-clue-serif bb-clue-title" style={{ color: "#2a1a0c" }}>Your {match.deck.length} Questions</h2>
+          <h2 className="bb-clue-serif bb-clue-title" style={{ color: "#2a1a0c" }}>{t("games.trivia.yourQuestions", { count: match.deck.length })}</h2>
           <div className="mt-4">
             <ReviewList cards={view.history} youId="me" onStudy={openStudy} onOpenRef={setScripture} />
           </div>
-          <button type="button" className="bb-clue-btn mt-5 w-full" onClick={() => setReview(false)}>Back to results</button>
+          <button type="button" className="bb-clue-btn mt-5 w-full" onClick={() => setReview(false)}>{t("games.trivia.backToResults")}</button>
         </div>
         ) : (
         <ClueResults
           mode="solo"
-          deckName={selectionLabel(selection)}
+          deckName={selectionText(t, selection)}
           score={match.scores.me ?? 0}
           won={right}
           total={match.deck.length}
@@ -340,8 +345,8 @@ function SoloRound({ selection, onExit }: { selection: ClueSelection; onExit: ()
           primary={<ChallengeChoices key={roundId} body={{ roundId, selection, cardIds: match.deck, score: match.scores.me ?? 0, won: right, speed: true }} />}
           secondary={
             <div className="flex gap-3">
-              <button type="button" className="bb-clue-btn min-w-0 flex-[3] whitespace-nowrap !px-2" onClick={playAgain}>▶ Play Again</button>
-              <button type="button" className="bb-clue-btn min-w-0 flex-[2] whitespace-nowrap !px-2" onClick={onExit}>Menu</button>
+              <button type="button" className="bb-clue-btn min-w-0 flex-[3] whitespace-nowrap !px-2" onClick={playAgain}>{t("games.trivia.playAgain")}</button>
+              <button type="button" className="bb-clue-btn min-w-0 flex-[2] whitespace-nowrap !px-2" onClick={onExit}>{t("games.trivia.menu")}</button>
             </div>
           }
         />
@@ -356,6 +361,7 @@ function SoloRound({ selection, onExit }: { selection: ClueSelection; onExit: ()
 /* ---------- Multiplayer: Host Room or Join Room ---------- */
 
 function Multiplayer({ onBack }: { onBack: () => void }) {
+  const t = useT();
   const router = useRouter();
   const [step, setStep] = useState<"choose" | "host" | "join">("choose");
   const [code, setCode] = useState("");
@@ -385,24 +391,24 @@ function Multiplayer({ onBack }: { onBack: () => void }) {
     }
     const message =
       res.status === 401
-        ? "You are signed out. Sign in again, then tap Create Room."
+        ? t("games.trivia.multi.signedOut")
         : res.status === 0
-          ? "No connection. Check your internet and tap Create Room again."
-          : res.data.error || "Could not create a room. Tap Create Room to try again.";
+          ? t("games.trivia.multi.noConnection")
+          : res.data.error || t("games.trivia.multi.createFailed");
     trackClue("clue_game_room_failed", { status: res.status, error: String(res.data.error || "").slice(0, 160) });
     setError(message);
     setBusy(false);
   };
 
-  if (step === "host") return <SetupPicker startLabel={busy ? "Creating room…" : "Create Room"} onStart={host} busy={busy} error={error} />;
+  if (step === "host") return <SetupPicker startLabel={busy ? t("games.trivia.multi.creating") : t("games.trivia.multi.create")} onStart={host} busy={busy} error={error} />;
   return (
     <div className="bb-clue-panel bb-clue-parchment">
       {step === "choose" ? (
         <div className="flex flex-col gap-3">
-          <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" onClick={() => setStep("host")}>🏠 Host Room</button>
-          <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" onClick={() => setStep("join")}>🔑 Join Room</button>
-          <p className="mt-1 text-center text-[14px]">Play with friends: in the same room, or wherever they are.</p>
-          <button type="button" className="bb-clue-link mx-auto" onClick={onBack}>Back</button>
+          <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" onClick={() => setStep("host")}>{t("games.trivia.multi.host")}</button>
+          <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" onClick={() => setStep("join")}>{t("games.trivia.multi.join")}</button>
+          <p className="mt-1 text-center text-[14px]">{t("games.trivia.multi.withFriends")}</p>
+          <button type="button" className="bb-clue-link mx-auto" onClick={onBack}>{t("games.trivia.back")}</button>
         </div>
       ) : (
         <form
@@ -413,7 +419,7 @@ function Multiplayer({ onBack }: { onBack: () => void }) {
             if (c.length >= 4) router.push(`/bible-study-games/clue/room/${c}`);
           }}
         >
-          <h2 className="bb-clue-serif text-center text-2xl font-bold">Enter the room code</h2>
+          <h2 className="bb-clue-serif text-center text-2xl font-bold">{t("games.trivia.multi.enterCode")}</h2>
           <input
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
@@ -424,10 +430,10 @@ function Multiplayer({ onBack }: { onBack: () => void }) {
             autoCorrect="off"
             spellCheck={false}
             placeholder="ABCDE"
-            aria-label="Room code"
+            aria-label={t("games.trivia.multi.roomCode")}
           />
-          <button type="submit" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" disabled={code.replace(/[^A-Z0-9]/gi, "").length < 4}>Join</button>
-          <button type="button" className="bb-clue-link mx-auto" onClick={() => setStep("choose")}>Back</button>
+          <button type="submit" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" disabled={code.replace(/[^A-Z0-9]/gi, "").length < 4}>{t("games.trivia.multi.joinButton")}</button>
+          <button type="button" className="bb-clue-link mx-auto" onClick={() => setStep("choose")}>{t("games.trivia.back")}</button>
         </form>
       )}
       {error ? <p className="mt-3 text-center text-[14px] font-bold text-[#8a2418]">{error}</p> : null}
@@ -438,6 +444,7 @@ function Multiplayer({ onBack }: { onBack: () => void }) {
 /* ---------- the app ---------- */
 
 export default function ClueGame() {
+  const t = useT();
   const [screen, setScreen] = useState<Screen>("menu");
   const [selection, setSelection] = useState<ClueSelection>(DEFAULT_SELECTION);
   const [playKey, setPlayKey] = useState(0);
@@ -477,17 +484,19 @@ export default function ClueGame() {
             <div className="bb-clue-hero">
               <div className="bb-clue-herotitle">
                 <Laurel />
-                <h1 className="bb-clue-serif">Bible Trivia</h1>
+                <h1 className="bb-clue-serif">{t("games.trivia.title")}</h1>
                 <Laurel flip />
               </div>
               <div className="bb-clue-herorule" />
-              <p className="bb-clue-herotag">Ten questions. Ten seconds each.</p>
+              <p className="bb-clue-herotag">{t("games.trivia.tagline")}</p>
+              {/* The questions themselves are English content for now. */}
+              {t.language === "de" ? <p className="bb-clue-herotag" style={{ fontSize: 13, opacity: 0.85 }}>{t("games.trivia.questionsEnglishNote")}</p> : null}
               <div className="bb-clue-herotable">
                 <div className="bb-clue-herofelt" />
                 <div className="bb-clue-herocards">
                   <div className="bb-clue-herocard is-left">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={HERO_CARD?.art.mystery} alt="A mystery card" />
+                    <img src={HERO_CARD?.art.mystery} alt={t("games.trivia.mysteryCard")} />
                   </div>
                   <svg className="bb-clue-heroarrow" viewBox="0 0 120 80" aria-hidden="true">
                     <defs>
@@ -506,9 +515,9 @@ export default function ClueGame() {
                   </div>
                 </div>
                 <div className="bb-clue-panel bb-clue-parchment bb-clue-heropanel flex flex-col gap-3">
-                  <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" onClick={() => setScreen("decks")}>▶ Play Solo</button>
-                  <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" onClick={() => setScreen("multi")}><img src="/games/clue/ui/icon-players.webp" alt="" className="bb-clue-btnicon" /> Multiplayer</button>
-                  <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" onClick={() => setScreen("how")}>📖 How to Play</button>
+                  <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" onClick={() => setScreen("decks")}>{t("games.trivia.playSolo")}</button>
+                  <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" onClick={() => setScreen("multi")}><img src="/games/clue/ui/icon-players.webp" alt="" className="bb-clue-btnicon" /> {t("games.trivia.multiplayer")}</button>
+                  <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" onClick={() => setScreen("how")}>{t("games.trivia.howToPlay")}</button>
                 </div>
               </div>
             </div>
@@ -517,11 +526,11 @@ export default function ClueGame() {
           <div className="px-0"><HowToPlay onBack={() => setScreen("menu")} /></div>
         ) : screen === "decks" ? (
           <>
-            <div className="bb-clue-banner"><h1 className="bb-clue-serif">Set Up Your Game</h1></div>
+            <div className="bb-clue-banner"><h1 className="bb-clue-serif">{t("games.trivia.setup.title")}</h1></div>
             <SetupPicker
               key={preset ? selectionToKeys(preset).join("|") : "saved"}
               initial={preset}
-              startLabel="Start Game"
+              startLabel={t("games.trivia.setup.start")}
               onStart={(sel) => {
                 setSelection(sel);
                 setPlayKey((k) => k + 1);
@@ -531,7 +540,7 @@ export default function ClueGame() {
           </>
         ) : screen === "multi" ? (
           <>
-            <div className="bb-clue-banner"><h1 className="bb-clue-serif">Multiplayer</h1></div>
+            <div className="bb-clue-banner"><h1 className="bb-clue-serif">{t("games.trivia.multiplayer")}</h1></div>
             <Multiplayer onBack={() => setScreen("menu")} />
           </>
         ) : (

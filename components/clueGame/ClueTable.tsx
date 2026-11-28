@@ -22,6 +22,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { streakMultiplier, type PublicCard, type PublicMatch } from "@/lib/clueGame/engine";
 import { sceneFor } from "@/lib/clueGame/catalog";
 import { clueSound, startClueMusic } from "@/lib/clueGame/sound";
+import { useT } from "@/lib/i18n/useT";
+import { refLabel, shownBook } from "./triviaText";
 
 export type TablePlayer = { id: string; name: string; avatar?: string | null };
 
@@ -33,6 +35,7 @@ export const HOW_TO_PLAY_SPEED = "Answer fast! A right answer is worth up to 1,0
 
 /** A number that counts up to its value (the score). */
 function CountUp({ value }: { value: number }) {
+  const tr = useT();
   const [shown, setShown] = useState(value);
   const from = useRef(value);
   useEffect(() => {
@@ -53,16 +56,17 @@ function CountUp({ value }: { value: number }) {
       from.current = value;
     };
   }, [value]);
-  return <>{shown.toLocaleString()}</>;
+  return <>{shown.toLocaleString(tr.locale)}</>;
 }
 
 /** The countdown ring: drains, goes gold → orange → red, pulses in the last 3 seconds. */
 function TimerRing({ share, seconds }: { share: number; seconds: number }) {
+  const t = useT();
   const R = 20;
   const C = 2 * Math.PI * R;
   const color = seconds <= 3 ? "#d23a26" : seconds <= 6 ? "#e08a1e" : "#2f8a4f";
   return (
-    <span className={`bb-cb-ring-timer ${seconds <= 3 ? "is-final" : ""}`} aria-label={`${seconds} seconds left`}>
+    <span className={`bb-cb-ring-timer ${seconds <= 3 ? "is-final" : ""}`} aria-label={t("games.trivia.table.secondsLeft", { seconds })}>
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <circle cx="24" cy="24" r={R} fill="#fff8e6" stroke="rgba(184,134,46,.35)" strokeWidth="5" />
         <circle
@@ -161,6 +165,7 @@ export default function ClueTable({
   /** Solo helpers: 50/50 and +5 seconds. */
   onLifeline?: (kind: "fifty" | "extend") => void;
 }) {
+  const t = useT();
   const boardRef = useRef<HTMLDivElement | null>(null);
   const round = view.round;
   const card = round?.card ?? null;
@@ -170,9 +175,9 @@ export default function ClueTable({
   const scene = sceneFor(deckIds);
   const over = view.phase === "over";
 
-  const me = players.find((p) => p.id === youId) || { id: youId, name: "You" };
+  const me = players.find((p) => p.id === youId) || { id: youId, name: t("games.trivia.table.you") };
   const others = useMemo(() => players.filter((p) => p.id !== youId).slice(0, 3), [players, youId]);
-  const nameOf = (id: string) => (id === youId ? "You" : players.find((p) => p.id === id)?.name || "A player");
+  const nameOf = (id: string) => (id === youId ? t("games.trivia.table.you") : players.find((p) => p.id === id)?.name || t("games.trivia.table.aPlayer"));
 
   const rightCount = useMemo(() => {
     const map = new Map<string, number>();
@@ -293,7 +298,7 @@ export default function ClueTable({
         for (const [id, p] of Object.entries(round.points || {})) {
           if (!p) continue;
           const m = round.mult?.[id] ?? 1;
-          pop(p > 0 ? `+${p.toLocaleString()}${m > 1 ? ` ×${m}` : ""}` : `−${-p}`, p > 0 ? "win" : "lose", id);
+          pop(p > 0 ? `+${p.toLocaleString(t.locale)}${m > 1 ? ` ×${m}` : ""}` : `−${-p}`, p > 0 ? "win" : "lose", id);
         }
       }
     }
@@ -321,22 +326,22 @@ export default function ClueTable({
   /** What another player is doing, without giving away their choice. */
   const statusOf = (id: string) => {
     if (!round || over) return null;
-    if (tiebreak && !view.tiebreakers.includes(id)) return { text: "Watching", kind: "" };
+    if (tiebreak && !view.tiebreakers.includes(id)) return { text: t("games.trivia.table.watching"), kind: "" };
     if (revealed) {
       const a = round.answers?.[id];
-      if (!a) return { text: "No answer", kind: "" };
+      if (!a) return { text: t("games.trivia.table.noAnswer"), kind: "" };
       const right = a.choice === correct;
-      return { text: `Chose ${LETTERS[a.choice]} ${right ? "✓" : "✗"}`, kind: right ? "is-right" : "is-wrong" };
+      return { text: t("games.trivia.table.chose", { letter: LETTERS[a.choice], mark: right ? "✓" : "✗" }), kind: right ? "is-right" : "is-wrong" };
     }
     if (inIntro) return null;
-    return round.locked.includes(id) ? { text: "✓ Locked in", kind: "is-locked" } : { text: "Thinking…", kind: "" };
+    return round.locked.includes(id) ? { text: t("games.trivia.table.lockedIn"), kind: "is-locked" } : { text: t("games.trivia.table.thinking"), kind: "" };
   };
 
   let outcome = "";
   let outcomeColor = "#1d5a34";
   if (revealed && round) {
     if (tiebreak) {
-      outcome = round.winnerId ? `${nameOf(round.winnerId)} ${round.winnerId === youId ? "win" : "wins"} the tiebreaker!` : "Nobody got it. A fresh question…";
+      outcome = round.winnerId ? (round.winnerId === youId ? t("games.trivia.table.tbYouWin") : t("games.trivia.table.tbWins", { name: nameOf(round.winnerId) })) : t("games.trivia.table.tbNobody");
       outcomeColor = round.winnerId === youId ? "#1d5a34" : "#8a5a1a";
     } else {
       // Only the fastest right answer scores, so a right answer can be worth 0.
@@ -344,22 +349,26 @@ export default function ClueTable({
       if (speed) {
         outcome =
           myPoints > 0
-            ? `Right! +${myPoints.toLocaleString()}${myMult > 1 ? ` (×${myMult} streak)` : ""}`
+            ? myMult > 1
+              ? t("games.trivia.table.rightPointsStreak", { points: myPoints.toLocaleString(t.locale), mult: myMult })
+              : t("games.trivia.table.rightPoints", { points: myPoints.toLocaleString(t.locale) })
             : mine !== null
-              ? "Wrong · 0"
-              : "Time's up · 0";
+              ? t("games.trivia.table.wrongZero")
+              : t("games.trivia.table.timeUp");
         outcomeColor = myPoints > 0 ? "#1d5a34" : mine !== null ? "#a3261b" : "#8a5a1a";
       } else {
         outcome =
           myPoints > 0
-            ? "Right! +1"
+            ? t("games.trivia.table.rightOne")
             : myPoints < 0
-              ? "Wrong · −1"
+              ? t("games.trivia.table.wrongMinus")
               : mine !== null && mine === correct
-                ? `Right, but ${scorer ? nameOf(scorer) : "someone"} was faster · 0`
-                : "No answer · 0";
+                ? scorer
+                  ? t("games.trivia.table.fasterName", { name: nameOf(scorer) })
+                  : t("games.trivia.table.fasterSomeone")
+                : t("games.trivia.table.noAnswerZero");
         outcomeColor = myPoints > 0 ? "#1d5a34" : myPoints < 0 ? "#a3261b" : "#8a5a1a";
-        if (view.phase === "reveal") outcome += lastRegular ? " · Last round!" : ` · Round ${view.dealt + 1} in ${Math.max(1, Math.ceil(dealMsLeft / 1000))}…`;
+        if (view.phase === "reveal") outcome += ` · ${lastRegular ? t("games.trivia.table.lastRound") : t("games.trivia.table.nextRoundIn", { round: view.dealt + 1, seconds: Math.max(1, Math.ceil(dealMsLeft / 1000)) })}`;
       }
     }
   }
@@ -370,8 +379,8 @@ export default function ClueTable({
 
       {/* The round, in the header between Back and Sound */}
       <div className="bb-cb-titles">
-        <span className="bb-cb-deckpill">{roundLabel || "Genesis"}</span>
-        <span className="bb-cb-roundpill">{over ? "Game over" : tiebreak ? "Tiebreaker" : `Round ${Math.max(1, view.dealt)} of ${view.deckSize}`}</span>
+        <span className="bb-cb-deckpill">{roundLabel || shownBook(t, "Genesis")}</span>
+        <span className="bb-cb-roundpill">{over ? t("games.trivia.table.gameOver") : tiebreak ? t("games.trivia.table.tiebreaker") : t("games.trivia.table.roundOf", { round: Math.max(1, view.dealt), total: view.deckSize })}</span>
         {/* One dot per question (2026-11-23): green right, red wrong, gold the one you are on. */}
         {view.players.length === 1 ? (
           <span className="bb-cb-dots" aria-hidden="true">
@@ -382,7 +391,7 @@ export default function ClueTable({
         ) : null}
         {isHost && !over ? (
           <button type="button" className="bb-cb-roundpill is-button" onClick={paused ? onResume : onPause}>
-            {paused ? "▶ Resume" : "⏸ Pause"}
+            {paused ? t("games.trivia.table.resume") : t("games.trivia.table.pause")}
           </button>
         ) : null}
       </div>
@@ -398,14 +407,14 @@ export default function ClueTable({
                 key={p.id}
                 className={`bb-cb-other ${pops.some((x) => x.seat === p.id && x.kind === "win") ? "is-scored" : ""} ${pops.some((x) => x.seat === p.id && x.kind === "lose") ? "is-docked" : ""} ${leading ? "is-winner" : ""}`}
               >
-                {leading ? <span className="bb-cb-crown" aria-label="Winner">👑</span> : null}
+                {leading ? <span className="bb-cb-crown" aria-label={t("games.trivia.table.winner")}>👑</span> : null}
                 <RingPhoto name={p.name} src={p.avatar} size={56} seat={p.id} />
                 <span className="bb-cb-greenpill bb-cb-namepill">
                   <span className="bb-cb-name">{p.name}</span>
                   <span className="bb-cb-dot">·</span>
-                  <span className="bb-cb-pts">{view.scores[p.id] ?? 0} pts</span>
+                  <span className="bb-cb-pts">{t("games.trivia.table.pts", { points: view.scores[p.id] ?? 0 })}</span>
                 </span>
-                {status ? <span className={`bb-cb-status ${status.kind}`}>{status.text}</span> : <span className="bb-cb-status">{rightCount.get(p.id) || 0} right</span>}
+                {status ? <span className={`bb-cb-status ${status.kind}`}>{status.text}</span> : <span className="bb-cb-status">{t("games.trivia.table.right", { count: rightCount.get(p.id) || 0 })}</span>}
               </div>
             );
           })}
@@ -437,23 +446,23 @@ export default function ClueTable({
             {inIntro ? (
               introLeft > 3000 ? (
                 <div className="bb-cb-howto">
-                  <p className="bb-cb-howto-title">How to play</p>
-                  <p className="bb-cb-howto-text">{speed ? HOW_TO_PLAY_SPEED : HOW_TO_PLAY}</p>
-                  <p className="bb-cb-howto-deal">First question in {Math.max(1, Math.ceil(introLeft / 1000))}…</p>
+                  <p className="bb-cb-howto-title">{t("games.trivia.table.howToTitle")}</p>
+                  <p className="bb-cb-howto-text">{speed ? t("games.trivia.table.howToSpeed") : t("games.trivia.table.howToBasic")}</p>
+                  <p className="bb-cb-howto-deal">{t("games.trivia.table.firstIn", { seconds: Math.max(1, Math.ceil(introLeft / 1000)) })}</p>
                 </div>
               ) : (
                 // Ready… 3, 2, 1.
                 <div className="bb-cb-howto">
-                  <p className="bb-cb-howto-title">Get ready!</p>
+                  <p className="bb-cb-howto-title">{t("games.trivia.table.getReady")}</p>
                   <p key={Math.ceil(introLeft / 1000)} className="bb-cb-countdown">{Math.max(1, Math.ceil(introLeft / 1000))}</p>
                 </div>
               )
             ) : paused ? (
-              <p className="bb-cb-panel-big">{players.length > 1 ? "Paused by the host. Talk it over!" : "Paused. Tap Resume when you are ready."}</p>
+              <p className="bb-cb-panel-big">{players.length > 1 ? t("games.trivia.table.pausedHost") : t("games.trivia.table.pausedSolo")}</p>
             ) : view.phase === "question" && quiz ? (
               <>
                 <div className="bb-cb-panel-head">
-                  {tiebreak ? <span className="bb-cb-tb">Tiebreaker · First correct answer wins</span> : <span>{quiz.book ?? "Genesis"} {quiz.chapter}</span>}
+                  {tiebreak ? <span className="bb-cb-tb">{t("games.trivia.table.tbHead")}</span> : <span>{shownBook(t, quiz.book ?? "Genesis")} {quiz.chapter}</span>}
                 </div>
                 {/* The countdown ring (2026-11-23): drains, changes colour, pulses at the end. */}
                 <TimerRing share={msLeft / openMs} seconds={Math.min(Math.ceil(openMs / 1000), Math.ceil(msLeft / 1000))} />
@@ -467,10 +476,10 @@ export default function ClueTable({
                 <p className="bb-cb-answer">{correct !== null ? quiz.choices[correct] : card?.answer}</p>
                 {quiz.explanation ? <p className="bb-cb-explain">{quiz.explanation}</p> : null}
                 <div className="bb-cb-panel-row">
-                  {quiz.ref ? <span className="bb-cb-ref">{quiz.ref.label}</span> : null}
+                  {quiz.ref ? <span className="bb-cb-ref">{refLabel(t, quiz.ref)}</span> : null}
                   {card ? (
                     <button type="button" className="bb-clue-link text-[14px]" onClick={() => onStudy({ ...card, quiz })}>
-                      📖 Read it
+                      {t("games.trivia.table.readIt")}
                     </button>
                   ) : null}
                 </div>
@@ -486,7 +495,7 @@ export default function ClueTable({
                       onNext();
                     }}
                   >
-                    {lastRegular && !tiebreak ? "See results ▶" : "Next ▶"}
+                    {lastRegular && !tiebreak ? t("games.trivia.table.seeResults") : t("games.trivia.table.next")}
                     <span className="bb-cb-next-bar" style={{ transform: `scaleX(${dealMsLeft / (view.settings.revealSeconds * 1000)})` }} />
                   </button>
                 ) : null}
@@ -496,7 +505,7 @@ export default function ClueTable({
 
           {/* The four choices */}
           {!over ? (
-            <div className="bb-cb-choices" role="group" aria-label="Choose an answer">
+            <div className="bb-cb-choices" role="group" aria-label={t("games.trivia.table.chooseAnswer")}>
               {[0, 1, 2, 3].map((i) => {
                 const text = !inIntro && quiz ? quiz.choices[i] : "";
                 const isMine = mine === i;
@@ -523,27 +532,27 @@ export default function ClueTable({
               })}
               <p className="bb-cb-hint" aria-live="polite">
                 {inIntro
-                  ? "Get ready…"
+                  ? t("games.trivia.table.hintGetReady")
                   : paused
-                    ? "Paused"
+                    ? t("games.trivia.table.hintPaused")
                     : view.phase === "question"
                       ? tiebreak && !inTiebreak
-                        ? "Watching the tiebreaker…"
+                        ? t("games.trivia.table.hintWatchingTb")
                         : mine !== null
                           ? tiebreak
-                            ? "Locked in. Waiting…"
-                            : "Locked in. The answer shows when time is up."
+                            ? t("games.trivia.table.hintLockedWaiting")
+                            : t("games.trivia.table.hintLockedShows")
                           : tiebreak
-                            ? "One try. First right answer wins!"
+                            ? t("games.trivia.table.hintOneTry")
                             : speed
-                              ? "Faster answers score more!"
-                              : "Pick one, or let it run out for 0."
+                              ? t("games.trivia.table.hintFaster")
+                              : t("games.trivia.table.hintPickOne")
                       : view.phase === "reveal"
                         ? lastRegular && !tiebreak
-                          ? "That was the last question."
+                          ? t("games.trivia.table.hintLastQuestion")
                           : onNext && view.settings.quick
-                            ? "Tap to go on"
-                            : "Next question coming…"
+                            ? t("games.trivia.table.hintTapOn")
+                            : t("games.trivia.table.hintNextComing")
                         : ""}
               </p>
             </div>
@@ -554,11 +563,11 @@ export default function ClueTable({
             <div className="bb-cb-lifelines">
               <button type="button" className="bb-cb-lifeline" disabled={!canAnswer || !!view.used?.fifty} onClick={() => onLifeline("fifty")}>
                 <b>50/50</b>
-                <span>{view.used?.fifty ? "Used" : "Remove 2"}</span>
+                <span>{view.used?.fifty ? t("games.trivia.table.used") : t("games.trivia.table.removeTwo")}</span>
               </button>
               <button type="button" className="bb-cb-lifeline" disabled={!canAnswer || !!view.used?.time} onClick={() => onLifeline("extend")}>
                 <b>+5s</b>
-                <span>{view.used?.time ? "Used" : "More time"}</span>
+                <span>{view.used?.time ? t("games.trivia.table.used") : t("games.trivia.table.moreTime")}</span>
               </button>
             </div>
           ) : null}
@@ -568,19 +577,19 @@ export default function ClueTable({
             <span className={`bb-cb-mechip ${pops.some((x) => x.seat === youId && x.kind === "win") ? "is-scored" : ""} ${pops.some((x) => x.seat === youId && x.kind === "lose") ? "is-docked" : ""}`}>
               <RingPhoto name={me.name} src={me.avatar} size={60} seat={youId} />
               <span className="bb-cb-greenpill bb-cb-mepill">
-                You · <CountUp value={view.scores[youId] ?? 0} /> pts
+                {t("games.trivia.table.you")} · <CountUp value={view.scores[youId] ?? 0} /> {t("games.trivia.table.ptsUnit")}
               </span>
             </span>
             <span className="bb-cb-divider" />
             {speed && streak >= 2 ? (
               <span key={streak} className="bb-cb-creampill bb-cb-collected bb-cb-streak">
-                🔥 {streak} in a row{streakMultiplier(streak) > 1 ? ` ×${streakMultiplier(streak)}` : ""}
+                🔥 {streakMultiplier(streak) > 1 ? t("games.trivia.table.streakMult", { count: streak, mult: streakMultiplier(streak) }) : t("games.trivia.table.streak", { count: streak })}
               </span>
             ) : (
               <span className="bb-cb-creampill bb-cb-collected">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`${UI}/icon-trophy.webp`} alt="" />
-                {rightCount.get(youId) || 0} right
+                {t("games.trivia.table.right", { count: rightCount.get(youId) || 0 })}
               </span>
             )}
           </div>

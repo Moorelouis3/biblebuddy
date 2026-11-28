@@ -6,6 +6,7 @@ import { supabase } from "../lib/supabaseClient";
 import LevelUpCelebration from "./LevelUpCelebration";
 import BadgeUnlockedToast, { type UnlockedBadge } from "./levels/BadgeUnlockedToast";
 import { claimBadgeAnnouncement, endBadgeAnnouncement } from "../lib/badgeAnnouncements";
+import { useT } from "../lib/i18n/useT";
 
 // The home-screen face of the points relaunch (2026-09-05): a compact
 // purple stat card (same family as the streak and Bible % cards beside it)
@@ -39,6 +40,7 @@ type PointsSummary = {
 const LEVEL_SNAPSHOT_PREFIX = "bb:level-summary:v1";
 
 export default function LevelProgressCard() {
+  const t = useT();
   const [summary, setSummary] = useState<PointsSummary | null>(null);
   const [celebrating, setCelebrating] = useState(false);
   const [unlockedBadge, setUnlockedBadge] = useState<UnlockedBadge | null>(null);
@@ -141,7 +143,15 @@ export default function LevelProgressCard() {
           no extra code, and so the browser's back button brings you here. */}
       <Link
         href="/levels"
-        aria-label={`Level ${summary.level}, ${summary.levelName}. ${summary.nextLevelName ? `${summary.pointsToNextLevel.toLocaleString()} XP to the next level` : "Top level"}. Open your levels and badges.`}
+        aria-label={
+          summary.nextLevelName
+            ? t("library.level.ariaNext", {
+                level: summary.level,
+                name: summary.levelName,
+                points: summary.pointsToNextLevel.toLocaleString(t.locale),
+              })
+            : t("library.level.ariaTop", { level: summary.level, name: summary.levelName })
+        }
         className="bb-cv-stat flex min-w-0 items-center gap-1.5 rounded-2xl border border-[#ddd6f3] px-2.5 py-2.5 shadow-sm outline-none transition focus-visible:ring-2 focus-visible:ring-[#6d5bd0] focus-visible:ring-offset-2 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.98] sm:gap-2.5 sm:px-4 sm:py-3"
         style={{
           backgroundColor: "var(--bb-cv-light-bg, #f5f2ff)",
@@ -150,15 +160,21 @@ export default function LevelProgressCard() {
           backgroundPosition: "center bottom",
           backgroundRepeat: "no-repeat",
         }}
-        title={`Level ${summary.level} - ${summary.levelName} · ${summary.totalPoints.toLocaleString()} points`}
+        title={t("library.level.title", {
+          level: summary.level,
+          name: summary.levelName,
+          points: summary.totalPoints.toLocaleString(t.locale),
+        })}
       >
         <span className="bb-cv-stat-icon flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#6d5bd0] text-[10px] font-black text-white shadow-sm sm:h-7 sm:w-7 sm:text-[11px]">
           L{summary.level}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-black leading-tight text-[#2b2150] sm:text-xl">Level {summary.level}</p>
+          <p className="truncate text-sm font-black leading-tight text-[#2b2150] sm:text-xl">{t("library.level.label", { level: summary.level })}</p>
           <p className="truncate text-[10px] font-bold text-[#7c68b4] sm:text-[11px]">
-            {summary.nextLevelName ? `${summary.pointsToNextLevel.toLocaleString()} to next` : "Top level!"}
+            {summary.nextLevelName
+              ? t("library.level.toNext", { points: summary.pointsToNextLevel.toLocaleString(t.locale) })
+              : t("library.level.top")}
           </p>
         </div>
       </Link>

@@ -12,6 +12,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { clueApi, trackClue } from "@/lib/clueGame/track";
 import { Avatar } from "./ClueParts";
+import { useT } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
 
 type Buddy = { id: string; name: string; avatar: string | null };
 type Body = { roundId: string; selection: unknown; cardIds: string[]; score: number; won: number; speed?: boolean };
@@ -22,6 +24,7 @@ type Body = { roundId: string; selection: unknown; cardIds: string[]; score: num
  * already went up when you finished.
  */
 export default function ChallengeChoices({ body, passId, exclude = [] }: { body?: Body; passId?: string; exclude?: string[] }) {
+  const t = useT();
   const [mode, setMode] = useState<"choose" | "buddies">(passId ? "buddies" : "choose");
   const [buddies, setBuddies] = useState<Buddy[] | null>(null);
   const [total, setTotal] = useState(0);
@@ -47,7 +50,7 @@ export default function ChallengeChoices({ body, passId, exclude = [] }: { body?
       if (res.ok) {
         setBuddies(res.data.buddies || []);
         if (!query.trim()) setTotal(res.data.total || 0);
-      } else setError(res.data.error || "Could not load your Buddies.");
+      } else setError(res.data.error || "games.trivia.buddy.loadFailed");
     }, query ? 300 : 0);
     return () => {
       live = false;
@@ -69,29 +72,38 @@ export default function ChallengeChoices({ body, passId, exclude = [] }: { body?
         });
     setBusy(false);
     if (!res.ok || !res.data.id) {
-      setError(res.data.error || "Could not send the challenge.");
+      setError(res.data.error || "games.trivia.buddy.sendFailed");
       return;
     }
     if (buddyIds) {
       const names = res.data.sentTo || [];
-      setDone({ id: res.data.id, text: `${passId ? "Passed on" : "Challenge sent"} to ${names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more` : names.join(" and ")}!` });
+      const who =
+        names.length > 2
+          ? t("games.trivia.buddy.namesMore", { first: names.slice(0, 2).join(", "), count: names.length - 2 })
+          : names.length === 2
+            ? t("games.trivia.buddy.namesAnd", { a: names[0], b: names[1] })
+            : names.join("");
+      setDone({ id: res.data.id, text: passId ? t("games.trivia.buddy.passedTo", { names: who }) : t("games.trivia.buddy.sentTo", { names: who }) });
       trackClue("clue_game_challenge_shared", { challenge: res.data.id, score: body?.score ?? null, buddies: names.length, passed: !!passId });
     } else {
-      setDone({ id: res.data.id, text: res.data.alreadyPosted ? "Already on your Feed." : "Posted to your Bible Buddy Feed!" });
+      setDone({ id: res.data.id, text: res.data.alreadyPosted ? t("games.trivia.buddy.alreadyPosted") : t("games.trivia.buddy.posted") });
       if (!res.data.alreadyPosted) trackClue("clue_game_challenge_shared", { challenge: res.data.id, score: body?.score ?? null });
     }
   };
+
+  // Our own fallbacks are stored as message keys; the server's errors come as text.
+  const shownError = error && error.startsWith("games.") ? t(error as MessageKey) : error;
 
   if (done) {
     return (
       <div className="rounded-2xl p-3 text-[15px] font-bold" style={{ background: "#e9f1dc", color: "#1d5a34" }}>
         {done.text}{" "}
         <Link className="bb-clue-link" href={`/bible-study-games/clue/challenge/${done.id}`}>
-          See the leaderboard
+          {t("games.trivia.buddy.leaderboard")}
         </Link>
         {mode === "choose" ? null : (
           <button type="button" className="bb-clue-link ml-2" onClick={() => { setDone(null); setPicked([]); }}>
-            Challenge more
+            {t("games.trivia.buddy.more")}
           </button>
         )}
       </div>
@@ -104,23 +116,23 @@ export default function ChallengeChoices({ body, passId, exclude = [] }: { body?
     const shown = buddies ? [...chosen, ...buddies.filter((b) => !picked.includes(b.id))] : null;
     return (
       <div className="rounded-2xl p-3 text-left" style={{ background: "rgba(255,255,255,.55)", boxShadow: "inset 0 0 0 1.5px #d7b26b" }}>
-        <p className="bb-clue-serif text-center text-[18px] font-bold">{passId ? "Pass it on: who's next in the chain?" : "Who do you want to challenge?"}</p>
+        <p className="bb-clue-serif text-center text-[18px] font-bold">{passId ? t("games.trivia.buddy.passPrompt") : t("games.trivia.buddy.whoPrompt")}</p>
         {total > 0 || query ? (
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={total > 10 ? `Search all ${total} Buddies` : "Search your Buddies"}
-            aria-label="Search your Buddies"
+            placeholder={total > 10 ? t("games.trivia.buddy.searchAll", { total }) : t("games.trivia.buddy.search")}
+            aria-label={t("games.trivia.buddy.search")}
             className="mt-3 w-full rounded-xl px-3 py-2 text-[15px] font-bold outline-none"
             style={{ background: "#fff", boxShadow: "inset 0 0 0 1.5px #d7b26b" }}
           />
         ) : null}
-        {!query && buddies && buddies.length ? <p className="mt-2 text-[12px] font-bold opacity-70">Most active Buddies</p> : null}
+        {!query && buddies && buddies.length ? <p className="mt-2 text-[12px] font-bold opacity-70">{t("games.trivia.buddy.mostActive")}</p> : null}
         {!shown ? (
-          <p className="mt-3 text-center text-[14px] font-bold opacity-70">{error || "Loading your Buddies…"}</p>
+          <p className="mt-3 text-center text-[14px] font-bold opacity-70">{shownError || t("games.trivia.buddy.loading")}</p>
         ) : shown.length === 0 ? (
-          <p className="mt-3 text-center text-[14px]">{query ? `No Buddy called "${query}".` : passId ? "Every one of your Buddies is already in this chain!" : "You have no Bible Buddies yet. Add Buddies on the Feed, or post an open challenge instead."}</p>
+          <p className="mt-3 text-center text-[14px]">{query ? t("games.trivia.buddy.noneCalled", { query }) : passId ? t("games.trivia.buddy.allInChain") : t("games.trivia.buddy.noBuddies")}</p>
         ) : (
           <ul className="mt-3 max-h-[38vh] space-y-1.5 overflow-y-auto">
             {shown.map((b) => {
@@ -146,12 +158,12 @@ export default function ChallengeChoices({ body, passId, exclude = [] }: { body?
           </ul>
         )}
         <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big mt-3 w-full" disabled={busy || !picked.length} onClick={() => void send(picked)}>
-          {busy ? "Sending…" : picked.length ? `⚔️ Challenge ${picked.length} Buddy${picked.length > 1 ? "s" : ""}` : "Pick your Buddies"}
+          {busy ? t("games.trivia.buddy.sending") : picked.length ? t.plural(picked.length, "games.trivia.buddy.challengeN.one", "games.trivia.buddy.challengeN.other") : t("games.trivia.buddy.pick")}
         </button>
-        {error && shown ? <p className="mt-2 text-center text-[13px] font-bold text-[#8a2418]">{error}</p> : null}
+        {error && shown ? <p className="mt-2 text-center text-[13px] font-bold text-[#8a2418]">{shownError}</p> : null}
         {passId ? null : (
           <button type="button" className="bb-clue-link mx-auto mt-2 block text-[14px]" onClick={() => setMode("choose")}>
-            Back
+            {t("games.trivia.back")}
           </button>
         )}
       </div>
@@ -161,12 +173,12 @@ export default function ChallengeChoices({ body, passId, exclude = [] }: { body?
   return (
     <>
       <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" disabled={busy} onClick={() => setMode("buddies")}>
-        ⚔️ Challenge Buddies
+        {t("games.trivia.buddy.challengeBuddies")}
       </button>
       <button type="button" className="bb-clue-btn" disabled={busy} onClick={() => void send()}>
-        📣 {busy ? "Posting…" : "Open challenge on the Feed"}
+        📣 {busy ? t("games.trivia.buddy.posting") : t("games.trivia.buddy.openChallenge")}
       </button>
-      {error ? <p className="text-[13px] font-bold text-[#8a2418]">{error}</p> : null}
+      {error ? <p className="text-[13px] font-bold text-[#8a2418]">{shownError}</p> : null}
     </>
   );
 }

@@ -10,6 +10,7 @@
  */
 
 import { useState } from "react";
+import { useT } from "@/lib/i18n/useT";
 
 /**
  * The story screens there are: Genesis boards 1-11 by board number, and the
@@ -33,6 +34,7 @@ export function winStoryFor(book: string, number: number, id = ""): string | nul
 }
 
 export default function WinStory({ src, alt, onContinue }: { src: string; alt: string; onContinue: () => void }) {
+  const t = useT();
   const [leaving, setLeaving] = useState(false);
   const go = () => {
     if (leaving) return;
@@ -46,7 +48,7 @@ export default function WinStory({ src, alt, onContinue }: { src: string; alt: s
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="bbm-story-base" src={src} alt={alt} draggable={false} />
         {/* The tap spot over the green button drawn in the picture. */}
-        <button type="button" className="bbm-story-go" onClick={go} aria-label="Continue to the map" />
+        <button type="button" className="bbm-story-go" onClick={go} aria-label={t("play.match.win.storyContinueAria")} />
       </div>
     </div>
   );

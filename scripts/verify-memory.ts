@@ -31,6 +31,7 @@ import {
   buildOrderQuestion,
   buildReferenceQuestion,
   canonicalBookName,
+  displayWord,
   formatReference,
   isFillChoiceCorrect,
   isOrderCorrect,
@@ -368,6 +369,50 @@ check("medals and points", () => {
   assert.equal(answerPoints("order", 10, 3), 1500);
   assert.equal(answerPoints("letters", 5, 5), 2000);
   assert.deepEqual([sessionStars(5, 5), sessionStars(3, 5), sessionStars(2, 5), sessionStars(1, 5)], [3, 2, 1, 0]);
+});
+
+// Luther 1912 (2026-11-28): German verses keep their umlauts and ß through
+// every game, and nothing English leaks into their choices.
+function luther(book: string, chapter: number, number: number): MemoryVerse {
+  const slug = book.toLowerCase().replace(/\s+/g, "-");
+  const rows: Array<{ number: number; text: string }> = JSON.parse(fs.readFileSync(path.join(root, "public", "luther1912", slug, `${chapter}.json`), "utf8"));
+  const row = rows.find((entry) => entry.number === number);
+  assert.ok(row, `${book} ${chapter}:${number} exists in public/luther1912`);
+  return { ...verse(book, chapter, number), translation: "LUT", verse_text: row.text };
+}
+
+check("German verses: umlauts and ß are letters, and every game still has one right answer", () => {
+  assert.equal(normalizeWord("Fuß,"), "fuss");
+  assert.equal(normalizeWord("FUSS"), normalizeWord("Fuß"));
+  assert.notEqual(normalizeWord("schön"), normalizeWord("schon"));
+  assert.equal(normalizeWord("Übel;"), "übel");
+  assert.equal(firstLetter("über"), "Ü");
+  assert.equal(firstLetter("Ärger"), "Ä");
+  assert.equal(firstLetter("Jesus"), "J");
+  const german = [luther("Psalms", 23, 2), luther("John", 3, 16), luther("Genesis", 1, 1), luther("Psalms", 23, 1), luther("Romans", 8, 28)];
+  const english = verses.slice(0, 3);
+  const spareEnglish = new Set(["mercy", "glory", "faith", "grace", "heaven", "kingdom", "righteousness"]);
+  for (let seed = 1; seed <= 60; seed += 1) {
+    for (const item of german) {
+      const others = [...german.filter((other) => other.id !== item.id), ...english];
+      for (const token of tokenize(item.verse_text)) assert.ok(normalizeWord(token), `"${token}" has letters`);
+      const fill = buildFillQuestion({ ...item, level: 2 }, others, seeded(seed));
+      for (const blank of fill.blanks) {
+        assert.equal(blank.choices.filter((choice) => isFillChoiceCorrect(blank, choice)).length, 1);
+        assert.equal(new Set(blank.choices.map(normalizeWord)).size, 4);
+        for (const choice of blank.choices) assert.ok(!spareEnglish.has(normalizeWord(choice)), `English "${choice}" among German choices`);
+      }
+      const letters = buildLettersQuestion(item, seeded(seed));
+      for (const token of letters.tokens) assert.ok(letters.keys.includes(firstLetter(token)), `${letters.reference} needs ${firstLetter(token)}`);
+      const order = buildOrderQuestion(item, seeded(seed));
+      assert.deepEqual(order.bank.map((tile) => normalizeWord(tile.word)).sort(), order.words.map(normalizeWord).sort());
+      const fade = buildFadeQuestion(item, others, seeded(seed));
+      fade.hidden.forEach((index, gap) => assert.ok(isFadePickCorrect(fade, gap, fade.tokens[index])));
+    }
+  }
+  // A tile keeps a capital umlaut at its start and ß at its end (it used to show "bel" for "Übel,").
+  assert.equal(displayWord("Übel,"), "Übel");
+  assert.equal(displayWord("„Fuß“."), "Fuß");
 });
 
 console.log(`\n${passed} checks passed`);

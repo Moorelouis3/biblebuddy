@@ -20,6 +20,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { fireConfettiBurst, prefersReducedMotion } from "@/lib/celebration";
 import type { BookScene } from "@/lib/games/bookScene";
 import { matchSound } from "@/lib/match/sound";
+import { useT } from "@/lib/i18n/useT";
 
 const SOUND_KEY = "bb:clue-sound";
 
@@ -76,6 +77,7 @@ export function GameTopBar({
   onBack?: () => void;
   settings?: ReactNode;
 }) {
+  const t = useT();
   const backIcon = (
     // eslint-disable-next-line @next/next/no-img-element
     <img src="/games/clue/ui/icon-back.webp" alt="" />
@@ -83,11 +85,11 @@ export function GameTopBar({
   return (
     <header className="bbg-top">
       {onBack ? (
-        <button type="button" className="bbg-round" aria-label="Back" onClick={onBack}>
+        <button type="button" className="bbg-round" aria-label={t("games.stage.back")} onClick={onBack}>
           {backIcon}
         </button>
       ) : (
-        <Link href={back || "/bible-study-games"} className="bbg-round" aria-label="Back">
+        <Link href={back || "/bible-study-games"} className="bbg-round" aria-label={t("games.stage.back")}>
           {backIcon}
         </Link>
       )}
@@ -122,6 +124,7 @@ function useSoundSwitch(): [boolean, () => void] {
 
 /** The gear button and its panel: Sound first, then the screen's own settings. */
 function SettingsButton({ children }: { children: ReactNode }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [soundOn, toggleSound] = useSoundSwitch();
   const wrap = useRef<HTMLDivElement | null>(null);
@@ -144,18 +147,18 @@ function SettingsButton({ children }: { children: ReactNode }) {
 
   return (
     <div ref={wrap} className="bbg-settings">
-      <button type="button" className="bbg-round" aria-label="Settings" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button type="button" className="bbg-round" aria-label={t("games.stage.settings")} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5c3a0c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3.2" />
           <path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.500L14 2.500h-4l-.4 2.500a7.6 7.6 0 0 0-2.6 1.500l-2.4-1-2 3.5 2 1.500a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.500l.4 2.500h4l.4-2.500a7.6 7.6 0 0 0 2.6-1.500l2.4 1 2-3.500z" />
         </svg>
       </button>
       {open ? (
-        <div className="bbg-settings-panel" role="dialog" aria-label="Settings">
-          <p className="bbg-settings-title">Settings</p>
+        <div className="bbg-settings-panel" role="dialog" aria-label={t("games.stage.settings")}>
+          <p className="bbg-settings-title">{t("games.stage.settings")}</p>
           <div className="bbg-settings-row">
-            <span className="bbg-settings-label">Sound</span>
-            <button type="button" className={`bbg-switch${soundOn ? " is-on" : ""}`} role="switch" aria-checked={soundOn} aria-label="Sound" onClick={toggleSound}>
+            <span className="bbg-settings-label">{t("games.stage.sound")}</span>
+            <button type="button" className={`bbg-switch${soundOn ? " is-on" : ""}`} role="switch" aria-checked={soundOn} aria-label={t("games.stage.sound")} onClick={toggleSound}>
               <span />
             </button>
           </div>
@@ -167,12 +170,13 @@ function SettingsButton({ children }: { children: ReactNode }) {
 }
 
 export function SoundButton() {
+  const t = useT();
   const [on, toggle] = useSoundSwitch();
   return (
     <button
       type="button"
       className="bbg-round"
-      aria-label={on ? "Turn sound off" : "Turn sound on"}
+      aria-label={on ? t("games.stage.soundOff") : t("games.stage.soundOn")}
       aria-pressed={on}
       onClick={toggle}
     >
@@ -200,6 +204,7 @@ export function GameHud({ items }: { items: Array<{ label: string; value: ReactN
 
 /** "3, 2, 1, Go!" before a timed game, like Bible Trivia. */
 export function Countdown({ onDone }: { onDone: () => void }) {
+  const t = useT();
   const [n, setN] = useState(3);
   const done = useRef(onDone);
   useEffect(() => {
@@ -228,7 +233,7 @@ export function Countdown({ onDone }: { onDone: () => void }) {
   if (n < 0) return null;
   return (
     <div className="bbg-countdown" aria-live="assertive">
-      <span key={n}>{n > 0 ? n : "Go!"}</span>
+      <span key={n}>{n > 0 ? n : t("games.stage.go")}</span>
     </div>
   );
 }
@@ -261,6 +266,7 @@ export function GameResults({
   lines?: ReactNode;
   children?: ReactNode;
 }) {
+  const tr = useT();
   const [shown, setShown] = useState(0);
   useEffect(() => {
     if (stars > 0) matchSound.win();
@@ -288,7 +294,7 @@ export function GameResults({
     <div className="bbg-parch bbg-results">
       <h2 className="bbg-serif bbg-results-heading">{heading}</h2>
       <span className="bbg-name-pill">{name}</span>
-      <div className="bbg-stars" aria-label={`${stars} of 3 stars`}>
+      <div className="bbg-stars" aria-label={tr("games.stage.stars", { stars })}>
         {[0, 1, 2].map((i) => (
           <span key={i} className={i < stars ? "is-on" : ""} style={{ animationDelay: `${0.25 + i * 0.28}s` }}>
             ★
@@ -296,7 +302,7 @@ export function GameResults({
         ))}
       </div>
       <div className="mt-3 flex justify-center">
-        <span className="bbg-points">⭐ {shown.toLocaleString()} points</span>
+        <span className="bbg-points">⭐ {tr("games.stage.points", { points: shown.toLocaleString(tr.locale) })}</span>
       </div>
       {lines ? <div className="bbg-serif mt-3 text-[18px] font-bold">{lines}</div> : null}
       {children ? <div className="mt-5 flex flex-col gap-3">{children}</div> : null}

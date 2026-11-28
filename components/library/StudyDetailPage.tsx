@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabaseClient";
 import {
-  availability,
+  availabilityLocalized,
   bibleYearShelfStudy,
   fetchProgressByStudy,
   fetchStudyById,
@@ -24,6 +24,7 @@ import {
   guideFeatures,
 } from "./studyGuideShared";
 import LoadFailedNotice from "../LoadFailedNotice";
+import { useT } from "../../lib/i18n/useT";
 
 /**
  * The second screen of the Library: one study guide.
@@ -45,6 +46,7 @@ import LoadFailedNotice from "../LoadFailedNotice";
  */
 export default function StudyDetailPage({ studyId }: { studyId: string }) {
   const router = useRouter();
+  const t = useT();
   const [study, setStudy] = useState<LibraryStudy | null>(null);
   const [progress, setProgress] = useState<StudyProgress | null>(null);
   const [loading, setLoading] = useState(true);
@@ -117,7 +119,7 @@ export default function StudyDetailPage({ studyId }: { studyId: string }) {
   if (failed) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
-        <LoadFailedNotice message="Couldn't load this study." onRetry={retryLoad} />
+        <LoadFailedNotice message={t("library.loadFailed.study")} onRetry={retryLoad} />
       </div>
     );
   }
@@ -141,10 +143,10 @@ export default function StudyDetailPage({ studyId }: { studyId: string }) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-10 text-center">
         <p className="text-base font-bold text-[var(--bb-text-primary,#111827)]">
-          That study is not on the shelf.
+          {t("library.detail.notOnShelf")}
         </p>
         <Link href="/library" className="mt-4 inline-block text-sm font-black text-[var(--bb-accent,#2f7fe8)]">
-          ← Library
+          {t("library.backToLibrary")}
         </Link>
       </div>
     );
@@ -152,15 +154,23 @@ export default function StudyDetailPage({ studyId }: { studyId: string }) {
 
   const p = progress ?? withTotals(undefined, study.total_days);
   const started = p.completedDays > 0;
-  const { comingSoon, label } = availability(study, started);
+  const { comingSoon, label } = availabilityLocalized(t, study, started);
+
+  // Bible in One Year is built in memory with English text; show it in the
+  // reader's language. A devotional's own title and description are content.
+  const displayTitle = isBibleYear ? t("library.bibleYear.title") : study.title;
+  const displaySubtitle = isBibleYear ? t("library.bibleYear.subtitle") : study.subtitle;
+  const displayDescription = isBibleYear
+    ? t("library.bibleYear.description", { chapters: BIBLE_YEAR_TOTAL_CHAPTERS })
+    : study.description;
 
   const primaryLabel = comingSoon
-    ? label ?? "Coming soon"
+    ? label ?? t("library.detail.comingSoon")
     : p.isComplete
-      ? "Review the Study"
+      ? t("library.detail.review")
       : started
-        ? "Continue Studying"
-        : "Start Studying Free";
+        ? t("library.detail.continue")
+        : t("library.detail.start");
 
   /**
    * Always the study's own page, the one listing every day - never a deep link
@@ -180,10 +190,10 @@ export default function StudyDetailPage({ studyId }: { studyId: string }) {
   // 1,189 chapters is what makes 365 days the whole Bible and not a sampler.
   const features = isBibleYear
     ? [
-        ...guideFeatures(study.total_days),
-        ["📜", `All ${BIBLE_YEAR_TOTAL_CHAPTERS.toLocaleString()} chapters of the Bible`] as [string, string],
+        ...guideFeatures(study.total_days, t),
+        ["📜", t("library.features.allChapters", { count: BIBLE_YEAR_TOTAL_CHAPTERS.toLocaleString(t.locale) })] as [string, string],
       ]
-    : guideFeatures(study.total_days);
+    : guideFeatures(study.total_days, t);
 
   const readersPath = isBibleYear
     ? "/api/bible-year/readers"
@@ -195,7 +205,7 @@ export default function StudyDetailPage({ studyId }: { studyId: string }) {
         href="/library"
         className="inline-flex items-center gap-1.5 text-sm font-black text-[var(--bb-text-secondary,#5f6368)] hover:text-[var(--bb-accent,#2f7fe8)]"
       >
-        ← Library
+        {t("library.backToLibrary")}
       </Link>
 
       <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:gap-6">
@@ -203,17 +213,17 @@ export default function StudyDetailPage({ studyId }: { studyId: string }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={study.cover_image}
-            alt={study.title}
+            alt={displayTitle}
             className="mx-auto w-40 shrink-0 rounded-2xl border border-[var(--bb-card-border,#dbe7f4)] object-cover shadow-sm sm:mx-0 sm:w-44"
           />
         ) : null}
 
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-black leading-tight text-[var(--bb-text-primary,#111827)] sm:text-3xl">
-            {study.title}
+            {displayTitle}
           </h1>
-          {study.subtitle ? (
-            <p className="mt-1 text-sm font-semibold text-[var(--bb-text-secondary,#5f6368)]">{study.subtitle}</p>
+          {displaySubtitle ? (
+            <p className="mt-1 text-sm font-semibold text-[var(--bb-text-secondary,#5f6368)]">{displaySubtitle}</p>
           ) : null}
           <ul className="mt-4 space-y-2">
             {features.map(([icon, text]) => (
@@ -245,10 +255,10 @@ export default function StudyDetailPage({ studyId }: { studyId: string }) {
       </div>
 
       <div className="mt-3">
-        {study.description ? (
-          <Disclosure icon="📝" title="About This Study" subtitle="What this study is, and who it is for">
+        {displayDescription ? (
+          <Disclosure icon="📝" title={t("library.detail.about")} subtitle={t("library.detail.aboutSubtitle")}>
             <p className="text-[15px] leading-relaxed text-[var(--bb-text-secondary,#2c3e55)]">
-              {study.description}
+              {displayDescription}
             </p>
           </Disclosure>
         ) : null}
@@ -256,7 +266,7 @@ export default function StudyDetailPage({ studyId }: { studyId: string }) {
         <HowItWorks totalDays={study.total_days} />
       </div>
 
-      <ReadersCard readersPath={readersPath} title={study.title} />
+      <ReadersCard readersPath={readersPath} title={displayTitle} />
     </div>
   );
 }

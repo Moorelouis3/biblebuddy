@@ -15,9 +15,13 @@ import type { PublicCard } from "@/lib/clueGame/engine";
 import type { ClueCategory, ClueRef } from "@/lib/clueGame/types";
 import { kjvStaticUrl } from "@/lib/chapterStaticData";
 import { ref as parseRef } from "@/lib/clueGame/ref";
+import { useT } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
+import { refLabel, shownBook } from "./triviaText";
 import { CLUE_MUSIC_TRACKS, clueSound, musicOn, musicTrack, musicVolume, primeClueSound, setMusicOn, setMusicTrack, setMusicVolume, setSoundOn, soundOn } from "@/lib/clueGame/sound";
 
 export const CATEGORY_LABEL: Record<ClueCategory, string> = { person: "Person", place: "Place", keyword: "Thing" }; // on a card a keyword reads "Thing" (Louis, 2026-11-22)
+const CATEGORY_KEY: Record<ClueCategory, MessageKey> = { person: "games.trivia.parts.person", place: "games.trivia.parts.place", keyword: "games.trivia.parts.thing" };
 
 export function initials(name: string) {
   const parts = String(name || "?").trim().split(/\s+/);
@@ -70,6 +74,7 @@ export function CategorySilhouette({ category }: { category: ClueCategory }) {
 
 /** The card's subject art: its own file, or a neutral fallback while art is produced. */
 export function SubjectArt({ card, mode }: { card: PublicCard; mode: "mystery" | "reveal" }) {
+  const t = useT();
   const src = mode === "mystery" ? card.mystery : card.reveal;
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
@@ -80,7 +85,7 @@ export function SubjectArt({ card, mode }: { card: PublicCard; mode: "mystery" |
     <div className="bb-clue-fallback">
       <span className="bb-clue-fallback-icon" aria-hidden="true">{card.category === "person" ? "👤" : card.category === "place" ? "🏞️" : "✨"}</span>
       <span className="bb-clue-fallback-name">{card.answer}</span>
-      <span className="bb-clue-fallback-note">Art coming soon</span>
+      <span className="bb-clue-fallback-note">{t("games.trivia.parts.artSoon")}</span>
     </div>
   );
 }
@@ -97,6 +102,7 @@ export function PlayingCard({
   back?: string;
   className?: string;
 }) {
+  const t = useT();
   return (
     <div className={`bb-clue-card ${face === "reveal" ? "is-revealed" : ""} ${className}`}>
       <div className="bb-clue-card-inner">
@@ -106,7 +112,7 @@ export function PlayingCard({
               <div className="bb-clue-card-art">
                 <SubjectArt card={card} mode="mystery" />
               </div>
-              <div className="bb-clue-card-cat">{CATEGORY_LABEL[card.category].toUpperCase()}</div>
+              <div className="bb-clue-card-cat">{t(CATEGORY_KEY[card.category]).toLocaleUpperCase(t.locale)}</div>
             </>
           ) : (
             <CardBack src={back} />
@@ -135,6 +141,7 @@ export function CardBack({ src }: { src?: string }) {
 /* ---------- Scripture ---------- */
 
 export function ScriptureSheet({ target, onClose }: { target: ClueRef; onClose: () => void }) {
+  const t = useT();
   const [verses, setVerses] = useState<Array<{ number: number; text: string }> | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -155,13 +162,13 @@ export function ScriptureSheet({ target, onClose }: { target: ClueRef; onClose: 
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div className="bb-clue-sheetwrap" role="dialog" aria-modal="true" aria-label={target.label} onClick={onClose}>
+    <div className="bb-clue-sheetwrap" role="dialog" aria-modal="true" aria-label={refLabel(t, target)} onClick={onClose}>
       <div className="bb-clue-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <h3 className="bb-clue-serif text-xl font-bold">
-            {target.label} <span className="text-xs font-bold opacity-60">KJV</span>
+            {refLabel(t, target)} <span className="text-xs font-bold opacity-60">KJV</span>
           </h3>
-          <button type="button" onClick={onClose} className="bb-clue-x" aria-label="Close">✕</button>
+          <button type="button" onClick={onClose} className="bb-clue-x" aria-label={t("games.trivia.invite.close")}>✕</button>
         </div>
         <div className="mt-3 max-h-[45vh] space-y-2 overflow-y-auto text-[15px] leading-relaxed">
           {verses
@@ -172,11 +179,11 @@ export function ScriptureSheet({ target, onClose }: { target: ClueRef; onClose: 
                 </p>
               ))
             : failed
-              ? <p className="opacity-70">This passage could not load. Open the chapter instead.</p>
-              : <p className="opacity-60">Loading…</p>}
+              ? <p className="opacity-70">{t("games.trivia.parts.passageFailed")}</p>
+              : <p className="opacity-60">{t("games.trivia.parts.loading")}</p>}
         </div>
         <Link href={`/bible/${encodeURIComponent(target.book.toLowerCase())}/${target.chapter}`} className="bb-clue-btn mt-4 w-full">
-          Read {target.book} {target.chapter} in the Bible
+          {t("games.trivia.parts.readInBible", { chapter: `${shownBook(t, target.book)} ${target.chapter}` })}
         </Link>
       </div>
     </div>
@@ -195,15 +202,16 @@ export function refOf(label: string): ClueRef | null {
 /* ---------- Study This Card ---------- */
 
 export function StudyCard({ card, onClose, onOpenRef }: { card: PublicCard; onClose: () => void; onOpenRef: (r: ClueRef) => void }) {
+  const t = useT();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div className="bb-clue-sheetwrap is-center" role="dialog" aria-modal="true" aria-label={`Study ${card.answer}`} onClick={onClose}>
+    <div className="bb-clue-sheetwrap is-center" role="dialog" aria-modal="true" aria-label={t("games.trivia.parts.study", { name: card.answer || "" })} onClick={onClose}>
       <div className="bb-clue-parchment bb-clue-study" onClick={(e) => e.stopPropagation()}>
-        <button type="button" onClick={onClose} className="bb-clue-x bb-clue-study-x" aria-label="Close">✕</button>
+        <button type="button" onClick={onClose} className="bb-clue-x bb-clue-study-x" aria-label={t("games.trivia.invite.close")}>✕</button>
         <h2 className="bb-clue-serif bb-clue-title">{card.answer}</h2>
         {card.reveal ? (
           <div className="bb-clue-study-art">
@@ -212,7 +220,7 @@ export function StudyCard({ card, onClose, onOpenRef }: { card: PublicCard; onCl
         ) : null}
         {card.teaching ? (
           <div className="bb-clue-note">
-            <span className="bb-clue-note-tag">Teaching Note</span>
+            <span className="bb-clue-note-tag">{t("games.trivia.parts.teachingNote")}</span>
             <p>{card.teaching}</p>
           </div>
         ) : null}
@@ -223,7 +231,7 @@ export function StudyCard({ card, onClose, onOpenRef }: { card: PublicCard; onCl
             {card.quiz.explanation ? <p className="mt-1 text-[15px] leading-snug">{card.quiz.explanation}</p> : null}
             {card.quiz.ref ? (
               <button type="button" className="bb-clue-ref mt-2" onClick={() => onOpenRef(card.quiz!.ref!)}>
-                Read {card.quiz.ref.label}
+                {t("games.trivia.parts.read", { ref: refLabel(t, card.quiz.ref) })}
               </button>
             ) : null}
           </div>
@@ -247,6 +255,7 @@ export function StudyCard({ card, onClose, onOpenRef }: { card: PublicCard; onCl
  * their own. Every choice is kept on the device.
  */
 export function SoundToggle() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [fx, setFx] = useState(true);
   const [mOn, setMOn] = useState(true);
@@ -265,7 +274,7 @@ export function SoundToggle() {
   const silent = !fx && !mOn;
   return (
     <div className="bb-sound">
-      <button type="button" className="bb-clue-round" aria-label="Sound and music" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="bb-clue-round" aria-label={t("games.trivia.parts.soundMusic")} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/games/clue/ui/icon-sound.webp" alt="" className={silent ? "is-off" : ""} />
         {silent ? <span className="bb-clue-mute-slash" aria-hidden="true" /> : null}
@@ -273,9 +282,9 @@ export function SoundToggle() {
       {open ? (
         <>
           <div className="bb-sound-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />
-          <div className="bb-sound-menu" role="dialog" aria-label="Sound and music">
+          <div className="bb-sound-menu" role="dialog" aria-label={t("games.trivia.parts.soundMusic")}>
             <div className="bb-sound-row">
-              <span className="bb-sound-title">🎵 Music</span>
+              <span className="bb-sound-title">{t("games.trivia.parts.music")}</span>
               <button
                 type="button"
                 className={`bb-sound-switch ${mOn ? "is-on" : ""}`}
@@ -285,11 +294,11 @@ export function SoundToggle() {
                   setMOn(!mOn);
                 }}
               >
-                {mOn ? "On" : "Off"}
+                {mOn ? t("games.trivia.parts.on") : t("games.trivia.parts.off")}
               </button>
             </div>
             <label className="bb-sound-slider">
-              <span>Volume</span>
+              <span>{t("games.trivia.parts.volume")}</span>
               <input
                 type="range"
                 min={0}
@@ -302,13 +311,13 @@ export function SoundToggle() {
                   setVol(v);
                   setMusicVolume(v);
                 }}
-                aria-label="Music volume"
+                aria-label={t("games.trivia.parts.musicVolume")}
               />
             </label>
-            <div className="bb-sound-tracks" role="radiogroup" aria-label="Music track">
-              {CLUE_MUSIC_TRACKS.map((t, i) => (
+            <div className="bb-sound-tracks" role="radiogroup" aria-label={t("games.trivia.parts.musicTrack")}>
+              {CLUE_MUSIC_TRACKS.map((item, i) => (
                 <button
-                  key={t.src}
+                  key={item.src}
                   type="button"
                   role="radio"
                   aria-checked={track === i}
@@ -324,7 +333,7 @@ export function SoundToggle() {
               ))}
             </div>
             <div className="bb-sound-row is-split">
-              <span className="bb-sound-title">🔔 Sound effects</span>
+              <span className="bb-sound-title">{t("games.trivia.parts.effects")}</span>
               <button
                 type="button"
                 className={`bb-sound-switch ${fx ? "is-on" : ""}`}
@@ -335,7 +344,7 @@ export function SoundToggle() {
                   if (!fx) clueSound.tap();
                 }}
               >
-                {fx ? "On" : "Off"}
+                {fx ? t("games.trivia.parts.on") : t("games.trivia.parts.off")}
               </button>
             </div>
           </div>
@@ -378,16 +387,17 @@ export function ClueHeader({
   /** The menu has its own title banner, so no logo there. */
   hideLogo?: boolean;
 }) {
+  const t = useT();
   return (
     <header className="bb-clue-header">
       <div className="bb-clue-header-side">
         {onBack ? (
-          <button type="button" onClick={onBack} className="bb-clue-round" aria-label="Back">
+          <button type="button" onClick={onBack} className="bb-clue-round" aria-label={t("games.trivia.back")}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/games/clue/ui/icon-back.webp" alt="" />
           </button>
         ) : backHref ? (
-          <Link href={backHref} className="bb-clue-round" aria-label="Back">
+          <Link href={backHref} className="bb-clue-round" aria-label={t("games.trivia.back")}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/games/clue/ui/icon-back.webp" alt="" />
           </Link>

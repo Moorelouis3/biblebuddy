@@ -15,7 +15,9 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { bookItems, loadBook, selectionToKeys } from "@/lib/clueGame/bank";
 import { createMatch, SOLO_SETTINGS, soloSetup, type ClueSelection, type PublicCard } from "@/lib/clueGame/engine";
-import { LEVEL_LABEL, LEVEL_PICKER, type ClueLevel, type ClueRef } from "@/lib/clueGame/types";
+import { LEVEL_PICKER, type ClueLevel, type ClueRef } from "@/lib/clueGame/types";
+import { useT } from "@/lib/i18n/useT";
+import { levelLabel, shownBook } from "./triviaText";
 import { trackClue } from "@/lib/clueGame/track";
 import ClueTable from "./ClueTable";
 import ClueResults, { ReviewList } from "./ClueResults";
@@ -46,6 +48,7 @@ function Round({
   onFinish: (r: ChapterTriviaResult) => void;
   onExit: () => void;
 }) {
+  const t = useT();
   const deckIds = selectionToKeys(selection);
   const [roundId, setRoundId] = useState(newRoundId);
   const { match, view, now, act, reset } = useLocalMatch(
@@ -91,7 +94,7 @@ function Round({
     <>
       <ClueTable
         view={view}
-        players={[{ id: "me", name: "You" }]}
+        players={[{ id: "me", name: t("games.trivia.table.you") }]}
         youId="me"
         now={now}
         cardBack="/games/clue/genesis/art/card-back.webp"
@@ -107,17 +110,17 @@ function Round({
         overlay={
           view.phase !== "over" ? undefined : review ? (
             <div className="bb-clue-panel bb-clue-parchment">
-              <h2 className="bb-clue-serif bb-clue-title" style={{ color: "#2a1a0c" }}>Your {match.deck.length} Questions</h2>
+              <h2 className="bb-clue-serif bb-clue-title" style={{ color: "#2a1a0c" }}>{t("games.trivia.yourQuestions", { count: match.deck.length })}</h2>
               <div className="mt-4">
                 <ReviewList cards={view.history} youId="me" onStudy={openStudy} onOpenRef={setScripture} />
               </div>
-              <button type="button" className="bb-clue-btn mt-5 w-full" onClick={() => setReview(false)}>Back to results</button>
+              <button type="button" className="bb-clue-btn mt-5 w-full" onClick={() => setReview(false)}>{t("games.trivia.backToResults")}</button>
             </div>
           ) : (
             <ClueResults
               mode="solo"
-              heading={right === match.deck.length ? "Perfect!" : "Chapter Complete"}
-              deckName={LEVEL_PICKER ? `${label} · ${LEVEL_LABEL[selection.level]}` : label}
+              heading={right === match.deck.length ? t("games.trivia.chapter.perfect") : t("games.trivia.chapter.complete")}
+              deckName={LEVEL_PICKER ? `${label} · ${levelLabel(t, selection.level)}` : label}
               score={match.scores.me ?? 0}
               won={right}
               total={match.deck.length}
@@ -125,14 +128,14 @@ function Round({
               primary={
                 <>
                   <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" onClick={onExit}>
-                    ✓ Done
+                    {t("games.trivia.chapter.done")}
                   </button>
                   <ChallengeChoices key={roundId} body={{ roundId, selection, cardIds: match.deck, score: match.scores.me ?? 0, won: right, speed: true }} />
                 </>
               }
               secondary={
                 <button type="button" className="bb-clue-btn" onClick={playAgain}>
-                  ▶ Play again
+                  {t("games.trivia.chapter.playAgain")}
                 </button>
               }
             />
@@ -161,6 +164,7 @@ export default function ChapterTrivia({
   onFinish: (r: ChapterTriviaResult) => void;
   onExit: () => void;
 }) {
+  const t = useT();
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -177,7 +181,7 @@ export default function ChapterTrivia({
   }, [book, chapter, level]);
 
   if (typeof document === "undefined") return null;
-  const label = `${bookName} ${chapter}`;
+  const label = `${shownBook(t, bookName)} ${chapter}`;
   return createPortal(
     <div style={{ position: "fixed", inset: 0, zIndex: 2147483000, overflowY: "auto", WebkitOverflowScrolling: "touch" }}>
       <ClueRoomFrame>
@@ -185,11 +189,11 @@ export default function ChapterTrivia({
           <ClueHeader onBack={onExit} subtitle={label} hideLogo />
           {failed ? (
             <div className="bb-clue-panel bb-clue-parchment text-center">
-              <p className="bb-clue-serif text-xl font-bold">The questions did not load. Check your connection and try again.</p>
-              <button type="button" className="bb-clue-btn mt-4 w-full" onClick={onExit}>Close</button>
+              <p className="bb-clue-serif text-xl font-bold">{t("games.trivia.chapter.loadFailed")}</p>
+              <button type="button" className="bb-clue-btn mt-4 w-full" onClick={onExit}>{t("games.trivia.invite.close")}</button>
             </div>
           ) : !ready ? (
-            <p className="mt-10 text-center font-bold" style={{ color: "#fff1c9" }}>Loading the questions…</p>
+            <p className="mt-10 text-center font-bold" style={{ color: "#fff1c9" }}>{t("games.trivia.chapter.loading")}</p>
           ) : (
             <Round selection={{ book, chapters: [chapter], level }} label={label} onFinish={onFinish} onExit={onExit} />
           )}

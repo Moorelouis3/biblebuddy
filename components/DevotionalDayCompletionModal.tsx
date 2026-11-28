@@ -5,6 +5,7 @@ import confetti from "canvas-confetti";
 import { ModalShell } from "./ModalShell";
 import { supabase } from "../lib/supabaseClient";
 import { trackWisdomBookEvent } from "../lib/wisdomOfProverbsProducts";
+import { useT } from "../lib/i18n/useT";
 
 /**
  * "You finished Day N" - the one day-complete popup for every study
@@ -134,6 +135,7 @@ export default function DevotionalDayCompletionModal({
   nextDayAvailability,
   closeOnBackdrop,
 }: DevotionalDayCompletionModalProps) {
+  const t = useT();
   const [showModal, setShowModal] = useState(true);
   const [study, setStudy] = useState<StudyRow | null>(null);
   const isCelebration = !customTitle;
@@ -282,7 +284,7 @@ export default function DevotionalDayCompletionModal({
             <button
               type="button"
               onClick={handleClose}
-              aria-label="Close"
+              aria-label={t("library.close")}
               className="absolute right-3 top-3 z-20 grid h-11 w-11 place-items-center rounded-full bg-white/70 text-sm font-black text-gray-500 transition hover:bg-white hover:text-gray-800"
             >
               ✕
@@ -296,14 +298,14 @@ export default function DevotionalDayCompletionModal({
                   onClick={handlePrimary}
                   className="min-h-[48px] w-full rounded-2xl bg-[#2f6fd0] px-5 py-3.5 text-[15px] font-black text-white shadow-lg shadow-[#2f6fd0]/25 transition hover:bg-[#2559ab] active:scale-[0.99]"
                 >
-                  {primaryButtonText ?? "Close"}
+                  {primaryButtonText ?? t("library.close")}
                 </button>
                 <button
                   type="button"
                   onClick={handleSecondary}
                   className="min-h-[44px] w-full rounded-2xl px-5 py-2.5 text-[13px] font-bold text-[#5b6c84] transition hover:text-[#10213a]"
                 >
-                  {secondaryButtonText ?? (onSecondary ? "Back to bookshelf" : "Close")}
+                  {secondaryButtonText ?? (onSecondary ? t("library.complete.backToBookshelf") : t("library.close"))}
                 </button>
               </div>
             </div>
@@ -314,10 +316,8 @@ export default function DevotionalDayCompletionModal({
   }
 
   // ───────── the celebration ─────────
-  const headline = finishedStudy ? "You finished the whole study!" : `You finished Day ${day}!`;
-  const lead = finishedStudy
-    ? "Every day, start to finish. That is something to be proud of. You completed"
-    : "Another step in God's Word! You're making real progress in";
+  const headline = finishedStudy ? t("library.complete.wholeStudy") : t("library.complete.finishedDay", { day });
+  const lead = finishedStudy ? t("library.complete.leadStudy") : t("library.complete.leadDay");
 
   return (
     <ModalShell isOpen={showModal} onClose={handleClose} backdropColor="bg-black/70" scrollable closeOnBackdrop={closeOnBackdrop}>
@@ -332,7 +332,7 @@ export default function DevotionalDayCompletionModal({
           <button
             type="button"
             onClick={handleClose}
-            aria-label="Close"
+            aria-label={t("library.close")}
             className="absolute right-3.5 top-3.5 z-20 grid h-11 w-11 place-items-center rounded-full bg-white text-[#111827] shadow-[0_4px_14px_rgba(60,40,120,0.22)] outline-none transition active:scale-95 focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
           >
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
@@ -345,7 +345,7 @@ export default function DevotionalDayCompletionModal({
               <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="#16a34a" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              {finishedStudy ? "Study complete" : "Day complete"}
+              {finishedStudy ? t("library.complete.studyBadge") : t("library.complete.dayBadge")}
             </span>
 
             {/* "You finished Day 3!" stays on one line at 320px; at the first
@@ -370,7 +370,7 @@ export default function DevotionalDayCompletionModal({
 
             {showBook && bookUrl ? (
               <section
-                aria-label="Get the book"
+                aria-label={t("library.complete.getBook")}
                 className="relative mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3 rounded-[26px] border border-[#eadffb] bg-white/80 p-3.5 text-left shadow-[0_8px_22px_rgba(91,60,180,0.14)] sm:gap-x-4 sm:gap-y-2.5 sm:p-4"
               >
                 <div className="sm:row-span-2">
@@ -385,10 +385,10 @@ export default function DevotionalDayCompletionModal({
                         <circle cx="17" cy="19.5" r="1.4" fill="#6d28d9" />
                       </svg>
                     </span>
-                    <h2 className="whitespace-nowrap text-[18px] font-black leading-tight text-[#14122b] sm:text-[20px]">Get the book</h2>
+                    <h2 className="whitespace-nowrap text-[18px] font-black leading-tight text-[#14122b] sm:text-[20px]">{t("library.complete.getBook")}</h2>
                   </div>
                   <p className="mt-1.5 text-[13.5px] font-semibold leading-snug text-[#4b5068]">
-                    Enjoy this devotional away from your screen with your own physical copy.
+                    {t("library.complete.bookPitch")}
                   </p>
                 </div>
                 <div className="col-span-2 sm:col-span-1 sm:col-start-2 sm:self-start">
@@ -405,7 +405,7 @@ export default function DevotionalDayCompletionModal({
                   >
                     <AmazonMark className="h-6 w-6 shrink-0" />
                     <span className="h-5 w-px bg-white/35" aria-hidden="true" />
-                    <span className="whitespace-nowrap">Buy on Amazon</span>
+                    <span className="whitespace-nowrap">{t("library.complete.buyOnAmazon")}</span>
                     <span aria-hidden="true">↗</span>
                   </a>
                 </div>
@@ -414,16 +414,20 @@ export default function DevotionalDayCompletionModal({
               /* No book to buy yet: the cover and the reader's own progress.
                  Nothing here is a button, and nothing promises a date. */
               <section
-                aria-label="Your progress in this study"
+                aria-label={t("library.complete.progressAria")}
                 className="relative mt-5 flex items-center gap-4 rounded-[26px] border border-[#eadffb] bg-white/80 p-3.5 text-left shadow-[0_8px_22px_rgba(91,60,180,0.14)] sm:p-4"
               >
                 <BookCover src={cover} title={title} />
                 <div className="min-w-0 flex-1">
                   <h2 className="text-[18px] font-black leading-tight text-[#14122b] sm:text-[20px]">
-                    {finishedStudy ? "Every day finished" : length ? `Day ${day} of ${length}` : `Day ${day} done`}
+                    {finishedStudy
+                      ? t("library.complete.everyDay")
+                      : length
+                        ? t("library.day.ofTotal", { day, total: length })
+                        : t("library.complete.dayDone", { day })}
                   </h2>
                   <p className="mt-1.5 text-[13.5px] font-semibold leading-snug text-[#4b5068]">
-                    {finishedStudy ? "You walked the whole study." : "One day at a time. You're building something."}
+                    {finishedStudy ? t("library.complete.walkedWhole") : t("library.complete.oneDayAtATime")}
                   </p>
                   {length ? (
                     <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#ede4ff]" aria-hidden="true">
@@ -442,7 +446,7 @@ export default function DevotionalDayCompletionModal({
 
             {wait ? (
               <p className="mx-auto mt-5 rounded-2xl bg-[#eef4ff] px-4 py-3 text-[15px] font-black text-[#1d3fae]">
-                {wait} <span className="font-semibold text-[#4b5068]">It will be here when it opens.</span>
+                {wait} <span className="font-semibold text-[#4b5068]">{t("library.complete.hereWhenOpens")}</span>
               </p>
             ) : (
               <button
@@ -452,7 +456,7 @@ export default function DevotionalDayCompletionModal({
                 className="bb-cv-fp-main mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-5 text-[17px] font-black text-white shadow-[0_8px_18px_rgba(0,86,253,0.35)] outline-none transition active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-[#93c5fd] disabled:opacity-70"
                 style={{ background: "var(--bb-pop-button, linear-gradient(180deg, #2f74ff 0%, #0056fd 100%))" }}
               >
-                {primaryButtonText ?? "Close"}
+                {primaryButtonText ?? t("library.close")}
                 {finishedStudy ? null : <span aria-hidden="true">→</span>}
               </button>
             )}
@@ -467,7 +471,7 @@ export default function DevotionalDayCompletionModal({
               }
               style={wait ? { background: "var(--bb-pop-button, linear-gradient(180deg, #2f74ff 0%, #0056fd 100%))" } : undefined}
             >
-              {secondaryButtonText ?? (onSecondary ? "Back to bookshelf" : "Close")}
+              {secondaryButtonText ?? (onSecondary ? t("library.complete.backToBookshelf") : t("library.close"))}
             </button>
           </div>
         </div>

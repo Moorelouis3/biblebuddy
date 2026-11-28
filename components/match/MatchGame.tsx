@@ -30,6 +30,8 @@ import { logActionToMasterActions } from "@/lib/actionRecorder";
 import { MATCH_CSS } from "./matchCss";
 import { MAP_PREVIEWS } from "@/lib/match/mapPreviews";
 import { clueApi } from "@/lib/clueGame/track";
+import { useT } from "@/lib/i18n/useT";
+import { useMatchNames } from "./matchNames";
 
 type Progress = { unlocked: number; done: string[]; best: Record<string, number>; travel: boolean };
 const KEY = "bb:match:progress";
@@ -198,14 +200,18 @@ export default function MatchGame() {
   useEffect(() => playMatchMusic(scene), [scene]);
   useEffect(() => () => stopMatchMusic(), []);
 
+  const t = useT();
+  const names = useMatchNames(t.language);
   const latest = MATCH_LEVELS[Math.min(progress.unlocked, MATCH_LEVELS.length) - 1];
   const allDone = MATCH_LEVELS.every((l) => progress.done.includes(l.id));
+  const latestTitle = names.title(latest);
+  const latestLabel = `${names.book(latest.book)} · ${latestTitle}`;
 
   return (
     <div className="bbm-root">
       <style>{MATCH_CSS}</style>
       {screen.name === "home" ? (
-        <Home label={allDone ? `All ${MATCH_LEVELS.length} boards ✓` : `${latest.book} · ${latest.title}`.length <= 22 ? `${latest.book} · ${latest.title}` : latest.title} onPlay={() => setScreen({ name: "map" })} ready={ready} maps={[...new Set(sectionsNear(sectionOfLevel(Math.min(progress.unlocked, MATCH_LEVELS.length) - 1)).map((s) => SECTIONS[s].src))]} />
+        <Home label={allDone ? t("play.match.home.allDone", { count: MATCH_LEVELS.length }) : latestLabel.length <= 22 ? latestLabel : latestTitle} onPlay={() => setScreen({ name: "map" })} ready={ready} maps={[...new Set(sectionsNear(sectionOfLevel(Math.min(progress.unlocked, MATCH_LEVELS.length) - 1)).map((s) => SECTIONS[s].src))]} />
       ) : screen.name === "map" ? (
         <GenesisMap
           progress={progress}
@@ -254,6 +260,7 @@ export default function MatchGame() {
  * blank plaque so it can say Eden.
  */
 function Home({ label, onPlay, ready, maps }: { label: string; onPlay: () => void; ready: boolean; maps: string[] }) {
+  const t = useT();
   const [settings, setSettings] = useState(false);
   // The map the player is about to open starts downloading while the home
   // screen is up, so it opens ready. Only that map and its neighbours: this
@@ -271,10 +278,10 @@ function Home({ label, onPlay, ready, maps }: { label: string; onPlay: () => voi
     <div className="bbm-home2">
       <div className="bbm-home2-blur" aria-hidden="true" />
       <div className="bbm-home2-top">
-        <Link href="/bible-study-games" className="bbm-roundbtn" aria-label="Back to Bible Buddy">
+        <Link href="/bible-study-games" className="bbm-roundbtn" aria-label={t("play.match.home.backAria")}>
           ←
         </Link>
-        <button type="button" className="bbm-roundbtn" aria-label="Settings" onClick={() => setSettings(true)}>
+        <button type="button" className="bbm-roundbtn" aria-label={t("play.match.settingsAria")} onClick={() => setSettings(true)}>
           ⚙
         </button>
       </div>
@@ -305,10 +312,10 @@ function Home({ label, onPlay, ready, maps }: { label: string; onPlay: () => voi
       ).map((art) => (
         <div key={art.kind} className={`bbm-home2-art is-${art.kind}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={art.src} alt="Bible Buddy Match: Buddy on the path through Eden with sun, moon, star and tree tiles" />
-          <Link href="/bible-study-games" className="bbm-hot" style={art.back} aria-label="Back to Bible Buddy" />
-          <button type="button" className="bbm-hot" style={art.gear} aria-label="Settings" onClick={() => setSettings(true)} />
-          <button type="button" className="bbm-hot is-play" style={art.play} aria-label="Play" onClick={onPlay} disabled={!ready} />
+          <img src={art.src} alt={t("play.match.home.artAlt")} />
+          <Link href="/bible-study-games" className="bbm-hot" style={art.back} aria-label={t("play.match.home.backAria")} />
+          <button type="button" className="bbm-hot" style={art.gear} aria-label={t("play.match.settingsAria")} onClick={() => setSettings(true)} />
+          <button type="button" className="bbm-hot is-play" style={art.play} aria-label={t("play.match.home.play")} onClick={onPlay} disabled={!ready} />
           <span className={`bbm-home2-label ${label.length > 20 ? "is-long" : ""}`} style={art.label}>
             {label}
           </span>
@@ -513,6 +520,8 @@ function GenesisMap({
   onOpen: (level: MatchLevel) => void;
   onTravelled: () => void;
 }) {
+  const t = useT();
+  const names = useMatchNames(t.language);
   const scroller = useRef<HTMLDivElement | null>(null);
   const [marker, setMarker] = useState<{ x: number; y: number } | null>(null);
   const [walking, setWalking] = useState(false);
@@ -607,10 +616,10 @@ function GenesisMap({
     <div className="bbm-map">
       <div className="bbm-map-blur" aria-hidden="true" />
       <div className="bbm-topbar">
-        <button type="button" className="bbm-roundbtn" onClick={onBack} aria-label="Back">
+        <button type="button" className="bbm-roundbtn" onClick={onBack} aria-label={t("play.match.map.back")}>
           ←
         </button>
-        <div className={`bbm-ribbon ${book.length > 8 ? "is-long" : ""}`}>{book}</div>
+        <div className={`bbm-ribbon ${names.book(book).length > 8 ? "is-long" : ""}`}>{names.book(book)}</div>
         <span className="bbm-roundbtn is-spacer" />
       </div>
       <div ref={scroller} className="bbm-map-scroll" onScroll={onScroll}>
@@ -631,7 +640,7 @@ function GenesisMap({
                 backgroundImage: `url(${(MAP_PREVIEWS[s.book.toLowerCase()] || (GENERATED_MAPS as Record<string, { preview?: string }>)[s.book]?.preview || MAP_PREVIEWS[s.fx])})`,
               }}
               src={shown.has(i) ? s.src : BLANK_PIXEL}
-              alt={i === 0 ? "The Bible Buddy trail through Genesis, Exodus and Leviticus" : ""}
+              alt={i === 0 ? t("play.match.map.alt") : ""}
               draggable={false}
             />
           ))}
@@ -646,6 +655,7 @@ function GenesisMap({
             const done = progress.done.includes(level.id);
             // The board to play next pulses and says so; finished boards stay tappable for replays.
             const next = level.number === current && !done && !walking;
+            const title = names.title(level);
             return (
               <button
                 key={level.id}
@@ -654,7 +664,7 @@ function GenesisMap({
                 style={{ left: `${spot.x}%`, top: `${spot.y}%`, zIndex: next ? 60 : unlocked ? 50 : 45 }}
                 disabled={!unlocked || walking}
                 onClick={() => onOpen(level)}
-                aria-label={`${level.number}: ${level.title}${done ? ", complete" : unlocked ? "" : ", locked"}`}
+                aria-label={t(done ? "play.match.map.boardAriaDone" : unlocked ? "play.match.map.boardAria" : "play.match.map.boardAriaLocked", { number: level.number, title })}
               >
                 <span className={`bbm-medal-coin ${done ? "is-done" : unlocked ? "" : "is-locked"}`}>
                   {/* You are here: your photo sits right inside the coin's circle. */}
@@ -676,7 +686,7 @@ function GenesisMap({
                     </>
                   ) : null}
                 </span>
-                {next ? <span className="bbm-playme">Play me!</span> : null}
+                {next ? <span className="bbm-playme">{t("play.match.map.playMe")}</span> : null}
                 {/* Your Bible Buddies on the board they have reached (Louis: "Jessica finished day 2, we are buddies, I should see her"). */}
                 {(() => {
                   // At most 3 a board, the most active first (most boards finished;
@@ -688,7 +698,7 @@ function GenesisMap({
                     .slice(0, 3);
                   if (!here.length) return null;
                   return (
-                    <span className="bbm-buddies" aria-label={`${here.map((b) => b.name).join(", ")} ${here.length === 1 ? "is" : "are"} here`}>
+                    <span className="bbm-buddies" aria-label={t.plural(here.length, "play.match.map.buddiesHere.one", "play.match.map.buddiesHere.other", { names: here.map((b) => b.name).join(", ") })}>
                       {here.map((b) => (
                         <span key={b.id} className="bbm-buddy" title={b.name}>
                           {b.avatar ? (
@@ -704,9 +714,9 @@ function GenesisMap({
                   );
                 })()}
                 {/* The coin stays on the trail; a name near the edge slides inward so it is never cut off. */}
-                <span className="bbm-medal-name" style={{ transform: `translateX(calc(${Math.max(0, 24 - spot.x) - Math.max(0, spot.x - 76)} * min(1vw, 5.6px)))` }}>{level.title}</span>
-                {level.hard ? <span className="bbm-hardbadge">Hard</span> : null}
-                {progress.best[level.id] ? <span className="bbm-medal-best">Best {progress.best[level.id]}</span> : null}
+                <span className="bbm-medal-name" style={{ transform: `translateX(calc(${Math.max(0, 24 - spot.x) - Math.max(0, spot.x - 76)} * min(1vw, 5.6px)))` }}>{title}</span>
+                {level.hard ? <span className="bbm-hardbadge">{t("play.match.map.hard")}</span> : null}
+                {progress.best[level.id] ? <span className="bbm-medal-best">{t("play.match.map.best", { score: progress.best[level.id] })}</span> : null}
               </button>
             );
           })}
@@ -725,14 +735,14 @@ function GenesisMap({
       </div>
       {walking ? (
         <button type="button" className="bbm-skip" onClick={() => (skip.current = true)}>
-          Skip ›
+          {t("play.match.map.skip")}
         </button>
       ) : null}
-      {arrived ? <div className="bbm-arrive">{arrived.title} is open. Tap it to play!</div> : null}
+      {arrived ? <div className="bbm-arrive">{t("play.match.map.arrived", { title: names.title(arrived) })}</div> : null}
       {allDone && !walking ? (
         <div className="bbm-finished">
-          <b>All {MATCH_LEVELS.length} boards complete!</b>
-          <span>Replay any board any time. More boards are coming.</span>
+          <b>{t("play.match.map.allDoneTitle", { count: MATCH_LEVELS.length })}</b>
+          <span>{t("play.match.map.allDoneBody")}</span>
         </div>
       ) : null}
     </div>

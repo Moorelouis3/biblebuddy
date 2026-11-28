@@ -22,6 +22,7 @@
  * still holds: above somebody who is here to read.
  */
 import { trackWisdomBookEvent } from "@/lib/wisdomOfProverbsProducts";
+import { useT } from "@/lib/i18n/useT";
 
 const AMAZON_GOLD_EDGE = "#c39037";
 
@@ -41,6 +42,7 @@ export default function PaperbackStrip({
   title?: string;
   placement?: string;
 }) {
+  const t = useT();
   if (!href) return null;
 
   return (
@@ -56,16 +58,16 @@ export default function PaperbackStrip({
         📕
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-black text-[#1d1208]">Prefer it in print?</span>
+        <span className="block text-sm font-black text-[#1d1208]">{t("library.print.prefer")}</span>
         <span className="block text-xs font-semibold text-[#8a6124]">
-          {title ? `${title}, as a real book` : "Get the printed edition"}
+          {title ? t("library.print.asRealBook", { title }) : t("library.print.getPrinted")}
         </span>
       </span>
       {/* The full wording needs room; a narrow phone gets the short form
           rather than a wrapped or clipped one. */}
       <span className="shrink-0 text-sm font-black text-[#8a6124]">
-        <span className="hidden sm:inline">Buy the Physical Copy on Amazon →</span>
-        <span className="sm:hidden">Buy →</span>
+        <span className="hidden sm:inline">{t("library.book.buyOnAmazon")} →</span>
+        <span className="sm:hidden">{t("library.print.buyShort")}</span>
       </span>
     </a>
   );

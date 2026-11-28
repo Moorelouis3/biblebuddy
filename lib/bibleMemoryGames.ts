@@ -80,14 +80,28 @@ export function cleanVerseText(text: string | null | undefined): string {
   return String(text || "").replace(/\s+/g, " ").trim();
 }
 
-/** What two words are compared by: letters and digits only, lower case. */
+/**
+ * What two words are compared by: letters and digits only, lower case, in any
+ * alphabet (2026-11-28, for Luther 1912). It used to keep a-z alone, which
+ * turned "Fuß" into "fu", folded "schön" into "schon" and emptied a word like
+ * "Ära" down to "ra". Umlauts are now letters of their own, and ß compares
+ * like "ss" (so "FUSS" and "Fuß" are the same word). toLowerCase, not
+ * toLocaleLowerCase: the same answer on every phone, whatever its locale
+ * (a Turkish phone would otherwise lower "I" to a dotless "ı"). For English
+ * text, which is plain A-Z, nothing changes.
+ */
 export function normalizeWord(word: string): string {
-  return word.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return word.normalize("NFC").toLowerCase().replace(/ß/g, "ss").replace(/[^\p{L}\p{N}]/gu, "");
 }
 
-/** The word as shown on a tile: its own letters, punctuation taken off the ends. */
+/** The word as shown on a tile: its own letters, punctuation taken off the ends. Any alphabet. */
 export function displayWord(word: string): string {
-  return word.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
+  return word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, "");
+}
+
+/** A verse in a German Bible (Luther 1912), whose word lists are German too. */
+function isGermanVerse(verse: Pick<MemoryVerse, "translation">): boolean {
+  return String(verse.translation || "").trim().toUpperCase() === "LUT";
 }
 
 /**
@@ -192,6 +206,33 @@ const SPARE_WORDS = [
   "praise", "commandment", "judgment", "hope", "love", "joy", "life", "word", "world", "name", "hand", "way",
 ];
 
+// The same two lists for a German verse (Luther 1912 spelling, so "daß" too).
+// Kept apart from the English ones: "die" and "will" are small words in one
+// language and real words in the other.
+const SMALL_WORDS_DE = new Set([
+  "der", "die", "das", "den", "dem", "des", "und", "ein", "eine", "einen", "einem", "einer", "nicht", "sich", "mit",
+  "von", "auf", "ist", "sind", "war", "wird", "werden", "hat", "haben", "ich", "ihr", "ihn", "ihm", "sein", "seine",
+  "seinen", "seinem", "ihre", "auch", "aber", "dass", "denn", "wie", "was", "wer", "als", "noch", "für",
+  "über", "unter", "aus", "bei", "nach", "vor", "wenn", "sprach", "spricht", "euch", "uns", "mich", "dich", "mir",
+  "dir", "alle", "aller", "allen", "also", "darum", "sondern", "oder",
+]);
+
+const SPARE_WORDS_DE = [
+  "Gnade", "Herrlichkeit", "Glaube", "Geist", "Reich", "Himmel", "Erde", "Licht", "Wahrheit", "Friede", "Herz",
+  "Stärke", "Gerechtigkeit", "Heil", "Weisheit", "Verheißung", "Bund", "Segen", "Volk", "Knecht", "Hirte", "Berg",
+  "Wasser", "Brot", "Stimme", "Morgen", "Kinder", "Vater", "Haus", "Tempel", "Gebet", "Lob", "Gebot", "Gericht",
+  "Hoffnung", "Liebe", "Freude", "Leben", "Wort", "Welt", "Name", "Hand", "Weg", "Barmherzigkeit",
+];
+
+/** The other verses in the same language as this one (only those lend wrong choices). */
+function sameLanguage(verse: MemoryVerse, others: readonly MemoryVerse[]): readonly MemoryVerse[] {
+  const german = isGermanVerse(verse);
+  return others.filter((other) => isGermanVerse(other) === german);
+}
+
+const smallWordsFor =(verse: Pick<MemoryVerse, "translation">) => (isGermanVerse(verse) ? SMALL_WORDS_DE : SMALL_WORDS);
+const spareWordsFor = (verse: Pick<MemoryVerse, "translation">) => (isGermanVerse(verse) ? SPARE_WORDS_DE : SPARE_WORDS);
+
 function blankCountForLevel(level: number) {
   return clampLevel(level) + 1 > 3 ? 3 : clampLevel(level) + 1;
 }
@@ -201,14 +242,14 @@ function blankCountForLevel(level: number) {
  * mean one word. Falls back to shorter and then to any word, because "Jesus
  * wept." still deserves a question.
  */
-function blankableIndexes(tokens: readonly string[]): number[] {
+function blankableIndexes(tokens: readonly string[], small: ReadonlySet<string> = SMALL_WORDS): number[] {
   const counts = new Map<string, number>();
   for (const token of tokens) counts.set(normalizeWord(token), (counts.get(normalizeWord(token)) || 0) + 1);
   const once = tokens.map((_, index) => index).filter((index) => counts.get(normalizeWord(tokens[index])) === 1);
 
   const strong = once.filter((index) => {
     const word = normalizeWord(tokens[index]);
-    return word.length >= 4 && !SMALL_WORDS.has(word);
+    return word.length >= 4 && !small.has(word);
   });
   if (strong.length) return strong;
   const medium = once.filter((index) => normalizeWord(tokens[index]).length >= 3);
@@ -224,20 +265,22 @@ export function buildFillQuestion(
 ): FillQuestion {
   const tokens = tokenize(verse.verse_text);
   const inThisVerse = new Set(tokens.map(normalizeWord));
-  const candidates = blankableIndexes(tokens);
+  const small = smallWordsFor(verse);
+  const candidates = blankableIndexes(tokens, small);
   const wanted = Math.min(blankCountForLevel(verse.level), candidates.length, Math.max(1, tokens.length - 1));
   const chosen = shuffle(candidates, rng).slice(0, Math.max(1, wanted)).sort((a, b) => a - b);
 
   // Wrong choices never come from this verse: a word that is printed on the
   // screen two lines up is a giveaway, and a word that fits the blank as well
-  // as the answer would make two valid answers.
-  const borrowed = otherVerses
+  // as the answer would make two valid answers. They come from verses in the
+  // same language: an English word among German choices is a giveaway too.
+  const borrowed = sameLanguage(verse, otherVerses)
     .flatMap((other) => tokenize(other.verse_text))
     .map(displayWord)
-    .filter((word) => normalizeWord(word).length >= 4 && !SMALL_WORDS.has(normalizeWord(word)));
+    .filter((word) => normalizeWord(word).length >= 4 && !small.has(normalizeWord(word)));
   const pool: string[] = [];
   const seen = new Set<string>();
-  for (const word of [...shuffle(borrowed, rng), ...shuffle(SPARE_WORDS, rng)]) {
+  for (const word of [...shuffle(borrowed, rng), ...shuffle(spareWordsFor(verse), rng)]) {
     const key = normalizeWord(word);
     if (!key || seen.has(key) || inThisVerse.has(key)) continue;
     seen.add(key);
@@ -254,7 +297,7 @@ export function buildFillQuestion(
     }
     // A capital letter must not point at the answer: if the missing word is
     // capitalised ("God", or the first word of the verse), so are the others.
-    const capitalised = /^[A-Z]/.test(answer);
+    const capitalised = /^\p{Lu}/u.test(answer);
     const dressed = wrong.map((word) => (capitalised ? word.charAt(0).toUpperCase() + word.slice(1) : word));
     return { index, answer, choices: shuffle([answer, ...dressed], rng) };
   });
@@ -420,8 +463,10 @@ export const LETTERS_MAX_WORDS = 14;
 /** Wrong taps allowed before the question counts as missed. */
 export const LETTERS_SLIPS = 2;
 
+/** "über" -> "Ü", "Jesus" -> "J". The whole first letter, in any alphabet. */
 export function firstLetter(word: string): string {
-  return normalizeWord(word).charAt(0).toUpperCase();
+  const [first = ""] = Array.from(normalizeWord(word));
+  return first.toUpperCase();
 }
 
 function sectionOf(tokens: readonly string[], max: number, rng: Rng): [number, number] {
@@ -440,7 +485,9 @@ export function buildLettersQuestion(verse: MemoryVerse, rng: Rng = Math.random)
   const needed = [...new Set(tokens.map(firstLetter).filter(Boolean))];
   const spare = shuffle("ABCDEFGHIJKLMNOPRSTUWY".split("").filter((letter) => !needed.includes(letter)), rng);
   // Eight keys at least, so the answer is never just "the only keys there are".
-  const keys = [...needed, ...spare.slice(0, Math.max(3, 8 - needed.length))].sort();
+  // Sorted the way a reader expects the alphabet: Ä beside A, not after Z.
+  // For A to Z alone this is the same order as before.
+  const keys = [...needed, ...spare.slice(0, Math.max(3, 8 - needed.length))].sort((a, b) => a.localeCompare(b, "de"));
   return {
     type: "letters",
     verseId: verse.id,
@@ -486,11 +533,14 @@ export function buildFadeQuestion(verse: MemoryVerse, otherVerses: readonly Memo
   const want = Math.max(1, Math.min(tokens.length, Math.round(tokens.length * share), 10));
   const hidden = shuffle(tokens.map((_, index) => index), rng).slice(0, want).sort((a, b) => a - b);
   const inVerse = new Set(tokens.map(normalizeWord));
+  // German keeps a decoy's own capital: its nouns are capitalised wherever
+  // they stand, so a lower-case "gnade" among the tiles would give itself away.
+  const german = isGermanVerse(verse);
   const decoys: string[] = [];
-  for (const word of [...shuffle(otherVerses.flatMap((other) => tokenize(other.verse_text)).map(displayWord), rng), ...shuffle(SPARE_WORDS, rng)]) {
+  for (const word of [...shuffle(sameLanguage(verse, otherVerses).flatMap((other) => tokenize(other.verse_text)).map(displayWord), rng), ...shuffle(spareWordsFor(verse), rng)]) {
     const key = normalizeWord(word);
     if (key.length < 3 || inVerse.has(key) || decoys.some((d) => normalizeWord(d) === key)) continue;
-    decoys.push(word.toLowerCase());
+    decoys.push(german ? word : word.toLowerCase());
     if (decoys.length >= 2) break;
   }
   const words = [...hidden.map((index) => displayWord(tokens[index])), ...decoys];

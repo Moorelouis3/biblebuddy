@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSupabaseUser } from "@/lib/useSupabaseUser";
 import { getLandingSessionId, markShareLandingClick } from "@/lib/shareLandingReferral";
+import { useT, type Translate } from "@/lib/i18n/useT";
 
 /**
  * The shareable entry page for a study, driven by a config object.
@@ -63,6 +64,13 @@ function dayAndMonth(isoDate: string) {
   return `${d} ${month}`;
 }
 
+/** The same date in the reader's language; English keeps "1 December". */
+function dayAndMonthFor(isoDate: string, t: Translate) {
+  if (t.language === "en") return dayAndMonth(isoDate);
+  const [y, m, d] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(t.locale, { day: "numeric", month: "long", timeZone: "UTC" });
+}
+
 function hasOpened(opensOn: string) {
   // Compare dates, not instants: the study opens on that date wherever you are.
   return new Date().toISOString().slice(0, 10) >= opensOn;
@@ -107,19 +115,20 @@ function Section({
 }
 
 export default function StudyShareLandingPage({ config }: { config: StudyShareLandingConfig }) {
+  const t = useT();
   const { userId, loading: authLoading } = useSupabaseUser();
   const [open] = useState(() => hasOpened(config.opensOn));
-  const opensLabel = dayAndMonth(config.opensOn);
+  const opensLabel = dayAndMonthFor(config.opensOn, t);
 
   const destination = open ? config.studyPath : config.beforeOpenPath;
   const startHref = userId ? destination : `/signup?next=${encodeURIComponent(destination)}`;
   const ctaLabel = open
     ? userId
-      ? "Open the study"
-      : "Start Day 1 — it is free"
+      ? t("library.landing.cta.open")
+      : t("library.landing.cta.startFree")
     : userId
-      ? `Save my place — opens ${opensLabel}`
-      : "Save my place — it is free";
+      ? t("library.landing.cta.saveOpens", { date: opensLabel })
+      : t("library.landing.cta.saveFree");
 
   const track = (eventName: string, extra: Record<string, unknown> = {}) => {
     try {
@@ -173,8 +182,8 @@ export default function StudyShareLandingPage({ config }: { config: StudyShareLa
         <div className="mt-8 text-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-[#e4f0e4] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#3f7a46]">
             {open
-              ? `✓ Free · ${config.totalDays} Days · ${config.passageLabel}`
-              : `Opens ${opensLabel} · Free · ${config.totalDays} Days`}
+              ? t("library.landing.badge.open", { days: config.totalDays, passage: config.passageLabel })
+              : t("library.landing.badge.opens", { date: opensLabel, days: config.totalDays })}
           </span>
           <p className="mt-4 text-sm font-bold uppercase tracking-[0.14em] text-[#5b6c84]">{config.title}</p>
           <h1 className="mt-2 text-3xl font-bold leading-tight text-[#10213a] sm:text-[2.6rem]">
@@ -202,25 +211,25 @@ export default function StudyShareLandingPage({ config }: { config: StudyShareLa
           </Link>
           <p className="mt-3 text-sm text-[#5b6c84]">
             {open
-              ? "Free forever · No card · A Bible Buddy account keeps your place private to you"
-              : `Free forever · No card · Sign up now and Day 1 is waiting on ${opensLabel}`}
+              ? t("library.landing.note.open")
+              : t("library.landing.note.opens", { date: opensLabel })}
           </p>
           {!userId && !authLoading ? (
             <p className="mt-2 text-sm text-[#5b6c84]">
-              Already have an account?{" "}
+              {t("library.landing.haveAccount")}{" "}
               <Link
                 href={`/login?next=${encodeURIComponent(destination)}`}
                 className="font-semibold underline"
                 style={{ color: "#2f6fd0" }}
               >
-                Sign in
+                {t("library.landing.signIn")}
               </Link>
             </p>
           ) : null}
         </div>
 
         <div className="mt-10 space-y-4">
-          <Section emoji="📖" title="How this study works" subtitle="Free and written for beginners" defaultOpen>
+          <Section emoji="📖" title={t("library.landing.how.title")} subtitle={t("library.landing.how.subtitle")} defaultOpen>
             <ul className="space-y-4">
               {config.howItWorks.map((item) => (
                 <li key={item.text} className="flex gap-3">
@@ -232,7 +241,7 @@ export default function StudyShareLandingPage({ config }: { config: StudyShareLa
               ))}
             </ul>
 
-            <p className="mt-7 text-sm font-bold uppercase tracking-[0.1em] text-[#5b6c84]">What a day looks like</p>
+            <p className="mt-7 text-sm font-bold uppercase tracking-[0.1em] text-[#5b6c84]">{t("library.how.dayLooksLike")}</p>
             <ol className="mt-4 space-y-4">
               {config.dailySteps.map((step, index) => (
                 <li key={step.title} className="flex gap-3">
@@ -263,7 +272,7 @@ export default function StudyShareLandingPage({ config }: { config: StudyShareLa
             </ol>
           </Section>
 
-          <Section emoji="❓" title="Common questions" subtitle="Before you start">
+          <Section emoji="❓" title={t("library.landing.faq.title")} subtitle={t("library.landing.faq.subtitle")}>
             <div className="space-y-4 text-[15px] leading-relaxed text-[#2c3e55]">
               {config.questions.map((item) => (
                 <p key={item.question}>
@@ -276,7 +285,7 @@ export default function StudyShareLandingPage({ config }: { config: StudyShareLa
 
         <div className="mt-10 rounded-3xl bg-[#10213a] px-6 py-10 text-center sm:px-10">
           <h2 className="text-2xl font-bold text-white sm:text-3xl">
-            {open ? config.closing.heading : `It opens on ${opensLabel}`}
+            {open ? config.closing.heading : t("library.landing.opensOn", { date: opensLabel })}
           </h2>
           <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-[#b9cbe4]">{config.closing.text}</p>
           <div className="mt-7">
@@ -289,7 +298,7 @@ export default function StudyShareLandingPage({ config }: { config: StudyShareLa
               <span aria-hidden>📖</span>
               {ctaLabel}
             </Link>
-            <p className="mt-3 text-sm text-[#8ea7c6]">Free · No card · {config.totalDays} days</p>
+            <p className="mt-3 text-sm text-[#8ea7c6]">{t("library.landing.footer", { days: config.totalDays })}</p>
           </div>
         </div>
       </div>

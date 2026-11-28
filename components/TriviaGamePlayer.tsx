@@ -33,7 +33,9 @@ import { CHAPTER_BASED_TRIVIA_BOOK_CONFIG } from "@/lib/triviaCatalog";
 import { trackNavigationActionOnce } from "@/lib/navigationActionTracker";
 import { dispatchLouisMoment } from "@/lib/louisMoments";
 import { BOOK_INDEX, MIN_ROUND } from "@/lib/clueGame/bank";
-import { CLUE_LEVELS, LEVEL_LABEL, LEVEL_PICKER, type ClueLevel } from "@/lib/clueGame/types";
+import { CLUE_LEVELS, LEVEL_PICKER, type ClueLevel } from "@/lib/clueGame/types";
+import { useT } from "@/lib/i18n/useT";
+import { levelLabel, shownBook } from "@/components/clueGame/triviaText";
 import ChapterTrivia, { type ChapterTriviaResult } from "@/components/clueGame/ChapterTrivia";
 
 type TriviaGamePlayerProps = {
@@ -53,6 +55,9 @@ type TriviaGamePlayerProps = {
 const gameBook = (routeSlug: string) => (routeSlug === "song-of-songs" ? "song-of-solomon" : routeSlug);
 
 export default function TriviaGamePlayer({ bookName, bookSlug, chapter, onClose, onComplete, compact = false }: TriviaGamePlayerProps) {
+  const t = useT();
+  // The book as shown; bookName itself stays English (the completion label and its lookup use it).
+  const shownName = shownBook(t, bookName);
   const chapterNumber = chapter?.chapter ?? 1;
   const book = gameBook(bookSlug);
   const bookKey = CHAPTER_BASED_TRIVIA_BOOK_CONFIG.find((entry) => entry.routeSlug === bookSlug)?.key ?? bookSlug;
@@ -146,16 +151,16 @@ export default function TriviaGamePlayer({ bookName, bookSlug, chapter, onClose,
       afterExit(() => dispatchLouisMoment({
         message:
           r.right === r.total
-            ? `Nice work. You just finished trivia for ${bookName} ${chapterNumber} and got a perfect score.\n\nIf you want to lock this chapter in even more, Scrambled is the best next move.\n\nDo you want to play it now?`
-            : `Nice work. You just finished trivia for ${bookName} ${chapterNumber} and got ${r.right} out of ${r.total}.\n\nIf you want to keep the momentum going, Scrambled is the best next move.\n\nDo you want to play it now?`,
+            ? t("games.trivia.player.louisPerfect", { chapter: `${shownName} ${chapterNumber}` })
+            : t("games.trivia.player.louisScore", { chapter: `${shownName} ${chapterNumber}`, right: r.right, total: r.total }),
         replies: [
-          { id: `trivia-scrambled-${bookKey}-${chapterNumber}`, label: "Yes", href: `/bible-study-games/scrambled/${bookKey}/${chapterNumber}` },
-          { id: `trivia-scrambled-no-${bookKey}-${chapterNumber}`, label: "No", message: "No problem.\n\nIf you want to come back to Scrambled later, I will be here." },
+          { id: `trivia-scrambled-${bookKey}-${chapterNumber}`, label: t("games.trivia.player.yes"), href: `/bible-study-games/scrambled/${bookKey}/${chapterNumber}` },
+          { id: `trivia-scrambled-no-${bookKey}-${chapterNumber}`, label: t("games.trivia.player.no"), message: t("games.trivia.player.louisNo") },
         ],
       }));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [bookKey, bookName, chapter?.progressKey, chapterNumber, onComplete],
+    [bookKey, bookName, chapter?.progressKey, chapterNumber, onComplete, t],
   );
 
   /** Leaving the game: run what finishing held back (onComplete, Louis's suggestion). */
@@ -181,21 +186,27 @@ export default function TriviaGamePlayer({ bookName, bookSlug, chapter, onClose,
       >
         <div className="px-5 pb-5 pt-4">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-[#1d5a37] px-3 py-1 text-[11px] font-black uppercase tracking-wide text-[#fff3cf]">
-            <span aria-hidden>❓</span> Bible Trivia
+            <span aria-hidden>❓</span> {t("games.trivia.title")}
           </p>
           <h2 className="mt-2 font-serif text-[24px] font-black leading-tight" style={{ color: "#fff1c9" }}>
-            {bookName} {chapterNumber}
+            {shownName} {chapterNumber}
           </h2>
           <p className="mt-1 text-[14px] font-semibold" style={{ color: "#f3e6cc" }}>
-            How well do you know this chapter? Up to 10 questions, 10 seconds each.
+            {t("games.trivia.player.intro")}
           </p>
           {last ? (
             <p className="mt-3 rounded-xl px-3 py-2 text-[15px] font-black" style={{ background: "rgba(29,90,55,.85)", color: "#fff3cf" }}>
-              {last.right === last.total ? `Perfect! ${last.right}/${last.total}` : `You got ${last.right} of ${last.total} right`}{LEVEL_PICKER ? ". Play again or try a harder level." : ". Play again for new questions."}
+              {last.right === last.total
+                ? LEVEL_PICKER
+                  ? t("games.trivia.player.perfectLevel", { right: last.right, total: last.total })
+                  : t("games.trivia.player.perfectAgain", { right: last.right, total: last.total })
+                : LEVEL_PICKER
+                  ? t("games.trivia.player.gotLevel", { right: last.right, total: last.total })
+                  : t("games.trivia.player.gotAgain", { right: last.right, total: last.total })}
             </p>
           ) : doneBefore ? (
             <p className="mt-3 rounded-xl px-3 py-2 text-[14px] font-bold" style={{ background: "rgba(29,90,55,.6)", color: "#fff3cf" }}>
-              ✓ You've done this one. Play it again any time, with new questions.
+              {t("games.trivia.player.doneBefore")}
             </p>
           ) : null}
           {playable.length ? (
@@ -211,19 +222,19 @@ export default function TriviaGamePlayer({ bookName, bookSlug, chapter, onClose,
                     className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full text-[17px] font-black transition active:scale-[0.98] disabled:opacity-45"
                     style={{ color: "#fff7dd", background: ok ? "linear-gradient(180deg, #34a35a, #1d6a34)" : "#5a4630", boxShadow: "inset 0 0 0 2px #f6d36b" }}
                   >
-                    {!LEVEL_PICKER ? (last || doneBefore ? "▶ Play again" : "▶ Play") : ok ? `▶ ${LEVEL_LABEL[lv]}` : `${LEVEL_LABEL[lv]} · coming soon`}
+                    {!LEVEL_PICKER ? (last || doneBefore ? t("games.trivia.player.playAgain") : t("games.trivia.player.play")) : ok ? `▶ ${levelLabel(t, lv)}` : t("games.trivia.player.comingSoon", { level: levelLabel(t, lv) })}
                   </button>
                 );
               })}
             </div>
           ) : (
             <p className="mt-4 text-[15px] font-bold" style={{ color: "#f3e6cc" }}>
-              Questions for this chapter are being written. Check back soon.
+              {t("games.trivia.player.beingWritten")}
             </p>
           )}
           {onClose ? (
             <button type="button" onClick={onClose} className="mt-3 text-[14px] font-bold underline" style={{ color: "#f3e6cc" }}>
-              {last ? "Done" : "Not now"}
+              {last ? t("games.trivia.player.done") : t("games.trivia.player.notNow")}
             </button>
           ) : null}
         </div>

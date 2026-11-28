@@ -25,6 +25,9 @@ import { getTriviaBook, getTriviaChapter } from "@/lib/triviaGameData";
 import { triggerPoints } from "@/components/PointsPop";
 import { TASK_XP } from "@/lib/progressionRewards";
 import PaperbackStrip from "@/components/devotionals/PaperbackStrip";
+import { useT } from "@/lib/i18n/useT";
+import { bookName } from "@/lib/i18n/bookNames";
+import type { MessageKey } from "@/lib/i18n/messages/en";
 
 type Devotional = {
   id: string;
@@ -74,9 +77,12 @@ type DevotionalContentBlock =
   | { kind: "list"; key: string; items: string[] }
   | { kind: "divider"; key: string };
 
+/** Minutes plus what the time is spent on, as a message key: shown in the reader's language. */
 type TaskTimeEstimate = {
-  label: string;
-  detail: string;
+  minutes: number;
+  detailKey: MessageKey;
+  /** Trivia's question count. */
+  count?: number;
 };
 
 type ChapterTaskTimeEstimates = {
@@ -88,11 +94,11 @@ type ChapterTaskTimeEstimates = {
 };
 
 const DEFAULT_TASK_ESTIMATES: ChapterTaskTimeEstimates = {
-  intro: { label: "3 min", detail: "Short intro read" },
-  reading: { label: "4 min", detail: "Chapter reading" },
-  notes: { label: "10 min", detail: "Study notes" },
-  trivia: { label: "3 min", detail: "Quick quiz round" },
-  reflection: { label: "3 min", detail: "Reflection response" },
+  intro: { minutes: 3, detailKey: "library.task.detail.shortIntro" },
+  reading: { minutes: 4, detailKey: "library.task.detail.chapterReadingDefault" },
+  notes: { minutes: 10, detailKey: "library.task.detail.studyNotes" },
+  trivia: { minutes: 3, detailKey: "library.task.detail.quickQuiz" },
+  reflection: { minutes: 3, detailKey: "library.task.detail.reflectionResponse" },
 };
 
 /**
@@ -156,10 +162,6 @@ function countWords(value: string | null | undefined) {
 function estimateMinutesFromWords(words: number, wordsPerMinute: number, min = 1, max = 30) {
   if (!words) return min;
   return Math.min(max, Math.max(min, Math.ceil(words / wordsPerMinute)));
-}
-
-function formatEstimate(minutes: number) {
-  return `${minutes} min`;
 }
 
 function getBibleChapterWordCount(content: unknown) {
@@ -246,11 +248,11 @@ function notesActionLabel(book: string, chapter: number) {
   return `${book} ${chapter} Review Opened`;
 }
 
-function formatCompletedDate(iso: string | null | undefined) {
+function formatCompletedDate(iso: string | null | undefined, locale: string) {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return date.toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
 function CollapsibleTask({
@@ -264,12 +266,14 @@ function CollapsibleTask({
 }: {
   taskNumber: number;
   title: string;
-  estimate?: TaskTimeEstimate;
+  /** "Takes about 3 min - Intro read", already in the reader's language. */
+  estimate?: string;
   done: boolean;
   open: boolean;
   onToggle: () => void;
   children: React.ReactNode;
 }) {
+  const t = useT();
   return (
     <section id={`task-${taskNumber}`} className={`overflow-hidden rounded-xl border bg-white shadow-sm ${done ? "border-emerald-300 shadow-[0_0_0_3px_rgba(16,185,129,0.14),0_10px_24px_rgba(16,185,129,0.12)]" : "border-gray-200"}`}>
       <button
@@ -278,17 +282,17 @@ function CollapsibleTask({
         className={`flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition ${done && !open ? "bg-emerald-50" : "bg-gray-50 hover:bg-gray-100"}`}
       >
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.24em] text-gray-700">Task {taskNumber}</p>
+          <p className="text-xs font-black uppercase tracking-[0.24em] text-gray-700">{t("library.task.number", { number: taskNumber })}</p>
           <h2 className="mt-1 text-xl font-black text-gray-950">{title}</h2>
           {estimate ? (
             <p className="mt-2 text-xs font-black text-gray-950">
-              Takes about {estimate.label} - {estimate.detail}
+              {estimate}
             </p>
           ) : null}
         </div>
         <div className="flex items-center gap-3">
           {done ? (
-            <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-700">Done</span>
+            <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-700">{t("library.status.done")}</span>
           ) : null}
           <span className={`text-2xl font-bold text-gray-500 transition ${open ? "rotate-45" : ""}`}>+</span>
         </div>
@@ -305,6 +309,7 @@ function CollapsibleTask({
 export default function ProverbsStudyDayPage() {
   const params = useParams<{ id: string; dayNumber: string }>();
   const router = useRouter();
+  const t = useT();
   const devotionalId = decodeURIComponent(params.id);
   const dayNumber = Number(params.dayNumber);
 
@@ -372,6 +377,13 @@ export default function ProverbsStudyDayPage() {
   const notesContentRef = useRef<HTMLDivElement>(null);
 
   const chapterLabel = day ? `${day.bible_reading_book} ${day.bible_reading_chapter}` : "";
+  // What the reader sees; chapterLabel stays English for keys and logs.
+  const chapterDisplay = day ? `${bookName(day.bible_reading_book, t.language)} ${day.bible_reading_chapter}` : "";
+  const estimateText = (estimate: TaskTimeEstimate) =>
+    t("library.task.takesAbout", {
+      time: t("library.task.minutes", { count: estimate.minutes }),
+      detail: t(estimate.detailKey, { chapter: chapterDisplay, count: estimate.count ?? 0 }),
+    });
   const devotionalBlocks = useMemo(
     () => parseDevotionalContent(day?.devotional_text || "", dayNumber),
     [day?.devotional_text, dayNumber],
@@ -433,11 +445,11 @@ export default function ProverbsStudyDayPage() {
 
       if (!cancelled) {
         setTaskEstimates({
-          intro: { label: formatEstimate(introMinutes), detail: "Intro read" },
-          reading: { label: formatEstimate(readingMinutes), detail: `${chapterLabel} reading` },
-          notes: { label: formatEstimate(notesMinutes), detail: "Study notes" },
-          trivia: { label: formatEstimate(triviaMinutes), detail: `${triviaQuestionCount} questions` },
-          reflection: { label: "3 min", detail: "Write your response" },
+          intro: { minutes: introMinutes, detailKey: "library.task.detail.introRead" },
+          reading: { minutes: readingMinutes, detailKey: "library.task.detail.chapterReading" },
+          notes: { minutes: notesMinutes, detailKey: "library.task.detail.studyNotes" },
+          trivia: { minutes: triviaMinutes, detailKey: "library.task.detail.questions", count: triviaQuestionCount },
+          reflection: { minutes: 3, detailKey: "library.task.detail.writeResponse" },
         });
       }
     }
@@ -912,10 +924,10 @@ export default function ProverbsStudyDayPage() {
       );
 
       if (error) throw error;
-      setNotesText(data?.notes_text || fallbackNotes || "No notes are available for this chapter yet.");
+      setNotesText(data?.notes_text || fallbackNotes || t("library.day.noNotes"));
     } catch (error) {
       console.error("[DEVOTIONAL_DAY] Could not load chapter notes:", error);
-      setNotesText(fallbackNotes || "No notes are available for this chapter yet.");
+      setNotesText(fallbackNotes || t("library.day.noNotes"));
     } finally {
       setNotesLoading(false);
     }
@@ -1012,13 +1024,13 @@ export default function ProverbsStudyDayPage() {
   }
 
   if (loading) {
-    return <div className="min-h-screen bg-gray-50 px-4 py-10 text-center text-sm text-gray-500">Loading Bible study...</div>;
+    return <div className="min-h-screen bg-gray-50 px-4 py-10 text-center text-sm text-gray-500">{t("library.day.loadingStudy")}</div>;
   }
 
   if (failed) {
     return (
       <div className="mx-auto min-h-screen w-full max-w-2xl bg-gray-50 px-4 py-10">
-        <LoadFailedNotice message="Couldn't load this day." onRetry={() => void loadAll()} />
+        <LoadFailedNotice message={t("library.loadFailed.day")} onRetry={() => void loadAll()} />
       </div>
     );
   }
@@ -1026,13 +1038,13 @@ export default function ProverbsStudyDayPage() {
   if (!devotional || !day) {
     return (
       <div className="min-h-screen bg-gray-50 px-4 py-10 text-center">
-        <p className="font-semibold text-gray-900">Could not load this Bible study.</p>
-        <Link href="/bible-studies" className="mt-4 inline-block text-blue-600 hover:underline">Back to Bible Studies</Link>
+        <p className="font-semibold text-gray-900">{t("library.day.couldNotLoadStudy")}</p>
+        <Link href="/bible-studies" className="mt-4 inline-block text-blue-600 hover:underline">{t("library.day.backToStudies")}</Link>
       </div>
     );
   }
 
-  const introCompletedDate = formatCompletedDate(progress?.completed_at);
+  const introCompletedDate = formatCompletedDate(progress?.completed_at, t.locale);
   // Everyone who has touched this chapter at all. breakdown.intro already
   // includes people inferred from a later task, so it is the widest honest
   // "studied this" set. Full finishers lead the row.
@@ -1043,21 +1055,21 @@ export default function ProverbsStudyDayPage() {
   ];
 
   const breakdownSections: Array<[string, Finisher[], string]> = [
-    ["Task 1 Overview", breakdown.intro, "Overview completed"],
-    ["Task 2 Reading", breakdown.reading, "Reading completed"],
-    ["Task 3 Trivia", breakdown.trivia, "Trivia completed"],
-    ["Task 4 Discussion", breakdown.reflection, "Discussion posted"],
+    [t("library.breakdown.task1"), breakdown.intro, t("library.breakdown.overviewDone")],
+    [t("library.breakdown.task2"), breakdown.reading, t("library.breakdown.readingDone")],
+    [t("library.breakdown.task3"), breakdown.trivia, t("library.breakdown.triviaDone")],
+    [t("library.breakdown.task4"), breakdown.reflection, t("library.breakdown.discussionDone")],
   ];
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
       <div className="mx-auto max-w-2xl px-4 py-8">
         <button type="button" onClick={() => router.back()} className="mb-6 text-sm font-semibold text-[#5f86bd] hover:underline">
-          Back
+          {t("library.back")}
         </button>
 
         <div className="mb-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#4f8fb7]">{chapterLabel}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#4f8fb7]">{chapterDisplay}</p>
           <h1 className="mt-1 text-2xl font-black text-gray-950">{day.day_title}</h1>
           <p className="mt-1 text-sm text-gray-500">{devotional.title}</p>
         </div>
@@ -1070,27 +1082,29 @@ export default function ProverbsStudyDayPage() {
               that is 70 rather than 3 - the strict count read as dead when the
               day was actually busy. Full finishers still get their credit on
               the line below and in the breakdown. */}
-          <p className="text-sm font-bold text-gray-950">Studied {chapterLabel}</p>
+          <p className="text-sm font-bold text-gray-950">{t("library.studied.title", { chapter: chapterDisplay })}</p>
           {/* While the list is on its way the three lines below keep their
               height and say nothing, so the tasks under the card do not jump
               a full card's worth when the numbers arrive. */}
           <p className="mt-2 text-lg font-black text-gray-950">
             {finishersPending
               ? " "
-              : `${studiedBuddies.length} ${studiedBuddies.length === 1 ? "buddy has" : "buddies have"} studied ${chapterLabel}`}
+              : t.plural(studiedBuddies.length, "library.studied.count.one", "library.studied.count.other", {
+                  chapter: chapterDisplay,
+                })}
           </p>
           <p className="mt-1 text-sm text-gray-600">
             {finishersPending
               ? " "
               : finishers.length > 0
-                ? `${finishers.length} of them finished every task: intro, reading, notes, trivia and reflection.`
-                : "Finish the intro, reading, notes, trivia and reflection to be the first to complete every task."}
+                ? t("library.studied.finishers", { count: finishers.length })
+                : t("library.studied.beFirstToFinish")}
           </p>
           {finishersPending ? (
             <div className="mt-4 h-10" aria-hidden="true" />
           ) : studiedBuddies.length === 0 ? (
             <p className="mt-5 text-sm leading-6 text-gray-600">
-              Nobody has started this chapter yet. Be the first.
+              {t("library.studied.nobody")}
             </p>
           ) : (
             <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -1108,14 +1122,14 @@ export default function ProverbsStudyDayPage() {
               ))}
               {studiedBuddies.length > STUDIED_AVATAR_LIMIT ? (
                 <span className="text-xs font-bold text-gray-500">
-                  +{studiedBuddies.length - STUDIED_AVATAR_LIMIT} more
+                  {t("library.studied.more", { count: studiedBuddies.length - STUDIED_AVATAR_LIMIT })}
                 </span>
               ) : null}
             </div>
           )}
           <div className="mt-5 border-t border-gray-100 pt-4">
             <button type="button" onClick={() => setShowBreakdown((value) => !value)} className="text-sm font-black text-gray-950">
-              {showBreakdown ? "Hide section breakdown" : "Show section breakdown"} +
+              {showBreakdown ? t("library.breakdown.hide") : t("library.breakdown.show")} +
             </button>
             {showBreakdown && !finishersPending ? (
               <div className="mt-4 grid gap-3">
@@ -1137,13 +1151,13 @@ export default function ProverbsStudyDayPage() {
                               <span className="truncate text-sm font-bold text-gray-800">{user.display_name}</span>
                             </div>
                             <span className="shrink-0 text-xs font-semibold text-gray-500">
-                              {completionLabel}{user.completed_at ? ` ${formatCompletedDate(user.completed_at)}` : ""}
+                              {completionLabel}{user.completed_at ? ` ${formatCompletedDate(user.completed_at, t.locale)}` : ""}
                             </span>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <p className="mt-1 text-sm text-gray-700">No buddies yet.</p>
+                      <p className="mt-1 text-sm text-gray-700">{t("library.breakdown.noBuddies")}</p>
                     )}
                   </div>
                 ))}
@@ -1153,11 +1167,11 @@ export default function ProverbsStudyDayPage() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <CollapsibleTask taskNumber={1} title="The Big Picture" estimate={taskEstimates.intro} done={introDone} open={openTask === 1} onToggle={() => setOpenTask(openTask === 1 ? null : 1)}>
+          <CollapsibleTask taskNumber={1} title={t("library.day.bigPicture")} estimate={estimateText(taskEstimates.intro)} done={introDone} open={openTask === 1} onToggle={() => setOpenTask(openTask === 1 ? null : 1)}>
             <h2 className="mb-5 text-2xl font-black leading-tight text-gray-950">{day.day_title}</h2>
             <BrowserTtsButton
               text={day.devotional_text}
-              label="Listen to intro"
+              label={t("library.day.listenIntro")}
               audioSrc={
                 getGenesisOneTtsSrc("intro", day.bible_reading_book, day.bible_reading_chapter) ??
                 `/api/tts/devotional-overview?devotionalId=${encodeURIComponent(devotionalId)}&day=${dayNumber}`
@@ -1222,16 +1236,18 @@ export default function ProverbsStudyDayPage() {
                 style={introDone ? undefined : { backgroundColor: TASK_BLUE }}
               >
                 {introDone
-                  ? `Intro Reading Completed${introCompletedDate ? ` ${introCompletedDate}` : ""}`
-                  : "Mark as Completed"}
+                  ? introCompletedDate
+                    ? t("library.day.introDoneOn", { date: introCompletedDate })
+                    : t("library.day.introDone")
+                  : t("library.day.markCompleted")}
               </button>
             </div>
           </CollapsibleTask>
 
-          <CollapsibleTask taskNumber={2} title="Today's Reading" estimate={taskEstimates.reading} done={readingDone} open={openTask === 2} onToggle={() => setOpenTask(openTask === 2 ? null : 2)}>
+          <CollapsibleTask taskNumber={2} title={t("library.day.todaysReading")} estimate={estimateText(taskEstimates.reading)} done={readingDone} open={openTask === 2} onToggle={() => setOpenTask(openTask === 2 ? null : 2)}>
             <div className="space-y-4">
               <p className="mx-auto max-w-2xl text-sm leading-6 text-gray-600">
-                Open the real chapter frame below. It uses the same Bible reader the app already has, so the text, highlights, and chapter tools stay consistent.
+                {t("library.day.readingHint")}
               </p>
               <BibleReadingModal
                 book={day.bible_reading_book}
@@ -1243,10 +1259,10 @@ export default function ProverbsStudyDayPage() {
             </div>
           </CollapsibleTask>
 
-          <CollapsibleTask taskNumber={3} title="Today's Trivia" estimate={taskEstimates.trivia} done={triviaDone} open={openTask === 3} onToggle={() => setOpenTask(openTask === 3 ? null : 3)}>
+          <CollapsibleTask taskNumber={3} title={t("library.day.todaysTrivia")} estimate={estimateText(taskEstimates.trivia)} done={triviaDone} open={openTask === 3} onToggle={() => setOpenTask(openTask === 3 ? null : 3)}>
             <div className="space-y-4">
               <p className="mx-auto max-w-2xl text-sm leading-6 text-gray-600">
-                Answer the chapter trivia right here. It uses the same game the app already shows, just placed inside the study flow.
+                {t("library.day.triviaHint")}
               </p>
               {triviaBook && triviaChapter ? (
                 <TriviaGamePlayer
@@ -1261,24 +1277,24 @@ export default function ProverbsStudyDayPage() {
                 />
               ) : (
                 <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-4 py-10 text-center text-sm text-gray-500">
-                  Trivia is coming soon for this chapter.
+                  {t("library.day.triviaSoonChapter")}
                 </div>
               )}
             </div>
           </CollapsibleTask>
 
-          <CollapsibleTask taskNumber={4} title="Discussion" estimate={taskEstimates.reflection} done={reflectionDone} open={openTask === 4} onToggle={() => setOpenTask(openTask === 4 ? null : 4)}>
+          <CollapsibleTask taskNumber={4} title={t("library.day.discussion")} estimate={estimateText(taskEstimates.reflection)} done={reflectionDone} open={openTask === 4} onToggle={() => setOpenTask(openTask === 4 ? null : 4)}>
             <p className="mb-4 text-xl font-black leading-snug text-gray-950">{day.reflection_question}</p>
             {eventDayPost ? (
               <>
                 <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)]">
-                  Today&apos;s group discussion
+                  {t("library.day.groupDiscussion")}
                 </p>
                 <GroupPostThread
                   postId={eventDayPost.group_post_id}
                   groupId={eventDayPost.group_id}
-                  placeholderText="Start Typing Here"
-                  submitButtonText="Post Discussion"
+                  placeholderText={t("library.day.startTyping")}
+                  submitButtonText={t("library.day.postDiscussion")}
                   onPosted={() => {
                     setReflectionDone(true);
                     void markReflectionComplete();
@@ -1291,8 +1307,8 @@ export default function ProverbsStudyDayPage() {
             <CommentSection
               articleSlug={chapterSlug(day.bible_reading_book, day.bible_reading_chapter)}
               headingText=""
-              placeholderText="Start Typing Here"
-              submitButtonText="Post Discussion"
+              placeholderText={t("library.day.startTyping")}
+              submitButtonText={t("library.day.postDiscussion")}
               variant="plain"
               onPosted={() => {
                 setReflectionDone(true);
@@ -1322,11 +1338,11 @@ export default function ProverbsStudyDayPage() {
            */
           primaryButtonText={
             dayNumber < Math.max(1, Number(devotional.total_days || 1))
-              ? `Start Day ${dayNumber + 1}`
-              : "Back to the study"
+              ? t("library.day.start", { day: dayNumber + 1 })
+              : t("library.complete.backToStudy")
           }
           onPrimary={continueAfterDayComplete}
-          secondaryButtonText="Back to bookshelf"
+          secondaryButtonText={t("library.complete.backToBookshelf")}
           onSecondary={() => router.push("/dashboard")}
         />
       ) : null}

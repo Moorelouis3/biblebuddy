@@ -17,12 +17,14 @@ import { useState } from "react";
 import { shareContent } from "@/lib/nativeShare";
 import { isNativeApp } from "@/lib/nativeApp";
 import { trackClue } from "@/lib/clueGame/track";
+import { useT, type Translate } from "@/lib/i18n/useT";
 
 type Channel = "sms" | "whatsapp" | "messenger" | "email" | "copy" | "more";
 
 export const inviteLink = (code: string, ch: Channel) => `https://www.mybiblebuddy.net/play/${code}?ch=${ch}`;
 
-const message = (code: string, ch: Channel) => `Play Bible Trivia with me! Ten questions, ten seconds each, fastest right answer wins. Join my room: ${inviteLink(code, ch)}`;
+/** The invite, in the sender's language. */
+const message = (t: Translate, code: string, ch: Channel) => t("games.trivia.invite.message", { link: inviteLink(code, ch) });
 
 /** Leave the page for another app (text, WhatsApp, mail) without losing the room. */
 function openOutside(url: string) {
@@ -31,16 +33,17 @@ function openOutside(url: string) {
 }
 
 export default function InviteSheet({ code, onClose }: { code: string; onClose: () => void }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const isPhone = typeof navigator !== "undefined" && /iphone|ipad|android/i.test(navigator.userAgent);
 
   const go = async (ch: Channel) => {
     trackClue("clue_game_invite_shared", { room: code, channel: ch });
-    const text = message(code, ch);
+    const text = message(t, code, ch);
     if (ch === "sms") openOutside(`sms:?&body=${encodeURIComponent(text)}`);
     else if (ch === "whatsapp") openOutside(`https://wa.me/?text=${encodeURIComponent(text)}`);
     else if (ch === "messenger") openOutside(`fb-messenger://share/?link=${encodeURIComponent(inviteLink(code, ch))}`);
-    else if (ch === "email") openOutside(`mailto:?subject=${encodeURIComponent("Play Bible Trivia with me")}&body=${encodeURIComponent(text)}`);
+    else if (ch === "email") openOutside(`mailto:?subject=${encodeURIComponent(t("games.trivia.invite.subject"))}&body=${encodeURIComponent(text)}`);
     else if (ch === "copy") {
       try {
         await navigator.clipboard.writeText(inviteLink(code, ch));
@@ -48,29 +51,29 @@ export default function InviteSheet({ code, onClose }: { code: string; onClose: 
         window.setTimeout(() => setCopied(false), 2000);
       } catch {
         // Some webviews refuse the clipboard: the phone's own share menu always works.
-        await shareContent({ title: "Bible Trivia", text: message(code, "more"), url: inviteLink(code, "more") });
+        await shareContent({ title: t("games.trivia.title"), text: message(t, code, "more"), url: inviteLink(code, "more") });
       }
-    } else await shareContent({ title: "Bible Trivia", text: message(code, ch), url: inviteLink(code, ch) });
+    } else await shareContent({ title: t("games.trivia.title"), text: message(t, code, ch), url: inviteLink(code, ch) });
   };
 
   const options: Array<{ ch: Channel; icon: string; label: string; show: boolean }> = [
-    { ch: "sms", icon: "💬", label: "Text message", show: true },
+    { ch: "sms", icon: "💬", label: t("games.trivia.invite.sms"), show: true },
     { ch: "whatsapp", icon: "🟢", label: "WhatsApp", show: true },
     { ch: "messenger", icon: "🔵", label: "Messenger", show: isPhone },
-    { ch: "email", icon: "✉️", label: "Email", show: true },
-    { ch: "more", icon: "📤", label: "More apps…", show: true },
-    { ch: "copy", icon: "🔗", label: copied ? "Link copied!" : "Copy link", show: true },
+    { ch: "email", icon: "✉️", label: t("games.trivia.invite.email"), show: true },
+    { ch: "more", icon: "📤", label: t("games.trivia.invite.moreApps"), show: true },
+    { ch: "copy", icon: "🔗", label: copied ? t("games.trivia.invite.copied") : t("games.trivia.invite.copy"), show: true },
   ];
 
   return (
-    <div className="bb-invsheet-backdrop" role="dialog" aria-modal="true" aria-label="Invite friends" onClick={onClose}>
+    <div className="bb-invsheet-backdrop" role="dialog" aria-modal="true" aria-label={t("games.trivia.invite.title")} onClick={onClose}>
       <div className="bb-invsheet" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="bb-invsheet-x" aria-label="Close" onClick={onClose}>
+        <button type="button" className="bb-invsheet-x" aria-label={t("games.trivia.invite.close")} onClick={onClose}>
           ✕
         </button>
-        <h2>Invite friends</h2>
+        <h2>{t("games.trivia.invite.title")}</h2>
         <p className="bb-invsheet-sub">
-          Room <b>{code}</b> · up to 4 players. They tap the link, sign up free if they are new, and land in your room.
+          {t("games.trivia.invite.roomBefore")} <b>{code}</b> · {t("games.trivia.invite.roomAfter")}
         </p>
         <div className="bb-invsheet-grid">
           {options

@@ -15,12 +15,13 @@ import { ModalShell } from "./ModalShell";
 import VerseOfTheDayBreakdown from "./VerseOfTheDayBreakdown";
 import type { DailyVerseSource } from "../lib/useDailyVerseBookmark";
 import { getVotdLocalDayKey, type VerseOfTheDayEntry } from "../lib/verseOfTheDayContent";
+import { useT, type Translate } from "../lib/i18n/useT";
 
 /** "Today" or "Sep 11" for the previous/next links. */
-function shortDate(dateKey: string) {
-  if (dateKey === getVotdLocalDayKey()) return "Today";
+function shortDate(dateKey: string, t: Translate) {
+  if (dateKey === getVotdLocalDayKey()) return t("library.votd.today");
   const [y, m, d] = dateKey.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(
+  return new Intl.DateTimeFormat(t.locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(
     new Date(Date.UTC(y, (m || 1) - 1, d || 1)),
   );
 }
@@ -42,6 +43,7 @@ export default function VerseOfTheDayModal({
   onSelect?: (entry: VerseOfTheDayEntry) => void;
   onViewArchive?: () => void;
 }) {
+  const t = useT();
   const topRef = useRef<HTMLDivElement | null>(null);
   const select = (next: VerseOfTheDayEntry) => {
     onSelect?.(next);
@@ -63,8 +65,8 @@ export default function VerseOfTheDayModal({
             surface="popup"
             source={source}
             onClose={onClose}
-            onPrevious={older && onSelect ? { label: shortDate(older.scheduled_date), onClick: () => select(older) } : null}
-            onNext={newer && onSelect ? { label: shortDate(newer.scheduled_date), onClick: () => select(newer) } : null}
+            onPrevious={older && onSelect ? { label: shortDate(older.scheduled_date, t), onClick: () => select(older) } : null}
+            onNext={newer && onSelect ? { label: shortDate(newer.scheduled_date, t), onClick: () => select(newer) } : null}
             onViewArchive={onViewArchive}
           />
         ) : null}

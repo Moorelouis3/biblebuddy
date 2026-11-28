@@ -38,7 +38,6 @@ import {
   buildTestSession,
   cleanVerseText,
   firstLetter,
-  formatReference,
   HEARTS,
   isFadePickCorrect,
   isFillChoiceCorrect,
@@ -61,6 +60,10 @@ import {
 } from "@/lib/bibleMemoryGames";
 import { bookScene } from "@/lib/games/bookScene";
 import { matchSound } from "@/lib/match/sound";
+import { useT } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
+import type { AppLanguage } from "@/lib/i18n/language";
+import { showReference, verseReference } from "./memoryReference";
 
 type Props = {
   mode: "learn" | "test";
@@ -74,33 +77,22 @@ type Props = {
   onAgain: () => void;
 };
 
-const GAME_TITLES: Record<MemoryQuestion["type"], string> = {
-  fill: "Fill in the blank",
-  order: "Put the words in order",
-  reference: "Where is it found?",
-  letters: "First letters",
-  fade: "The fading verse",
-  read: "Read it",
-  recite: "Say it from memory",
-};
-
-const GAME_HINTS: Record<MemoryQuestion["type"], string> = {
-  fill: "Tap the missing word.",
-  order: "Tap the words in order. Tap a placed word to take it back.",
-  reference: "Pick the reference for this verse.",
-  letters: "Say the verse to yourself and tap the first letter of each word.",
-  fade: "Tap the missing words back into the verse, in order.",
-  read: "Read the verse out loud, slowly, two times.",
-  recite: "Say the whole verse without looking. Then check yourself.",
-};
+// Each game's title and one-line instruction: play.memory.game.<type>.title / .hint
+// in lib/i18n/messages/en/play.ts.
 
 /** An answer, or the read-it step, which is not a question and is never scored. */
 type Mark = AnswerResult & { unscored?: boolean };
 
 const MEDAL_ICON: Record<string, string> = { Bronze: "🥉", Silver: "🥈", Gold: "🥇" };
-const CALLOUTS: Record<number, string> = { 3: "Amen!", 5: "Hallelujah!" };
+
+/** A verse in quotation marks: “English”, „Deutsch“. */
+function quoted(text: string, language: AppLanguage): string {
+  return language === "de" ? `„${text}“` : `“${text}”`;
+}
+const CALLOUTS: Record<number, MessageKey> = { 3: "play.callout.amen", 5: "play.callout.hallelujah" };
 
 export default function MemoryPractice({ mode, userId, verses, focus = null, onFinished, onExit, onAgain }: Props) {
+  const t = useT();
   const learning = mode === "learn";
   // Built once per session: the verse list must not reshuffle the questions
   // when progress saves and the parent hands down fresh rows.
@@ -171,7 +163,7 @@ export default function MemoryPractice({ mode, userId, verses, focus = null, onF
       setScore((value) => value + points);
       setBump((n) => n + 1);
       setFloat({ id: Date.now(), text: `+${points}` });
-      if (CALLOUTS[nextStreak]) setCallout({ id: Date.now(), text: CALLOUTS[nextStreak] });
+      if (CALLOUTS[nextStreak]) setCallout({ id: Date.now(), text: t(CALLOUTS[nextStreak]) });
       matchSound.match(Math.min(nextStreak, 6));
       if (nextStreak >= 3) window.setTimeout(() => matchSound.power(), 120);
     } else {
@@ -270,14 +262,14 @@ export default function MemoryPractice({ mode, userId, verses, focus = null, onF
   if (!question && !done) {
     return (
       <GameStage scene={scene}>
-        <GameTopBar title="Bible Memory" onBack={onExit} />
+        <GameTopBar title={t("play.memory.title")} onBack={onExit} />
         <div className="bbg-col">
           <div className="bbg-parch text-center">
             <p className="bbg-serif text-lg font-bold">
-              {learning ? "Pick a verse to study first." : "Nothing to test yet. Finish a verse and tap I know it, and it will be here."}
+              {learning ? t("play.memory.empty.learn") : t("play.memory.empty.test")}
             </p>
             <button type="button" onClick={onExit} className="bbg-btn bbg-btn-green mt-4">
-              Back to my verses
+              {t("play.memory.backToVerses")}
             </button>
           </div>
         </div>
@@ -291,39 +283,39 @@ export default function MemoryPractice({ mode, userId, verses, focus = null, onF
     return (
       <GameStage scene={scene}>
         <style>{MEM_CSS}</style>
-        <GameTopBar title="Bible Memory" sub={formatReference(focus)} onBack={onExit} />
+        <GameTopBar title={t("play.memory.title")} sub={verseReference(focus, t.language)} onBack={onExit} />
         <div className="bbg-col">
           <GameResults
-            heading={known === "yes" ? "You know it!" : "Verse finished"}
-            name={formatReference(focus)}
+            heading={known === "yes" ? t("play.memory.result.knowIt") : t("play.memory.result.verseFinished")}
+            name={verseReference(focus, t.language)}
             stars={sessionStars(right, scored.length)}
             score={score}
-            lines={<p>{right} of {scored.length} right</p>}
+            lines={<p>{t("play.memory.result.right", { right, total: scored.length })}</p>}
           >
-            <p className="bbg-serif text-[16px] font-bold leading-7">&ldquo;{cleanVerseText(focus.verse_text)}&rdquo;</p>
+            <p className="bbg-serif text-[16px] font-bold leading-7">{quoted(cleanVerseText(focus.verse_text), t.language)}</p>
             {known === "yes" ? (
               <>
-                <p className="text-[14px] font-black">✓ Moved to Verses I know. It is in your test from now on.</p>
+                <p className="text-[14px] font-black">{t("play.memory.result.moved")}</p>
                 <button type="button" onClick={onExit} className="bbg-btn bbg-btn-green">
-                  Back to my verses
+                  {t("play.memory.backToVerses")}
                 </button>
               </>
             ) : (
               <>
-                <p className="bbg-serif text-[19px] font-black">Do you know this verse now?</p>
+                <p className="bbg-serif text-[19px] font-black">{t("play.memory.result.knowNow")}</p>
                 <button type="button" onClick={() => void markKnown()} disabled={known === "saving"} className="bbg-btn bbg-btn-green">
-                  {known === "saving" ? "Saving..." : "✓ I know it"}
+                  {known === "saving" ? t("play.memory.saving") : t("play.memory.result.iKnowIt")}
                 </button>
                 <button type="button" onClick={onExit} className="bbg-btn bbg-btn-cream">
-                  Keep studying
+                  {t("play.memory.result.keepStudying")}
                 </button>
                 <button type="button" onClick={onAgain} className="bbmem-small mx-auto">
-                  ↻ Study it again now
+                  {t("play.memory.result.studyAgain")}
                 </button>
                 {known === "failed" ? (
-                  <p className="text-[13px] font-bold">That did not save. Check your connection and tap I know it again.</p>
+                  <p className="text-[13px] font-bold">{t("play.memory.result.knownFailed")}</p>
                 ) : null}
-                {saveFailed ? <p className="text-[13px] font-bold">Some of this session did not save.</p> : null}
+                {saveFailed ? <p className="text-[13px] font-bold">{t("play.memory.result.someNotSaved")}</p> : null}
               </>
             )}
           </GameResults>
@@ -339,14 +331,14 @@ export default function MemoryPractice({ mode, userId, verses, focus = null, onF
     return (
       <GameStage scene={scene}>
         <style>{MEM_CSS}</style>
-        <GameTopBar title="Bible Memory" onBack={onExit} />
+        <GameTopBar title={t("play.memory.title")} onBack={onExit} />
         <div className="bbg-col">
           <GameResults
-            heading={outOfHearts ? "Out of hearts" : stars === 3 ? "Perfect!" : "Test finished"}
-            name="Bible Memory"
+            heading={outOfHearts ? t("play.memory.result.outOfHearts") : stars === 3 ? t("play.memory.result.perfect") : t("play.memory.result.testFinished")}
+            name={t("play.memory.title")}
             stars={stars}
             score={score}
-            lines={<p>{right} of {results.length} right</p>}
+            lines={<p>{t("play.memory.result.right", { right, total: results.length })}</p>}
           >
             <ul className="flex flex-col gap-2 text-left">
               {outcomes.map((outcome) => {
@@ -358,23 +350,23 @@ export default function MemoryPractice({ mode, userId, verses, focus = null, onF
                 return (
                   <li key={outcome.verseId} className={`bbmem-row${up ? " is-up" : ""}`}>
                     <span className="min-w-0">
-                      <span className="block text-[15px] font-black">{formatReference(verse)}</span>
+                      <span className="block text-[15px] font-black">{verseReference(verse, t.language)}</span>
                       <span className="block text-[12px] font-bold opacity-80">
-                        {outcome.mistakes === 0 ? "All right" : `${outcome.correct} right, ${outcome.mistakes} to review`}
+                        {outcome.mistakes === 0 ? t("play.memory.result.allRight") : t("play.memory.result.toReview", { correct: outcome.correct, mistakes: outcome.mistakes })}
                       </span>
                     </span>
                     <span className="bbmem-medal-change">
                       {up && after ? (
                         <>
                           <span className="bbmem-medal is-new">{MEDAL_ICON[after]}</span>
-                          <span className="text-[12px] font-black">{after}!</span>
+                          <span className="text-[12px] font-black">{t(`play.memory.medalUp.${after}`)}</span>
                         </>
                       ) : after ? (
                         <span className="bbmem-medal">{MEDAL_ICON[after]}</span>
                       ) : before && !after ? (
-                        <span className="text-[12px] font-black">Review soon</span>
+                        <span className="text-[12px] font-black">{t("play.memory.result.reviewSoon")}</span>
                       ) : (
-                        <span className="text-[12px] font-black">Keep going</span>
+                        <span className="text-[12px] font-black">{t("play.memory.result.keepGoing")}</span>
                       )}
                     </span>
                   </li>
@@ -382,13 +374,13 @@ export default function MemoryPractice({ mode, userId, verses, focus = null, onF
               })}
             </ul>
             <p className="text-[13px] font-bold">
-              {saveFailed ? "Some of this session did not save. Check your connection before you practise again." : "Your progress was saved."}
+              {saveFailed ? t("play.memory.result.notSavedCheck") : t("play.memory.result.saved")}
             </p>
             <button type="button" onClick={onAgain} className="bbg-btn bbg-btn-green">
-              ▶ Test again
+              {t("play.memory.result.testAgain")}
             </button>
             <button type="button" onClick={onExit} className="bbg-btn bbg-btn-cream">
-              Back to my verses
+              {t("play.memory.backToVerses")}
             </button>
           </GameResults>
         </div>
@@ -399,14 +391,14 @@ export default function MemoryPractice({ mode, userId, verses, focus = null, onF
   if (!question) return null;
   const verse = verseById.get(question.verseId);
   const fullText = verse ? cleanVerseText(verse.verse_text) : "";
-  const reference = verse ? formatReference(verse) : "";
+  const reference = verse ? verseReference(verse, t.language) : "";
 
   return (
     <GameStage scene={scene}>
       <style>{MEM_CSS}</style>
       <GameTopBar
-        title="Bible Memory"
-        sub={learning ? reference : `Test · Question ${index + 1} of ${questions.length}`}
+        title={t("play.memory.title")}
+        sub={learning ? reference : t("play.memory.testProgress", { number: index + 1, total: questions.length })}
         onBack={onExit}
       />
       <div className="bbg-col">
@@ -414,12 +406,12 @@ export default function MemoryPractice({ mode, userId, verses, focus = null, onF
           <GameHud
             items={[
               ...(learning
-                ? [{ label: "Step", value: `${index + 1}/${questions.length}` }]
+                ? [{ label: t("play.memory.hud.step"), value: `${index + 1}/${questions.length}` }]
                 : []),
               ...(learning ? [] : [{
-                label: "Hearts",
+                label: t("play.memory.hud.hearts"),
                 value: (
-                  <span className="bbmem-hearts" aria-label={`${hearts} of ${HEARTS} hearts`}>
+                  <span className="bbmem-hearts" aria-label={t("play.memory.hud.heartsAria", { hearts, total: HEARTS })}>
                     {Array.from({ length: HEARTS }, (_, i) => (
                       <span key={i} className={i < hearts ? "" : "is-gone"}>
                         ❤
@@ -428,8 +420,8 @@ export default function MemoryPractice({ mode, userId, verses, focus = null, onF
                   </span>
                 ),
               }]),
-              { label: "Streak", value: streak ? `🔥${streak}` : "0" },
-              { label: "Score", value: score.toLocaleString(), bump },
+              { label: t("play.memory.hud.streak"), value: streak ? `🔥${streak}` : "0" },
+              { label: t("play.memory.hud.score"), value: score.toLocaleString(t.locale), bump },
             ]}
           />
           {float ? <FloatPoints key={float.id} id={float.id} text={float.text} /> : null}
@@ -443,8 +435,8 @@ export default function MemoryPractice({ mode, userId, verses, focus = null, onF
         </div>
 
         <div ref={cardRef} key={index} className="bbg-parch bbmem-card">
-          <p className="bbmem-chip">{GAME_TITLES[question.type]}</p>
-          <p className="mt-1 text-center text-[13px] font-bold opacity-80">{GAME_HINTS[question.type]}</p>
+          <p className="bbmem-chip">{t(`play.memory.game.${question.type}.title`)}</p>
+          <p className="mt-1 text-center text-[13px] font-bold opacity-80">{t(`play.memory.game.${question.type}.hint`)}</p>
           <div className="mt-4">
             {question.type === "read" ? (
               <ReadStep question={question} onDone={readDone} />
@@ -466,14 +458,14 @@ export default function MemoryPractice({ mode, userId, verses, focus = null, onF
           {answered !== null ? (
             <div className={`bbmem-answer ${answered ? "is-right" : "is-wrong"}`}>
               <p className="bbg-serif text-[20px] font-black">{answered
-                  ? question.type === "recite" ? "✓ Well done!" : "✓ Correct!"
-                  : outOfHearts ? "Out of hearts. Here it is:" : question.type === "recite" ? "Nearly. Here it is again:" : "Not quite. Here it is:"}</p>
+                  ? question.type === "recite" ? t("play.memory.answer.wellDone") : t("play.memory.answer.correct")
+                  : outOfHearts ? t("play.memory.answer.outOfHearts") : question.type === "recite" ? t("play.memory.answer.nearly") : t("play.memory.answer.notQuite")}</p>
               <p className="bbg-serif mt-2 text-[18px] font-bold leading-7">{fullText}</p>
               <p className="mt-1 text-[13px] font-black opacity-80">
                 {reference} · {question.translation}
               </p>
               <button type="button" ref={nextRef} onClick={next} disabled={finishing} className="bbg-btn bbg-btn-green mt-4">
-                {finishing ? "Saving..." : outOfHearts || lastQuestion ? (learning ? "Finish ›" : "See results") : "Next ›"}
+                {finishing ? t("play.memory.saving") : outOfHearts || lastQuestion ? (learning ? t("play.memory.answer.finish") : t("play.memory.answer.seeResults")) : t("play.memory.answer.next")}
               </button>
             </div>
           ) : null}
@@ -543,48 +535,50 @@ const MEM_CSS = `
 // ───────────────────────── read it, and say it ─────────────────────────
 
 function ReadStep({ question, onDone }: { question: ReadQuestion; onDone: () => void }) {
+  const t = useT();
   return (
     <div className="text-center">
       <p className="bbmem-verse" style={{ fontSize: 22 }}>
-        &ldquo;{question.text}&rdquo;
+        {quoted(question.text, t.language)}
       </p>
       <p className="mt-2 text-[14px] font-black opacity-80">
-        {question.reference} · {question.translation}
+        {showReference(question.reference, t.language)} · {question.translation}
       </p>
       <button type="button" onClick={onDone} className="bbg-btn bbg-btn-green mt-5">
-        I read it ›
+        {t("play.memory.read.done")}
       </button>
     </div>
   );
 }
 
 function ReciteStep({ question, locked, onDone }: { question: ReciteQuestion; locked: boolean; onDone: (correct: boolean) => void }) {
+  const t = useT();
   const [shown, setShown] = useState(false);
   if (locked) return null;
   return (
     <div className="text-center">
-      <p className="bbg-serif text-[22px] font-black">{question.reference}</p>
+      <p className="bbg-serif text-[22px] font-black">{showReference(question.reference, t.language)}</p>
       <p className="text-[12px] font-black opacity-70">{question.translation}</p>
       {shown ? (
         <>
-          <p className="bbmem-verse mt-3">&ldquo;{question.text}&rdquo;</p>
-          <p className="mt-4 text-[14px] font-black">Did you say it right?</p>
+          <p className="bbmem-verse mt-3">{quoted(question.text, t.language)}</p>
+          <p className="mt-4 text-[14px] font-black">{t("play.memory.recite.check")}</p>
           <div className="mt-2 grid grid-cols-2 gap-3">
             <button type="button" onClick={() => onDone(true)} className="bbmem-choice">
-              ✓ I had it
+              {t("play.memory.recite.hadIt")}
             </button>
             <button type="button" onClick={() => onDone(false)} className="bbmem-choice">
-              Not yet
+              {t("play.memory.recite.notYet")}
             </button>
           </div>
         </>
       ) : (
         <>
           <div className="bbmem-tray mt-3 justify-center" style={{ minHeight: "6rem" }}>
-            <span className="px-2 text-[14px] font-bold opacity-70">The verse is hidden. Say it out loud.</span>
+            <span className="px-2 text-[14px] font-bold opacity-70">{t("play.memory.recite.hidden")}</span>
           </div>
           <button type="button" onClick={() => setShown(true)} className="bbg-btn bbg-btn-green mt-4">
-            Show the verse
+            {t("play.memory.recite.show")}
           </button>
         </>
       )}
@@ -595,6 +589,7 @@ function ReciteStep({ question, locked, onDone }: { question: ReciteQuestion; lo
 // ───────────────────────── fill in the blank ─────────────────────────
 
 function FillGame({ question, locked, onDone }: { question: FillQuestion; locked: boolean; onDone: (correct: boolean) => void }) {
+  const t = useT();
   // One entry per blank answered so far: the word that was tapped.
   const [picks, setPicks] = useState<string[]>([]);
   const current = question.blanks[picks.length] ?? null;
@@ -613,7 +608,7 @@ function FillGame({ question, locked, onDone }: { question: FillQuestion; locked
   return (
     <div>
       <p className="text-center text-[13px] font-black opacity-80">
-        {question.reference} · {question.translation}
+        {showReference(question.reference, t.language)} · {question.translation}
       </p>
       <p className="bbmem-verse mt-2">
         {question.tokens.map((token, tokenIndex) => {
@@ -653,6 +648,7 @@ function FillGame({ question, locked, onDone }: { question: FillQuestion; locked
 // ───────────────────────── put the words in order ─────────────────────────
 
 function OrderGame({ question, locked, onDone }: { question: OrderQuestion; locked: boolean; onDone: (correct: boolean) => void }) {
+  const t = useT();
   const [placed, setPlaced] = useState<OrderTile[]>([]);
   const placedIds = new Set(placed.map((tile) => tile.id));
   const remaining = question.bank.filter((tile) => !placedIds.has(tile.id));
@@ -678,15 +674,15 @@ function OrderGame({ question, locked, onDone }: { question: OrderQuestion; lock
   return (
     <div>
       <p className="text-center text-[13px] font-black opacity-80">
-        {question.reference} · {question.translation}
+        {showReference(question.reference, t.language)} · {question.translation}
       </p>
 
       <div className="bbmem-verse mt-2" style={{ fontSize: 17 }}>
         {question.before ? <span className="opacity-70">{question.before} </span> : null}
         <span className={`bbmem-tray my-1${locked ? (correct ? " is-right" : " is-wrong") : ""}`}>
-          {placed.length === 0 ? <span className="px-2 text-[13px] font-bold opacity-70">Your answer goes here</span> : null}
+          {placed.length === 0 ? <span className="px-2 text-[13px] font-bold opacity-70">{t("play.memory.order.placeholder")}</span> : null}
           {placed.map((tile) => (
-            <button key={tile.id} type="button" onClick={() => takeBack(tile)} disabled={locked} aria-label={`Take back ${tile.word}`} className="bbmem-tile">
+            <button key={tile.id} type="button" onClick={() => takeBack(tile)} disabled={locked} aria-label={t("play.memory.order.takeBack", { word: tile.word })} className="bbmem-tile">
               {tile.word}
             </button>
           ))}
@@ -705,10 +701,10 @@ function OrderGame({ question, locked, onDone }: { question: OrderQuestion; lock
           </div>
           <div className="mt-4 flex justify-center gap-2">
             <button type="button" onClick={() => setPlaced(placed.slice(0, -1))} disabled={!placed.length} className="bbmem-small">
-              ↩ Undo
+              {t("play.memory.order.undo")}
             </button>
             <button type="button" onClick={() => setPlaced([])} disabled={!placed.length} className="bbmem-small">
-              Clear
+              {t("play.memory.order.clear")}
             </button>
           </div>
         </>
@@ -720,11 +716,12 @@ function OrderGame({ question, locked, onDone }: { question: OrderQuestion; lock
 // ───────────────────────── where is it found ─────────────────────────
 
 function ReferenceGame({ question, locked, onDone }: { question: ReferenceQuestion; locked: boolean; onDone: (correct: boolean) => void }) {
+  const t = useT();
   const [picked, setPicked] = useState<string | null>(null);
 
   return (
     <div>
-      <p className="bbmem-verse text-center">&ldquo;{question.text}&rdquo;</p>
+      <p className="bbmem-verse text-center">{quoted(question.text, t.language)}</p>
       <div className="mt-5 flex flex-col gap-3">
         {question.options.map((option, i) => {
           const isRight = picked !== null && option === question.answer;
@@ -741,7 +738,8 @@ function ReferenceGame({ question, locked, onDone }: { question: ReferenceQuesti
               className={`bbmem-choice${isRight ? " is-right" : isWrongPick ? " is-wrong" : ""}`}
               style={{ animationDelay: `${i * 70}ms` }}
             >
-              {option}
+              {/* The option stays the English string the answer is checked against; only what shows changes. */}
+              {showReference(option, t.language)}
             </button>
           );
         })}
@@ -752,12 +750,13 @@ function ReferenceGame({ question, locked, onDone }: { question: ReferenceQuesti
 
 // ───────────────────────── first letters ─────────────────────────
 
-function slipsText(slips: number) {
+function slipsText(slips: number, t: ReturnType<typeof useT>) {
   const left = LETTERS_SLIPS - slips;
-  return left > 0 ? `${left} mistake${left === 1 ? "" : "s"} allowed` : "Next mistake ends it";
+  return left > 0 ? t.plural(left, "play.memory.slips.one", "play.memory.slips.other") : t("play.memory.slips.last");
 }
 
 function LettersGame({ question, locked, onDone }: { question: LettersQuestion; locked: boolean; onDone: (correct: boolean) => void }) {
+  const t = useT();
   const [at, setAt] = useState(0);
   const [slips, setSlips] = useState(0);
   const [wrongKey, setWrongKey] = useState<{ key: string; n: number } | null>(null);
@@ -787,7 +786,7 @@ function LettersGame({ question, locked, onDone }: { question: LettersQuestion; 
   return (
     <div>
       <p className="text-center text-[13px] font-black opacity-80">
-        {question.reference} · {question.translation}
+        {showReference(question.reference, t.language)} · {question.translation}
       </p>
       <p className="bbmem-verse mt-2">
         {question.before ? <span className="opacity-60">{question.before} </span> : null}
@@ -807,7 +806,7 @@ function LettersGame({ question, locked, onDone }: { question: LettersQuestion; 
       {!showAll ? (
         <>
           <p className="mt-3 text-center text-[12px] font-black opacity-75">
-            {at} of {total} words · {slipsText(slips)}
+            {t("play.memory.letters.progress", { at, total })} · {slipsText(slips, t)}
           </p>
           <div className="bbmem-keys mt-3">
             {question.keys.map((key) => (
@@ -830,6 +829,7 @@ function LettersGame({ question, locked, onDone }: { question: LettersQuestion; 
 // ───────────────────────── the fading verse ─────────────────────────
 
 function FadeGame({ question, locked, onDone }: { question: FadeQuestion; locked: boolean; onDone: (correct: boolean) => void }) {
+  const t = useT();
   const [filled, setFilled] = useState<OrderTile[]>([]);
   const [slips, setSlips] = useState(0);
   const [wrong, setWrong] = useState<{ id: number; n: number } | null>(null);
@@ -861,7 +861,7 @@ function FadeGame({ question, locked, onDone }: { question: FadeQuestion; locked
   return (
     <div>
       <p className="text-center text-[13px] font-black opacity-80">
-        {question.reference} · {question.translation}
+        {showReference(question.reference, t.language)} · {question.translation}
       </p>
       <p className="bbmem-verse mt-2">
         {question.before ? <span className="opacity-60">{question.before} </span> : null}
@@ -881,7 +881,7 @@ function FadeGame({ question, locked, onDone }: { question: FadeQuestion; locked
       {!showAll ? (
         <>
           <p className="mt-3 text-center text-[12px] font-black opacity-75">
-            {slipsText(slips)}
+            {slipsText(slips, t)}
           </p>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             {question.bank

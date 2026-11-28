@@ -23,6 +23,8 @@ import { TASK_XP } from "../lib/progressionRewards";
 import { cacheChapterNotes, fetchBibleChapterNotes, getOfflineChapterNotes } from "../lib/chapterNotesOffline";
 import BrowserTtsButton from "./BrowserTtsButton";
 import { getGenesisOneTtsSrc } from "../lib/genesisOneTts";
+import { useT } from "../lib/i18n/useT";
+import { bookName, formatReference } from "../lib/i18n/bookNames";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -186,6 +188,7 @@ export default function DevotionalDayModal({
   onIntroComplete,
   onDayComplete,
 }: DevotionalDayModalProps) {
+  const t = useT();
   /**
    * This modal is rendered into <body>, not where it sits in the tree.
    *
@@ -246,8 +249,8 @@ export default function DevotionalDayModal({
   const [viewedKeywords, setViewedKeywords] = useState<Set<string>>(new Set());
   const primaryDayLabel =
     day.bible_reading_book && day.bible_reading_chapter
-      ? `${day.bible_reading_book} ${day.bible_reading_chapter}`
-      : `Day ${day.day_number}`;
+      ? `${bookName(day.bible_reading_book, t.language)} ${day.bible_reading_chapter}`
+      : t("library.day.number", { day: day.day_number });
   const isWisdomOfProverbs =
     (devotionalTitle || "").toLowerCase().includes("wisdom of proverbs") ||
     (devotionalId || "").toLowerCase().includes("wisdom-of-proverbs") ||
@@ -266,6 +269,8 @@ export default function DevotionalDayModal({
    */
   const useSeriesLikeProverbsLayout = true;
   const chapterLabel = `${day.bible_reading_book} ${day.bible_reading_chapter}`;
+  // What the reader sees; chapterLabel above stays English for the action log.
+  const chapterDisplayLabel = `${bookName(day.bible_reading_book || "", t.language)} ${day.bible_reading_chapter}`;
   const bookKey = normalizeBookKey(day.bible_reading_book || "");
   const triviaBook = useMemo(() => getTriviaBook(bookKey), [bookKey]);
   const triviaChapter = useMemo(
@@ -839,7 +844,7 @@ Be accurate to Scripture.`;
       const { data, error } = await fetchBibleChapterNotes(supabase, day.bible_reading_book, day.bible_reading_chapter);
 
       if (error) throw error;
-      const nextNotes = data?.notes_text || offlineNotes || "No notes are available for this chapter yet.";
+      const nextNotes = data?.notes_text || offlineNotes || t("library.day.noNotes");
       setChapterNotesText(nextNotes);
       if (data?.notes_text) cacheChapterNotes(day.bible_reading_book, day.bible_reading_chapter, data.notes_text);
     } catch (error: any) {
@@ -847,7 +852,7 @@ Be accurate to Scripture.`;
       if (offlineNotes) {
         setChapterNotesText(offlineNotes);
       } else {
-        setChapterNotesError(error?.message || "Could not load the chapter notes.");
+        setChapterNotesError(error?.message || t("library.day.notesFailed"));
       }
     } finally {
       setChapterNotesLoading(false);
@@ -880,7 +885,7 @@ Be accurate to Scripture.`;
             type="button"
             onClick={handleClose}
             className="absolute right-4 top-4 text-gray-500 hover:text-gray-800 text-xl font-semibold w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition"
-            title="Close"
+            title={t("library.close")}
           >
             ✕
           </button>
@@ -900,11 +905,11 @@ Be accurate to Scripture.`;
             <>
               {useSeriesLikeProverbsLayout ? (
                 <>
-                  <StudySectionCard title="The Big Picture" eyebrow="Step 1">
+                  <StudySectionCard title={t("library.day.bigPicture")} eyebrow={t("library.day.step", { step: 1 })}>
                     <h2 className="mb-4 text-2xl font-black leading-tight text-gray-950">{day.day_title}</h2>
                     <BrowserTtsButton
                       text={day.devotional_text}
-                      label="Listen to overview"
+                      label={t("library.day.listenOverview")}
                       audioSrc={getGenesisOneTtsSrc("intro", day.bible_reading_book, day.bible_reading_chapter)}
                     />
                     <div ref={devotionalTextRef} className="text-gray-700" style={{ fontSize: "1rem" }}>
@@ -959,7 +964,7 @@ Be accurate to Scripture.`;
                     </div>
                   </StudySectionCard>
 
-                  <StudySectionCard title="Today's Reading" eyebrow="Step 2">
+                  <StudySectionCard title={t("library.day.todaysReading")} eyebrow={t("library.day.step", { step: 2 })}>
                     <BibleReadingModal
                       book={day.bible_reading_book}
                       chapter={day.bible_reading_chapter}
@@ -975,7 +980,7 @@ Be accurate to Scripture.`;
                     />
                   </StudySectionCard>
 
-                  <StudySectionCard title="Today's Trivia" eyebrow="Step 3">
+                  <StudySectionCard title={t("library.day.todaysTrivia")} eyebrow={t("library.day.step", { step: 3 })}>
                     {triviaBook && triviaChapter ? (
                       <TriviaGamePlayer
                         bookName={triviaBook.name}
@@ -988,20 +993,20 @@ Be accurate to Scripture.`;
                       />
                     ) : (
                       <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-4 py-10 text-center text-sm text-gray-500">
-                        Trivia is coming soon for this day.
+                        {t("library.day.triviaSoon")}
                       </div>
                     )}
                   </StudySectionCard>
 
-                  <StudySectionCard title="Discussion" eyebrow="Step 4">
+                  <StudySectionCard title={t("library.day.discussion")} eyebrow={t("library.day.step", { step: 4 })}>
                     <p className="mb-4 text-xl font-black leading-snug text-gray-950">
-                      {day.reflection_question || `What stood out to you most in ${primaryDayLabel}?`}
+                      {day.reflection_question || t("library.day.standOut", { label: primaryDayLabel })}
                     </p>
                     <CommentSection
                       articleSlug={chapterDiscussionSlug}
                       headingText=""
-                      placeholderText="Start Typing Here"
-                      submitButtonText="Send"
+                      placeholderText={t("library.day.startTyping")}
+                      submitButtonText={t("library.day.send")}
                       variant="plain"
                     />
                   </StudySectionCard>
@@ -1012,7 +1017,7 @@ Be accurate to Scripture.`;
               <div className="mb-8" ref={devotionalTextRef}>
                 <BrowserTtsButton
                   text={day.devotional_text}
-                  label="Listen to intro"
+                  label={t("library.day.listenIntro")}
                   audioSrc={getGenesisOneTtsSrc("intro", day.bible_reading_book, day.bible_reading_chapter)}
                 />
                 <div className="text-gray-700" style={{ fontSize: '1rem' }}>
@@ -1070,7 +1075,7 @@ Be accurate to Scripture.`;
               {/* BIBLE READING SECTION */}
               <div className="mb-8 pb-6 border-b border-gray-200">
                 <h3 className={`${isWisdomOfProverbs ? "text-2xl md:text-3xl" : "text-lg md:text-xl"} font-bold text-gray-900 mb-4`}>
-                  📖 Bible Reading
+                  📖 {t("library.day.bibleReading")}
                 </h3>
                 
                 <div className="space-y-3">
@@ -1098,9 +1103,14 @@ Be accurate to Scripture.`;
                             startVerse !== '' &&
                             endVerse !== ''
                           ) {
-                            return `Read ${book} ${chapter}:${startVerse}-${endVerse}`;
+                            return t("library.day.readReference", {
+                              reference:
+                                t.language === "en"
+                                  ? `${book} ${chapter}:${startVerse}-${endVerse}`
+                                  : formatReference(book, chapter, startVerse, t.language, endVerse),
+                            });
                           }
-                          return `Read ${book} ${chapter}`;
+                          return t("library.day.readReference", { reference: `${bookName(book, t.language)} ${chapter}` });
                         })()}
                       </button>
                     </div>
@@ -1112,20 +1122,20 @@ Be accurate to Scripture.`;
               {isWisdomOfProverbs ? (
                 <div className="mb-6">
                   <p className="mb-4 text-xl font-black leading-snug text-gray-950">
-                    {day.reflection_question || `What stood out to you most in ${primaryDayLabel}?`}
+                    {day.reflection_question || t("library.day.standOut", { label: primaryDayLabel })}
                   </p>
                   <CommentSection
                     articleSlug={chapterDiscussionSlug}
                     headingText=""
-                    placeholderText="Start Typing Here"
-                    submitButtonText="Send"
+                    placeholderText={t("library.day.startTyping")}
+                    submitButtonText={t("library.day.send")}
                     variant="plain"
                   />
                 </div>
               ) : day.reflection_question ? (
                 <div className="mb-6">
                   <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-3">
-                    ✍️ Reflection
+                    ✍️ {t("library.day.reflection")}
                   </h3>
                   <p className="text-gray-600 text-sm md:text-base mb-4 leading-relaxed">
                     {day.reflection_question}
@@ -1133,12 +1143,12 @@ Be accurate to Scripture.`;
                   <textarea
                     value={reflectionText}
                     onChange={(e) => handleReflectionChange(e.target.value)}
-                    placeholder="Type your thoughts here, or use voice-to-text..."
+                    placeholder={t("library.day.reflectionPlaceholder")}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[120px] resize-y text-gray-900 leading-relaxed"
                     style={{ lineHeight: '1.6' }}
                   />
                   {hasUnsavedChanges && (
-                    <p className="text-xs text-gray-500 mt-2">Changes will be saved when you mark the day complete.</p>
+                    <p className="text-xs text-gray-500 mt-2">{t("library.day.savedOnComplete")}</p>
                   )}
                 </div>
               ) : null}
@@ -1157,7 +1167,7 @@ Be accurate to Scripture.`;
             className="w-full max-w-sm px-6 py-3 rounded-lg font-semibold text-slate-950 transition shadow-sm"
             style={{ backgroundColor: "var(--bb-cv-action-bg, #7BAFD4)" }}
           >
-            ✓ Mark Day as Complete
+            ✓ {t("library.day.markComplete")}
           </button>
         </div>
         ) : null}
@@ -1174,28 +1184,28 @@ Be accurate to Scripture.`;
           >
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white px-6 py-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4f8fb7]">Chapter Notes</p>
-                <h2 className="text-lg font-bold text-gray-900">{chapterLabel} Study Notes</h2>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4f8fb7]">{t("library.day.chapterNotes")}</p>
+                <h2 className="text-lg font-bold text-gray-900">{t("library.day.studyNotesFor", { chapter: chapterDisplayLabel })}</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setShowChapterNotesModal(false)}
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-gray-200"
-                aria-label="Close notes"
+                aria-label={t("library.day.closeNotes")}
               >
                 x
               </button>
             </div>
             <div className="max-h-[74vh] overflow-y-auto px-6 py-5">
               {chapterNotesLoading ? (
-                <p className="py-10 text-center text-sm text-gray-500">Loading notes...</p>
+                <p className="py-10 text-center text-sm text-gray-500">{t("library.day.loadingNotes")}</p>
               ) : chapterNotesError ? (
                 <p className="py-10 text-center text-sm text-red-500">{chapterNotesError}</p>
               ) : (
                 <>
                   <BrowserTtsButton
                     text={chapterNotesText}
-                    label="Listen to chapter notes"
+                    label={t("library.day.listenNotes")}
                     audioSrc={getGenesisOneTtsSrc("notes", day.bible_reading_book, day.bible_reading_chapter)}
                   />
                   <ChapterNotesMarkdown>{chapterNotesText}</ChapterNotesMarkdown>
@@ -1262,7 +1272,7 @@ Be accurate to Scripture.`;
                   <div className="h-3.5 bg-gray-100 rounded-full animate-pulse w-5/6" />
                   <div className="h-3.5 bg-gray-100 rounded-full animate-pulse w-3/4" />
                 </div>
-                <p className="text-sm text-gray-400 italic animate-pulse">{selectedPerson.name} is loading…</p>
+                <p className="text-sm text-gray-400 italic animate-pulse">{t("library.day.nameLoading", { name: selectedPerson.name })}</p>
               </div>
             ) : (
               <div>
@@ -1310,7 +1320,10 @@ Be accurate to Scripture.`;
             >
               ✕
             </button>
-            <div className="mb-4 flex justify-center">`r`n              <LouisAvatar mood="wave" size={64} />`r`n            </div>`r`n            <h2 className="mb-4 text-center text-3xl font-bold">{selectedPlace.name}</h2>
+            <div className="mb-4 flex justify-center">
+              <LouisAvatar mood="wave" size={64} />
+            </div>
+            <h2 className="mb-4 text-center text-3xl font-bold">{selectedPlace.name}</h2>
             {placeCreditBlocked ? null : !placeNotes ? (
               <div className="flex flex-col items-center py-10 gap-5">
                 <div style={{ animation: "bounce 1s infinite" }}><LouisAvatar mood="think" size={72} /></div>
@@ -1319,7 +1332,7 @@ Be accurate to Scripture.`;
                   <div className="h-3.5 bg-gray-100 rounded-full animate-pulse w-5/6" />
                   <div className="h-3.5 bg-gray-100 rounded-full animate-pulse w-3/4" />
                 </div>
-                <p className="text-sm text-gray-400 italic animate-pulse">{selectedPlace.name} is loading…</p>
+                <p className="text-sm text-gray-400 italic animate-pulse">{t("library.day.nameLoading", { name: selectedPlace.name })}</p>
               </div>
             ) : (
               <div>
@@ -1374,7 +1387,7 @@ Be accurate to Scripture.`;
                   <div className="h-3.5 bg-gray-100 rounded-full animate-pulse w-5/6" />
                   <div className="h-3.5 bg-gray-100 rounded-full animate-pulse w-3/4" />
                 </div>
-                <p className="text-sm text-gray-400 italic animate-pulse">{selectedKeyword.name} is loading…</p>
+                <p className="text-sm text-gray-400 italic animate-pulse">{t("library.day.nameLoading", { name: selectedKeyword.name })}</p>
               </div>
             ) : (
               <div>

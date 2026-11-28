@@ -7,9 +7,8 @@ import { fetchBibleYearPosition, BIBLE_YEAR_TOTAL_DAYS } from "../../lib/bibleYe
 import {
   BIBLE_YEAR_SHELF_COVER,
   BIBLE_YEAR_SHELF_ID,
-  BIBLE_YEAR_SHELF_TITLE,
   LIBRARY_CATEGORIES,
-  availability,
+  availabilityLocalized,
   releaseAt,
   fetchLibraryStudies,
   fetchProgressByStudy,
@@ -21,6 +20,7 @@ import LoadFailedNotice from "../LoadFailedNotice";
 import { getLiveCommunityEvent, getUpcomingCommunityEvent, upcomingEventHref } from "../../lib/communityEvents";
 import { cardTint } from "../../lib/cardTints";
 import { imageThumb } from "../../lib/imageThumb";
+import { useT } from "../../lib/i18n/useT";
 
 /**
  * The Library bookshelf - what the Plans tab used to be.
@@ -58,6 +58,7 @@ type LibraryPageProps = {
 
 export default function LibraryPage({ embedded = false, onStudySelect }: LibraryPageProps = {}) {
   const router = useRouter();
+  const t = useT();
   const [studies, setStudies] = useState<LibraryStudy[]>([]);
   const [progress, setProgress] = useState<Record<string, StudyProgress>>({});
   const [category, setCategory] = useState("all");
@@ -194,7 +195,7 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
     };
     const entries: Entry[] = filtered.map((study) => {
       const p = withTotals(progress[study.id], study.total_days);
-      const { comingSoon, label } = availability(study, p.completedDays > 0, now);
+      const { comingSoon, label } = availabilityLocalized(t, study, p.completedDays > 0, now);
       const release = releaseAt(study);
       return {
         id: study.id,
@@ -214,7 +215,7 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
       const read = bibleYear.highestReadDay;
       entries.push({
         id: BIBLE_YEAR_SHELF_ID,
-        title: BIBLE_YEAR_SHELF_TITLE,
+        title: t("library.bibleYear.title"),
         cover: imageThumb(BIBLE_YEAR_SHELF_COVER),
         totalDays: BIBLE_YEAR_TOTAL_DAYS,
         comingSoon: false,
@@ -249,7 +250,8 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
       seat: e.id === nextId ? ("next" as const) : e.id === currentId ? ("current" as const) : null,
       live: Boolean(liveEvent && e.id === liveEvent.devotionalId),
     }));
-  }, [filtered, progress, category, bibleYear, inFlight, counts]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t changes only with the language
+  }, [filtered, progress, category, bibleYear, inFlight, counts, t.language]);
 
   /** A shelf tile: the study's own guide page. */
   const openStudy = (id: string) => {
@@ -286,9 +288,9 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
 
   return (
     <div className={`bb-cv-scope mx-auto w-full max-w-3xl ${embedded ? "px-0 pb-5" : "px-4 py-5 md:py-8"}`}>
-      <h1 className="text-3xl font-black text-[var(--bb-text-primary,#111827)] md:text-4xl">Library</h1>
+      <h1 className="text-3xl font-black text-[var(--bb-text-primary,#111827)] md:text-4xl">{t("library.title")}</h1>
       <p className="mt-1 text-sm font-semibold text-[var(--bb-text-secondary,#5f6368)]">
-        Bible Studies to help you grow your faith.
+        {t("library.subtitle")}
       </p>
 
       {/* Filters scroll sideways rather than wrapping, so a narrow phone keeps one row. */}
@@ -310,7 +312,7 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
                   : "bg-[var(--bb-surface-soft,#f1f5fa)] text-[var(--bb-text-primary,#111827)] hover:bg-[var(--bb-accent-soft,#eaf5ff)]"
               }`}
             >
-              {c.label}
+              {t(c.labelKey)}
             </button>
           ))}
         </div>
@@ -318,7 +320,7 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
 
       {inFlight.length > 0 ? (
         <section className="mt-7">
-          <h2 className="text-lg font-black text-[var(--bb-text-primary,#111827)]">Continue Studying</h2>
+          <h2 className="text-lg font-black text-[var(--bb-text-primary,#111827)]">{t("library.continue.title")}</h2>
           <div className="mt-3 space-y-3">
             {inFlight.map(({ study, p }) => (
               <button
@@ -344,7 +346,7 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
                     {study.title}
                   </span>
                   <span className="mt-0.5 block text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">
-                    Day {p.nextDay} of {study.total_days}
+                    {t("library.day.ofTotal", { day: p.nextDay, total: study.total_days })}
                   </span>
                   <span className="mt-2 block h-2 overflow-hidden rounded-full bg-[var(--bb-surface-soft,#f1f5fa)]">
                     <span
@@ -353,7 +355,7 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
                     />
                   </span>
                   <span className="mt-2 inline-flex items-center gap-1 text-sm font-black text-[var(--bb-accent,#2f7fe8)]">
-                    Continue Studying →
+                    {t("library.continue.cta")}
                   </span>
                 </span>
               </button>
@@ -364,10 +366,14 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
 
       <section className="mt-8">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-lg font-black text-[var(--bb-text-primary,#111827)]">All Study Guides</h2>
+          <h2 className="text-lg font-black text-[var(--bb-text-primary,#111827)]">{t("library.allGuides")}</h2>
           {!loading && filtered.length > 0 ? (
             <span className="text-xs font-bold text-[var(--bb-text-muted,#6b7280)]">
-              {filtered.length + (category === "all" && bibleYear ? 1 : 0)} studies
+              {t.plural(
+                filtered.length + (category === "all" && bibleYear ? 1 : 0),
+                "library.studies.count.one",
+                "library.studies.count.other",
+              )}
             </span>
           ) : null}
         </div>
@@ -382,10 +388,10 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
             ))}
           </div>
         ) : failed ? (
-          <LoadFailedNotice className="mt-4" message="Couldn't load the studies." onRetry={retryLoad} />
+          <LoadFailedNotice className="mt-4" message={t("library.loadFailed.studies")} onRetry={retryLoad} />
         ) : filtered.length === 0 ? (
           <p className="mt-4 rounded-2xl bg-[var(--bb-surface-soft,#f8fbff)] px-4 py-6 text-center text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">
-            Nothing in this category yet. Try All Studies.
+            {t("library.emptyCategory")}
           </p>
         ) : (
           // Each study in its own holder, like the dashboard bookshelf
@@ -409,15 +415,15 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
                           : "other";
               const badge =
                 entry.seat === "next"
-                  ? { text: "Upcoming Study", icon: "🗓️", bg: "#6d3fd4" }
+                  ? { text: t("library.badge.upcoming"), icon: "🗓️", bg: "#6d3fd4" }
                   : entry.live
-                    ? { text: "Live Group Study", icon: null, bg: "#b91c1c" }
+                    ? { text: t("library.badge.live"), icon: null, bg: "#b91c1c" }
                     : entry.comingSoon
-                      ? { text: "Coming Soon", icon: "🗓️", bg: "#6d3fd4" }
+                      ? { text: t("library.badge.comingSoon"), icon: "🗓️", bg: "#6d3fd4" }
                       : entry.isComplete
-                        ? { text: "Study Completed", icon: "✔", bg: "#1f8f54" }
+                        ? { text: t("library.badge.completed"), icon: "✔", bg: "#1f8f54" }
                         : entry.seat === "current"
-                          ? { text: "Currently Reading", icon: "📖", bg: "#5b3fd4" }
+                          ? { text: t("library.badge.currentlyReading"), icon: "📖", bg: "#5b3fd4" }
                           : null;
               const grey = entry.comingSoon || entry.seat === "next";
               return (
@@ -472,13 +478,18 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
 
                     <span className="bb-cv-book-body mt-1 block">
                       <span className="block text-[11px] font-bold text-[var(--bb-text-muted,#6b7280)]">
-                        {entry.totalDays} Days
+                        {t.plural(entry.totalDays, "library.days.count.one", "library.days.count.other")}
                       </span>
                       {buddies > 0 ? (
                         <span className="mt-1 flex items-center gap-1 text-[11px] font-bold text-[var(--bb-text-muted,#6b7280)]">
                           <span aria-hidden>👥</span>
-                          {new Intl.NumberFormat().format(buddies)} {buddies === 1 ? "Buddy" : "Buddies"}{" "}
-                          {entry.seat === "next" ? "joined" : "studying"}
+                          {entry.seat === "next"
+                            ? t.plural(buddies, "library.buddies.joined.one", "library.buddies.joined.other", {
+                                count: new Intl.NumberFormat(t.locale).format(buddies),
+                              })
+                            : t.plural(buddies, "library.buddies.studying.one", "library.buddies.studying.other", {
+                                count: new Intl.NumberFormat(t.locale).format(buddies),
+                              })}
                         </span>
                       ) : null}
                       {entry.comingSoon && entry.label ? (
@@ -492,10 +503,10 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
                             />
                           </span>
                           {entry.isComplete ? (
-                            <span className="bb-cv-ok mt-1 block text-[11px] font-bold text-[#2f8f5b]">✅ Completed</span>
+                            <span className="bb-cv-ok mt-1 block text-[11px] font-bold text-[#2f8f5b]">✅ {t("common.completed")}</span>
                           ) : (
                             <span className="mt-1 block text-[11px] font-bold text-[var(--bb-text-muted,#6b7280)]">
-                              Day {entry.nextDay} of {entry.totalDays}
+                              {t("library.day.ofTotal", { day: entry.nextDay, total: entry.totalDays })}
                             </span>
                           )}
                         </>

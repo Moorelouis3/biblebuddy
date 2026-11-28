@@ -20,10 +20,27 @@ import { trackFeatureEvent } from "@/lib/featureEvents";
 import { OLD_TESTAMENT_COUNT, WORD_SEARCH_BOOKS, type WordSearchBook } from "@/lib/wordSearchData";
 import { listWordSearchProgress, type WordSearchProgress } from "@/lib/wordSearchProgress";
 import { readBest, type WordSearchBest } from "@/lib/wordSearchScore";
+import { bookName } from "@/lib/i18n/bookNames";
+import type { AppLanguage } from "@/lib/i18n/language";
+import { useT } from "@/lib/i18n/useT";
 
 type LoadState = "loading" | "ready" | "failed";
 
 const SCENE = { phone: "/games/match/ui/eden-phone.webp", desktop: "/games/match/ui/eden-desktop.webp" };
+
+/** The coin's short name in German: "1. Mose" -> "1 Mo", "Johannes" -> "Joh". */
+function shortNameDe(book: string): string {
+  const german = bookName(book, "de");
+  const numbered = german.match(/^(\d)\.\s+(\S+)/);
+  if (numbered) return `${numbered[1]} ${numbered[2].slice(0, 2)}`;
+  if (german === "Philemon") return "Phm";
+  if (german === "Philipper") return "Phil";
+  return german.slice(0, 3);
+}
+
+function coinName(book: string, language: AppLanguage): string {
+  return language === "de" ? shortNameDe(book) : shortName(book);
+}
 
 /** "1 Samuel" -> "1 Sa", "Genesis" -> "Gen", "Song of Solomon" -> "Song". */
 function shortName(book: string): string {
@@ -38,6 +55,7 @@ function shortName(book: string): string {
 }
 
 export default function WordSearchBooks() {
+  const t = useT();
   const [state, setState] = useState<LoadState>("loading");
   const [rows, setRows] = useState<WordSearchProgress[]>([]);
   const [attempt, setAttempt] = useState(0);
@@ -86,11 +104,11 @@ export default function WordSearchBooks() {
 
   function status(book: WordSearchBook) {
     const row = bySlug.get(book.slug);
-    if (!row) return { text: "Not started", tone: "idle" as const };
+    if (!row) return { text: t("play.wordSearch.books.notStarted"), tone: "idle" as const };
     const inGrid = row.found.length;
-    if (row.completed_at) return { text: "Completed", tone: "done" as const };
-    if (inGrid === 0) return { text: "Not started", tone: "idle" as const };
-    return { text: `${inGrid}/${book.words.length} found`, tone: "going" as const };
+    if (row.completed_at) return { text: t("common.completed"), tone: "done" as const };
+    if (inGrid === 0) return { text: t("play.wordSearch.books.notStarted"), tone: "idle" as const };
+    return { text: t("play.wordSearch.books.found", { found: inGrid, total: book.words.length }), tone: "going" as const };
   }
 
   const group = (title: string, books: WordSearchBook[]) => (
@@ -101,13 +119,14 @@ export default function WordSearchBooks() {
           const current = state === "ready" ? status(book) : null;
           const best = bests[book.slug];
           const done = current?.tone === "done";
+          const shown = bookName(book.book, t.language);
           return (
             <li key={book.slug}>
-              <Link href={`/bible-study-games/word-search/${book.slug}`} className="bbwb-coin" aria-label={`${book.book}, ${current?.text ?? ""}`}>
+              <Link href={`/bible-study-games/word-search/${book.slug}`} className="bbwb-coin" aria-label={t("play.wordSearch.books.coinAria", { book: shown, status: current?.text ?? "" })}>
                 <span className={`bbwb-disc${done ? " is-done" : ""}`}>
-                  {done ? null : <span className="bbwb-abbr">{shortName(book.book)}</span>}
+                  {done ? null : <span className="bbwb-abbr">{coinName(book.book, t.language)}</span>}
                 </span>
-                <span className="bbwb-name">{book.book}</span>
+                <span className="bbwb-name">{shown}</span>
                 <span className={`bbwb-status is-${current?.tone ?? "idle"}`}>
                   {best ? <span className="bbwb-stars">{"★".repeat(best.stars)}</span> : null}
                   {current && !(done && best) ? current.text : null}
@@ -123,20 +142,20 @@ export default function WordSearchBooks() {
   return (
     <GameStage scene={SCENE} dim={0.45}>
       <style>{BOOKS_CSS}</style>
-      <GameTopBar title="Word Search" sub="Pick a book" back="/bible-study-games" />
+      <GameTopBar title={t("play.wordSearch.title")} sub={t("play.wordSearch.books.pickBook")} back="/bible-study-games" />
       <div className="bbg-col">
         <div className="bbg-parch text-center">
-          <p className="bbg-serif text-[16px] font-bold leading-6">One puzzle for every book of the Bible. Every book is open.</p>
+          <p className="bbg-serif text-[16px] font-bold leading-6">{t("play.wordSearch.books.intro")}</p>
           {state === "ready" ? (
             <p className="bbwb-count mt-2">
-              <strong>{completed}</strong> of 66 books completed
+              <strong>{completed}</strong> {t("play.wordSearch.books.completedOf")}
             </p>
           ) : null}
         </div>
 
         {state === "failed" ? (
           <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
-            <p className="text-sm font-bold text-red-700">Your progress did not load, so the books below show no status. It is still saved.</p>
+            <p className="text-sm font-bold text-red-700">{t("play.wordSearch.books.loadFailed")}</p>
             <button
               type="button"
               onClick={() => {
@@ -145,13 +164,13 @@ export default function WordSearchBooks() {
               }}
               className="mt-2 rounded-full bg-red-700 px-4 py-2 text-sm font-black text-white"
             >
-              Try again
+              {t("common.tryAgain")}
             </button>
           </div>
         ) : null}
 
-        {group("Old Testament", WORD_SEARCH_BOOKS.slice(0, OLD_TESTAMENT_COUNT))}
-        {group("New Testament", WORD_SEARCH_BOOKS.slice(OLD_TESTAMENT_COUNT))}
+        {group(t("play.wordSearch.books.oldTestament"), WORD_SEARCH_BOOKS.slice(0, OLD_TESTAMENT_COUNT))}
+        {group(t("play.wordSearch.books.newTestament"), WORD_SEARCH_BOOKS.slice(OLD_TESTAMENT_COUNT))}
       </div>
     </GameStage>
   );

@@ -2,6 +2,8 @@ import { supabase } from "./supabaseClient";
 import { BIBLE_YEAR_PAPERBACK_URL } from "./bibleYearBook";
 import { releaseAtFrom } from "./studyLibrary";
 import { isStudyAnnounced } from "./communityEvents";
+import type { MessageKey } from "./i18n/messages/en";
+import type { Translate } from "./i18n/useT";
 
 /**
  * The Library catalog. Everything here comes from the `devotionals` table -
@@ -97,11 +99,11 @@ export function isBibleYearStudyId(id: string) {
 }
 
 /** The filter pills. `null` category studies appear only under All Studies. */
-export const LIBRARY_CATEGORIES: Array<{ value: string; label: string }> = [
-  { value: "all", label: "All Studies" },
-  { value: "genesis-series", label: "Genesis Series" },
-  { value: "new-testament", label: "New Testament" },
-  { value: "wisdom", label: "Wisdom" },
+export const LIBRARY_CATEGORIES: Array<{ value: string; label: string; labelKey: MessageKey }> = [
+  { value: "all", label: "All Studies", labelKey: "library.category.all" },
+  { value: "genesis-series", label: "Genesis Series", labelKey: "library.category.genesisSeries" },
+  { value: "new-testament", label: "New Testament", labelKey: "library.category.newTestament" },
+  { value: "wisdom", label: "Wisdom", labelKey: "library.category.wisdom" },
 ];
 
 /**
@@ -284,5 +286,35 @@ export function availability(study: LibraryStudy, hasProgress = false, now = new
   return {
     comingSoon: true,
     label: remaining ? `Releases in ${remaining}` : null,
+  };
+}
+
+/**
+ * The same two answers in the reader's language. `countdownTo` and
+ * `availability` above stay English because components/home still reads
+ * them; screens that have a `t` use these.
+ */
+export function countdownToLocalized(t: Translate, target: Date, now = new Date()): string | null {
+  const ms = target.getTime() - now.getTime();
+  if (ms <= 0) return null;
+
+  const minutes = Math.floor(ms / 60_000);
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const mins = minutes % 60;
+
+  if (days > 0) return t("library.countdown.daysHours", { days, hours });
+  if (hours > 0) return t("library.countdown.hoursMinutes", { hours, mins });
+  return t("library.countdown.minutes", { mins });
+}
+
+export function availabilityLocalized(t: Translate, study: LibraryStudy, hasProgress = false, now = new Date()) {
+  if (!study.available_from || hasProgress) return { comingSoon: false, label: null as string | null };
+  const start = releaseAt(study);
+  if (!start || start <= now) return { comingSoon: false, label: null };
+  const remaining = countdownToLocalized(t, start, now);
+  return {
+    comingSoon: true,
+    label: remaining ? t("library.availability.releasesIn", { time: remaining }) : null,
   };
 }

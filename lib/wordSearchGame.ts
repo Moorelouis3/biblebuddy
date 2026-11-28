@@ -57,9 +57,17 @@ const ALL_DIRECTIONS: ReadonlyArray<readonly [number, number]> = [
   [1, -1],
 ];
 
-/** "Red Sea", "FIG TREE", "Jesus'" -> "REDSEA", "FIGTREE", "JESUS". */
+/**
+ * "Red Sea", "FIG TREE", "Jesus'" -> "REDSEA", "FIGTREE", "JESUS".
+ *
+ * Any alphabet since 2026-11-28, so German lists can be added later:
+ * "Löwe" -> "LÖWE" (the umlaut stays one letter in one cell), and "Fuß" ->
+ * "FUSS", the way German writes ß in capitals. It used to keep A-Z alone,
+ * which turned "Löwe" into "LOWE". The English lists are plain A-Z, so their
+ * letters (and every saved grid built from them) are unchanged.
+ */
 export function normalizeLetters(label: string): string {
-  return label.normalize("NFKD").toUpperCase().replace(/[^A-Z]/g, "");
+  return label.normalize("NFC").toUpperCase().replace(/[^\p{L}]/gu, "");
 }
 
 // ───────────────────────── seeded randomness ─────────────────────────
@@ -123,8 +131,20 @@ function write(grid: string[][], placement: Placement) {
 
 const FILLER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-function fill(base: string[][], random: () => number): string[][] {
-  return base.map((row) => row.map((letter) => letter || FILLER[Math.floor(random() * FILLER.length)]));
+/**
+ * The letters the empty cells are filled from: A to Z, plus any other letter
+ * the words themselves use (Ä, Ö, Ü in a German list), so a word's umlaut is
+ * never the one odd letter on the grid. An A-Z list gets exactly the old
+ * filler, so its grids come out letter for letter as before.
+ */
+function fillerFor(words: readonly string[]): string[] {
+  const letters = FILLER.split("");
+  for (const word of words) for (const letter of Array.from(word)) if (!letters.includes(letter)) letters.push(letter);
+  return letters;
+}
+
+function fill(base: string[][], random: () => number, filler: readonly string[]): string[][] {
+  return base.map((row) => row.map((letter) => letter || filler[Math.floor(random() * filler.length)]));
 }
 
 /**
@@ -162,7 +182,7 @@ export function countOccurrences(grid: string[][], letters: string): number {
 /** Every target word is in the grid, in its recorded place, exactly once. */
 export function isValidPuzzle(puzzle: Puzzle, words: readonly string[]): boolean {
   if (puzzle.grid.length !== puzzle.size || puzzle.grid.some((row) => row.length !== puzzle.size)) return false;
-  if (puzzle.grid.some((row) => row.some((letter) => !/^[A-Z]$/.test(letter)))) return false;
+  if (puzzle.grid.some((row) => row.some((letter) => !/^\p{Lu}$/u.test(letter)))) return false;
   if (puzzle.placements.length !== words.length) return false;
   for (const letters of words) {
     const placement = puzzle.placements.find((entry) => entry.letters === letters);
@@ -223,8 +243,9 @@ function finish(
   for (const placement of placements) write(base, placement);
   // The filler letters can spell a short word by accident. Re-roll them
   // rather than throw the whole layout away.
+  const filler = fillerFor(words);
   for (let roll = 0; roll < FILL_TRIES; roll += 1) {
-    const puzzle: Puzzle = { size, grid: fill(base, random), placements, attempt, fallback };
+    const puzzle: Puzzle = { size, grid: fill(base, random, filler), placements, attempt, fallback };
     if (isValidPuzzle(puzzle, words)) return puzzle;
   }
   return null;
@@ -260,7 +281,7 @@ export function generatePuzzle(bookKey: string, words: readonly string[], seed: 
   const placements = rowLayout(words, size, random);
   const base = emptyGrid(size);
   for (const placement of placements) write(base, placement);
-  return { size, grid: fill(base, random), placements, attempt: MAX_ATTEMPTS, fallback: true };
+  return { size, grid: fill(base, random, fillerFor(words)), placements, attempt: MAX_ATTEMPTS, fallback: true };
 }
 
 // ───────────────────────── selecting on the grid ─────────────────────────

@@ -29,7 +29,9 @@ import { GameStage, GameTopBar } from "@/components/games/GameStage";
 import { supabase } from "@/lib/supabaseClient";
 import { listMemoryVerses, onMemoryVersesChange, removeMemoryVerse, setMemoryVerseKnown } from "@/lib/bibleMemory";
 import { trackFeatureEvent } from "@/lib/featureEvents";
-import { cleanVerseText, formatReference, isKnown, medalFor, TEST_LENGTH, type MemoryVerse } from "@/lib/bibleMemoryGames";
+import { cleanVerseText, isKnown, medalFor, TEST_LENGTH, type MemoryVerse } from "@/lib/bibleMemoryGames";
+import { useT } from "@/lib/i18n/useT";
+import { verseReference } from "./memoryReference";
 import { loadVersesInVersion } from "@/lib/bibleMemoryVersions";
 import {
   BIBLE_VERSIONS,
@@ -50,6 +52,7 @@ const MEDAL_ICON = { Bronze: "🥉", Silver: "🥈", Gold: "🥇" } as const;
 const HOME_SCENE = bookScene("Psalms");
 
 export default function BibleMemoryHome() {
+  const t = useT();
   const [userId, setUserId] = useState<string | null>(null);
   const [savedVerses, setVerses] = useState<MemoryVerse[]>([]);
   const [state, setState] = useState<LoadState>("loading");
@@ -153,12 +156,12 @@ export default function BibleMemoryHome() {
 
   async function remove(verse: MemoryVerse) {
     if (!userId || busy) return;
-    if (!window.confirm(`Remove ${formatReference(verse)} from Bible Memory? Its progress goes with it.`)) return;
+    if (!window.confirm(t("play.memory.home.removeConfirm", { reference: verseReference(verse, t.language) }))) return;
     setBusy(verse.id);
     setProblem(null);
     const ok = await removeMemoryVerse(userId, verse.id);
     setBusy(null);
-    if (!ok) setProblem("That verse was not removed. Check your connection and try again.");
+    if (!ok) setProblem(t("play.memory.home.removeFailed"));
   }
 
   async function backToLearning(verse: MemoryVerse) {
@@ -167,7 +170,7 @@ export default function BibleMemoryHome() {
     setProblem(null);
     const ok = await setMemoryVerseKnown(userId, verse.id, false);
     setBusy(null);
-    if (!ok) setProblem("That verse was not moved. Check your connection and try again.");
+    if (!ok) setProblem(t("play.memory.home.moveFailed"));
   }
 
   function backToList() {
@@ -211,7 +214,7 @@ export default function BibleMemoryHome() {
     return (
       <GameStage scene={HOME_SCENE} dim={0.5}>
         <style>{HOME_CSS}</style>
-        <GameTopBar title="Bible Memory" sub="Add a verse" onBack={() => setView("list")} />
+        <GameTopBar title={t("play.memory.title")} sub={t("play.memory.home.addVerseSub")} onBack={() => setView("list")} />
         <div className="bbg-col">
           <div className="bbmh-picker">
             <MemoryVersePicker userId={userId} saved={savedVerses} onAdded={() => void load(userId, true)} onClose={() => setView("list")} />
@@ -230,13 +233,13 @@ export default function BibleMemoryHome() {
       {/* Settings sit behind the gear in the top bar: sound, and the Bible
           version the verses are shown and practised in (Louis, 2026-11-27). */}
       <GameTopBar
-        title="Bible Memory"
+        title={t("play.memory.title")}
         back="/bible-study-games"
         settings={
           <>
             <div className="bbg-settings-row">
-              <span className="bbg-settings-label">Bible version</span>
-              <span className="bbg-choice" role="group" aria-label="Bible version">
+              <span className="bbg-settings-label">{t("play.memory.home.bibleVersion")}</span>
+              <span className="bbg-choice" role="group" aria-label={t("play.memory.home.bibleVersion")}>
                 {BIBLE_VERSIONS.map((option) => {
                   const active = (version ?? "kjv") === option.value;
                   return (
@@ -255,29 +258,29 @@ export default function BibleMemoryHome() {
               </span>
             </div>
             <p className="bbg-settings-note">
-              {versionLoading ? "Loading your verses in this version..." : "Your verses are shown and practised in this version."}
+              {versionLoading ? t("play.memory.home.versionLoading") : t("play.memory.home.versionNote")}
             </p>
           </>
         }
       />
       <div className="bbg-col">
-        {state === "loading" ? <p className="bbmh-note py-10 text-center">Loading your verses...</p> : null}
+        {state === "loading" ? <p className="bbmh-note py-10 text-center">{t("play.memory.home.loading")}</p> : null}
 
         {state === "signed-out" ? (
           <div className="bbg-parch text-center">
-            <p className="bbg-serif text-lg font-bold">Sign in to save verses and keep your progress.</p>
+            <p className="bbg-serif text-lg font-bold">{t("play.memory.home.signInPrompt")}</p>
             <a href="/login?next=/bible-study-games/memory" className="bbg-btn bbg-btn-green mt-4">
-              Sign in
+              {t("play.memory.home.signIn")}
             </a>
           </div>
         ) : null}
 
         {state === "failed" ? (
           <div className="bbg-parch text-center">
-            <p className="bbg-serif text-lg font-bold">Your verses did not load.</p>
-            <p className="mt-1 text-sm font-semibold">They are still saved. Check your connection and try again.</p>
+            <p className="bbg-serif text-lg font-bold">{t("play.memory.home.loadFailed")}</p>
+            <p className="mt-1 text-sm font-semibold">{t("play.memory.home.stillSaved")}</p>
             <button type="button" onClick={() => userId && void load(userId)} className="bbg-btn bbg-btn-green mt-4">
-              Try again
+              {t("common.tryAgain")}
             </button>
           </div>
         ) : null}
@@ -287,13 +290,12 @@ export default function BibleMemoryHome() {
             <p className="text-5xl" aria-hidden="true">
               🧠
             </p>
-            <h2 className="bbg-serif mt-2 text-2xl font-black">Add your first verse</h2>
+            <h2 className="bbg-serif mt-2 text-2xl font-black">{t("play.memory.home.firstTitle")}</h2>
             <p className="mx-auto mt-2 max-w-sm text-[15px] font-semibold leading-6">
-              Pick one here, or tap &ldquo;Add to Bible Memory&rdquo; on the Verse of the Day or on any verse number in the Bible. Then
-              learn it one verse at a time.
+              {t("play.memory.home.firstBody")}
             </p>
             <button type="button" onClick={() => setView("add")} className="bbg-btn bbg-btn-green mt-4">
-              Choose a verse
+              {t("play.memory.home.chooseVerse")}
             </button>
           </div>
         ) : null}
@@ -301,12 +303,12 @@ export default function BibleMemoryHome() {
         {state === "ready" && verses.length > 0 ? (
           <>
             <div className="bbg-parch text-center">
-              <h2 className="bbg-serif text-[20px] font-black">One verse at a time</h2>
+              <h2 className="bbg-serif text-[20px] font-black">{t("play.memory.home.oneAtATime")}</h2>
               <p className="mx-auto mt-1 max-w-sm text-[14px] font-semibold leading-6">
-                Pick a verse and work through ten steps on just that verse. When you know it, say so, and it joins your test.
+                {t("play.memory.home.oneAtATimeBody")}
               </p>
               <button type="button" onClick={() => setView("add")} className="bbg-btn bbg-btn-cream mt-3">
-                + Add a verse
+                {t("play.memory.home.addVerse")}
               </button>
             </div>
 
@@ -314,15 +316,15 @@ export default function BibleMemoryHome() {
               <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{problem}</p>
             ) : null}
 
-            <h2 className="bbmh-ribbon">Learning ({learning.length})</h2>
+            <h2 className="bbmh-ribbon">{t("play.memory.home.learning", { count: learning.length })}</h2>
             {learning.length === 0 ? (
-              <p className="bbmh-note text-center">Nothing left to learn. Add a verse to start a new one.</p>
+              <p className="bbmh-note text-center">{t("play.memory.home.nothingToLearn")}</p>
             ) : (
               <ul className="flex flex-col gap-3">
                 {learning.map((verse) => (
                   <li key={verse.id} className="bbg-parch" style={{ padding: 4 }}>
                     <p className="bbg-serif text-[17px] font-black">
-                      {formatReference(verse)} <span className="text-xs font-bold opacity-70">{verse.translation}</span>
+                      {verseReference(verse, t.language)} <span className="text-xs font-bold opacity-70">{verse.translation}</span>
                     </p>
                     <p className="bbg-serif mt-2 text-[15px] font-semibold leading-6">{cleanVerseText(verse.verse_text)}</p>
                     <button
@@ -333,11 +335,13 @@ export default function BibleMemoryHome() {
                       }}
                       className="bbg-btn bbg-btn-green mt-3"
                     >
-                      ▶ Study this verse
+                      {t("play.memory.home.study")}
                     </button>
                     <div className="mt-2 flex items-center justify-between gap-3">
                       <p className="text-xs font-bold opacity-75">
-                        {verse.last_practised_at ? `${verse.correct_count} right · ${verse.mistake_count} missed so far` : "Not studied yet"}
+                        {verse.last_practised_at
+                          ? t("play.memory.home.soFar", { right: verse.correct_count, missed: verse.mistake_count })
+                          : t("play.memory.home.notStudied")}
                       </p>
                       <button
                         type="button"
@@ -345,7 +349,7 @@ export default function BibleMemoryHome() {
                         disabled={busy === verse.id}
                         className="text-xs font-black underline opacity-75 disabled:opacity-50"
                       >
-                        {busy === verse.id ? "Removing..." : "Remove"}
+                        {busy === verse.id ? t("play.memory.home.removing") : t("play.memory.home.remove")}
                       </button>
                     </div>
                   </li>
@@ -353,17 +357,16 @@ export default function BibleMemoryHome() {
               </ul>
             )}
 
-            <h2 className="bbmh-ribbon">Verses I know ({known.length})</h2>
+            <h2 className="bbmh-ribbon">{t("play.memory.home.known", { count: known.length })}</h2>
             {known.length === 0 ? (
               <p className="bbmh-note text-center">
-                Finish a verse and tap &ldquo;I know it&rdquo;. It lands here, and the test opens.
+                {t("play.memory.home.knownEmpty")}
               </p>
             ) : (
               <>
                 <div className="bbg-parch text-center">
                   <p className="text-[14px] font-bold leading-6">
-                    {TEST_LENGTH} questions across the {known.length === 1 ? "verse" : `${known.length} verses`} you know. A clean test moves a
-                    verse up a medal.
+                    {t.plural(known.length, "play.memory.home.testIntro.one", "play.memory.home.testIntro.other", { questions: TEST_LENGTH })}
                   </p>
                   <button
                     type="button"
@@ -373,7 +376,7 @@ export default function BibleMemoryHome() {
                     }}
                     className="bbg-btn bbg-btn-green mt-3"
                   >
-                    ▶ Take the test
+                    {t("play.memory.home.takeTest")}
                   </button>
                 </div>
                 <ul className="flex flex-col gap-3">
@@ -383,7 +386,7 @@ export default function BibleMemoryHome() {
                       <li key={verse.id} className="bbg-parch" style={{ padding: 4 }}>
                         <p className="bbg-serif text-[17px] font-black">
                           {medal ? (
-                            <span className="mr-1" aria-label={`${medal} medal`}>
+                            <span className="mr-1" aria-label={t(`play.memory.medalAria.${medal}`)}>
                               {MEDAL_ICON[medal]}
                             </span>
                           ) : (
@@ -391,7 +394,7 @@ export default function BibleMemoryHome() {
                               ✓
                             </span>
                           )}
-                          {formatReference(verse)} <span className="text-xs font-bold opacity-70">{verse.translation}</span>
+                          {verseReference(verse, t.language)} <span className="text-xs font-bold opacity-70">{verse.translation}</span>
                         </p>
                         <p className="bbg-serif mt-2 text-[15px] font-semibold leading-6">{cleanVerseText(verse.verse_text)}</p>
                         <div className="mt-3 flex items-center justify-between gap-3">
@@ -401,7 +404,7 @@ export default function BibleMemoryHome() {
                             disabled={busy === verse.id}
                             className="text-xs font-black underline opacity-75 disabled:opacity-50"
                           >
-                            {busy === verse.id ? "Moving..." : "Move back to Learning"}
+                            {busy === verse.id ? t("play.memory.home.moving") : t("play.memory.home.moveBack")}
                           </button>
                           <button
                             type="button"
@@ -409,7 +412,7 @@ export default function BibleMemoryHome() {
                             disabled={busy === verse.id}
                             className="text-xs font-black underline opacity-75 disabled:opacity-50"
                           >
-                            Remove
+                            {t("play.memory.home.remove")}
                           </button>
                         </div>
                       </li>

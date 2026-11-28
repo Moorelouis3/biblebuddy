@@ -14,6 +14,8 @@ import { BIBLE_BOOKS, getBookTotalChapters } from "@/lib/bibleBookChapters";
 import { fetchStaticJson, kjvStaticUrl } from "@/lib/chapterStaticData";
 import { addMemoryVerse } from "@/lib/bibleMemory";
 import { cleanVerseText, type MemoryVerse } from "@/lib/bibleMemoryGames";
+import { bookName, formatReference } from "@/lib/i18n/bookNames";
+import { useT } from "@/lib/i18n/useT";
 
 type ChapterVerse = { number: number; text: string };
 
@@ -28,6 +30,7 @@ const selectClass =
   "w-full rounded-xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] px-3 py-3 text-base font-bold text-[var(--bb-text-primary,#111827)]";
 
 export default function MemoryVersePicker({ userId, saved, onAdded, onClose }: Props) {
+  const t = useT();
   const [book, setBook] = useState("John");
   const [chapter, setChapter] = useState(3);
   // The last chapter that finished loading, tagged with what was asked for.
@@ -44,6 +47,8 @@ export default function MemoryVersePicker({ userId, saved, onAdded, onClose }: P
   const [saveFailed, setSaveFailed] = useState(false);
 
   const totalChapters = getBookTotalChapters(book);
+  // "John 3" / "Johannes 3": shown only; `book` stays the English name the files and rows use.
+  const chapterLabel = t.language === "de" ? formatReference(book, chapter, null, t.language) : `${book} ${chapter}`;
 
   useEffect(() => {
     let cancelled = false;
@@ -88,19 +93,19 @@ export default function MemoryVersePicker({ userId, saved, onAdded, onClose }: P
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-black text-[var(--bb-text-primary,#111827)]">Add a verse</h2>
+        <h2 className="text-xl font-black text-[var(--bb-text-primary,#111827)]">{t("play.memory.picker.title")}</h2>
         <button
           type="button"
           onClick={onClose}
           className="rounded-full border border-[var(--bb-card-border,#dbe7f4)] px-4 py-2 text-sm font-black text-[var(--bb-text-secondary,#374151)]"
         >
-          Done
+          {t("play.memory.picker.done")}
         </button>
       </div>
 
       <div className="grid grid-cols-[1fr_7rem] gap-2">
         <label className="block">
-          <span className="mb-1 block text-xs font-black uppercase tracking-wide text-[var(--bb-text-muted,#6b7280)]">Book</span>
+          <span className="mb-1 block text-xs font-black uppercase tracking-wide text-[var(--bb-text-muted,#6b7280)]">{t("play.memory.picker.book")}</span>
           <select
             className={selectClass}
             value={book}
@@ -111,13 +116,13 @@ export default function MemoryVersePicker({ userId, saved, onAdded, onClose }: P
           >
             {BIBLE_BOOKS.map((name) => (
               <option key={name} value={name}>
-                {name}
+                {bookName(name, t.language)}
               </option>
             ))}
           </select>
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-black uppercase tracking-wide text-[var(--bb-text-muted,#6b7280)]">Chapter</span>
+          <span className="mb-1 block text-xs font-black uppercase tracking-wide text-[var(--bb-text-muted,#6b7280)]">{t("play.memory.picker.chapter")}</span>
           <select className={selectClass} value={chapter} onChange={(event) => setChapter(Number(event.target.value))}>
             {Array.from({ length: totalChapters }, (_, index) => index + 1).map((number) => (
               <option key={number} value={number}>
@@ -128,31 +133,31 @@ export default function MemoryVersePicker({ userId, saved, onAdded, onClose }: P
         </label>
       </div>
 
-      <p className="text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">Tap a verse to add it. King James Version.</p>
+      <p className="text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">{t("play.memory.picker.tapToAdd")}</p>
 
       {saveFailed ? (
         <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
-          That verse did not save. Check your connection and tap it again.
+          {t("play.memory.picker.saveFailed")}
         </p>
       ) : null}
 
       {status === "loading" ? (
         <p className="py-8 text-center text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">
-          Loading {book} {chapter}...
+          {t("play.memory.picker.loading", { reference: chapterLabel })}
         </p>
       ) : null}
 
       {status === "failed" ? (
         <div className="rounded-2xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] p-5 text-center">
           <p className="text-sm font-bold text-[var(--bb-text-primary,#111827)]">
-            {book} {chapter} did not load.
+            {t("play.memory.picker.loadFailed", { reference: chapterLabel })}
           </p>
           <button
             type="button"
             onClick={() => setAttempt((value) => value + 1)}
             className="mt-3 rounded-full bg-[var(--bb-button,#2563eb)] px-5 py-2.5 text-sm font-black text-[var(--bb-button-text,#ffffff)]"
           >
-            Try again
+            {t("common.tryAgain")}
           </button>
         </div>
       ) : null}
@@ -178,7 +183,7 @@ export default function MemoryVersePicker({ userId, saved, onAdded, onClose }: P
                     {cleanVerseText(verse.text)}
                   </span>
                   <span className="shrink-0 text-xs font-black text-[var(--bb-text-muted,#6b7280)]">
-                    {isSaved ? "✓ Saved" : savingVerse === verse.number ? "Saving..." : "+ Add"}
+                    {isSaved ? t("play.memory.picker.saved") : savingVerse === verse.number ? t("play.memory.saving") : t("play.memory.picker.add")}
                   </span>
                 </button>
               </li>

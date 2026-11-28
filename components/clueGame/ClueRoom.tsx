@@ -18,7 +18,10 @@ import Link from "next/link";
 import type { PublicCard, PublicMatch } from "@/lib/clueGame/engine";
 import type { ClueRef } from "@/lib/clueGame/types";
 import { clueApi, trackClue } from "@/lib/clueGame/track";
-import { HOW_TO_PLAY } from "./ClueTable";
+import { useT } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
+import { selectionFromKeys } from "@/lib/clueGame/bank";
+import { selectionText, shownBook } from "./triviaText";
 import InviteSheet from "./InviteSheet";
 import { supabase } from "@/lib/supabaseClient";
 import ClueTable from "./ClueTable";
@@ -38,6 +41,7 @@ type RoomView = {
 };
 
 export default function ClueRoom({ code }: { code: string }) {
+  const t = useT();
   const [room, setRoom] = useState<RoomView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [offset, setOffset] = useState(0);
@@ -65,8 +69,8 @@ export default function ClueRoom({ code }: { code: string }) {
     else if (res.status === 403) {
       const joined = await clueApi<RoomView>(`/api/clue-game/rooms/${code}`, { method: "POST", body: { op: "join" } });
       if (joined.ok) apply(joined.data, sentAt);
-      else setError(joined.data.error || "Could not join this room.");
-    } else setError(res.data.error || "This room has closed or the code is wrong.");
+      else setError(joined.data.error || "games.trivia.room.couldNotJoin");
+    } else setError(res.data.error || "games.trivia.room.closed");
   }, [code, apply]);
 
   const send = useCallback(
@@ -74,7 +78,7 @@ export default function ClueRoom({ code }: { code: string }) {
       const sentAt = Date.now();
       const res = await clueApi<RoomView>(`/api/clue-game/rooms/${code}`, { method: "POST", body: { op, choice } });
       if (res.ok) apply(res.data, sentAt);
-      else setFlash({ text: res.data.error || "That didn’t go through.", key: Date.now() });
+      else setFlash({ text: res.data.error || "games.trivia.room.didNotGo", key: Date.now() });
     },
     [code, apply],
   );
@@ -87,7 +91,7 @@ export default function ClueRoom({ code }: { code: string }) {
       if (res.ok) {
         apply(res.data, sentAt);
         trackClue("clue_game_room_joined", { room: code });
-      } else setError(res.data.error || "Could not join this room.");
+      } else setError(res.data.error || "games.trivia.room.couldNotJoin");
     })();
   }, [code, apply]);
 
@@ -148,45 +152,50 @@ export default function ClueRoom({ code }: { code: string }) {
   };
 
   const isHost = room ? room.hostId === room.you : false;
+  // The room's selection in the reader's language (the server sends it in English as deckName).
+  const deckName = room ? (room.deckIds?.length ? selectionText(t, selectionFromKeys(room.deckIds)) : room.deckName) : "";
+  // Our own fallbacks are stored as message keys; the server's errors come as text.
+  const shownError = (text: string) => (text.startsWith("games.") ? t(text as MessageKey) : text);
+  const nameOf = (id: string) => (room && id === room.you ? t("games.trivia.table.you") : room?.players.find((p) => p.id === id)?.name || t("games.trivia.table.aPlayer"));
   return (
     <ClueRoomFrame>
       <div className="pb-28">
-        <ClueHeader backHref="/bible-study-games/clue" subtitle={room && room.status !== "lobby" ? undefined : room?.deckName || "Genesis"} badge={room?.status === "lobby" ? "Room" : undefined} hideLogo={!!room && room.status !== "lobby"} />
+        <ClueHeader backHref="/bible-study-games/clue" subtitle={room && room.status !== "lobby" ? undefined : deckName || shownBook(t, "Genesis")} badge={room?.status === "lobby" ? t("games.trivia.room.badge") : undefined} hideLogo={!!room && room.status !== "lobby"} />
         {error ? (
           <div className="bb-clue-panel bb-clue-parchment text-center">
-            <p className="bb-clue-serif text-xl font-bold">{error}</p>
-            <Link href="/bible-study-games/clue" className="bb-clue-btn bb-clue-btn-green mt-4 w-full">Back to the game</Link>
+            <p className="bb-clue-serif text-xl font-bold">{shownError(error)}</p>
+            <Link href="/bible-study-games/clue" className="bb-clue-btn bb-clue-btn-green mt-4 w-full">{t("games.trivia.room.backToGame")}</Link>
           </div>
         ) : !room ? (
-          <p className="mt-10 text-center font-bold" style={{ color: "#fff1c9" }}>Opening the room…</p>
+          <p className="mt-10 text-center font-bold" style={{ color: "#fff1c9" }}>{t("games.trivia.room.opening")}</p>
         ) : room.status === "lobby" || !m ? (
           <div className="bb-clue-panel bb-clue-parchment text-center">
-            <p className="text-[13px] font-black uppercase tracking-[0.14em] opacity-70">Room code</p>
+            <p className="text-[13px] font-black uppercase tracking-[0.14em] opacity-70">{t("games.trivia.multi.roomCode")}</p>
             <p className="bb-clue-code">{code}</p>
             <button type="button" className="bb-clue-btn bb-clue-btn-green mt-3 w-full" onClick={() => setInviting(true)}>
-              📨 Invite friends
+              {t("games.trivia.room.invite")}
             </button>
-            <p className="mt-2 text-[13px] font-bold">Or read them the code to type in.</p>
+            <p className="mt-2 text-[13px] font-bold">{t("games.trivia.room.readCode")}</p>
             <p className="mt-4 rounded-xl px-3 py-2 text-[14px] font-bold" style={{ background: "rgba(255,255,255,.5)" }}>
-              {room.deckName} · up to 10 questions
+              {t("games.trivia.room.upTo", { deck: deckName })}
             </p>
-            <p className="mt-2 text-[13px] leading-snug">{HOW_TO_PLAY}</p>
-            <h3 className="bb-clue-serif mt-4 text-lg font-bold">Players ({room.players.length})</h3>
+            <p className="mt-2 text-[13px] leading-snug">{t("games.trivia.table.howToBasic")}</p>
+            <h3 className="bb-clue-serif mt-4 text-lg font-bold">{t("games.trivia.room.players", { count: room.players.length })}</h3>
             <ul className="mt-2 flex flex-wrap justify-center gap-4">
               {room.players.map((p) => (
                 <li key={p.id} className="flex w-20 flex-col items-center gap-1">
                   <Avatar name={p.name} src={p.avatar} size={52} />
-                  <span className="w-full truncate text-[13px] font-bold">{p.id === room.you ? "You" : p.name}</span>
-                  {p.id === room.hostId ? <span className="text-[10px] font-black uppercase opacity-60">Host</span> : null}
+                  <span className="w-full truncate text-[13px] font-bold">{p.id === room.you ? t("games.trivia.table.you") : p.name}</span>
+                  {p.id === room.hostId ? <span className="text-[10px] font-black uppercase opacity-60">{t("games.trivia.room.host")}</span> : null}
                 </li>
               ))}
             </ul>
             {isHost ? (
               <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big mt-5" onClick={() => void send("start")}>
-                ▶ Start Game{room.players.length < 2 ? " (or wait for friends)" : ""}
+                {room.players.length < 2 ? t("games.trivia.room.startOrWait") : t("games.trivia.room.start")}
               </button>
             ) : (
-              <p className="bb-clue-serif mt-5 text-lg italic">Waiting for the host to start…</p>
+              <p className="bb-clue-serif mt-5 text-lg italic">{t("games.trivia.room.waitingHost")}</p>
             )}
           </div>
         ) : (
@@ -196,7 +205,7 @@ export default function ClueRoom({ code }: { code: string }) {
             youId={room.you}
             now={now}
             cardBack="/games/clue/genesis/art/card-back.webp"
-            roundLabel={room.deckName.split(" · ")[0]}
+            roundLabel={deckName.split(" · ")[0]}
             deckIds={room.deckIds}
             onAnswer={(choice) => void send("answer", choice)}
             onStudy={openStudy}
@@ -206,15 +215,16 @@ export default function ClueRoom({ code }: { code: string }) {
             overlay={
               m.phase !== "over" ? undefined : review ? (
                 <div className="bb-clue-panel bb-clue-parchment">
-                  <h2 className="bb-clue-serif bb-clue-title" style={{ color: "#2a1a0c" }}>The Questions</h2>
-                  <div className="mt-4"><ReviewList cards={m.history} youId={room.you} onStudy={openStudy} onOpenRef={setScripture} nameOf={(id) => (id === room.you ? "You" : room.players.find((p) => p.id === id)?.name || "A player")} /></div>
-                  <button type="button" className="bb-clue-btn mt-5 w-full" onClick={() => setReview(false)}>Back to results</button>
+                  <h2 className="bb-clue-serif bb-clue-title" style={{ color: "#2a1a0c" }}>{t("games.trivia.room.theQuestions")}</h2>
+                  <div className="mt-4"><ReviewList cards={m.history} youId={room.you} onStudy={openStudy} onOpenRef={setScripture} nameOf={nameOf} /></div>
+                  <button type="button" className="bb-clue-btn mt-5 w-full" onClick={() => setReview(false)}>{t("games.trivia.backToResults")}</button>
                 </div>
               ) : (
                 <ClueResults
                   mode="room"
-                  heading={m.winnerSideIds.includes(room.you) ? (m.winnerSideIds.length > 1 ? "A Tie!" : "You Win!") : "Game Over"}
-                  deckName={room.deckName}
+                  heading={m.winnerSideIds.includes(room.you) ? (m.winnerSideIds.length > 1 ? t("games.trivia.room.tie") : t("games.trivia.room.youWin")) : t("games.trivia.room.gameOver")}
+                  lost={!m.winnerSideIds.includes(room.you)}
+                  deckName={deckName}
                   score={m.scores[room.you] ?? 0}
                   won={m.history.filter((c) => !c.tiebreak && (c.points[room.you] ?? 0) > 0).length}
                   total={m.deckSize}
@@ -227,7 +237,7 @@ export default function ClueRoom({ code }: { code: string }) {
                         .map((p, i) => (
                           <li key={p.id} className="flex items-center gap-3 rounded-2xl px-3 py-1.5" style={{ background: m.winnerSideIds.includes(p.id) ? "#f6e7c1" : "rgba(255,255,255,.4)" }}>
                             <span className="w-5 text-center font-black">{i + 1}</span>
-                            <span className="min-w-0 flex-1 truncate font-bold">{p.id === room.you ? "You" : p.name}</span>
+                            <span className="min-w-0 flex-1 truncate font-bold">{p.id === room.you ? t("games.trivia.table.you") : p.name}</span>
                             <span className="font-black">⭐ {m.scores[p.id] ?? 0}</span>
                           </li>
                         ))}
@@ -237,12 +247,12 @@ export default function ClueRoom({ code }: { code: string }) {
                     <>
                       {isHost ? (
                         <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big" onClick={() => { setReview(false); void send("rematch"); }}>
-                          ▶ Rematch · new questions
+                          {t("games.trivia.room.rematch")}
                         </button>
                       ) : (
-                        <p className="text-[14px] font-bold">The host can start a rematch with new questions.</p>
+                        <p className="text-[14px] font-bold">{t("games.trivia.room.hostRematch")}</p>
                       )}
-                      <Link href="/bible-study-games/clue" className="bb-clue-btn w-full">Leave the room</Link>
+                      <Link href="/bible-study-games/clue" className="bb-clue-btn w-full">{t("games.trivia.room.leave")}</Link>
                     </>
                   }
                 />
@@ -251,7 +261,7 @@ export default function ClueRoom({ code }: { code: string }) {
           />
         )}
       </div>
-      {flash ? <div key={flash.key} className="bb-clue-flash is-wrong" role="status">{flash.text}</div> : null}
+      {flash ? <div key={flash.key} className="bb-clue-flash is-wrong" role="status">{shownError(flash.text)}</div> : null}
       {inviting ? <InviteSheet code={code} onClose={() => setInviting(false)} /> : null}
       {study ? <StudyCard card={study} onClose={() => setStudy(null)} onOpenRef={setScripture} /> : null}
       {scripture ? <ScriptureSheet target={scripture} onClose={() => setScripture(null)} /> : null}

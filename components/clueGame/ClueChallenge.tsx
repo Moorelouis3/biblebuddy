@@ -18,6 +18,15 @@ import ClueTable from "./ClueTable";
 import ChallengeChoices from "./BuddyChallenge";
 import { Avatar, ClueHeader, ClueRoomFrame, ScriptureSheet, StudyCard } from "./ClueParts";
 import { introMs, useLocalMatch } from "./useLocalMatch";
+import { useT, type Translate } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
+import { selectionText, weeklyText } from "./triviaText";
+
+/** The challenge's name as shown: the weekly theme, or its book and chapters (the server sends English). */
+function challengeName(t: Translate, c: Challenge) {
+  if (c.weekly) return weeklyText(t, c.weekly.key, "title", c.weekly.title);
+  return c.selection ? selectionText(t, c.selection) : c.deckName;
+}
 
 type Challenge = {
   id: string;
@@ -39,20 +48,21 @@ type Challenge = {
   leaderboard: Array<{ rank: number; userId: string; name: string; score: number; won: number }>;
   yourRanked: { score: number; won: number } | null;
   /** Weekly Bible Trivia (lib/clueGame/weekly.ts). */
-  weekly?: { title: string; intro: string; week: string; closed?: boolean; winner?: { name: string; score: number } | null } | null;
+  weekly?: { key?: string; title: string; intro: string; week: string; closed?: boolean; winner?: { name: string; score: number } | null } | null;
   /** Every book the questions come from (a weekly theme spans several). */
   books?: string[];
   error?: string;
 };
 
 function Board({ c }: { c: Challenge }) {
+  const t = useT();
   return (
     <ol className="space-y-1.5 text-left">
       {c.leaderboard.map((row) => (
         <li key={row.userId} className="flex items-center gap-3 rounded-xl px-3 py-1.5" style={{ background: row.rank === 1 ? "#f6e7c1" : "rgba(255,255,255,.4)" }}>
           <span className="w-6 text-center font-black">{row.rank === 1 ? "👑" : row.rank}</span>
           <span className="min-w-0 flex-1 truncate font-bold">{row.name}</span>
-          <span className="font-black">⭐ {row.score.toLocaleString()}</span>
+          <span className="font-black">⭐ {row.score.toLocaleString(t.locale)}</span>
         </li>
       ))}
     </ol>
@@ -60,6 +70,7 @@ function Board({ c }: { c: Challenge }) {
 }
 
 function ChallengeRound({ c, from, onDone }: { c: Challenge; from: string | null; onDone: (c: Challenge, ranked: boolean, post: string | null) => void }) {
+  const t = useT();
   const { match, view, now, act } = useLocalMatch(
     () => createMatch({ items: bookItems(c.selection.book), selection: c.selection, ...soloSetup("me", "You"), ...(c.speed ? { settings: c.weekly ? WEEKLY_SETTINGS : SOLO_SETTINGS } : {}), seed: 1, cardIds: c.cardIds }),
     { persistKey: `bb:clue-challenge:${c.id}`, mode: "challenge", deckIds: c.deckIds },
@@ -89,12 +100,12 @@ function ChallengeRound({ c, from, onDone }: { c: Challenge; from: string | null
     <>
       <ClueTable
         view={view}
-        players={[{ id: "me", name: "You" }]}
+        players={[{ id: "me", name: t("games.trivia.table.you") }]}
         youId="me"
         now={now}
         cardBack="/games/clue/genesis/art/card-back.webp"
         deckIds={c.deckIds}
-        roundLabel={c.deckName}
+        roundLabel={challengeName(t, c)}
         onAnswer={(choice) => act({ type: "answer", playerId: "me", choice })}
         onNext={c.speed ? () => act({ type: "next" }) : undefined}
         onLifeline={c.speed ? (kind) => act({ type: kind, playerId: "me" }) : undefined}
@@ -105,12 +116,13 @@ function ChallengeRound({ c, from, onDone }: { c: Challenge; from: string | null
       />
       {study ? <StudyCard card={study} onClose={() => setStudy(null)} onOpenRef={setScripture} /> : null}
       {scripture ? <ScriptureSheet target={scripture} onClose={() => setScripture(null)} /> : null}
-      {match.phase === "over" ? <p className="mt-6 text-center font-bold" style={{ color: "#fff1c9" }}>Saving your score…</p> : null}
+      {match.phase === "over" ? <p className="mt-6 text-center font-bold" style={{ color: "#fff1c9" }}>{t("games.trivia.challenge.saving")}</p> : null}
     </>
   );
 }
 
 export default function ClueChallenge({ id }: { id: string }) {
+  const t = useT();
   const [c, setC] = useState<Challenge | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -151,21 +163,21 @@ export default function ClueChallenge({ id }: { id: string }) {
         try {
           if (!res.data.outdated && window.localStorage.getItem(`bb:clue-challenge:${id}`)) setPlaying(true);
         } catch {}
-      } else setError(res.data.error || "This challenge was not found.");
+      } else setError(res.data.error || "games.trivia.challenge.notFound");
     })();
   }, [id]);
 
   return (
     <ClueRoomFrame>
       <div className="pb-28">
-        <ClueHeader backHref="/bible-study-games/clue" subtitle={playing ? undefined : c?.deckName || "Genesis"} badge={playing ? undefined : c?.weekly ? "Weekly" : "Challenge"} hideLogo={playing} />
+        <ClueHeader backHref="/bible-study-games/clue" subtitle={playing ? undefined : (c ? challengeName(t, c) : "") || "Genesis"} badge={playing ? undefined : c?.weekly ? t("games.trivia.challenge.badgeWeekly") : t("games.trivia.challenge.badge")} hideLogo={playing} />
         {error ? (
           <div className="bb-clue-panel bb-clue-parchment text-center">
-            <p className="bb-clue-serif text-xl font-bold">{error}</p>
-            <Link href="/bible-study-games/clue" className="bb-clue-btn bb-clue-btn-green mt-4 w-full">Play Bible Trivia</Link>
+            <p className="bb-clue-serif text-xl font-bold">{error.startsWith("games.") ? t(error as MessageKey) : error}</p>
+            <Link href="/bible-study-games/clue" className="bb-clue-btn bb-clue-btn-green mt-4 w-full">{t("games.trivia.challenge.playTrivia")}</Link>
           </div>
         ) : !c ? (
-          <p className="mt-10 text-center font-bold" style={{ color: "#fff1c9" }}>Loading the challenge…</p>
+          <p className="mt-10 text-center font-bold" style={{ color: "#fff1c9" }}>{t("games.trivia.challenge.loading")}</p>
         ) : playing ? (
           <ChallengeRound
             c={c}
@@ -181,15 +193,15 @@ export default function ClueChallenge({ id }: { id: string }) {
             {/* You vs the challenger (Louis, 2026-11-22: "a challenge vs little intro"). */}
             {c.weekly && !finished ? (
               <div className="mb-2">
-                <p className="text-[12px] font-black uppercase tracking-wide" style={{ color: "#8a5a12" }}>🏆 Weekly Bible Trivia</p>
-                <p className="mt-1 text-[14px] font-bold">{c.weekly.intro}</p>
+                <p className="text-[12px] font-black uppercase tracking-wide" style={{ color: "#8a5a12" }}>{t("games.trivia.challenge.weeklyLabel")}</p>
+                <p className="mt-1 text-[14px] font-bold">{weeklyText(t, c.weekly.key, "intro", c.weekly.intro)}</p>
               </div>
             ) : null}
             {!finished && !c.weekly ? (
-              <div className="bb-clue-vs" aria-label={`You versus ${c.creatorName}`}>
+              <div className="bb-clue-vs" aria-label={t("games.trivia.challenge.versus", { name: c.creatorName })}>
                 <span className="bb-clue-vs-side is-left">
-                  <Avatar name="You" src={me} size={78} />
-                  <b>You</b>
+                  <Avatar name={t("games.trivia.table.you")} src={me} size={78} />
+                  <b>{t("games.trivia.table.you")}</b>
                 </span>
                 <span className="bb-clue-vs-mid">VS</span>
                 <span className="bb-clue-vs-side is-right">
@@ -200,31 +212,31 @@ export default function ClueChallenge({ id }: { id: string }) {
               </div>
             ) : null}
             <h2 className="bb-clue-serif bb-clue-title" style={{ color: "#2a1a0c", fontSize: 30 }}>
-              {finished ? (finished.ranked ? "Your score is in!" : "Practice round done") : c.weekly ? c.weekly.title : `${c.creatorName} scored ${c.creatorScore}`}
+              {finished ? (finished.ranked ? t("games.trivia.challenge.scoreIn") : t("games.trivia.challenge.practiceDone")) : c.weekly ? challengeName(t, c) : t("games.trivia.challenge.scored", { name: c.creatorName, score: c.creatorScore })}
             </h2>
             <p className="mt-1 text-[15px] font-bold">
               {c.weekly
                 ? finished?.ranked
-                  ? "You're on this week's leaderboard, and you earned bonus XP. Top score by Tuesday wins!"
+                  ? t("games.trivia.challenge.weeklyRanked")
                   : c.weekly.closed
                     ? c.weekly.winner
-                      ? `This week is over. 🥇 ${c.weekly.winner.name} won with ${c.weekly.winner.score.toLocaleString()}. Play it for practice.`
-                      : "This week is over. Play it for practice."
+                      ? t("games.trivia.challenge.weeklyOverWinner", { name: c.weekly.winner.name, score: c.weekly.winner.score.toLocaleString(t.locale) })
+                      : t("games.trivia.challenge.weeklyOver")
                     : finished || c.yourRanked
-                      ? "Only your first try counts on the leaderboard."
-                      : `Everyone plays the same ${c.cardIds.length} questions. Highest score by Tuesday wins, and playing earns bonus XP.`
+                      ? t("games.trivia.challenge.firstTryOnly")
+                      : t("games.trivia.challenge.weeklyEveryone", { count: c.cardIds.length })
                 : finished
                 ? finished.ranked
                   ? finished.posted
-                    ? "Your score is on the Feed and you are in the chain. Pass it on!"
-                    : "Your first try is the one on the leaderboard."
-                  : "Only your first try counts on the leaderboard."
-                : `in ${c.deckName}. Same ${c.cardIds.length} questions. Can you beat it?`}
+                    ? t("games.trivia.challenge.posted")
+                    : t("games.trivia.challenge.firstTryBoard")
+                  : t("games.trivia.challenge.firstTryOnly")
+                : t("games.trivia.challenge.beatIt", { deck: challengeName(t, c), count: c.cardIds.length })}
             </p>
-            {c.yourRanked && !finished ? <p className="mt-2 text-[14px] font-bold">Your score: ⭐ {c.yourRanked.score}. You can play again for practice.</p> : null}
+            {c.yourRanked && !finished ? <p className="mt-2 text-[14px] font-bold">{t("games.trivia.challenge.yourScore", { score: c.yourRanked.score })}</p> : null}
             {!c.weekly && c.chain && c.chain.length > 1 ? (
               <p className="mt-3 rounded-xl px-3 py-2 text-[14px] font-bold" style={{ background: "rgba(255,255,255,.45)" }}>
-                🔗 The chain: {c.chain.map((r) => r.name.split(/\s+/)[0]).join(" → ")}
+                {t("games.trivia.challenge.chain", { names: c.chain.map((r) => r.name.split(/\s+/)[0]).join(" → ") })}
               </p>
             ) : null}
             <div className="mt-4"><Board c={c} /></div>
@@ -235,15 +247,15 @@ export default function ClueChallenge({ id }: { id: string }) {
                 <ChallengeChoices passId={c.id} exclude={(c.chain || []).map((r) => r.userId).concat(c.creatorId ? [c.creatorId] : [])} />
               </div>
             ) : null}
-            <p className="mt-2 text-[12px] font-bold opacity-70">{c.attempts} {c.attempts === 1 ? "Buddy has" : "Buddies have"} played</p>
+            <p className="mt-2 text-[12px] font-bold opacity-70">{t.plural(c.attempts, "games.trivia.challenge.played.one", "games.trivia.challenge.played.other")}</p>
             {c.outdated ? (
-              <p className="mt-4 text-[14px] font-bold">This challenge was made in the old version of the game, so it can’t be replayed.</p>
+              <p className="mt-4 text-[14px] font-bold">{t("games.trivia.challenge.outdated")}</p>
             ) : (
               <button type="button" className="bb-clue-btn bb-clue-btn-green bb-clue-btn-big mt-4" onClick={() => setPlaying(true)}>
-                ▶ {c.yourRanked || finished || c.weekly?.closed ? "Play again (practice)" : c.weekly ? "Play this week's trivia" : "Play Challenge"}
+                ▶ {c.yourRanked || finished || c.weekly?.closed ? t("games.trivia.challenge.playPractice") : c.weekly ? t("games.trivia.challenge.playWeekly") : t("games.trivia.challenge.play")}
               </button>
             )}
-            <Link href="/bible-study-games/clue" className="bb-clue-link mt-3 inline-flex">Play your own round</Link>
+            <Link href="/bible-study-games/clue" className="bb-clue-link mt-3 inline-flex">{t("games.trivia.challenge.ownRound")}</Link>
           </div>
         )}
       </div>

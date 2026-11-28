@@ -22,6 +22,7 @@ import {
 } from "../../lib/libraryCatalog";
 import { Disclosure, ReadersCard, StudyProgressHeader } from "./studyGuideShared";
 import LoadFailedNotice from "../LoadFailedNotice";
+import { useT } from "../../lib/i18n/useT";
 
 /**
  * Bible in One Year's study overview - the screen Wisdom of Proverbs has, for
@@ -51,7 +52,9 @@ const rangeIndexFor = bibleYearRangeIndexFor;
 
 export default function BibleYearOverview() {
   const router = useRouter();
+  const t = useT();
   const study = bibleYearShelfStudy();
+  const chapters = BIBLE_YEAR_TOTAL_CHAPTERS.toLocaleString(t.locale);
 
   const [position, setPosition] = useState<BibleYearPosition>(EMPTY_POSITION);
   const [signedIn, setSignedIn] = useState(false);
@@ -112,7 +115,7 @@ export default function BibleYearOverview() {
   const jumpToDay = (raw: string) => {
     const day = Number(raw);
     if (!Number.isFinite(day) || day < 1 || day > BIBLE_YEAR_TOTAL_DAYS) {
-      setJumpError(`Pick a day between 1 and ${BIBLE_YEAR_TOTAL_DAYS}.`);
+      setJumpError(t("library.bibleYear.jumpError", { total: BIBLE_YEAR_TOTAL_DAYS }));
       return;
     }
     setJumpError(null);
@@ -130,7 +133,7 @@ export default function BibleYearOverview() {
   if (failed) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
-        <LoadFailedNotice message="Couldn't load your progress." onRetry={retryLoad} />
+        <LoadFailedNotice message={t("library.loadFailed.progress")} onRetry={retryLoad} />
       </div>
     );
   }
@@ -156,17 +159,17 @@ export default function BibleYearOverview() {
         href={`/library/${study.id}`}
         className="inline-flex items-center gap-1.5 text-sm font-black text-[var(--bb-text-secondary,#5f6368)] hover:text-[var(--bb-accent,#2f7fe8)]"
       >
-        ← Bible in One Year
+        {t("library.bibleYear.back")}
       </Link>
 
       <div className="mt-6">
         <StudyProgressHeader
           cover={study.cover_image}
-          title={study.title}
-          subtitle={`${study.subtitle} · ${BIBLE_YEAR_TOTAL_CHAPTERS.toLocaleString()} chapters`}
+          title={t("library.bibleYear.title")}
+          subtitle={t("library.bibleYear.overviewSubtitle", { count: chapters })}
           percent={percent}
-          percentLabel={`${percent}% complete`}
-          countLabel={`${position.completedDays}/${BIBLE_YEAR_TOTAL_DAYS} days`}
+          percentLabel={t("library.progress.percentComplete", { percent })}
+          countLabel={t("library.progress.daysCount", { done: position.completedDays, total: BIBLE_YEAR_TOTAL_DAYS })}
         />
       </div>
 
@@ -179,27 +182,27 @@ export default function BibleYearOverview() {
       >
         <span aria-hidden>📖</span>
         {position.planFinished
-          ? "Read it again from Day 1"
+          ? t("library.bibleYear.readAgain")
           : position.completedDays > 0
-            ? `Continue — Day ${currentDay}`
-            : "Start Day 1"}
+            ? t("library.bibleYear.continueDay", { day: currentDay })
+            : t("library.bibleYear.startDay1")}
       </button>
 
       <Disclosure
         icon="📝"
-        title="Study Overview"
-        subtitle="What this plan is, and how the year is laid out"
+        title={t("library.bibleYear.overview")}
+        subtitle={t("library.bibleYear.overviewHint")}
       >
         <p className="text-[15px] leading-relaxed text-[var(--bb-text-secondary,#2c3e55)]">
-          {study.description}
+          {t("library.bibleYear.description", { chapters: BIBLE_YEAR_TOTAL_CHAPTERS })}
         </p>
         <ul className="mt-5 space-y-2.5">
           {[
-            `365 days, three or four chapters a day`,
-            `All ${BIBLE_YEAR_TOTAL_CHAPTERS.toLocaleString()} chapters, Genesis 1 to Revelation 22`,
-            "Study notes beside every day's reading",
-            "Listen instead of reading on most days",
-            "Nothing locks and nothing expires if you fall behind",
+            t("library.bibleYear.point.days"),
+            t("library.bibleYear.point.chapters", { count: chapters }),
+            t("library.bibleYear.point.notes"),
+            t("library.bibleYear.point.listen"),
+            t("library.bibleYear.point.nothingLocks"),
           ].map((item) => (
             <li
               key={item}
@@ -217,12 +220,12 @@ export default function BibleYearOverview() {
         <div className="mb-4 flex items-end justify-between gap-3">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)]">
-              Progress Map
+              {t("library.bibleYear.progressMap")}
             </p>
-            <h2 className="mt-1 text-xl font-black text-[var(--bb-text-primary,#111827)]">Days</h2>
+            <h2 className="mt-1 text-xl font-black text-[var(--bb-text-primary,#111827)]">{t("library.bibleYear.days")}</h2>
           </div>
           <p className="text-xs font-black text-[var(--bb-text-muted,#6b7280)]">
-            {position.completedDays}/{BIBLE_YEAR_TOTAL_DAYS} done
+            {t("library.bibleYear.doneCount", { done: position.completedDays, total: BIBLE_YEAR_TOTAL_DAYS })}
           </p>
         </div>
 
@@ -242,7 +245,7 @@ export default function BibleYearOverview() {
         >
           <label className="flex-1 min-w-[140px]">
             <span className="block text-xs font-black uppercase tracking-wide text-[var(--bb-text-muted,#6b7280)]">
-              Jump to day
+              {t("library.bibleYear.jumpToDay")}
             </span>
             <input
               type="number"
@@ -264,7 +267,7 @@ export default function BibleYearOverview() {
             type="submit"
             className="rounded-2xl bg-[var(--bb-surface-soft,#f1f5fa)] px-5 py-3 text-base font-black text-[var(--bb-text-primary,#111827)] transition hover:bg-[var(--bb-accent-soft,#eaf5ff)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bb-accent,#2f7fe8)] focus-visible:ring-offset-2"
           >
-            Go
+            {t("library.bibleYear.go")}
           </button>
         </form>
         {jumpError ? (
@@ -306,15 +309,15 @@ export default function BibleYearOverview() {
                 >
                   <span className="flex-1 min-w-0">
                     <span className="block text-base font-black text-[var(--bb-text-primary,#111827)]">
-                      {range.label}
+                      {t("library.bibleYear.rangeLabel", { start: range.start, end: range.end })}
                       {holdsCurrent ? (
                         <span className="ml-2 rounded-full bg-[var(--bb-accent,#2f7fe8)] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white">
-                          You are here
+                          {t("library.bibleYear.youAreHere")}
                         </span>
                       ) : null}
                     </span>
                     <span className="mt-1 block text-xs font-bold text-[var(--bb-text-muted,#6b7280)]">
-                      {doneInRange} of {total} days done
+                      {t("library.bibleYear.rangeDone", { done: doneInRange, total })}
                     </span>
                   </span>
                   <span
@@ -368,7 +371,7 @@ export default function BibleYearOverview() {
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-[15px] font-black text-[var(--bb-text-primary,#111827)]">
-                                  Day {day.dayNumber} · {day.title}
+                                  {t("library.bibleYear.dayTitle", { day: day.dayNumber, title: day.title })}
                                 </span>
                                 <span className="mt-0.5 block truncate text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">
                                   {day.reference}
@@ -389,7 +392,7 @@ export default function BibleYearOverview() {
                                       partsDone >= partsTotal ? "text-emerald-700" : "text-[var(--bb-text-secondary,#5f6368)]"
                                     }`}
                                   >
-                                    {partsDone}/{partsTotal} completed
+                                    {t("library.progress.partsCompleted", { done: partsDone, total: partsTotal })}
                                   </span>
                                 </span>
                               </span>
@@ -402,7 +405,7 @@ export default function BibleYearOverview() {
                                       : "bg-[var(--bb-surface-soft,#eef4f8)] text-[var(--bb-text-muted,#637083)]"
                                 }`}
                               >
-                                {isDone ? "Done" : isCurrent ? "Next" : "To read"}
+                                {isDone ? t("library.status.done") : isCurrent ? t("library.status.next") : t("library.status.toRead")}
                               </span>
                             </Link>
                           </li>
@@ -419,11 +422,11 @@ export default function BibleYearOverview() {
 
       {!signedIn ? (
         <p className="mt-5 rounded-2xl bg-[var(--bb-surface-soft,#f3f8ff)] px-4 py-3 text-sm font-semibold text-[var(--bb-text-secondary,#2c3e55)]">
-          Sign in and your place saves as you go, on every device.
+          {t("library.bibleYear.signInSaves")}
         </p>
       ) : null}
 
-      <ReadersCard readersPath="/api/bible-year/readers" title={study.title} />
+      <ReadersCard readersPath="/api/bible-year/readers" title={t("library.bibleYear.title")} />
     </div>
   );
 }

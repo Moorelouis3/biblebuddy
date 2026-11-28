@@ -137,6 +137,8 @@ import {
 import { triggerPoints } from "../../../components/PointsPop";
 import { TASK_XP } from "../../../lib/progressionRewards";
 import PaperbackStrip from "@/components/devotionals/PaperbackStrip";
+import { useT, type Translate } from "@/lib/i18n/useT";
+import { bookName } from "@/lib/i18n/bookNames";
 import {
   buildPersistedFeatureTours,
   DEFAULT_FEATURE_TOURS,
@@ -194,15 +196,17 @@ const CHAPTER_JOURNEY_TASK_TOTAL = 6;
 const FREE_DEVOTIONAL_DAY_WINDOW_MS = 24 * 60 * 60 * 1000;
 type WisdomTaskKey = "overview" | "reading" | "trivia" | "discussion";
 
-function formatFreeDevotionalCountdown(ms: number) {
+function formatFreeDevotionalCountdown(ms: number, t: Translate) {
   const safeMs = Math.max(0, ms);
   const totalMinutes = Math.ceil(safeMs / 60000);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
 
-  if (hours <= 0) return `${minutes} minute${minutes === 1 ? "" : "s"}`;
-  if (minutes <= 0) return `${hours} hour${hours === 1 ? "" : "s"}`;
-  return `${hours} hour${hours === 1 ? "" : "s"} ${minutes} minute${minutes === 1 ? "" : "s"}`;
+  const minutesText = t.plural(minutes, "library.duration.minutes.one", "library.duration.minutes.other");
+  const hoursText = t.plural(hours, "library.duration.hours.one", "library.duration.hours.other");
+  if (hours <= 0) return minutesText;
+  if (minutes <= 0) return hoursText;
+  return `${hoursText} ${minutesText}`;
 }
 
 function normalizeStudyTitle(title: string | null | undefined) {
@@ -328,10 +332,10 @@ function isChapterJourneyStudyTitle(title: string | null | undefined) {
   );
 }
 
-function getStudyScriptureRange(title: string | null | undefined) {
-  if (isWisdomOfProverbsTitle(title)) return "31 Days";
-  if (isWomenOfTheBibleTitle(title)) return "21 Days";
-  if (isHigherHopeTitle(title)) return "60 Days";
+function getStudyScriptureRange(title: string | null | undefined, t: Translate) {
+  if (isWisdomOfProverbsTitle(title)) return t.plural(31, "library.days.count.one", "library.days.count.other");
+  if (isWomenOfTheBibleTitle(title)) return t.plural(21, "library.days.count.one", "library.days.count.other");
+  if (isHigherHopeTitle(title)) return t.plural(60, "library.days.count.one", "library.days.count.other");
 
   const ranges: Record<string, string> = {
     "The Creation of the World": "Genesis 1 & 2",
@@ -352,7 +356,11 @@ function getStudyScriptureRange(title: string | null | undefined) {
     "The Courage of Daniel": "Daniel 1-6",
   };
 
-  return ranges[title || ""] ?? null;
+  const range = ranges[title || ""];
+  if (!range) return null;
+  // "Genesis 1 & 2": the book name in the reader's language, the numbers as they are.
+  const split = range.match(/^(.*?)\s+(\d.*)$/);
+  return split ? `${bookName(split[1], t.language)} ${split[2]}` : range;
 }
 
 function getDevotionalOverviewTtsSrc(devotionalId: string | null | undefined, dayNumber: number) {
@@ -616,6 +624,7 @@ function writeStudyCache(userId: string | null, devotionalId: string, value: Omi
 function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialDayNumber = null, onInitialDayHandled, onBack, onChapterSelect }: DevotionalDetailPageProps) {
   const params = useParams();
   const router = useRouter();
+  const t = useT();
   const searchParams = useSearchParams();
   const devotionalId = devotionalIdOverride ?? (params.id as string);
 
@@ -1309,7 +1318,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
   const previewDescription = devotional
     ? getPreviewDescription(devotional.title, devotional.description)
     : "";
-  const scriptureRange = getStudyScriptureRange(devotional?.title);
+  const scriptureRange = getStudyScriptureRange(devotional?.title, t);
   const orderedDays = [...days].sort((a, b) => a.day_number - b.day_number);
   const currentDayData = orderedDays.find((day) => day.day_number === currentDay) || orderedDays[0] || null;
   const totalUnits = Math.max(devotional?.total_days || orderedDays.length || 1, 1);
@@ -1364,8 +1373,8 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
       lastCompletion === null ? FREE_DEVOTIONAL_DAY_WINDOW_MS : FREE_DEVOTIONAL_DAY_WINDOW_MS - (Date.now() - lastCompletion);
 
     setFreeDevotionalGate({
-      countdown: formatFreeDevotionalCountdown(remainingMs),
-      planTitle: devotional?.title || "this study plan",
+      countdown: formatFreeDevotionalCountdown(remainingMs, t),
+      planTitle: devotional?.title || t("library.study.thisPlan"),
     });
   };
 
@@ -1945,7 +1954,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
 
       if (error) {
         console.error("Error completing day:", error);
-        alert("Failed to mark day as complete. Please try again.");
+        alert(t("library.alert.dayFailed"));
         return;
       }
 
@@ -2156,7 +2165,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
       }
     } catch (err) {
       console.error("Error completing day:", err);
-      alert("Failed to mark day as complete. Please try again.");
+      alert(t("library.alert.dayFailed"));
     }
   };
 
@@ -2279,7 +2288,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
       });
     } catch (error) {
       console.error("[DEVOTIONAL_READER] Could not mark chapter complete:", error);
-      alert("Could not mark this chapter complete. Please try again.");
+      alert(t("library.alert.chapterFailed"));
     } finally {
       setMarkingReaderChapter(null);
     }
@@ -2423,7 +2432,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
     return (
       <div className={embedded ? "bg-transparent" : "min-h-screen bg-gray-50"}>
         <div className="max-w-5xl mx-auto px-4 py-8">
-          <div className="text-gray-500">Loading plan...</div>
+          <div className="text-gray-500">{t("library.study.loading")}</div>
         </div>
       </div>
     );
@@ -2434,10 +2443,10 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
       <DevotionalDayCompletionModal
         dayNumber={null}
         devotionalTitle={null}
-        customTitle="You Need Bible Buddy Pro"
-        customBody={"This plan is part of the Bible Buddy Pro library. Upgrade to unlock full access to all plans, deeper studies, and future releases."}
-        primaryButtonText="Upgrade to Pro"
-        secondaryButtonText="Maybe Later"
+        customTitle={t("library.pro.title")}
+        customBody={t("library.pro.body")}
+        primaryButtonText={t("library.pro.upgrade")}
+        secondaryButtonText={t("library.pro.later")}
         onPrimary={() => router.push('/upgrade')}
         onClose={() => {
           setShowProModal(false);
@@ -2455,14 +2464,14 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
     return (
       <div className={embedded ? "bg-transparent" : "min-h-screen bg-gray-50"}>
         <div className="max-w-5xl mx-auto px-4 py-8">
-          <div className="text-gray-500">Plan not found.</div>
+          <div className="text-gray-500">{t("library.study.notFound")}</div>
           {embedded ? (
             <button type="button" onClick={onBack} className="text-blue-600 hover:underline mt-4 inline-block">
-              Back to Library
+              {t("library.study.backToLibrary")}
             </button>
           ) : (
           <Link href="/library" className="text-blue-600 hover:underline mt-4 inline-block">
-            ← Back to Library
+            ← {t("library.study.backToLibrary")}
           </Link>
           )}
         </div>
@@ -2483,20 +2492,20 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
         {/* HEADER */}
         {embedded ? (
           <button type="button" onClick={onBack} className="mb-4 inline-flex rounded-full bg-blue-50 px-4 py-2 text-sm font-black text-blue-700 transition hover:bg-blue-100">
-            Back to Library
+            {t("library.study.backToLibrary")}
           </button>
         ) : (
         <Link href="/library" className="text-blue-600 hover:underline mb-4 inline-block">
-          ← Back to Library
+          ← {t("library.study.backToLibrary")}
         </Link>
         )}
 
         {userId && !isCurrentReadingPlan ? (
           <div className="mb-4 flex flex-col gap-3 rounded-[22px] border border-[color-mix(in_srgb,var(--bb-accent,#2f7fe8)_30%,var(--bb-card-border,#dbe7f4))] bg-[var(--bb-accent-soft,#eaf5ff)] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[var(--bb-accent,#2f7fe8)]">Reading plan</p>
-              <p className="mt-0.5 text-sm font-black text-[var(--bb-text-primary,#111827)]">This is not your current reading plan.</p>
-              <p className="text-xs font-semibold text-[var(--bb-text-secondary,#4b5563)]">Set it as your plan and your dashboard opens on {devotional.title} every day.</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[var(--bb-accent,#2f7fe8)]">{t("library.plan.label")}</p>
+              <p className="mt-0.5 text-sm font-black text-[var(--bb-text-primary,#111827)]">{t("library.plan.notCurrent")}</p>
+              <p className="text-xs font-semibold text-[var(--bb-text-secondary,#4b5563)]">{t("library.plan.setHint", { title: devotional.title })}</p>
             </div>
             <button
               type="button"
@@ -2504,7 +2513,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
               disabled={settingReadingPlan}
               className="shrink-0 rounded-full bg-[var(--bb-button,var(--bb-accent,#2f7fe8))] px-5 py-2.5 text-sm font-black text-[var(--bb-button-text,#ffffff)] shadow-sm transition hover:brightness-105 disabled:opacity-60"
             >
-              {settingReadingPlan ? "Setting..." : "Set as my reading plan"}
+              {settingReadingPlan ? t("library.plan.setting") : t("library.plan.set")}
             </button>
           </div>
         ) : null}
@@ -2515,7 +2524,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
               {(getCoverImage(devotional.title) ?? devotional.cover_image) ? (
                 <img
                   src={(getCoverImage(devotional.title) ?? devotional.cover_image)!}
-                  alt={`${devotional.title} cover`}
+                  alt={t("library.coverAlt", { title: devotional.title })}
                   className="aspect-[3/4] w-full object-contain drop-shadow-xl"
                 />
               ) : (
@@ -2547,11 +2556,19 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                     says what it counts. Nothing stored changed. */}
                 <div className="mt-2 flex items-center justify-between text-xs font-black text-[var(--bb-text-secondary,#5f6368)]">
                   <span>
-                    {Math.round(progressPercent)}%{isModernStudyPlan ? " of all tasks done" : " complete"}
+                    {isModernStudyPlan
+                      ? t("library.progress.percentTasks", { percent: Math.round(progressPercent) })
+                      : t("library.progress.percentComplete", { percent: Math.round(progressPercent) })}
                   </span>
                   <span>
-                    {isModernStudyPlan ? daysTouched : completedDays}/{totalUnits}{" "}
-                    {isChapterJourneyStudy ? (isModernStudyPlan ? "days" : "chapters") : "sections"}
+                    {t(
+                      isChapterJourneyStudy
+                        ? isModernStudyPlan
+                          ? "library.progress.daysCount"
+                          : "library.progress.chaptersCount"
+                        : "library.progress.sectionsCount",
+                      { done: isModernStudyPlan ? daysTouched : completedDays, total: totalUnits },
+                    )}
                   </span>
                 </div>
               </div>
@@ -2562,15 +2579,15 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
             <div className="mt-5 grid grid-cols-3 gap-3">
               <div className="rounded-2xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] px-3 py-4 text-center shadow-sm">
                 <p className="text-2xl font-black text-[var(--bb-text-primary,#111827)]">{completedDays}</p>
-                <p className="mt-1 text-[10px] font-black uppercase tracking-wide text-[var(--bb-text-muted,#6b7280)]">Complete</p>
+                <p className="mt-1 text-[10px] font-black uppercase tracking-wide text-[var(--bb-text-muted,#6b7280)]">{t("library.tiles.complete")}</p>
               </div>
               <div className="rounded-2xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] px-3 py-4 text-center shadow-sm">
                 <p className="text-2xl font-black text-[var(--bb-text-primary,#111827)]">{currentDay}</p>
-                <p className="mt-1 text-[10px] font-black uppercase tracking-wide text-[var(--bb-text-muted,#6b7280)]">Current</p>
+                <p className="mt-1 text-[10px] font-black uppercase tracking-wide text-[var(--bb-text-muted,#6b7280)]">{t("library.tiles.current")}</p>
               </div>
               <div className="rounded-2xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] px-3 py-4 text-center shadow-sm">
                 <p className="text-2xl font-black text-[var(--bb-text-primary,#111827)]">{remainingUnits}</p>
-                <p className="mt-1 text-[10px] font-black uppercase tracking-wide text-[var(--bb-text-muted,#6b7280)]">Left</p>
+                <p className="mt-1 text-[10px] font-black uppercase tracking-wide text-[var(--bb-text-muted,#6b7280)]">{t("library.tiles.left")}</p>
               </div>
             </div>
           ) : null}
@@ -2588,13 +2605,13 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
               }}
               className="block w-full px-5 py-4 text-left transition hover:bg-[var(--bb-surface-soft,#f8fbff)]"
               aria-expanded={showStarterBuddiesModal}
-              aria-label="Toggle starter buddies list"
+              aria-label={t("library.starters.toggle")}
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)]">Community</p>
+                  <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)]">{t("library.starters.community")}</p>
                   <p className="mt-1 text-sm font-bold text-[var(--bb-text-primary,#111827)]">
-                    Buddies who started this devotional
+                    {t("library.starters.title")}
                   </p>
                 </div>
                 <div className="flex items-center">
@@ -2615,7 +2632,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                   </div>
                   {starterBuddies.length > 6 ? (
                     <span className="ml-3 text-xs font-black text-[var(--bb-text-secondary,#5f6368)]">
-                      +{starterBuddies.length - 6} more
+                      {t("library.studied.more", { count: starterBuddies.length - 6 })}
                     </span>
                   ) : null}
                   <span className="ml-3 text-lg font-black text-[var(--bb-text-muted,#6b7280)]">
@@ -2628,7 +2645,11 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
             {showStarterBuddiesModal ? (
               <div className="border-t border-[var(--bb-card-border,#dbe7f4)] px-5 py-4">
                 <p className="text-sm font-semibold text-[var(--bb-text-secondary,#5f6368)]">
-                  Showing {starterBuddies.length === 0 ? 0 : starterBuddyPage * STARTER_BUDDIES_PER_PAGE + 1}-{Math.min((starterBuddyPage + 1) * STARTER_BUDDIES_PER_PAGE, starterBuddies.length)} of {starterBuddies.length}
+                  {t("library.starters.showing", {
+                    from: starterBuddies.length === 0 ? 0 : starterBuddyPage * STARTER_BUDDIES_PER_PAGE + 1,
+                    to: Math.min((starterBuddyPage + 1) * STARTER_BUDDIES_PER_PAGE, starterBuddies.length),
+                    total: starterBuddies.length,
+                  })}
                 </p>
 
                 <div className="mt-4 space-y-3">
@@ -2649,14 +2670,16 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                           {buddy.display_name}
                         </p>
                         <p className="mt-1 text-xs font-semibold text-[var(--bb-text-secondary,#5f6368)]">
-                          {buddy.completed_day_number > 0 ? `Finished through Day ${buddy.completed_day_number}` : "Started the devotional"}
+                          {buddy.completed_day_number > 0
+                            ? t("library.starters.finishedThrough", { day: buddy.completed_day_number })
+                            : t("library.starters.started")}
                         </p>
                       </div>
                       <Link
                         href={`/profile/${buddy.user_id}`}
                         className="shrink-0 rounded-full border border-[var(--bb-card-border,#dbe7f4)] bg-white px-3 py-2 text-xs font-black text-[var(--bb-text-primary,#111827)] transition hover:bg-[var(--bb-surface-soft,#f8fbff)]"
                       >
-                        View profile
+                        {t("library.starters.viewProfile")}
                       </Link>
                     </div>
                   ))}
@@ -2670,10 +2693,10 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                       disabled={starterBuddyPage === 0}
                       className="rounded-full border border-[var(--bb-card-border,#dbe7f4)] bg-white px-4 py-2 text-sm font-black text-[var(--bb-text-primary,#111827)] transition hover:bg-[var(--bb-surface-soft,#f8fbff)] disabled:cursor-not-allowed disabled:opacity-45"
                     >
-                      Previous
+                      {t("library.pager.previous")}
                     </button>
                     <span className="text-xs font-black uppercase tracking-[0.14em] text-[var(--bb-text-secondary,#5f6368)]">
-                      Page {starterBuddyPage + 1} of {starterBuddyPages}
+                      {t("library.pager.page", { page: starterBuddyPage + 1, total: starterBuddyPages })}
                     </span>
                     <button
                       type="button"
@@ -2681,7 +2704,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                       disabled={starterBuddyPage >= starterBuddyPages - 1}
                       className="rounded-full border border-[var(--bb-card-border,#dbe7f4)] bg-white px-4 py-2 text-sm font-black text-[var(--bb-text-primary,#111827)] transition hover:bg-[var(--bb-surface-soft,#f8fbff)] disabled:cursor-not-allowed disabled:opacity-45"
                     >
-                      Next
+                      {t("library.pager.next")}
                     </button>
                   </div>
                 ) : null}
@@ -2692,7 +2715,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
 
         <details className="mt-5 overflow-hidden rounded-[26px] border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] shadow-sm">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)] transition hover:bg-[var(--bb-surface-soft,#f8fbff)]">
-            Study Overview
+            {t("library.bibleYear.overview")}
             <span className="text-lg leading-none text-[var(--bb-text-muted,#6b7280)]">+</span>
           </summary>
           <div className="border-t border-[var(--bb-card-border,#dbe7f4)] px-5 py-4">
@@ -2705,11 +2728,17 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
         <section className="mt-5 rounded-[26px] border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] p-4 shadow-sm sm:p-5">
           <div className="mb-4 flex items-end justify-between gap-3">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)]">Progress Map</p>
-              <h2 className="mt-1 text-xl font-black text-[var(--bb-text-primary,#111827)]">{isModernStudyPlan ? "Days" : isChapterJourneyStudy ? "Chapters" : "Sections"}</h2>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)]">{t("library.bibleYear.progressMap")}</p>
+              <h2 className="mt-1 text-xl font-black text-[var(--bb-text-primary,#111827)]">
+                {isModernStudyPlan
+                  ? t("library.bibleYear.days")
+                  : isChapterJourneyStudy
+                    ? t("library.progress.chapters")
+                    : t("library.progress.sections")}
+              </h2>
             </div>
             <p className="text-xs font-black text-[var(--bb-text-muted,#6b7280)]">
-              {isModernStudyPlan ? daysTouched : completedDays}/{totalUnits} done
+              {t("library.bibleYear.doneCount", { done: isModernStudyPlan ? daysTouched : completedDays, total: totalUnits })}
             </p>
           </div>
           <div className="grid gap-3">
@@ -2720,7 +2749,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                 total: getStudyPlanTaskTotal(devotional?.title),
               };
               const isUnlocked = isDayUnlocked(day.day_number);
-              const chapterLabel = `${day.bible_reading_book} ${day.bible_reading_chapter}`;
+              const chapterLabel = `${bookName(day.bible_reading_book, t.language)} ${day.bible_reading_chapter}`;
               const isExpanded = expandedDayNumber === day.day_number;
               const dayCommentCount =
                 commentCounts.get(chapterSlug(day.bible_reading_book, day.bible_reading_chapter)) || 0;
@@ -2758,7 +2787,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                       : "bg-[var(--bb-surface-soft,#eef4f8)] text-[var(--bb-text-muted,#637083)]"
                   }`}
                 >
-                  {done ? "Done" : "Not Done"}
+                  {done ? t("library.status.done") : t("library.status.notDone")}
                 </span>
               );
               const wisdomTaskSummaryClass = (done: boolean) =>
@@ -2815,13 +2844,17 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
                         <span className="font-semibold text-gray-700">
-                          {isModernStudyPlan ? `Day ${day.day_number}` : isChapterJourneyStudy ? chapterLabel : `Day ${day.day_number}`}
+                          {isModernStudyPlan
+                            ? t("library.day.number", { day: day.day_number })
+                            : isChapterJourneyStudy
+                              ? chapterLabel
+                              : t("library.day.number", { day: day.day_number })}
                         </span>
                         <span className="truncate text-gray-700">{day.day_title}</span>
                         {dayCommentCount > 0 ? (
                           <span
                             className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--bb-surface-soft,#eef3fa)] px-2 py-0.5 text-xs font-black text-[var(--bb-text-secondary,#5f6368)]"
-                            title={`${dayCommentCount} comment${dayCommentCount === 1 ? "" : "s"} and replies on this day`}
+                            title={t.plural(dayCommentCount, "library.comments.onDay.one", "library.comments.onDay.other")}
                           >
                             <span aria-hidden>💬</span>
                             {dayCommentCount}
@@ -2851,7 +2884,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                                 isCompleted ? "text-emerald-700" : "text-[var(--bb-text-secondary,#5f6368)]"
                               }`}
                             >
-                              {displayedTaskProgress.completed}/{displayedTaskProgress.total} completed
+                              {t("library.progress.partsCompleted", { done: displayedTaskProgress.completed, total: displayedTaskProgress.total })}
                             </span>
                             <span className="flex items-center gap-1" aria-hidden="true">
                               {Array.from({ length: WISDOM_TASK_TOTAL }).map((_, taskIndex) => (
@@ -2867,15 +2900,19 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                             </span>
                           </span>
                         ) : isChapterJourneyStudy && isCompleted ? (
-                          <span className="font-semibold text-[#2f6685]">Complete</span>
+                          <span className="font-semibold text-[#2f6685]">{t("library.tiles.complete")}</span>
                         ) : isChapterJourneyStudy && isUnlocked ? (
                           <span className="text-sm font-semibold text-gray-600">
-                            {displayedTaskProgress.completed}/{displayedTaskProgress.total} completed
-                            {remainingTasks > 0 ? `, ${remainingTasks} task${remainingTasks === 1 ? "" : "s"} left` : ""}
+                            {remainingTasks > 0
+                              ? t.plural(remainingTasks, "library.progress.partsLeft.one", "library.progress.partsLeft.other", {
+                                  done: displayedTaskProgress.completed,
+                                  total: displayedTaskProgress.total,
+                                })
+                              : t("library.progress.partsCompleted", { done: displayedTaskProgress.completed, total: displayedTaskProgress.total })}
                           </span>
                         ) : null}
                         {isCompleted && !isChapterJourneyStudy && (
-                          <span className="font-semibold text-[#2f6685]">Complete</span>
+                          <span className="font-semibold text-[#2f6685]">{t("library.tiles.complete")}</span>
                         )}
                       </div>
                     </div>
@@ -2911,15 +2948,15 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                                 </svg>
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-lg font-black leading-tight text-[var(--bb-text-primary,#111827)]">Overview</span>
-                                <span className="mt-1 block text-sm leading-5 text-[var(--bb-text-secondary,#5f6368)]">Understand the full chapter.</span>
+                                <span className="block text-lg font-black leading-tight text-[var(--bb-text-primary,#111827)]">{t("library.task.overview")}</span>
+                                <span className="mt-1 block text-sm leading-5 text-[var(--bb-text-secondary,#5f6368)]">{t("library.task.overviewHint")}</span>
                               </span>
                               {wisdomStatusPill(wisdomBigPictureDone)}
                             </summary>
                             <div className="border-t border-[var(--bb-card-border,#dbe7f4)] bg-white px-4 py-4 text-sm leading-7 text-[var(--bb-text-secondary,#5f6368)]">
                               <BrowserTtsButton
                                 text={wisdomOverviewText}
-                                label="Listen to Overview"
+                                label={t("library.task.listenOverview")}
                                 audioSrc={getDevotionalOverviewTtsSrc(devotional?.id, day.day_number)}
                                 progressKey={`bb:wop-overview-audio:${devotional?.id || "wisdom"}:${day.day_number}`}
                                 backgroundMusicSrcs={BIBLE_READING_BACKGROUND_TRACKS}
@@ -2939,7 +2976,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                                     : "bg-[var(--bb-accent,#0b63f6)] text-white shadow-[0_10px_22px_rgba(11,99,246,0.18)]"
                                 }`}
                               >
-                                {wisdomBigPictureDone ? "Overview Done" : "Mark Overview Done"}
+                                {wisdomBigPictureDone ? t("library.task.overviewDone") : t("library.task.markOverviewDone")}
                               </button>
                             </div>
                           </details>
@@ -2968,8 +3005,8 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                                 </svg>
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-lg font-black leading-tight text-[var(--bb-text-primary,#111827)]">Today's Reading</span>
-                                <span className="mt-1 block text-sm leading-5 text-[var(--bb-text-secondary,#5f6368)]">Read Chapter {day.bible_reading_chapter}</span>
+                                <span className="block text-lg font-black leading-tight text-[var(--bb-text-primary,#111827)]">{t("library.day.todaysReading")}</span>
+                                <span className="mt-1 block text-sm leading-5 text-[var(--bb-text-secondary,#5f6368)]">{t("library.task.readChapter", { chapter: day.bible_reading_chapter })}</span>
                               </span>
                               {wisdomStatusPill(wisdomReadingDone)}
                             </summary>
@@ -2977,7 +3014,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                               <div className="overflow-hidden bg-[var(--bb-background,#f8fbff)]">
                                 <iframe
                                   key={planReaderSrc}
-                                  title={`${day.bible_reading_book} ${day.bible_reading_chapter}`}
+                                  title={chapterLabel}
                                   src={planReaderSrc}
                                   loading="eager"
                                   style={{ height: `${readerFrameHeight}px` }}
@@ -2998,10 +3035,10 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                                   }`}
                                 >
                                   {wisdomReadingDone
-                                    ? `${day.bible_reading_book} ${day.bible_reading_chapter} Completed`
+                                    ? t("library.task.chapterCompleted", { chapter: chapterLabel })
                                     : readerChapterMarking
-                                      ? "Marking Chapter..."
-                                      : `Mark ${day.bible_reading_book} ${day.bible_reading_chapter} Done`}
+                                      ? t("library.task.markingChapter")
+                                      : t("library.task.markChapterDone", { chapter: chapterLabel })}
                                 </button>
                               </div>
                             </div>
@@ -3032,8 +3069,8 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                                 </svg>
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-lg font-black leading-tight text-[var(--bb-text-primary,#111827)]">Today's Trivia</span>
-                                <span className="mt-1 block text-sm leading-5 text-[var(--bb-text-secondary,#5f6368)]">Test your understanding.</span>
+                                <span className="block text-lg font-black leading-tight text-[var(--bb-text-primary,#111827)]">{t("library.day.todaysTrivia")}</span>
+                                <span className="mt-1 block text-sm leading-5 text-[var(--bb-text-secondary,#5f6368)]">{t("library.task.triviaHint")}</span>
                               </span>
                               {wisdomStatusPill(wisdomTriviaDone)}
                             </summary>
@@ -3081,26 +3118,27 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                                 </svg>
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-lg font-black leading-tight text-[var(--bb-text-primary,#111827)]">Discussion</span>
-                                <span className="mt-1 block text-sm leading-5 text-[var(--bb-text-secondary,#5f6368)]">Share what stood out.</span>
+                                <span className="block text-lg font-black leading-tight text-[var(--bb-text-primary,#111827)]">{t("library.day.discussion")}</span>
+                                <span className="mt-1 block text-sm leading-5 text-[var(--bb-text-secondary,#5f6368)]">{t("library.task.discussionHint")}</span>
                               </span>
                               {wisdomStatusPill(wisdomDiscussionDone)}
                             </summary>
                             <div className="border-t border-[var(--bb-card-border,#dbe7f4)] bg-white px-4 py-4">
                               <p className="text-sm font-bold text-[var(--bb-text-primary,#111827)]">
-                                {day.reflection_question || `What stood out to you most in Day ${day.day_number}?`}
+                                {day.reflection_question ||
+                                  t("library.day.standOut", { label: t("library.day.number", { day: day.day_number }) })}
                               </p>
                               <div className="mt-4">
                                 {eventDayPosts.get(day.day_number) ? (
                                   <>
                                     <p className="mb-3 text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)]">
-                                      Today&apos;s group discussion
+                                      {t("library.day.groupDiscussion")}
                                     </p>
                                     <GroupPostThread
                                       postId={eventDayPosts.get(day.day_number)!.group_post_id}
                                       groupId={eventDayPosts.get(day.day_number)!.group_id}
-                                      placeholderText="Start typing your thoughts..."
-                                      submitButtonText="Post Comment"
+                                      placeholderText={t("library.day.typeThoughts")}
+                                      submitButtonText={t("library.day.postComment")}
                                       onPosted={() => {
                                         armDayCelebration(day.day_number);
                                         setCompletedDiscussionDayNumbers((previous) => {
@@ -3125,8 +3163,8 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                                 <CommentSection
                                   articleSlug={chapterSlug(day.bible_reading_book, day.bible_reading_chapter)}
                                   headingText=""
-                                  placeholderText="Start typing your thoughts..."
-                                  submitButtonText="Post Comment"
+                                  placeholderText={t("library.day.typeThoughts")}
+                                  submitButtonText={t("library.day.postComment")}
                                   variant="plain"
                                   onPosted={() => {
                                     armDayCelebration(day.day_number);
@@ -3156,7 +3194,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                       ) : (
                         <>
                           <p className="text-sm font-semibold text-[var(--bb-text-primary,#111827)]">
-                            {isChapterJourneyStudy ? chapterLabel : `Day ${day.day_number}`}: {day.day_title}
+                            {isChapterJourneyStudy ? chapterLabel : t("library.day.number", { day: day.day_number })}: {day.day_title}
                           </p>
                           <div className="mt-2 text-sm leading-6 text-[var(--bb-text-secondary,#5f6368)]">
                             {day.devotional_text ? (
@@ -3164,22 +3202,22 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                                 {day.devotional_text}
                               </ChapterNotesMarkdown>
                             ) : (
-                              <p>Tap open to read this day.</p>
+                              <p>{t("library.legacy.tapToRead")}</p>
                             )}
                           </div>
                           <div className="mt-4 space-y-4">
                             <div className="rounded-3xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-surface-soft,#f8fbff)] px-4 py-5 shadow-[0_10px_24px_rgba(47,127,232,0.06)]">
-                              <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)]">Attached Reading</p>
+                              <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)]">{t("library.legacy.attachedReading")}</p>
                               <p className="mt-2 text-lg font-black text-[var(--bb-text-primary,#111827)]">
-                                {day.bible_reading_book} {day.bible_reading_chapter}
+                                {chapterLabel}
                               </p>
                               <p className="mt-1 text-sm leading-6 text-[var(--bb-text-secondary,#5f6368)]">
-                                Open the actual chapter in the Bible Reader tab, then come back here and keep this day open.
+                                {t("library.legacy.openInReader")}
                               </p>
                               <div className="mt-4 rounded-2xl bg-white px-3 py-3">
-                                <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-text-muted,#6b7280)]">Actual Reading</p>
+                                <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-text-muted,#6b7280)]">{t("library.legacy.actualReading")}</p>
                                 <p className="mt-1 text-sm font-semibold text-[var(--bb-text-primary,#111827)]">
-                                  {day.bible_reading_book} {day.bible_reading_chapter}
+                                  {chapterLabel}
                                 </p>
                               </div>
                               <button
@@ -3187,21 +3225,21 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                                 onClick={() => handleDayClick(day)}
                                 className="mt-4 rounded-full bg-[var(--bb-accent,#2f7fe8)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-95"
                               >
-                                Open Reading
+                                {t("library.legacy.openReading")}
                               </button>
                             </div>
 
                             <div className="rounded-2xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] px-4 py-4">
-                              <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)]">Discussion</p>
+                              <p className="text-xs font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)]">{t("library.day.discussion")}</p>
                               <p className="mt-2 text-sm font-bold text-[var(--bb-text-primary,#111827)]">
-                                {day.reflection_question || `What stood out to you most in ${day.day_title}?`}
+                                {day.reflection_question || t("library.day.standOut", { label: day.day_title })}
                               </p>
                               <div className="mt-4">
                                 <CommentSection
                                   articleSlug={chapterSlug(day.bible_reading_book, day.bible_reading_chapter)}
                                   headingText=""
-                                  placeholderText="Start typing your thoughts..."
-                                  submitButtonText="Post Comment"
+                                  placeholderText={t("library.day.typeThoughts")}
+                                  submitButtonText={t("library.day.postComment")}
                                   variant="plain"
                                 />
                               </div>
@@ -3213,7 +3251,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                                 onClick={() => setExpandedDayNumber(null)}
                                 className="rounded-full border border-[var(--bb-card-border,#dbe7f4)] bg-white px-4 py-2 text-sm font-semibold text-[var(--bb-text-primary,#111827)] transition hover:bg-gray-50"
                               >
-                                Close
+                                {t("library.close")}
                               </button>
                             </div>
                           </div>
@@ -3253,14 +3291,14 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
           totalDays={devotional.total_days}
           nextDayAvailability={
             celebrationDay < Math.max(1, Number(devotional.total_days || 1)) && !isDayUnlocked(celebrationDay + 1)
-              ? `Day ${celebrationDay + 1} is not open yet.`
+              ? t("library.complete.notOpenYet", { day: celebrationDay + 1 })
               : null
           }
           onClose={() => setCelebrationDay(null)}
           primaryButtonText={
             celebrationDay < Math.max(1, Number(devotional.total_days || 1))
-              ? `Start Day ${celebrationDay + 1}`
-              : "Back to the study"
+              ? t("library.day.start", { day: celebrationDay + 1 })
+              : t("library.complete.backToStudy")
           }
           onPrimary={() => {
             const next = days.find((d) => d.day_number === celebrationDay + 1);
@@ -3283,7 +3321,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
             // same way tapping the day in the list does.
             void handleDayClick(next);
           }}
-          secondaryButtonText="Back to bookshelf"
+          secondaryButtonText={t("library.complete.backToBookshelf")}
           onSecondary={() => {
             setCelebrationDay(null);
             router.push("/dashboard");
@@ -3360,9 +3398,9 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
               ✕
             </button>
             
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Complete Bible Reading First</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">{t("library.readingRequired.title")}</h2>
             <p className="text-gray-700 leading-relaxed mb-6">
-              You must complete the assigned Bible reading before marking this {isChapterJourneyStudy ? "chapter" : "section"} as complete.
+              {isChapterJourneyStudy ? t("library.readingRequired.chapter") : t("library.readingRequired.section")}
             </p>
             
             <button
@@ -3370,7 +3408,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
               onClick={() => setShowReadingRequiredModal(false)}
               className="w-full px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition shadow-sm"
             >
-              Got it
+              {t("library.gotIt")}
             </button>
           </div>
         </div>

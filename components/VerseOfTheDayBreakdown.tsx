@@ -20,10 +20,33 @@ import {
   getVotdBackground,
   getVotdShareUrl,
   formatVotdDateLabel,
+  getVotdLocalDayKey,
   trackVotdEvent,
   upsertVotdEngagement,
   type VerseOfTheDayEntry,
 } from "../lib/verseOfTheDayContent";
+import { useT, type Translate } from "../lib/i18n/useT";
+import { formatReference } from "../lib/i18n/bookNames";
+
+/**
+ * The card's date chip in the reader's language. English is exactly
+ * formatVotdDateLabel ("TODAY · SEP 11"); lib/verseOfTheDayContent keeps that
+ * function for its other readers.
+ */
+export function votdDateLabel(dateKey: string, t: Translate) {
+  if (t.language === "en") return formatVotdDateLabel(dateKey);
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const label = new Intl.DateTimeFormat(t.locale, { month: "short", day: "numeric" })
+    .format(new Date(Date.UTC(y, (m || 1) - 1, d || 1)))
+    .toUpperCase();
+  return dateKey === getVotdLocalDayKey() ? t("library.votd.todayDate", { date: label }) : label;
+}
+
+/** The stored reference in English; built from the book fields in German. */
+export function votdReference(entry: VerseOfTheDayEntry, t: Translate) {
+  if (t.language === "en" || !entry.book) return entry.reference;
+  return formatReference(entry.book, entry.chapter, entry.verse_start, t.language, entry.verse_end);
+}
 
 type VotdComment = {
   id: string;
@@ -40,6 +63,7 @@ type VotdComment = {
  * and answers written in the group appear here.
  */
 function VotdDiscussion({ entry, userId }: { entry: VerseOfTheDayEntry; userId: string | null | undefined }) {
+  const t = useT();
   const [postId, setPostId] = useState<string | null>(null);
   const [groupId, setGroupId] = useState<string | null>(null);
   const [comments, setComments] = useState<VotdComment[]>([]);
@@ -94,7 +118,7 @@ function VotdDiscussion({ entry, userId }: { entry: VerseOfTheDayEntry; userId: 
     const text = draft.trim();
     if (!text || submitting || !postId || !groupId) return;
     if (!userId) {
-      setSubmitError("Sign in to share your reflection.");
+      setSubmitError(t("library.votd.signInToShare"));
       return;
     }
     // Answering requires a real account - same rule as posting in the group.
@@ -137,7 +161,7 @@ function VotdDiscussion({ entry, userId }: { entry: VerseOfTheDayEntry; userId: 
       ]);
       setDraft("");
     } catch (error: any) {
-      setSubmitError(error?.message || "Could not post your reflection.");
+      setSubmitError(error?.message || t("library.votd.postFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -147,7 +171,7 @@ function VotdDiscussion({ entry, userId }: { entry: VerseOfTheDayEntry; userId: 
 
   return (
     <section>
-      <SectionHeading>💬 Share Your Reflection</SectionHeading>
+      <SectionHeading>💬 {t("library.votd.shareReflection")}</SectionHeading>
       {comments.length > 0 ? (
         <div className="mb-4 space-y-3">
           {comments.map((comment) => (
@@ -161,20 +185,20 @@ function VotdDiscussion({ entry, userId }: { entry: VerseOfTheDayEntry; userId: 
                 </span>
               )}
               <div className="min-w-0 rounded-2xl bg-[var(--bb-surface-soft,#f4f8ff)] px-3.5 py-2.5">
-                <p className="text-xs font-black text-[var(--bb-text-primary,#111827)]">{comment.display_name || "Bible Buddy Member"}</p>
+                <p className="text-xs font-black text-[var(--bb-text-primary,#111827)]">{comment.display_name || t("library.votd.member")}</p>
                 <p className="mt-0.5 whitespace-pre-wrap text-sm font-semibold leading-relaxed text-[var(--bb-text-secondary,#374151)]">{comment.content}</p>
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <p className="mb-3 text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">Be the first to answer today&apos;s question.</p>
+        <p className="mb-3 text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">{t("library.votd.beFirst")}</p>
       )}
       <textarea
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         rows={2}
-        placeholder="Write your answer..."
+        placeholder={t("library.votd.answerPlaceholder")}
         className="w-full rounded-2xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] px-4 py-3 text-sm font-semibold text-[var(--bb-text-primary,#111827)] outline-none transition focus:border-[var(--bb-accent,#2563eb)]"
       />
       {submitError ? <p className="mt-1 text-xs font-bold text-red-500">{submitError}</p> : null}
@@ -185,14 +209,14 @@ function VotdDiscussion({ entry, userId }: { entry: VerseOfTheDayEntry; userId: 
           disabled={submitting || !draft.trim()}
           className="rounded-full bg-[var(--bb-button,#2563eb)] px-5 py-2.5 text-sm font-black text-[var(--bb-button-text,#ffffff)] transition hover:brightness-95 disabled:opacity-50"
         >
-          {submitting ? "Posting..." : "Post Reflection"}
+          {submitting ? t("library.votd.posting") : t("library.votd.postReflection")}
         </button>
         {groupId ? (
           <Link
             href="/bb-feed"
             className="text-xs font-black text-[var(--bb-accent,#2563eb)] hover:underline"
           >
-            View in the Group →
+            {t("library.votd.viewInGroup")}
           </Link>
         ) : null}
       </div>
@@ -246,7 +270,9 @@ export default function VerseOfTheDayBreakdown({
   /** Overrides the "View Previous Daily Verses" link (e.g. already on the archive). */
   onViewArchive?: () => void;
 }) {
+  const t = useT();
   const background = getVotdBackground(entry);
+  const displayReference = votdReference(entry, t);
   const { bookmarked, toggle: toggleBookmark } = useDailyVerseBookmark(userId, entry, source);
   // Bible Memory (2026-11-12). The Daily Verse already carries its own text
   // and translation, so it is saved exactly as it is shown here.
@@ -325,7 +351,7 @@ export default function VerseOfTheDayBreakdown({
         reference: entry.reference,
         translation: entry.translation,
         url,
-        title: "Verse of the Day - Bible Buddy",
+        title: t("library.votd.shareTitle"),
       });
       if (outcome === "copied") {
         setShareState("copied");
@@ -359,16 +385,16 @@ export default function VerseOfTheDayBreakdown({
         <div className="relative z-10 px-5 py-6 sm:px-7 sm:py-8">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.22em] text-[#1f2937]">Verse of the Day</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.22em] text-[#1f2937]">{t("library.votd.title")}</p>
               <p className="mt-1 text-[11px] font-bold tracking-wide text-[#334155]">
-                {formatVotdDateLabel(entry.scheduled_date)}
+                {votdDateLabel(entry.scheduled_date, t)}
               </p>
             </div>
             {onClose ? (
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close"
+                aria-label={t("library.votd.close")}
                 className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[rgba(15,23,42,0.12)] bg-white/65 text-lg font-black text-[#1f2937] backdrop-blur-sm transition hover:bg-white"
               >
                 ✕
@@ -379,7 +405,7 @@ export default function VerseOfTheDayBreakdown({
             {entry.verse_text}
           </p>
           <p className="mt-3 text-sm font-black text-[#334155]">
-            {entry.reference} · {entry.translation}
+            {displayReference} · {entry.translation}
           </p>
         </div>
       </div>
@@ -387,31 +413,31 @@ export default function VerseOfTheDayBreakdown({
       <div className="px-5 py-6 sm:px-7">
         <div className="space-y-7">
           <section>
-            <SectionHeading>📜 Who Wrote This?</SectionHeading>
+            <SectionHeading>📜 {t("library.votd.whoWrote")}</SectionHeading>
             <SectionBody text={entry.author_section} />
           </section>
           <section>
-            <SectionHeading>🗺️ Where Are We In The Story?</SectionHeading>
+            <SectionHeading>🗺️ {t("library.votd.whereInStory")}</SectionHeading>
             <SectionBody text={entry.context_section} />
           </section>
           <section>
-            <SectionHeading>💡 What Does It Actually Mean?</SectionHeading>
+            <SectionHeading>💡 {t("library.votd.meaning")}</SectionHeading>
             <SectionBody text={entry.meaning_section} />
           </section>
           <section>
-            <SectionHeading>❤️ Why This Matters Today</SectionHeading>
+            <SectionHeading>❤️ {t("library.votd.whyMatters")}</SectionHeading>
             <SectionBody text={entry.application_section} />
           </section>
 
           <section className="rounded-2xl bg-[var(--bb-accent-soft,#eaf2ff)] p-4">
-            <SectionHeading>Take This With You</SectionHeading>
+            <SectionHeading>{t("library.votd.takeaway")}</SectionHeading>
             <p className="text-[15px] font-black leading-relaxed text-[var(--bb-text-primary,#111827)]">
               ✨ {entry.takeaway}
             </p>
           </section>
 
           <section>
-            <SectionHeading>Think About It</SectionHeading>
+            <SectionHeading>{t("library.votd.thinkAboutIt")}</SectionHeading>
             <p className="text-[15px] font-bold leading-relaxed text-[var(--bb-text-primary,#111827)]">
               💭 {entry.reflection_question}
             </p>
@@ -422,7 +448,7 @@ export default function VerseOfTheDayBreakdown({
 
           {entry.prayer ? (
             <section>
-              <SectionHeading>🙏 A Short Prayer</SectionHeading>
+              <SectionHeading>🙏 {t("library.votd.prayer")}</SectionHeading>
               <SectionBody text={entry.prayer} />
             </section>
           ) : null}
@@ -436,7 +462,7 @@ export default function VerseOfTheDayBreakdown({
             onClick={() => trackVotdEvent("votd_open_in_bible", meta)}
             className="rounded-full bg-[var(--bb-button,#2563eb)] px-5 py-2.5 text-sm font-black text-[var(--bb-button-text,#ffffff)] transition hover:brightness-95"
           >
-            Open in Bible
+            {t("library.votd.openInBible")}
           </Link>
           <button
             type="button"
@@ -448,7 +474,7 @@ export default function VerseOfTheDayBreakdown({
                 : "border-[var(--bb-card-border,#dbe7f4)] text-[var(--bb-text-secondary,#374151)] hover:brightness-95"
             }`}
           >
-            {bookmarked ? "🔖 Bookmarked" : "🔖 Bookmark"}
+            {bookmarked ? `🔖 ${t("library.votd.bookmarked")}` : `🔖 ${t("library.votd.bookmark")}`}
           </button>
           {userId ? (
             <button
@@ -462,7 +488,11 @@ export default function VerseOfTheDayBreakdown({
                   : "border-[var(--bb-card-border,#dbe7f4)] text-[var(--bb-text-secondary,#374151)] hover:brightness-95"
               }`}
             >
-              {memory.failed ? "Did not save. Try again" : memory.saved ? "✓ In Bible Memory" : "🧠 Add to Bible Memory"}
+              {memory.failed
+                ? t("library.votd.memoryFailed")
+                : memory.saved
+                  ? `✓ ${t("library.votd.inMemory")}`
+                  : `🧠 ${t("library.votd.addToMemory")}`}
             </button>
           ) : null}
           <button
@@ -470,7 +500,7 @@ export default function VerseOfTheDayBreakdown({
             onClick={() => void handleShare()}
             className="rounded-full border border-[var(--bb-card-border,#dbe7f4)] px-4 py-2.5 text-sm font-black text-[var(--bb-text-secondary,#374151)] transition hover:brightness-95"
           >
-            {shareState === "copied" ? "✓ Link copied" : "↗ Share"}
+            {shareState === "copied" ? `✓ ${t("library.votd.linkCopied")}` : `↗ ${t("library.votd.share")}`}
           </button>
         </div>
 
@@ -480,10 +510,10 @@ export default function VerseOfTheDayBreakdown({
             On its own line because opening it turns the button into a box. */}
         <div className="mt-3">
           <ShareToFeed
-            defaultText={`${entry.reference} is my verse today.`}
+            defaultText={t("library.votd.myVerseToday", { reference: displayReference })}
             verseRef={entry.reference}
             verseText={entry.verse_text}
-            label="📣 Post to the feed"
+            label={`📣 ${t("library.votd.postToFeed")}`}
           />
         </div>
 
@@ -520,11 +550,11 @@ export default function VerseOfTheDayBreakdown({
                 onClick={onViewArchive}
                 className="text-sm font-bold text-[var(--bb-accent,#2563eb)] hover:underline"
               >
-                View Previous Daily Verses
+                {t("library.votd.viewPrevious")}
               </button>
             ) : (
               <Link href="/daily-verses" className="text-sm font-bold text-[var(--bb-accent,#2563eb)] hover:underline">
-                View Previous Daily Verses
+                {t("library.votd.viewPrevious")}
               </Link>
             )}
           </div>

@@ -14,6 +14,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import VerseOfTheDayModal from "./VerseOfTheDayModal";
+import { votdDateLabel, votdReference } from "./VerseOfTheDayBreakdown";
+import { useT } from "../lib/i18n/useT";
 import { useDailyVerseBookmark } from "../lib/useDailyVerseBookmark";
 import { useMemoryVerse } from "../lib/useMemoryVerse";
 import { getVerseOfTheDay } from "../lib/verseOfTheDay";
@@ -22,7 +24,6 @@ import { shareVerseImage, warmVerseShareImage } from "../lib/verseShareImage";
 import {
   fetchVotdEngagement,
   fetchVotdEntryByDate,
-  formatVotdDateLabel,
   getVotdBackground,
   getVotdLocalDayKey,
   getVotdShareUrl,
@@ -32,6 +33,7 @@ import {
 } from "../lib/verseOfTheDayContent";
 
 export default function VerseOfTheDayCard({ userId }: { userId: string | null | undefined }) {
+  const t = useT();
   const todayKey = useMemo(() => getVotdLocalDayKey(), []);
   const [entry, setEntry] = useState<VerseOfTheDayEntry | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -93,7 +95,7 @@ export default function VerseOfTheDayCard({ userId }: { userId: string | null | 
     if (!loaded) return null;
     return (
       <section className="rounded-2xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-surface-soft,#f3f0ff)] p-4">
-        <p className="text-xs font-black uppercase tracking-wide text-[#7c3aed]">Verse of the Day</p>
+        <p className="text-xs font-black uppercase tracking-wide text-[#7c3aed]">{t("library.votd.title")}</p>
         <p className="mt-1 text-base font-black leading-snug text-[var(--bb-text-primary,#111827)]">
           {legacyVerse.text}
         </p>
@@ -103,6 +105,7 @@ export default function VerseOfTheDayCard({ userId }: { userId: string | null | 
   }
 
   const background = getVotdBackground(entry);
+  const displayReference = votdReference(entry, t);
   const meta = { date: entry.scheduled_date, reference: entry.reference, background: background.theme };
 
   function openBreakdown(sourceEvent: "votd_card_click" | "votd_read_breakdown_click") {
@@ -132,7 +135,7 @@ export default function VerseOfTheDayCard({ userId }: { userId: string | null | 
         reference: entry.reference,
         translation: entry.translation,
         url,
-        title: "Verse of the Day - Bible Buddy",
+        title: t("library.votd.shareTitle"),
       });
       if (outcome === "copied") {
         setShareCopied(true);
@@ -155,7 +158,7 @@ export default function VerseOfTheDayCard({ userId }: { userId: string | null | 
             openBreakdown("votd_card_click");
           }
         }}
-        aria-label={`Verse of the Day - ${entry.reference}. Read the breakdown.`}
+        aria-label={t("library.votd.cardAria", { reference: displayReference })}
         className="bb-cv-verse relative cursor-pointer overflow-hidden rounded-[24px] border border-[rgba(15,23,42,0.12)] shadow-sm outline-none transition hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-[var(--bb-accent,#2f7fe8)] active:scale-[0.995]"
       >
         <div
@@ -177,15 +180,15 @@ export default function VerseOfTheDayCard({ userId }: { userId: string | null | 
         <div className="relative z-10 flex flex-col gap-2.5 px-5 py-5 sm:px-6 sm:py-6">
           <div className="flex items-center justify-between gap-3">
             <p className="bb-cv-verse-label flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-[#1f2937]">
-              📖 Verse of the Day
+              📖 {t("library.votd.title")}
               {alreadyRead ? (
                 <span className="bb-cv-chip rounded-full border border-[rgba(15,23,42,0.12)] bg-white/65 px-2 py-0.5 text-[10px] font-black tracking-normal text-[#1f2937] backdrop-blur-sm">
-                  ✓ Read
+                  ✓ {t("library.votd.read")}
                 </span>
               ) : null}
             </p>
             <span className="bb-cv-chip rounded-full border border-[rgba(15,23,42,0.12)] bg-white/65 px-3 py-1 text-[10px] font-black tracking-[0.12em] text-[#1f2937] backdrop-blur-sm">
-              {formatVotdDateLabel(entry.scheduled_date)}
+              {votdDateLabel(entry.scheduled_date, t)}
             </span>
           </div>
 
@@ -194,7 +197,7 @@ export default function VerseOfTheDayCard({ userId }: { userId: string | null | 
           </p>
 
           <p className="bb-cv-verse-ref text-[13px] font-black text-[#334155]">
-            {entry.reference} · {entry.translation}
+            {displayReference} · {entry.translation}
           </p>
 
           <div className="mt-1 flex items-center justify-between gap-3">
@@ -206,7 +209,7 @@ export default function VerseOfTheDayCard({ userId }: { userId: string | null | 
               }}
               className="bb-cv-verse-link text-[12px] font-black uppercase tracking-[0.14em] text-[#1f2937] transition hover:opacity-70"
             >
-              Read the Breakdown <span className="text-[var(--bb-accent,#2f7fe8)]">→</span>
+              {t("library.votd.readBreakdown")} <span className="text-[var(--bb-accent,#2f7fe8)]">→</span>
             </button>
             <div className="flex items-center gap-1.5">
               {userId ? (
@@ -218,13 +221,13 @@ export default function VerseOfTheDayCard({ userId }: { userId: string | null | 
                   }}
                   disabled={memory.busy}
                   aria-pressed={memory.saved}
-                  aria-label={memory.saved ? "Remove from Bible Memory" : "Add to Bible Memory"}
-                  title={memory.saved ? "In Bible Memory" : "Add to Bible Memory"}
+                  aria-label={memory.saved ? t("library.votd.removeFromMemory") : t("library.votd.addToMemory")}
+                  title={memory.saved ? t("library.votd.inMemory") : t("library.votd.addToMemory")}
                   className={`bb-cv-chip flex h-9 items-center gap-1 rounded-full border border-[rgba(15,23,42,0.12)] px-3 text-[11px] font-black text-[#1f2937] backdrop-blur-sm transition hover:bg-white active:scale-95 ${
                     memory.saved ? "bg-white/90" : "bg-white/65"
                   }`}
                 >
-                  {memory.saved ? "✓ Memory" : "🧠 Memorize"}
+                  {memory.saved ? `✓ ${t("library.votd.memory")}` : `🧠 ${t("library.votd.memorize")}`}
                 </button>
               ) : null}
               {userId ? (
@@ -232,7 +235,7 @@ export default function VerseOfTheDayCard({ userId }: { userId: string | null | 
                   type="button"
                   onClick={(event) => void handleBookmark(event)}
                   aria-pressed={bookmarked}
-                  aria-label={bookmarked ? "Remove bookmark" : "Bookmark this verse"}
+                  aria-label={bookmarked ? t("library.votd.removeBookmark") : t("library.votd.bookmarkVerse")}
                   className={`bb-cv-chip grid h-9 w-9 place-items-center rounded-full border border-[rgba(15,23,42,0.12)] text-base text-[#1f2937] backdrop-blur-sm transition hover:bg-white active:scale-95 ${
                     bookmarked ? "bg-white/90" : "bg-white/65"
                   }`}
@@ -243,7 +246,7 @@ export default function VerseOfTheDayCard({ userId }: { userId: string | null | 
               <button
                 type="button"
                 onClick={(event) => void handleShare(event)}
-                aria-label="Share this verse"
+                aria-label={t("library.votd.shareVerse")}
                 className="bb-cv-chip grid h-9 w-9 place-items-center rounded-full border border-[rgba(15,23,42,0.12)] bg-white/65 text-base text-[#1f2937] backdrop-blur-sm transition hover:bg-white active:scale-95"
               >
                 {shareCopied ? "✓" : "↗"}

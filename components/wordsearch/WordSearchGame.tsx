@@ -45,6 +45,9 @@ import {
   type WordSearchBest,
 } from "@/lib/wordSearchScore";
 import WordSearchGrid from "./WordSearchGrid";
+import { bookName, formatReference } from "@/lib/i18n/bookNames";
+import type { MessageKey } from "@/lib/i18n/messages/en";
+import { useT } from "@/lib/i18n/useT";
 
 type LoadState = "loading" | "ready" | "failed";
 type Phase = "intro" | "countdown" | "play" | "done";
@@ -55,9 +58,12 @@ function readerHref(book: string, chapter: number) {
   return `/bible/${encodeURIComponent(book.toLowerCase())}/${chapter}`;
 }
 
-const CALLOUTS: Record<number, string> = { 3: "Amen!", 5: "Hallelujah!", 8: "Glory!" };
+const CALLOUTS: Record<number, MessageKey> = { 3: "play.callout.amen", 5: "play.callout.hallelujah", 8: "play.callout.glory" };
 
 export default function WordSearchGame({ book }: { book: WordSearchBook }) {
+  const t = useT();
+  // The book as shown; `book.book` stays the English name for links, logs and the scene.
+  const shownBook = bookName(book.book, t.language);
   const [userId, setUserId] = useState<string | null>(null);
   const [state, setState] = useState<LoadState>("loading");
   const [progress, setProgress] = useState<WordSearchProgress | null>(null);
@@ -209,7 +215,7 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
       setScoreBump((n) => n + 1);
       setFloat({ id: Date.now(), text: `+${scored.points}${scored.multiplier > 1 ? ` ×${scored.multiplier}` : ""}` });
       const shout = CALLOUTS[scored.streak];
-      if (shout) setCallout({ id: Date.now(), text: shout });
+      if (shout) setCallout({ id: Date.now(), text: t(shout) });
       setNewest(word);
       if (hint?.letters === word) setHint(null);
       matchSound.crack();
@@ -226,7 +232,7 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
         void logActionToMasterActions(userId, ACTION_TYPE.word_search_book_completed, book.book).catch(() => {});
       }
     },
-    [progress, letters.length, persist, userId, book.book, score, hint, foundThisSitting, hintsUsed, finishSitting],
+    [progress, letters.length, persist, userId, book.book, score, hint, foundThisSitting, hintsUsed, finishSitting, t],
   );
 
   const onMiss = useCallback(() => {
@@ -255,8 +261,8 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
     return (
       <GameStage scene={scene}>
         <style>{WS_CSS}</style>
-        <GameTopBar title={book.book} sub="Word Search" back={BOOKS_HREF} />
-        <p className="bbws-note py-16 text-center">Loading the {book.book} puzzle...</p>
+        <GameTopBar title={shownBook} sub={t("play.wordSearch.title")} back={BOOKS_HREF} />
+        <p className="bbws-note py-16 text-center">{t("play.wordSearch.loading", { book: shownBook })}</p>
       </GameStage>
     );
   }
@@ -264,17 +270,17 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
   if (state === "failed" || !progress || !puzzle) {
     return (
       <GameStage scene={scene}>
-        <GameTopBar title={book.book} sub="Word Search" back={BOOKS_HREF} />
+        <GameTopBar title={shownBook} sub={t("play.wordSearch.title")} back={BOOKS_HREF} />
         <div className="bbg-col">
           <div className="bbg-parch text-center">
-            <p className="bbg-serif text-lg font-bold">Your {book.book} puzzle did not load.</p>
-            <p className="mt-1 text-sm font-semibold">Your progress is still saved. Check your connection and try again.</p>
+            <p className="bbg-serif text-lg font-bold">{t("play.wordSearch.loadFailed", { book: shownBook })}</p>
+            <p className="mt-1 text-sm font-semibold">{t("play.wordSearch.stillSaved")}</p>
             <div className="mt-4 flex flex-col gap-2">
               <button type="button" onClick={() => { setState("loading"); setAttempt((value) => value + 1); }} className="bbg-btn bbg-btn-green">
-                Try again
+                {t("common.tryAgain")}
               </button>
               <Link href={BOOKS_HREF} className="bbg-btn bbg-btn-cream">
-                Choose another book
+                {t("play.wordSearch.chooseAnother")}
               </Link>
             </div>
           </div>
@@ -289,42 +295,44 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
   return (
     <GameStage scene={scene}>
       <style>{WS_CSS}</style>
-      <GameTopBar title={book.book} sub="Word Search" back={BOOKS_HREF} />
+      <GameTopBar title={shownBook} sub={t("play.wordSearch.title")} back={BOOKS_HREF} />
 
       <div className="bbg-col">
         {saveFailed ? (
           <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700">
-            Your last find did not save. Check your connection; it will save with your next one.
+            {t("play.wordSearch.saveFailed")}
           </p>
         ) : null}
 
         {phase === "intro" ? (
           <div className="bbg-parch text-center">
-            <p className="bbg-serif text-[13px] font-bold uppercase tracking-[0.16em]">Bible Word Search</p>
-            <h2 className="bbg-serif mt-1 text-[28px] font-black leading-tight">{book.book}</h2>
+            <p className="bbg-serif text-[13px] font-bold uppercase tracking-[0.16em]">{t("play.wordSearch.gameName")}</p>
+            <h2 className="bbg-serif mt-1 text-[28px] font-black leading-tight">{shownBook}</h2>
             <p className="mt-2 text-[15px] font-semibold leading-6">
-              {letters.length} words from {book.book} are hidden in the letters. Find them fast for bonus points, and keep a streak going.
+              {t("play.wordSearch.intro", { count: letters.length, book: shownBook })}
             </p>
+            {/* The word lists (lib/wordSearchData.ts) are King James English until German lists exist. */}
+            {t.language === "de" ? <p className="mt-2 text-[13px] font-semibold opacity-80">{t("play.wordSearch.wordsEnglishNote")}</p> : null}
             {best ? (
               <p className="bbws-best mt-3">
-                🏆 Your best: {best.score.toLocaleString()} points · {"★".repeat(best.stars)}
+                {t("play.wordSearch.yourBest", { score: best.score.toLocaleString(t.locale), stars: "★".repeat(best.stars) })}
               </p>
             ) : null}
             <div className="mt-4 flex flex-col gap-2">
               {allFound ? (
                 <>
                   <button type="button" onClick={playAgain} className="bbg-btn bbg-btn-green">
-                    ▶ Play a new grid
+                    ▶ {t("play.wordSearch.playNewGrid")}
                   </button>
-                  <p className="text-[13px] font-semibold">You have found every word in this grid. A new grid hides the same words in new places.</p>
+                  <p className="text-[13px] font-semibold">{t("play.wordSearch.allFoundNote")}</p>
                 </>
               ) : (
                 <button type="button" onClick={startSitting} className="bbg-btn bbg-btn-green">
-                  ▶ {found.length ? `Continue (${found.length}/${letters.length})` : "Play"}
+                  ▶ {found.length ? t("play.wordSearch.continue", { found: found.length, total: letters.length }) : t("play.wordSearch.play")}
                 </button>
               )}
               <Link href={BOOKS_HREF} className="bbg-btn bbg-btn-cream">
-                Choose another book
+                {t("play.wordSearch.chooseAnother")}
               </Link>
             </div>
           </div>
@@ -334,9 +342,9 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
           <div className="relative">
             <GameHud
               items={[
-                { label: "Found", value: `${found.length}/${letters.length}` },
-                { label: "Time", value: formatClock(seconds) },
-                { label: "Score", value: score.toLocaleString(), bump: scoreBump },
+                { label: t("play.wordSearch.hud.found"), value: `${found.length}/${letters.length}` },
+                { label: t("play.wordSearch.hud.time"), value: formatClock(seconds) },
+                { label: t("play.wordSearch.hud.score"), value: score.toLocaleString(t.locale), bump: scoreBump },
               ]}
             />
             {float ? <FloatPoints key={float.id} id={float.id} text={float.text} /> : null}
@@ -359,13 +367,13 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
         {phase === "play" && !allFound ? (
           <div className="flex justify-center gap-2">
             <button type="button" onClick={takeHint} disabled={hintsLeft <= 0 || Boolean(hint)} className="bbg-btn bbg-btn-cream bbg-btn-small">
-              💡 Hint ({hintsLeft} left)
+              {t("play.wordSearch.hint", { count: hintsLeft })}
             </button>
           </div>
         ) : null}
 
         {phase !== "intro" ? (
-          <section aria-label="Words to find" className="bbws-words">
+          <section aria-label={t("play.wordSearch.wordsAria")} className="bbws-words">
             <ul className="flex flex-wrap justify-center gap-2">
               {book.words.map((word) => {
                 const isFound = foundSet.has(word.letters);
@@ -376,7 +384,7 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
                         <span aria-hidden="true">✓</span>
                         <span className="line-through decoration-2">{word.label}</span>
                         <span aria-hidden="true">›</span>
-                        <span className="sr-only">found. Open details</span>
+                        <span className="sr-only">{t("play.wordSearch.foundSr")}</span>
                       </button>
                     ) : (
                       <div className="bbws-pill">{word.label}</div>
@@ -387,16 +395,16 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
             </ul>
             <p className="bbws-note mt-2 text-center">
               {phase === "play" && !allFound
-                ? "Drag across a word, or tap its first and last letter. Tap a found word to read about it."
-                : "Tap a found word to read about it."}
+                ? t("play.wordSearch.howTo")
+                : t("play.wordSearch.tapFound")}
             </p>
             {allFound && phase === "play" ? (
               <div className="mt-3 flex flex-col gap-2">
                 <button type="button" onClick={playAgain} className="bbg-btn bbg-btn-green">
-                  Play a new grid
+                  {t("play.wordSearch.playNewGrid")}
                 </button>
                 <Link href={BOOKS_HREF} className="bbg-btn bbg-btn-cream">
-                  Choose another book
+                  {t("play.wordSearch.chooseAnother")}
                 </Link>
               </div>
             ) : null}
@@ -412,38 +420,38 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
       ) : null}
 
       {phase === "done" && result ? (
-        <div className="bbws-overlay" role="dialog" aria-modal="true" aria-label={`${book.book} complete`}>
+        <div className="bbws-overlay" role="dialog" aria-modal="true" aria-label={t("play.wordSearch.completeAria", { book: shownBook })}>
           <div className="bbg-col">
             <GameResults
-              heading={`${book.book} complete!`}
-              name="Bible Word Search"
+              heading={t("play.wordSearch.complete", { book: shownBook })}
+              name={t("play.wordSearch.gameName")}
               stars={result.stars}
               score={result.score}
               lines={
                 <>
                   <p>
-                    All {letters.length} words in {formatClock(result.seconds)}
-                    {hintsUsed ? ` · ${hintsUsed} hint${hintsUsed === 1 ? "" : "s"}` : ""}
+                    {t("play.wordSearch.allWords", { count: letters.length, time: formatClock(result.seconds) })}
+                    {hintsUsed ? ` · ${t.plural(hintsUsed, "play.wordSearch.hintsUsed.one", "play.wordSearch.hintsUsed.other")}` : ""}
                   </p>
                   {result.record ? (
-                    <p className="bbws-record">🏆 New personal best!</p>
+                    <p className="bbws-record">{t("play.wordSearch.newBest")}</p>
                   ) : result.best ? (
-                    <p className="text-[15px]">Your best: {result.best.score.toLocaleString()} points</p>
+                    <p className="text-[15px]">{t("play.wordSearch.bestPoints", { score: result.best.score.toLocaleString(t.locale) })}</p>
                   ) : null}
                 </>
               }
             >
               <Link href={readerHref(book.book, 1)} className="bbg-btn bbg-btn-green">
-                📖 Read {book.book}
+                {t("play.wordSearch.readBook", { book: shownBook })}
               </Link>
               <button type="button" onClick={() => setPhase("play")} className="bbg-btn bbg-btn-cream">
-                See the words
+                {t("play.wordSearch.seeWords")}
               </button>
               <button type="button" onClick={playAgain} className="bbg-btn bbg-btn-cream">
-                Play a new grid
+                {t("play.wordSearch.playNewGrid")}
               </button>
               <Link href={BOOKS_HREF} className="bbg-btn bbg-btn-cream">
-                Choose another book
+                {t("play.wordSearch.chooseAnother")}
               </Link>
             </GameResults>
           </div>
@@ -488,6 +496,10 @@ function WordDetails({
   userId: string | null;
   onClose: () => void;
 }) {
+  const t = useT();
+  const shownBook = bookName(book.book, t.language);
+  // English keeps the list's own reference; German writes "1. Mose 1,1".
+  const shownReference = t.language === "de" ? formatReference(book.book, word.chapter, word.verse, t.language) : word.reference;
   const requestKey = `${book.slug}|${word.chapter}|${word.verse}`;
   const [loaded, setLoaded] = useState<{ key: string; text: string | null } | null>(null);
   const verseText = loaded?.key === requestKey ? loaded.text : null;
@@ -525,33 +537,35 @@ function WordDetails({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`${word.label} in ${book.book}`}
+        aria-label={t("play.wordSearch.details.aria", { word: word.label, book: shownBook })}
         onClick={(event) => event.stopPropagation()}
         className="bbg-parch max-h-[85vh] w-full max-w-md overflow-y-auto"
         style={{ marginBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="flex items-start justify-between gap-3">
           <h2 className="bbg-serif text-2xl font-black tracking-wide">{word.label}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="bbg-round" style={{ width: 40, height: 40, fontWeight: 900, color: "#3b2412" }}>
+          <button type="button" onClick={onClose} aria-label={t("play.wordSearch.details.close")} className="bbg-round" style={{ width: 40, height: 40, fontWeight: 900, color: "#3b2412" }}>
             ✕
           </button>
         </div>
         <p className="mt-2 text-base font-bold leading-6">{word.explanation}</p>
 
         <div className="mt-4 rounded-xl p-4" style={{ background: "rgba(138,90,18,.1)" }}>
-          <p className="text-sm font-black">{word.reference} · KJV</p>
-          {verseState === "loading" ? <p className="mt-2 text-sm font-semibold">Loading the verse...</p> : null}
+          <p className="text-sm font-black">{shownReference} · KJV</p>
+          {verseState === "loading" ? <p className="mt-2 text-sm font-semibold">{t("play.wordSearch.details.loading")}</p> : null}
           {verseState === "ready" ? <p className="bbg-serif mt-2 text-[16px] font-semibold leading-7">{verseText}</p> : null}
-          {verseState === "failed" ? <p className="mt-2 text-sm font-semibold">The verse did not load here. You can still open it in the Bible.</p> : null}
+          {verseState === "failed" ? <p className="mt-2 text-sm font-semibold">{t("play.wordSearch.details.failed")}</p> : null}
         </div>
 
         <div className="mt-4 flex flex-col gap-2">
           <Link href={readerHref(book.book, word.chapter)} className="bbg-btn bbg-btn-green">
-            Open {book.book} {word.chapter}
+            {t("play.wordSearch.details.open", {
+              reference: t.language === "de" ? formatReference(book.book, word.chapter, null, t.language) : `${book.book} ${word.chapter}`,
+            })}
           </Link>
           {userId && verseText ? (
             <button type="button" onClick={() => void memory.toggle()} disabled={memory.busy} aria-pressed={memory.saved} className="bbg-btn bbg-btn-cream">
-              {memory.failed ? "Did not save. Tap to retry" : memory.saved ? "✓ In Bible Memory" : "🧠 Add to Bible Memory"}
+              {memory.failed ? t("play.wordSearch.details.retry") : memory.saved ? t("play.wordSearch.details.inMemory") : t("play.wordSearch.details.addMemory")}
             </button>
           ) : null}
         </div>

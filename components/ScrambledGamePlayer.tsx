@@ -11,6 +11,13 @@ import { supabase } from "@/lib/supabaseClient";
 import { CHAPTER_BASED_TRIVIA_BOOK_CONFIG } from "@/lib/triviaCatalog";
 import { dispatchLouisMoment } from "@/lib/louisMoments";
 import { TASK_XP } from "@/lib/progressionRewards";
+import { useT } from "@/lib/i18n/useT";
+import type { MessageKey } from "@/lib/i18n/messages/en";
+import { bookName as bookNameIn } from "@/lib/i18n/bookNames";
+
+/** What Louis says over the game: a line of the interface, or the word's own clue (English content). */
+type LouisLine = { key: MessageKey; vars?: Record<string, string | number> } | { text: string };
+const TAP_LINE: LouisLine = { key: "games.scrambled.tapLetters" };
 
 type LetterTile = {
   id: string;
@@ -83,6 +90,9 @@ export default function ScrambledGamePlayer({
   onComplete?: () => void;
   compact?: boolean;
 }) {
+  const t = useT();
+  // The book as shown; bookName itself stays English (progress labels and the answer API use it).
+  const shownName = bookNameIn(bookName, t.language);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [bankLetters, setBankLetters] = useState<LetterTile[]>([]);
   const [answerSlots, setAnswerSlots] = useState<Array<LetterTile | null>>([]);
@@ -99,9 +109,9 @@ export default function ScrambledGamePlayer({
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [username, setUsername] = useState<string | null>(null);
   const [celebrateKey, setCelebrateKey] = useState(0);
-  const [louieLine, setLouieLine] = useState("Tap the letters below and let's solve this word together.");
+  const [louieLine, setLouieLine] = useState<LouisLine>(TAP_LINE);
   const [recentReveal, setRecentReveal] = useState<{ index: number; letter: string; key: number } | null>(null);
-  const [pointNotice, setPointNotice] = useState<string | null>(null);
+  const [pointNotice, setPointNotice] = useState<MessageKey | null>(null);
   const [buddyRounds, setBuddyRounds] = useState<ScrambledBuddyRound[]>([]);
   const [loadingBuddyRounds, setLoadingBuddyRounds] = useState(false);
   const [showBuddyRoundsModal, setShowBuddyRoundsModal] = useState(false);
@@ -138,7 +148,7 @@ export default function ScrambledGamePlayer({
     setStatus("idle");
     setHintCount(0);
     setRevealedLetters(0);
-    setLouieLine("Tap the letters below and let's solve this word together.");
+    setLouieLine(TAP_LINE);
     setRecentReveal(null);
     setPointNotice(null);
   }, [question]);
@@ -284,26 +294,28 @@ export default function ScrambledGamePlayer({
     dispatchLouisMoment({
         message:
           scoredSolveCount === chapter.questions.length
-            ? `You finished Scrambled for ${bookName} ${chapter.chapter} and solved every word.\n\nThat's a strong way to lock key words into memory.`
-            : `You finished Scrambled for ${bookName} ${chapter.chapter} and solved ${scoredSolveCount} out of ${chapter.questions.length} words.\n\nThat still counts as real work. If you want, you can keep building on it from here.`,
+            ? t("games.scrambled.louisPerfect", { chapter: `${shownName} ${chapter.chapter}` })
+            : t("games.scrambled.louisScore", { chapter: `${shownName} ${chapter.chapter}`, solved: scoredSolveCount, total: chapter.questions.length }),
       replies: [
         {
           id: `scrambled-trivia-${bookSlug}-${chapter.chapter}`,
-          label: "Take trivia quiz",
+          label: t("games.scrambled.replyTrivia"),
           href: triviaHref,
         },
         {
           id: `scrambled-next-${bookSlug}-${chapter.chapter}`,
-          label: nextChapterPack ? "Play next chapter" : "Play again",
+          label: nextChapterPack ? t("games.scrambled.replyNext") : t("games.scrambled.replyAgain"),
           href: nextHref,
         },
         {
           id: `scrambled-memory-${bookSlug}-${chapter.chapter}`,
-          label: "Why does this help?",
-          message: `Scrambled helps you slow down and really notice the names, places, and words inside ${bookName} ${chapter.chapter}. That's part of how Scripture starts sticking.`,
+          label: t("games.scrambled.replyWhy"),
+          message: t("games.scrambled.whyMessage", { chapter: `${shownName} ${chapter.chapter}` }),
         },
       ],
     });
+    // Once, when the results show (in the language of that moment).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showResults, scoredSolveCount, chapter.questions.length, chapter.chapter, bookName, bookSlug, nextChapterPack]);
 
   const visibleBuddyRounds = useMemo(() => buddyRounds.slice(0, 6), [buddyRounds]);
@@ -342,7 +354,7 @@ export default function ScrambledGamePlayer({
     }
     setStatus("correct");
     setCelebrateKey((value) => value + 1);
-    setLouieLine(`Nice work. ${question.answer} is right.`);
+    setLouieLine({ key: "games.scrambled.right", vars: { answer: question.answer } });
     void trackSolvedWord(revealedCount);
   };
 
@@ -421,14 +433,14 @@ export default function ScrambledGamePlayer({
     }
 
     setStatus("incorrect");
-    setLouieLine("Close. Reset or shuffle the letters and try another order.");
+    setLouieLine({ key: "games.scrambled.close" });
     window.setTimeout(() => {
       const restoredSlots = buildAnswerSlots(question.answer, revealedLetters);
       const restoredBank = buildBankTiles(question.answer, revealedLetters);
       setAnswerSlots(restoredSlots);
       setBankLetters(restoredBank);
       setStatus("idle");
-      setLouieLine(hintCount > 0 ? "Use another hint and I'll place the next letter for you." : "Tap the letters below and let's solve this word together.");
+      setLouieLine(hintCount > 0 ? { key: "games.scrambled.anotherHint" } : TAP_LINE);
     }, 700);
   };
 
@@ -436,7 +448,7 @@ export default function ScrambledGamePlayer({
     setAnswerSlots(buildAnswerSlots(question.answer, revealedLetters));
     setBankLetters(buildBankTiles(question.answer, revealedLetters));
     setStatus("idle");
-    setLouieLine(revealedLetters > 0 ? "I kept the revealed letters in place for you." : "Fresh start. Try the word again.");
+    setLouieLine(revealedLetters > 0 ? { key: "games.scrambled.keptLetters" } : { key: "games.scrambled.freshStart" });
   };
 
   const handleBankLetterClick = (tile: LetterTile) => {
@@ -471,8 +483,8 @@ export default function ScrambledGamePlayer({
 
     if (hintCount === 0) {
       setHintCount(1);
-      setLouieLine(question.clue);
-      setPointNotice("Hint shown. You can still earn the XP if you solve it.");
+      setLouieLine({ text: question.clue });
+      setPointNotice("games.scrambled.hintShown");
       return;
     }
 
@@ -488,12 +500,8 @@ export default function ScrambledGamePlayer({
     setAnswerSlots(nextSlots);
     setBankLetters(nextBank);
     setStatus("idle");
-    setLouieLine(question.clue);
-    setPointNotice(
-      nextRevealCount >= 2
-        ? "Two letters revealed, so this word counts for progress only now."
-        : "One letter revealed. You can still earn the XP if you solve it."
-    );
+    setLouieLine({ text: question.clue });
+    setPointNotice(nextRevealCount >= 2 ? "games.scrambled.twoRevealed" : "games.scrambled.oneRevealed");
     setRecentReveal((current) => ({
       index: revealedIndex,
       letter: revealedLetter,
@@ -511,10 +519,10 @@ export default function ScrambledGamePlayer({
 
   const hintLabel =
     hintCount === 0
-      ? "Show hint"
+      ? t("games.scrambled.showHint")
       : revealedLetters < question.answer.length
-        ? "Reveal next letter"
-        : "Answer revealed";
+        ? t("games.scrambled.revealNext")
+        : t("games.scrambled.answerRevealed");
 
   const highlightedSourceLine = useMemo(() => {
     const pattern = new RegExp(`(${escapeRegExp(question.answer)})`, "ig");
@@ -535,15 +543,15 @@ export default function ScrambledGamePlayer({
 
   const encouragement =
     scoredSolveCount === chapter.questions.length
-      ? "Perfect chapter run."
+      ? t("games.scrambled.encPerfect")
       : scoredSolveCount >= Math.max(4, chapter.questions.length - 1)
-        ? "Strong work. You really know this chapter."
+        ? t("games.scrambled.encStrong")
         : scoredSolveCount >= Math.ceil(chapter.questions.length / 2)
-          ? "Solid progress. The chapter is starting to stick."
-          : "Good first pass. Play it again and the words will lock in faster.";
+          ? t("games.scrambled.encSolid")
+          : t("games.scrambled.encFirst");
 
   if (!progressLoaded) {
-    return <div className={`${compact ? "bg-transparent" : "min-h-screen bg-[#f5f7fb]"} px-4 py-8 text-center text-sm text-gray-500`}>Loading Scrambled...</div>;
+    return <div className={`${compact ? "bg-transparent" : "min-h-screen bg-[#f5f7fb]"} px-4 py-8 text-center text-sm text-gray-500`}>{t("games.scrambled.loading")}</div>;
   }
 
   if (showResults) {
@@ -558,7 +566,7 @@ export default function ScrambledGamePlayer({
               type="button"
               onClick={onClose}
               className={`${compact ? "hidden" : "absolute grid"} right-1 top-1 z-10 h-9 w-9 place-items-center rounded-full border border-gray-200 bg-white text-2xl font-light leading-none text-gray-700 shadow-sm transition hover:bg-gray-50 hover:text-gray-950 sm:right-3 sm:top-3`}
-              aria-label="Close Scrambled results"
+              aria-label={t("games.scrambled.closeResults")}
             >
               ×
             </button>
@@ -567,24 +575,24 @@ export default function ScrambledGamePlayer({
               <LouisAvatar mood="stareyes" size={compact ? 92 : 112} />
             </div>
             <p className={`${compact ? "mt-3" : "mt-4"} text-xs font-black uppercase tracking-[0.22em] text-gray-950`}>Bible Buddy</p>
-            <p className={`${compact ? "mt-1" : "mt-1"} text-base font-black text-gray-950`}>You finished Scrambled.</p>
+            <p className={`${compact ? "mt-1" : "mt-1"} text-base font-black text-gray-950`}>{t("games.scrambled.finished")}</p>
             <h1 className={`mx-auto max-w-md font-black leading-tight text-[var(--bb-text-primary,#111827)] ${compact ? "mt-1 text-2xl" : "mt-8 text-3xl"}`}>
-              {compact ? `${bookName} ${chapter.chapter} Scrambled Results` : `Scrambled Results for ${bookName} ${chapter.chapter}`}
+              {compact ? t("games.scrambled.resultsCompact", { chapter: `${shownName} ${chapter.chapter}` }) : t("games.scrambled.results", { chapter: `${shownName} ${chapter.chapter}` })}
             </h1>
-            <p className={`${compact ? "mt-6" : "mt-8"} text-sm font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)]`}>Words Correct</p>
+            <p className={`${compact ? "mt-6" : "mt-8"} text-sm font-black uppercase tracking-[0.16em] text-[var(--bb-accent,#2f7fe8)]`}>{t("games.scrambled.wordsCorrectTitle")}</p>
             <p className={`${compact ? "mt-2 text-5xl" : "mt-2 text-6xl"} font-black leading-none text-[var(--bb-text-primary,#111827)]`}>{scoredSolveCount}/{chapter.questions.length}</p>
             <p className="mx-auto mt-4 max-w-md text-base font-bold leading-7 text-[var(--bb-text-primary,#111827)]">{encouragement}</p>
             {earnedSolveCount > 0 ? (
               <p className="mt-5 text-base font-black leading-7 text-gray-950">
-                You earned +{Math.round(earnedSolveCount * (TASK_XP.scrambledPerfect / Math.max(chapter.questions.length, 1)))} XP for new solved words.
+                {t("games.scrambled.earnedXp", { xp: Math.round(earnedSolveCount * (TASK_XP.scrambledPerfect / Math.max(chapter.questions.length, 1))) })}
               </p>
             ) : completedSolveCount > scoredSolveCount ? (
               <p className="mt-5 text-base font-bold leading-7 text-gray-950">
-                Hints helped on this round, so those words counted for progress but not for XP.
+                {t("games.scrambled.hintsHelped")}
               </p>
             ) : (
               <p className="mt-5 text-base font-bold leading-7 text-gray-950">
-                No new XP this run (you already earned XP for these words before).
+                {t("games.scrambled.noNewXp")}
               </p>
             )}
             <button
@@ -592,7 +600,7 @@ export default function ScrambledGamePlayer({
               onClick={onClose}
               className="mt-8 rounded-full bg-[var(--bb-button)] px-6 py-3 text-sm font-black text-[var(--bb-button-text)] shadow-sm transition hover:brightness-95"
             >
-              Mark as Completed
+              {t("games.scrambled.markCompleted")}
             </button>
           </div>
         </div>
@@ -606,29 +614,29 @@ export default function ScrambledGamePlayer({
             <LouisAvatar mood="stareyes" size={112} />
           </div>
           <p className="mt-4 text-xs font-black uppercase tracking-[0.22em] text-[#2f7a52]">Bible Buddy</p>
-          <p className="mt-1 text-sm font-semibold text-[#2f7a52]">You finished this chapter.</p>
+          <p className="mt-1 text-sm font-semibold text-[#2f7a52]">{t("games.scrambled.finishedChapter")}</p>
 
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-[#4a9b6f]">Chapter Complete</p>
-          <h1 className="mt-3 text-3xl font-bold text-gray-950">{bookName} {chapter.chapter}</h1>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-[#4a9b6f]">{t("games.scrambled.chapterComplete")}</p>
+          <h1 className="mt-3 text-3xl font-bold text-gray-950">{shownName} {chapter.chapter}</h1>
           <p className="mt-3 text-sm leading-7 text-gray-600">
-            You finished all {chapter.questions.length} scrambled prompts from this chapter.
+            {t("games.scrambled.allPrompts", { count: chapter.questions.length })}
           </p>
 
           <div className="mt-8 rounded-[24px] border border-[#d8e8dc] bg-white px-6 py-5 shadow-sm">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#4a9b6f]">Words correct</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#4a9b6f]">{t("games.scrambled.wordsCorrect")}</p>
             <p className="mt-2 text-5xl font-bold text-[#2f7a52]">{scoredSolveCount} / {chapter.questions.length}</p>
             <p className="mt-3 text-sm font-semibold leading-6 text-gray-700">{encouragement}</p>
             {earnedSolveCount > 0 ? (
               <p className="mt-3 rounded-2xl bg-[#eaf7ee] px-4 py-3 text-sm font-black text-[#2f7a52]">
-                You earned +{Math.round(earnedSolveCount * (TASK_XP.scrambledPerfect / Math.max(chapter.questions.length, 1)))} XP for new solved words.
+                {t("games.scrambled.earnedXp", { xp: Math.round(earnedSolveCount * (TASK_XP.scrambledPerfect / Math.max(chapter.questions.length, 1))) })}
               </p>
             ) : completedSolveCount > scoredSolveCount ? (
               <p className="mt-3 rounded-2xl bg-[#f6fbf8] px-4 py-3 text-sm font-semibold leading-6 text-gray-600">
-                Hints helped on this round, so those words counted for progress but not for XP.
+                {t("games.scrambled.hintsHelped")}
               </p>
             ) : (
               <p className="mt-3 rounded-2xl bg-[#f6fbf8] px-4 py-3 text-sm font-semibold leading-6 text-gray-600">
-                No new XP this run (you already earned XP for these words before).
+                {t("games.scrambled.noNewXp")}
               </p>
             )}
           </div>
@@ -638,33 +646,33 @@ export default function ScrambledGamePlayer({
               href={`/bible-trivia/${triviaRouteSlug}/${chapter.chapter}`}
               className="rounded-2xl border border-[#d7e2f8] bg-white px-4 py-3 text-sm font-semibold text-[#35508a] transition hover:bg-[#fbfdff]"
             >
-              Take Trivia Quiz
+              {t("games.scrambled.takeTrivia")}
             </Link>
             <Link
               href={nextChapterPack ? `/bible-study-games/scrambled/${bookSlug}/${nextChapterPack.chapter}` : `/bible-study-games/scrambled/${bookSlug}/${chapter.chapter}`}
               className="rounded-2xl bg-[#4768af] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#35508a]"
             >
-              {nextChapterPack ? "Play Next Chapter" : "Play Chapter Again"}
+              {nextChapterPack ? t("games.scrambled.playNext") : t("games.scrambled.playChapterAgain")}
             </Link>
             <Link
               href={`/bible-study-games/scrambled/${bookSlug}`}
               className="rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50" style={{ color: "var(--bb-cv-ink, #374151)" }}
             >
-              Back to Chapters
+              {t("games.scrambled.backToChapters")}
             </Link>
           </div>
 
           <div className="mt-8 rounded-[24px] border border-[#d8e4fb] bg-[#f6f9ff] px-5 py-5 text-left">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5d7fc0]">Chapter Buddies</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5d7fc0]">{t("games.scrambled.chapterBuddies")}</p>
                 <p className="mt-1 text-sm font-bold text-gray-900">
                   {buddyRounds.length === 0
-                    ? `No buddies have finished ${bookName} ${chapter.chapter} yet.`
-                    : `${buddyRounds.length} ${buddyRounds.length === 1 ? "buddy has" : "buddies have"} also finished ${bookName} ${chapter.chapter}.`}
+                    ? t("games.scrambled.noBuddiesYet", { chapter: `${shownName} ${chapter.chapter}` })
+                    : t.plural(buddyRounds.length, "games.scrambled.alsoFinished.one", "games.scrambled.alsoFinished.other", { chapter: `${shownName} ${chapter.chapter}` })}
                 </p>
                 <p className="mt-1 text-xs text-[#6580aa]">
-                  See who has completed this chapter round and how they scored.
+                  {t("games.scrambled.seeWho")}
                 </p>
               </div>
               {buddyRounds.length > visibleBuddyRounds.length ? (
@@ -673,7 +681,7 @@ export default function ScrambledGamePlayer({
                   onClick={() => setShowBuddyRoundsModal(true)}
                   className="text-xs font-semibold text-[#4768af] hover:text-[#35508a] whitespace-nowrap"
                 >
-                  See more
+                  {t("games.scrambled.seeMore")}
                 </button>
               ) : null}
             </div>
@@ -684,7 +692,7 @@ export default function ScrambledGamePlayer({
                   <div className="h-9 w-9 rounded-full bg-[#dfe8f8] animate-pulse" />
                   <div className="h-9 w-9 rounded-full bg-[#dfe8f8] animate-pulse" />
                   <div className="h-9 w-9 rounded-full bg-[#dfe8f8] animate-pulse" />
-                  <span className="ml-2">Loading buddies...</span>
+                  <span className="ml-2">{t("games.scrambled.loadingBuddies")}</span>
                 </div>
               ) : visibleBuddyRounds.length > 0 ? (
                 <div className="flex flex-wrap items-center gap-2">
@@ -721,13 +729,13 @@ export default function ScrambledGamePlayer({
                       onClick={() => setShowBuddyRoundsModal(true)}
                       className="h-9 rounded-full border border-[#d8e4fb] bg-white px-3 text-xs font-semibold text-gray-600 transition hover:bg-[#fbfdff]"
                     >
-                      +{buddyRounds.length - visibleBuddyRounds.length} more
+                      {t("games.scrambled.moreCount", { count: buddyRounds.length - visibleBuddyRounds.length })}
                     </button>
                   ) : null}
                 </div>
               ) : (
                 <p className="text-sm text-gray-500">
-                  Once your buddies finish this chapter, they’ll show up here.
+                  {t("games.scrambled.onceBuddies")}
                 </p>
               )}
             </div>
@@ -770,7 +778,7 @@ export default function ScrambledGamePlayer({
                 onClick={handleOwnerSkip}
                 className="text-xs font-black uppercase tracking-[0.14em] text-[var(--bb-accent,#2f7fe8)] transition hover:brightness-75"
               >
-                Skip
+                {t("games.scrambled.skip")}
               </button>
             </div>
           ) : null}
@@ -778,11 +786,11 @@ export default function ScrambledGamePlayer({
           <div className="flex items-center justify-between gap-4">
             {onClose ? (
               <button type="button" onClick={onClose} className="text-sm font-semibold text-[#4768af] hover:text-[#35508a]">
-                ← Close
+                {t("games.scrambled.closeBack")}
               </button>
             ) : (
               <Link href={`/bible-study-games/scrambled/${bookSlug}`} className="text-sm font-semibold text-[#4768af] hover:text-[#35508a]">
-                Back to Chapters
+                {t("games.scrambled.backToChapters")}
               </Link>
             )}
             <div className="flex items-center gap-3">
@@ -790,13 +798,13 @@ export default function ScrambledGamePlayer({
                 type="button"
                 onClick={() => setShowHelp(true)}
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-[#cfdcf6] bg-white text-sm font-semibold text-[#4768af] shadow-sm transition hover:bg-[#f6f9ff]"
-                aria-label="How to play Scrambled"
+                aria-label={t("games.scrambled.howToAria")}
               >
                 ?
               </button>
               {!onClose && (
                 <Link href={`/bible/${bookSlug}/${chapter.chapter}`} className="text-sm font-semibold text-[#4768af] hover:text-[#35508a]">
-                  Read chapter
+                  {t("games.scrambled.readChapter")}
                 </Link>
               )}
             </div>
@@ -806,7 +814,7 @@ export default function ScrambledGamePlayer({
           <div className={introCardClassName}>
             {compact ? (
               <p className="mx-auto max-w-lg text-center text-sm font-bold leading-6 text-[var(--bb-text-secondary,#5f6368)]">
-                Tap the letters below and let's solve this word together.
+                {t("games.scrambled.tapLetters")}
               </p>
             ) : (
               <div className="flex items-start gap-4">
@@ -814,11 +822,11 @@ export default function ScrambledGamePlayer({
                   <LouisAvatar mood={status === "correct" ? "stareyes" : hintCount > 0 ? "think" : "bible"} size={58} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5d7fc0]">Scrambled</p>
-                  <h1 className="mt-1 text-3xl font-bold tracking-tight text-gray-900">{bookName} {chapter.chapter}</h1>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5d7fc0]">{t("games.scrambled.title")}</p>
+                  <h1 className="mt-1 text-3xl font-bold tracking-tight text-gray-900">{shownName} {chapter.chapter}</h1>
                   <p className="mt-1 text-sm font-medium text-[#5d7fc0]">{question.reference}</p>
                   <div className={louieLineClassName}>
-                    <p className="text-sm leading-7 text-[#35508a]">{louieLine}</p>
+                    <p className="text-sm leading-7 text-[#35508a]">{"text" in louieLine ? louieLine.text : t(louieLine.key, louieLine.vars)}</p>
                   </div>
                 </div>
               </div>
@@ -827,8 +835,8 @@ export default function ScrambledGamePlayer({
 
           <div className={gameCardClassName}>
             <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--bb-text-secondary,#5f6368)]">
-              <p className="font-semibold">Word {currentQuestionIndex + 1} of {chapter.questions.length}</p>
-              <p>Number of words correct: {scoredSolveCount}</p>
+              <p className="font-semibold">{t("games.scrambled.wordOf", { number: currentQuestionIndex + 1, total: chapter.questions.length })}</p>
+              <p>{t("games.scrambled.correctCount", { count: scoredSolveCount })}</p>
             </div>
 
             <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[var(--bb-accent-soft,#eaf5ff)]">
@@ -840,7 +848,7 @@ export default function ScrambledGamePlayer({
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-2xl font-bold text-[var(--bb-text-primary,#111827)]">Unscramble the word</h2>
+                <h2 className="text-2xl font-bold text-[var(--bb-text-primary,#111827)]">{t("games.scrambled.unscramble")}</h2>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -852,7 +860,7 @@ export default function ScrambledGamePlayer({
                       disabled={status === "correct"}
                       className="rounded-2xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] px-3 py-2 text-xs font-black text-[var(--bb-text-primary,#111827)] shadow-sm transition hover:bg-[var(--bb-surface-soft,#f8fbff)] disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Reset
+                      {t("games.scrambled.reset")}
                     </button>
                     <button
                       type="button"
@@ -860,7 +868,7 @@ export default function ScrambledGamePlayer({
                       disabled={status === "correct" || bankLetters.length <= 1}
                       className="rounded-2xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] px-3 py-2 text-xs font-black text-[var(--bb-text-primary,#111827)] shadow-sm transition hover:bg-[var(--bb-surface-soft,#f8fbff)] disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Shuffle
+                      {t("games.scrambled.shuffle")}
                     </button>
                   </>
                 ) : null}
@@ -876,7 +884,7 @@ export default function ScrambledGamePlayer({
             </div>
 
             {pointNotice ? (
-              <p className="mt-3 text-sm font-medium text-[#c85252]">{pointNotice}</p>
+              <p className="mt-3 text-sm font-medium text-[#c85252]">{t(pointNotice)}</p>
             ) : null}
 
             <div className="relative mt-4">
@@ -960,7 +968,7 @@ export default function ScrambledGamePlayer({
                   <p className="mt-1 text-sm leading-7 text-[var(--bb-text-secondary,#5f6368)]">"{highlightedSourceLine}"</p>
                 </div>
               ) : status === "incorrect" ? (
-                <p className="font-semibold text-[#9a4d4d]">Not quite. Try a different order, or let Louis reveal the next letter.</p>
+                <p className="font-semibold text-[#9a4d4d]">{t("games.scrambled.notQuite")}</p>
               ) : null}
             </div>
 
@@ -973,7 +981,7 @@ export default function ScrambledGamePlayer({
                     disabled={status === "correct"}
                     className="rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Reset word
+                    {t("games.scrambled.resetWord")}
                   </button>
                   <button
                     type="button"
@@ -981,7 +989,7 @@ export default function ScrambledGamePlayer({
                     disabled={status === "correct" || bankLetters.length <= 1}
                     className="rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Shuffle letters
+                    {t("games.scrambled.shuffleLetters")}
                   </button>
                 </>
               ) : null}
@@ -991,7 +999,7 @@ export default function ScrambledGamePlayer({
                   onClick={moveToNext}
                   className="rounded-2xl bg-[var(--bb-button,#2f7fe8)] px-5 py-3 text-sm font-semibold text-[var(--bb-button-text,#ffffff)] transition hover:brightness-95"
                 >
-                  {currentQuestionIndex === chapter.questions.length - 1 ? "See Chapter Results" : "Next word"}
+                  {currentQuestionIndex === chapter.questions.length - 1 ? t("games.scrambled.seeResults") : t("games.scrambled.nextWord")}
                 </button>
               ) : null}
             </div>
@@ -1009,20 +1017,20 @@ export default function ScrambledGamePlayer({
             <div className="flex items-center gap-3">
               <LouisAvatar mood="wave" size={44} />
               <div>
-                <h2 className="text-xl font-bold text-gray-900">How to play</h2>
-                <p className="text-sm text-gray-500">Louis will guide you through each word.</p>
+                <h2 className="text-xl font-bold text-gray-900">{t("games.scrambled.howTo")}</h2>
+                <p className="text-sm text-gray-500">{t("games.scrambled.howToSub")}</p>
               </div>
             </div>
-            <p className="mt-4 text-sm leading-7 text-gray-700">Tap letters below to build the word in the correct order.</p>
-            <p className="mt-2 text-sm leading-7 text-gray-700">Tap a placed letter if you want to send it back and try another spot.</p>
-            <p className="mt-2 text-sm leading-7 text-gray-700">Every time you ask for more help, Louis can place another letter for you.</p>
-            <p className="mt-2 text-sm leading-7 text-gray-700">If you use any hint on a word, you can still finish it for progress, but that word will not count as correct for XP.</p>
+            <p className="mt-4 text-sm leading-7 text-gray-700">{t("games.scrambled.how1")}</p>
+            <p className="mt-2 text-sm leading-7 text-gray-700">{t("games.scrambled.how2")}</p>
+            <p className="mt-2 text-sm leading-7 text-gray-700">{t("games.scrambled.how3")}</p>
+            <p className="mt-2 text-sm leading-7 text-gray-700">{t("games.scrambled.how4")}</p>
             <button
               type="button"
               onClick={() => setShowHelp(false)}
               className="mt-5 rounded-xl bg-[#4768af] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#35508a]"
             >
-              Close
+              {t("games.scrambled.closeButton")}
             </button>
           </div>
         </div>
@@ -1036,10 +1044,10 @@ export default function ScrambledGamePlayer({
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5d7fc0]">Chapter Buddies</p>
-                <h2 className="mt-1 text-xl font-bold text-gray-900">{bookName} {chapter.chapter}</h2>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5d7fc0]">{t("games.scrambled.chapterBuddies")}</p>
+                <h2 className="mt-1 text-xl font-bold text-gray-900">{shownName} {chapter.chapter}</h2>
                 <p className="mt-1 text-sm text-gray-500">
-                  {buddyRounds.length} {buddyRounds.length === 1 ? "buddy has" : "buddies have"} finished this chapter round.
+                  {t.plural(buddyRounds.length, "games.scrambled.roundFinished.one", "games.scrambled.roundFinished.other")}
                 </p>
               </div>
               <button
@@ -1053,7 +1061,7 @@ export default function ScrambledGamePlayer({
 
             <div className="mt-5 max-h-[55vh] overflow-y-auto">
               {buddyRounds.length === 0 ? (
-                <p className="py-6 text-center text-sm text-gray-500">No completed buddy rounds yet.</p>
+                <p className="py-6 text-center text-sm text-gray-500">{t("games.scrambled.noRounds")}</p>
               ) : (
                 <div className="divide-y divide-gray-100">
                   {buddyRounds.map((buddy) => (
@@ -1068,7 +1076,7 @@ export default function ScrambledGamePlayer({
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-gray-900">{buddy.display_name}</p>
                         <p className="text-xs text-gray-500">
-                          Score: {buddy.score}/{buddy.total}
+                          {t("games.scrambled.score", { score: buddy.score, total: buddy.total })}
                         </p>
                       </div>
                       <Link
@@ -1076,7 +1084,7 @@ export default function ScrambledGamePlayer({
                         onClick={() => setShowBuddyRoundsModal(false)}
                         className="flex-shrink-0 rounded-full border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-50"
                       >
-                        View Profile
+                        {t("games.scrambled.viewProfile")}
                       </Link>
                     </div>
                   ))}
