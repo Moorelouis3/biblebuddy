@@ -288,7 +288,18 @@ async function countAuthAccounts(admin: SupabaseClient, current: { start: Date; 
     const at = Date.parse(iso);
     return at >= current.start.getTime() && at < current.end.getTime();
   }).length;
-  return { total: counts.total, guests: counts.guests, withEmail: counts.withEmail, newInWindow };
+  // Sign-ups in the last 24 hours, 7 days and 30 days, counted back from now
+  // (not from the window picked on the page), so the strip at the top of the
+  // overview always reads the same way.
+  const since = (ms: number) => counts.recentCreatedAt.filter((iso) => Date.parse(iso) >= Date.now() - ms).length;
+  const DAY = 24 * 60 * 60 * 1000;
+  return {
+    total: counts.total,
+    guests: counts.guests,
+    withEmail: counts.withEmail,
+    newInWindow,
+    signupWindows: { last24h: since(DAY), last7d: since(7 * DAY), last30d: since(30 * DAY), asOf: counts.snapshotAt },
+  };
 }
 
 // ---------- retention tracker ----------
@@ -2096,6 +2107,7 @@ export async function computeDashboard(admin: SupabaseClient, window: DashboardW
           newInWindow: lifetimeCounts.newInWindow,
         }
       : null,
+    signupWindows: lifetimeCounts ? lifetimeCounts.signupWindows : null,
     startedStudying: { value: pickedCur.length, change: change(pickedCur.length, pickedPrev.length) },
     newUsersOverTime: { points: overTime, total: last30, change: change(last30, prev30) },
     funnel,

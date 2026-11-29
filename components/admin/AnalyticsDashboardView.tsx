@@ -1246,6 +1246,29 @@ export default function AnalyticsDashboardView({
           <div className={`mt-6 space-y-5 transition ${loading ? "opacity-50" : ""}`}>
             {tab === "overview" ? (
               <>
+            {/* Sign-ups in the last 24 hours / 7 days / 30 days (Louis, 2026-11-29).
+                Always counted back from now, not from the window below. Guarded:
+                saved snapshots from before this strip have no signupWindows. */}
+            {d.signupWindows ? (
+              <Card className="!p-0 overflow-hidden">
+                <div className="grid grid-cols-3 divide-x divide-[#e3e9f2]">
+                  {(
+                    [
+                      ["Last 24 hours", d.signupWindows.last24h],
+                      ["Last 7 days", d.signupWindows.last7d],
+                      ["Last 30 days", d.signupWindows.last30d],
+                    ] as const
+                  ).map(([label, value]) => (
+                    <div key={label} className="px-3 py-4 text-center sm:px-5 sm:py-5">
+                      <p className="text-[11px] font-black uppercase tracking-wide text-[#64748b]">Sign-ups</p>
+                      <p className="mt-1 text-[34px] font-black leading-none text-[#0b1633] sm:text-[40px]">{fmt(value)}</p>
+                      <p className="mt-1.5 text-xs font-bold text-[#475569]">{label}</p>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            ) : null}
+
             {/* Total users - all-time, so it sits above the window-scoped
                 cards. Guarded: saved snapshots written before this card
                 existed have no totalUsers, and the page reads a snapshot
