@@ -1658,7 +1658,8 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
                 <Link href="/contact" className="transition hover:text-[#0056FD]">{t("landing.footer.contact")}</Link>
                 <Link href="/community-guidelines" className="transition hover:text-[#0056FD]">{t("landing.footer.community")}</Link>
                 <Link href="/privacy" className="transition hover:text-[#0056FD]">{t("landing.footer.privacy")}</Link>
-                <Link href="/impressum" className="transition hover:text-[#0056FD]">Impressum</Link>
+                {/* The German legal notice: shown on the German page only, the English site is unchanged. */}
+                {t.language === "de" ? <Link href="/impressum" className="transition hover:text-[#0056FD]">Impressum</Link> : null}
                 <Link href="/terms" className="transition hover:text-[#0056FD]">{t("landing.footer.terms")}</Link>
               </div>
               <p className="text-xs font-bold text-[#6d7789]">&copy; 2026 Bible Buddy</p>

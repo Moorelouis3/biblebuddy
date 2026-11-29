@@ -105,7 +105,8 @@ const BuddyCelebrationModal = dynamic(
 
 // "/app" is the native shell's front door - a signed-out welcome screen that
 // must not wear the app chrome (bottom nav, header, popups) around it.
-const HIDDEN_ROUTES = ["/", "/app", "/login", "/signup", "/reset-password", "/privacy", "/terms", "/contact", "/community-guidelines", "/delete-account"];
+// "/de" is the landing page in German and "/impressum" its legal notice: no app header, same as "/".
+const HIDDEN_ROUTES = ["/", "/de", "/impressum", "/app", "/login", "/signup", "/reset-password", "/privacy", "/terms", "/contact", "/community-guidelines", "/delete-account"];
 // How long the dashboard splash may hide the app chrome before the shell shows
 // it regardless. HomeScreen reports itself loaded on mount, so the normal path
 // resolves in milliseconds and never reaches this; it only bites when nothing

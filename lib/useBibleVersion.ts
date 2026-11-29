@@ -14,6 +14,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { onAppLanguageChange, readAppLanguage } from "./i18n/language";
 import {
   onBibleVersionChange,
   pullBibleVersionFromAccount,
@@ -27,13 +28,20 @@ export function useBibleVersion(): [BibleVersion, (version: BibleVersion) => voi
 
   useEffect(() => {
     const adopt = () => {
-      const saved = readPreferredBibleVersion();
-      if (saved) setVersion(saved);
+      // A reader who has never picked a Bible and uses the app in German reads
+      // Luther 1912, so someone who signs up from the German site opens a
+      // German Bible, not the King James. Their own pick always wins.
+      const saved = readPreferredBibleVersion() ?? (readAppLanguage() === "de" ? "lut" : null);
+      setVersion(saved ?? "kjv");
     };
     adopt();
-    const stop = onBibleVersionChange(adopt);
+    const stopVersion = onBibleVersionChange(adopt);
+    const stopLanguage = onAppLanguageChange(adopt);
     void pullBibleVersionFromAccount();
-    return stop;
+    return () => {
+      stopVersion();
+      stopLanguage();
+    };
   }, []);
 
   const choose = useCallback((next: BibleVersion) => {

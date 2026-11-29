@@ -314,7 +314,7 @@ export const BIBLE_COVERS: Record<BibleCoverId, BibleCover> = {
  * also where a signed-in reader studies, so it wears the cover.
  */
 export const COVER_EXCLUDED_EXACT = [
-  "/", "/app", "/login", "/signup", "/reset-password", "/privacy", "/terms",
+  "/", "/de", "/impressum", "/app", "/login", "/signup", "/reset-password", "/privacy", "/terms",
   "/community-guidelines", "/faq", "/unsubscribe", "/features", "/how-it-works",
   "/android", "/updates", "/ambassador", "/bible-in-one-year",
 ];
