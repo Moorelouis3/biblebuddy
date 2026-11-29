@@ -27,7 +27,7 @@ export const CUSTOM_MEMBER_BADGE_OPTIONS: Array<{
   label: string;
 }> = [
   { value: "", label: "No custom badge" },
-  { value: "teacher", label: "Teacher" },
+  { value: "teacher", label: "Pastor" },
   { value: "moderator", label: "Moderator" },
   { value: "top_buddy", label: "Top Buddy" },
   { value: "founder_buddy", label: "Founder Buddy" },
@@ -120,11 +120,11 @@ export function resolveUserBadge(input: {
   if (customBadge === "teacher") {
     return {
       key: "teacher",
-      label: "Teacher",
+      label: "Pastor",
       emoji: "👨‍🏫",
       className: "bg-green-100 text-green-700",
-      title: "Teacher",
-      description: "Louis is the owner and head teacher on Bible Buddy. This badge marks the person leading, guiding, and teaching inside the study group.",
+      title: "Pastor",
+      description: "Louis is the owner and pastor of Bible Buddy. This badge marks the person leading, guiding, and teaching inside the study group.",
       louisMood: "wave",
     };
   }
@@ -168,11 +168,11 @@ export function resolveUserBadge(input: {
   if (input.groupRole === "leader") {
     return {
       key: "teacher",
-      label: "Teacher",
+      label: "Pastor",
       emoji: "👨‍🏫",
       className: "bg-green-100 text-green-700",
-      title: "Teacher",
-      description: "Louis is the owner and head teacher on Bible Buddy. This badge marks the person leading, guiding, and teaching inside the study group.",
+      title: "Pastor",
+      description: "Louis is the owner and pastor of Bible Buddy. This badge marks the person leading, guiding, and teaching inside the study group.",
       louisMood: "wave",
     };
   }
