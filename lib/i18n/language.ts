@@ -35,8 +35,8 @@ export const APP_LANGUAGES: Array<{ value: AppLanguage; name: string; englishNam
   { value: "de", name: "Deutsch", englishName: "German" },
 ];
 
-/** Flip to true when German is ready for everyone, not just for Louis to test. */
-export const GERMAN_IS_PUBLIC = false;
+/** German is open to everyone (Louis, 2026-11-29: "cut the switch on"). False shows the picker to admins only. */
+export const GERMAN_IS_PUBLIC = true;
 
 const KEY = "bb:app-language:v1";
 const CHANGE_EVENT = "bb:app-language-changed";
