@@ -25,6 +25,7 @@ import {
 } from "./studyGuideShared";
 import LoadFailedNotice from "../LoadFailedNotice";
 import { useT } from "../../lib/i18n/useT";
+import { germanStudyMeta } from "../../lib/i18n/germanStudies";
 
 /**
  * The second screen of the Library: one study guide.
@@ -158,7 +159,9 @@ export default function StudyDetailPage({ studyId }: { studyId: string }) {
 
   // Bible in One Year is built in memory with English text; show it in the
   // reader's language. A devotional's own title and description are content.
-  const displayTitle = isBibleYear ? t("library.bibleYear.title") : study.title;
+  const germanMeta = germanStudyMeta(t.language, study.id, study.title, study.cover_image);
+  const displayTitle = isBibleYear ? t("library.bibleYear.title") : germanMeta.title;
+  const displayCover = isBibleYear && t.language === "de" ? "/books-de/bible-in-one-year.webp" : germanMeta.cover;
   const displaySubtitle = isBibleYear ? t("library.bibleYear.subtitle") : study.subtitle;
   const displayDescription = isBibleYear
     ? t("library.bibleYear.description", { chapters: BIBLE_YEAR_TOTAL_CHAPTERS })
@@ -209,10 +212,10 @@ export default function StudyDetailPage({ studyId }: { studyId: string }) {
       </Link>
 
       <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:gap-6">
-        {study.cover_image ? (
+        {displayCover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={study.cover_image}
+            src={displayCover}
             alt={displayTitle}
             className="mx-auto w-40 shrink-0 rounded-2xl border border-[var(--bb-card-border,#dbe7f4)] object-cover shadow-sm sm:mx-0 sm:w-44"
           />

@@ -138,6 +138,7 @@ import { triggerPoints } from "../../../components/PointsPop";
 import { TASK_XP } from "../../../lib/progressionRewards";
 import PaperbackStrip from "@/components/devotionals/PaperbackStrip";
 import { useT, type Translate } from "@/lib/i18n/useT";
+import { germanStudyMeta } from "@/lib/i18n/germanStudies";
 import { bookName } from "@/lib/i18n/bookNames";
 import { useGermanStudy, withGermanDay } from "@/lib/i18n/germanStudies";
 import {
@@ -2525,9 +2526,9 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
         <section className="overflow-hidden rounded-[30px] border border-[color-mix(in_srgb,var(--bb-accent,#2f7fe8)_24%,var(--bb-card-border,#dbe7f4))] bg-[linear-gradient(180deg,var(--bb-card,#ffffff),color-mix(in_srgb,var(--bb-accent-soft,#eaf5ff)_58%,var(--bb-card,#ffffff)))] p-4 shadow-[0_18px_48px_rgba(38,63,99,0.14)] sm:p-5">
           <div className="grid gap-5 md:grid-cols-[190px_1fr] md:items-center">
             <div className="mx-auto w-full max-w-[190px]">
-              {(getCoverImage(devotional.title) ?? devotional.cover_image) ? (
+              {(germanStudyMeta(t.language, devotional.id, devotional.title, getCoverImage(devotional.title) ?? devotional.cover_image).cover) ? (
                 <img
-                  src={(getCoverImage(devotional.title) ?? devotional.cover_image)!}
+                  src={(germanStudyMeta(t.language, devotional.id, devotional.title, getCoverImage(devotional.title) ?? devotional.cover_image).cover)!}
                   alt={t("library.coverAlt", { title: devotional.title })}
                   className="aspect-[3/4] w-full object-contain drop-shadow-xl"
                 />
@@ -2539,7 +2540,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
             </div>
 
             <div className="min-w-0 text-center md:text-left">
-              <h1 className="mt-1 text-3xl font-black leading-tight text-[var(--bb-text-primary,#111827)] sm:text-4xl">{devotional.title}</h1>
+              <h1 className="mt-1 text-3xl font-black leading-tight text-[var(--bb-text-primary,#111827)] sm:text-4xl">{germanStudyMeta(t.language, devotional.id, devotional.title, null).title}</h1>
               <p className="mt-2 text-sm font-bold text-[var(--bb-text-secondary,#5f6368)]">{scriptureRange ?? devotional.subtitle}</p>
 
               <div className="mx-auto mt-6 w-full max-w-3xl md:mx-0">

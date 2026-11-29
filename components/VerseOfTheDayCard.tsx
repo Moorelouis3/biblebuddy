@@ -15,6 +15,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import VerseOfTheDayModal from "./VerseOfTheDayModal";
 import { votdDateLabel, votdReference } from "./VerseOfTheDayBreakdown";
+import { useGermanVerse } from "@/lib/i18n/germanVerse";
 import { useT } from "../lib/i18n/useT";
 import { useDailyVerseBookmark } from "../lib/useDailyVerseBookmark";
 import { useMemoryVerse } from "../lib/useMemoryVerse";
@@ -35,7 +36,9 @@ import {
 export default function VerseOfTheDayCard({ userId }: { userId: string | null | undefined }) {
   const t = useT();
   const todayKey = useMemo(() => getVotdLocalDayKey(), []);
-  const [entry, setEntry] = useState<VerseOfTheDayEntry | null>(null);
+  const [englishEntry, setEntry] = useState<VerseOfTheDayEntry | null>(null);
+  // The same verse out of Luther 1912 for a German reader.
+  const entry = useGermanVerse(englishEntry);
   const [loaded, setLoaded] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [alreadyRead, setAlreadyRead] = useState(false);

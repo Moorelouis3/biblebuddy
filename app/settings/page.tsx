@@ -754,7 +754,13 @@ export default function SettingsPage({ embedded = false }: { embedded?: boolean 
                   <button
                     key={option.value}
                     type="button"
-                    onClick={() => setAppLanguage(option.value)}
+                    onClick={() => {
+                      setAppLanguage(option.value);
+                      // The Bible follows the language, so nobody has to pick it twice:
+                      // Deutsch brings Luther 1912, English brings the King James back.
+                      if (option.value === "de" && bibleVersion !== "lut") setBibleVersion("lut");
+                      if (option.value === "en" && bibleVersion === "lut") setBibleVersion("kjv");
+                    }}
                     aria-pressed={active}
                     lang={option.value}
                     className="min-h-[52px] flex-1 rounded-xl border px-3 py-2 text-left transition"

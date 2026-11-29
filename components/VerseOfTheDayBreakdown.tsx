@@ -27,6 +27,7 @@ import {
 } from "../lib/verseOfTheDayContent";
 import { useT, type Translate } from "../lib/i18n/useT";
 import { formatReference } from "../lib/i18n/bookNames";
+import { useGermanVerse } from "../lib/i18n/germanVerse";
 
 /**
  * The card's date chip in the reader's language. English is exactly
@@ -248,7 +249,7 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 }
 
 export default function VerseOfTheDayBreakdown({
-  entry,
+  entry: englishEntry,
   userId,
   onClose,
   surface,
@@ -271,6 +272,8 @@ export default function VerseOfTheDayBreakdown({
   onViewArchive?: () => void;
 }) {
   const t = useT();
+  // The same verse out of Luther 1912 for a German reader.
+  const entry = useGermanVerse(englishEntry) ?? englishEntry;
   const background = getVotdBackground(entry);
   const displayReference = votdReference(entry, t);
   const { bookmarked, toggle: toggleBookmark } = useDailyVerseBookmark(userId, entry, source);

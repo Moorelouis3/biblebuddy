@@ -21,6 +21,7 @@ import { getLiveCommunityEvent, getUpcomingCommunityEvent, upcomingEventHref } f
 import { cardTint } from "../../lib/cardTints";
 import { imageThumb } from "../../lib/imageThumb";
 import { useT } from "../../lib/i18n/useT";
+import { germanStudyMeta } from "../../lib/i18n/germanStudies";
 
 /**
  * The Library bookshelf - what the Plans tab used to be.
@@ -199,8 +200,8 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
       const release = releaseAt(study);
       return {
         id: study.id,
-        title: study.title,
-        cover: imageThumb(study.cover_image) || null,
+        title: germanStudyMeta(t.language, study.id, study.title, study.cover_image).title,
+        cover: imageThumb(germanStudyMeta(t.language, study.id, study.title, study.cover_image).cover) || null,
         totalDays: study.total_days,
         comingSoon,
         label,
@@ -333,17 +334,17 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
                 onClick={() => openStudyDays(study.id)}
                 className="flex w-full items-center gap-4 rounded-3xl border border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] p-3 text-left shadow-sm transition hover:border-[var(--bb-accent,#2f7fe8)]"
               >
-                {study.cover_image ? (
+                {germanStudyMeta(t.language, study.id, study.title, study.cover_image).cover ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={imageThumb(study.cover_image)}
+                    src={imageThumb(germanStudyMeta(t.language, study.id, study.title, study.cover_image).cover ?? "")}
                     alt=""
                     className="h-24 w-16 shrink-0 rounded-xl object-cover"
                   />
                 ) : null}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-black text-[var(--bb-text-primary,#111827)]">
-                    {study.title}
+                    {germanStudyMeta(t.language, study.id, study.title, study.cover_image).title}
                   </span>
                   <span className="mt-0.5 block text-sm font-semibold text-[var(--bb-text-muted,#6b7280)]">
                     {t("library.day.ofTotal", { day: p.nextDay, total: study.total_days })}

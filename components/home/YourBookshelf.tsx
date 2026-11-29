@@ -27,6 +27,7 @@ import {
 } from "../../lib/libraryCatalog";
 import { imageThumb } from "../../lib/imageThumb";
 import { useT } from "../../lib/i18n/useT";
+import { germanStudyMeta } from "../../lib/i18n/germanStudies";
 
 /**
  * Your Bookshelf - one row of six books, chosen for the person looking.
@@ -329,8 +330,8 @@ export default function YourBookshelf({
 
         return {
           key: s.id,
-          title: s.title,
-          cover: imageThumb(s.cover_image) || "",
+          title: germanStudyMeta(t.language, s.id, s.title, s.cover_image).title,
+          cover: imageThumb(germanStudyMeta(t.language, s.id, s.title, s.cover_image).cover) || "",
           /**
            * THE STUDY'S OWN PAGE, NOT THE NEXT DAY (Louis, 2026-10-25, from
            * Rachel's message: "people can't get to the past days"). Tapping a

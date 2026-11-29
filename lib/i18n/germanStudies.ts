@@ -80,3 +80,30 @@ export function useGermanStudyDay<T extends DayLike>(devotionalId: string | null
   const german = useGermanStudy(devotionalId);
   return useMemo(() => (day ? withGermanDay(day, german) : null), [day, german]);
 }
+
+/**
+ * German title and front cover of each study, keyed by devotional id.
+ * Covers are Louis's German editions (public/books-de); the Versuchung Jesu
+ * cover is not made yet, so it keeps the English one.
+ */
+const GERMAN_STUDY_META: Record<string, { title: string; cover?: string }> = {
+  "486cff66-b50e-488d-9330-3951589e6fa8": { title: "Der Anfang von allem", cover: "/books-de/beginning-of-everything.webp" },
+  "c0ca300a-c0e9-47b8-84c5-99aca743a203": { title: "Die Weisheit der Sprüche", cover: "/books-de/wisdom-of-proverbs.webp" },
+  "86cc0f5e-5414-4691-8348-6a91c9354bde": { title: "Die Versuchung Jesu" },
+  "0a6d6ab9-03a3-4ac6-8a72-44f24f3be254": { title: "21 Frauen der Bibel", cover: "/books-de/21-women-of-the-bible.webp" },
+  "170cb29a-39fc-47b7-9083-db1664df04f6": { title: "Höhere Hoffnung", cover: "/books-de/higher-hope.webp" },
+  "2c7641c1-0280-4847-b36e-e89004a58534": { title: "Abrahams Gehorsam", cover: "/books-de/obedience-of-abraham.webp" },
+  "17f72207-8693-4577-ac3f-80ddd806c0da": { title: "Die Söhne Abrahams", cover: "/books-de/sons-of-abraham.webp" },
+};
+
+/** Title and cover to show: the German edition's for a German reader, else the English ones passed in. */
+export function germanStudyMeta(
+  language: string,
+  id: string | null | undefined,
+  title: string,
+  cover: string | null | undefined,
+): { title: string; cover: string | null | undefined } {
+  const meta = language === "de" && id ? GERMAN_STUDY_META[id] : undefined;
+  if (!meta) return { title, cover };
+  return { title: meta.title, cover: meta.cover ?? cover };
+}
