@@ -16,6 +16,7 @@
 // Type only. Importing this module for its value pulls every note file in the
 // Bible, about 33 MB, into the client bundle.
 import type { BibleReaderStudySection } from "./bibleReaderStudyNotes";
+import { readAppLanguage } from "./i18n/language";
 
 export function chapterSlug(book: string | null | undefined) {
   return String(book || "").trim().toLowerCase().replace(/\s+/g, "-");
@@ -113,10 +114,27 @@ export async function fetchStaticJson<T>(url: string): Promise<T | null> {
  * as a static file, because the function has to load every note in the Bible
  * to answer for one chapter.
  */
+/**
+ * The chapter's notes in German, written on the Luther 1912 wording, when
+ * the reader uses the app in German and the chapter has them yet
+ * (public/study-notes-de, written chapter by chapter from 2026-11-29).
+ * Each section carries language: "de" so the reader knows to place the
+ * underlines on the Luther text rather than the King James.
+ */
+export function germanStudyNotesUrl(book: string, chapter: number) {
+  return `/study-notes-de/${chapterSlug(book)}/${Number(chapter)}.json`;
+}
+
 export async function loadChapterStudySections(
   book: string,
   chapter: number,
 ): Promise<BibleReaderStudySection[] | null> {
+  if (readAppLanguage() === "de") {
+    const german = await fetchStaticJson<{ sections?: BibleReaderStudySection[] }>(germanStudyNotesUrl(book, chapter));
+    if (Array.isArray(german?.sections) && german.sections.length) {
+      return german.sections.map((section) => ({ ...section, language: "de" as const }));
+    }
+  }
   const cached = await fetchStaticJson<{ sections?: BibleReaderStudySection[] }>(studyNotesStaticUrl(book, chapter));
   if (Array.isArray(cached?.sections)) return cached.sections;
 

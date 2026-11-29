@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GENESIS_BIBLE_IN_ONE_YEAR_SERIES } from "@/lib/bibleInOneYearPlan";
 import { DAY_SCRIPTS } from "@/lib/bibleYearDayScripts";
+import { bookName, formatReference } from "@/lib/i18n/bookNames";
 
 /**
  * A Bible in One Year day's lesson, for the days the app does not carry
@@ -27,7 +28,41 @@ function clean(text: string) {
   return text.replace(/\s*\[(pause|beat|music|sfx)[^\]]*\]\s*/gi, " ").replace(/\s+/g, " ").trim();
 }
 
-export async function GET(_request: NextRequest, context: { params: Promise<{ day: string }> }) {
+type GermanDay = {
+  title: string;
+  opening: string[];
+  blocks: Array<{ book: string; chapter: number; startVerse: number; endVerse: number; teaching: string[] }>;
+  closing: string[];
+};
+
+/**
+ * The day in German (?lang=de), translated from the same script
+ * (data/de/bible-year/day-NNN.json, 2026-11-29). Same shape, same verse
+ * blocks; references written the German way. Null when the day has no German
+ * yet, and the English lesson is returned as before.
+ */
+async function germanDay(dayNumber: number): Promise<GermanDay | null> {
+  try {
+    const file = await import(`../../../../../../data/de/bible-year/day-${String(dayNumber).padStart(3, "0")}.json`);
+    return (file.default ?? file) as GermanDay;
+  } catch {
+    return null;
+  }
+}
+
+/** "Genesis 43-44" -> "1. Mose 43–44" (the plan's own reference, in German). */
+function germanPlanReference(reference: string) {
+  return reference
+    .split(/;\s*/)
+    .map((part) => {
+      const match = part.match(/^((?:\d\s)?[A-Za-z ]+?)\s+(\d[\d:\-–, ]*)$/);
+      if (!match) return part;
+      return `${bookName(match[1], "de")} ${match[2].replace(/:/g, ",").replace(/-/g, "–")}`;
+    })
+    .join("; ");
+}
+
+export async function GET(request: NextRequest, context: { params: Promise<{ day: string }> }) {
   const { day } = await context.params;
   const dayNumber = Number(day);
   if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > 365) {
@@ -40,6 +75,31 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ da
   }
 
   const planDay = GENESIS_BIBLE_IN_ONE_YEAR_SERIES.find((item) => item.dayNumber === dayNumber);
+
+  if (request.nextUrl.searchParams.get("lang") === "de") {
+    const de = await germanDay(dayNumber);
+    if (de) {
+      const lesson = {
+        dayNumber,
+        language: "de",
+        title: de.title,
+        reference: germanPlanReference(planDay?.reference || script.blocks[0]?.reference || ""),
+        estimatedListenTime: "etwa 15 Min.",
+        opening: de.opening.map(clean).filter(Boolean),
+        sections: script.blocks.map((block, index) => ({
+          heading: formatReference(block.book, block.chapter, block.startVerse, "de", block.endVerse),
+          // The English reference stays the key the reader's verse lookup uses.
+          verseBlock: { reference: block.reference, chapter: block.chapter, startVerse: block.startVerse, endVerse: block.endVerse },
+          teaching: (de.blocks[index]?.teaching ?? []).map(clean).filter(Boolean),
+        })),
+        closing: de.closing.map(clean).filter(Boolean),
+      };
+      return NextResponse.json(
+        { lesson },
+        { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } },
+      );
+    }
+  }
 
   const lesson = {
     dayNumber,

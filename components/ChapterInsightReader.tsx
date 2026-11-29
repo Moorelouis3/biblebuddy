@@ -160,11 +160,17 @@ export default function ChapterInsightReader({
   useEffect(() => {
     let cancelled = false;
 
-    void loadInsightCards(book, chapter).then((phrases) => {
-      if (!cancelled && phrases.length) setInsightPhrases(phrases);
-    });
+    // The hand-built maps are cut from the King James; German readers get
+    // underlines derived from the German notes instead (below).
+    setInsightPhrases([]);
+    if (t.language !== "de") {
+      void loadInsightCards(book, chapter).then((phrases) => {
+        if (!cancelled && phrases.length) setInsightPhrases(phrases);
+      });
+    }
 
-    if (!initialSections) {
+    // Notes handed in by the server are English; a German reader asks for theirs.
+    if (!initialSections || t.language === "de") {
       setStudySectionsLoading(true);
       void loadChapterStudySections(book, chapter).then((sections) => {
         if (cancelled) return;
@@ -180,7 +186,8 @@ export default function ChapterInsightReader({
     return () => {
       cancelled = true;
     };
-  }, [book, chapter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [book, chapter, t.language]);
 
   // Have the chapters either side in hand before Next or Previous is tapped.
   // Waits a moment so it never competes with this chapter's own first paint.
@@ -197,8 +204,11 @@ export default function ChapterInsightReader({
   const derivedPhrases = useMemo(() => {
     // A chapter with a hand-built map uses it. Deriving one as well would put
     // one set of underlines on screen and then swap it for the other.
-    if (hasInsightCards(book, chapter)) return null;
-    if (!studySections?.length || translation !== "kjv" || !verses.length) return null;
+    // English notes are cut from the King James, German notes from Luther 1912.
+    const notesAreGerman = studySections?.[0]?.language === "de";
+    if (hasInsightCards(book, chapter) && !notesAreGerman) return null;
+    if (!studySections?.length || !verses.length) return null;
+    if (notesAreGerman ? translation !== "lut" : translation !== "kjv") return null;
     return deriveInsightCards(studySections, verses);
   }, [book, chapter, studySections, translation, verses]);
   useEffect(() => {

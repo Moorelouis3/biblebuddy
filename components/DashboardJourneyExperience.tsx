@@ -73,6 +73,7 @@ import {
 } from "../lib/bibleInOneYearPlan";
 import type { BibleYearDailyLesson } from "../lib/bibleYearDailyLessons";
 import BibleYearLessonFetcher from "./bible-year/BibleYearLessonFetcher";
+import { useAppLanguage } from "@/lib/i18n/useT";
 import { getYouTubeVideoId, type BibleYearAudioDay } from "../lib/bibleYearAudio";
 import { getBibleYearDayContent } from "../lib/bibleYearDaysContent";
 import type { BibleYearDeepStudySection } from "../lib/bibleYearDayOneDeepStudy";
@@ -2424,6 +2425,11 @@ export default function DashboardJourneyExperience({
    * reader of every page.
    */
   const [fetchedBibleYearLessons, setFetchedBibleYearLessons] = useState<Record<number, BibleYearDailyLesson>>({});
+  // German lessons (translated from the same day scripts), fetched one day at
+  // a time for German readers only; a day with no German keeps the English.
+  const [appLanguage] = useAppLanguage();
+  const [germanBibleYearLessons, setGermanBibleYearLessons] = useState<Record<number, BibleYearDailyLesson>>({});
+  const germanBibleYearRequested = useRef(new Set<number>());
   const [bibleYearJourneyPreviewDay, setBibleYearJourneyPreviewDay] = useState<GenesisBibleYearDay | null>(null);
   const [selectedBibleYearSeriesDay, setSelectedBibleYearSeriesDay] = useState<GenesisBibleYearDay | null>(null);
   const [manualBibleYearStudyDayNumber, setManualBibleYearStudyDayNumber] = useState<number | null>(null);
@@ -6945,6 +6951,23 @@ export default function DashboardJourneyExperience({
   }
 
   function getBibleYearDailyLesson(dayNumber: number): BibleYearDailyLesson | null {
+    if (appLanguage === "de") {
+      const german = germanBibleYearLessons[dayNumber];
+      if (german) return german;
+      if (!germanBibleYearRequested.current.has(dayNumber) && typeof window !== "undefined") {
+        germanBibleYearRequested.current.add(dayNumber);
+        void fetch(`${window.location.origin}/api/bible-year/day/${dayNumber}/lesson?lang=de`)
+          .then((response) => (response.ok ? response.json() : null))
+          .then((payload) => {
+            if (payload?.lesson?.language === "de") {
+              setGermanBibleYearLessons((current) => ({ ...current, [dayNumber]: payload.lesson as BibleYearDailyLesson }));
+            }
+          })
+          .catch(() => {
+            germanBibleYearRequested.current.delete(dayNumber);
+          });
+      }
+    }
     const day = GENESIS_BIBLE_IN_ONE_YEAR_SERIES.find((item) => item.dayNumber === dayNumber);
     const builtIn = day ? getBibleYearDayContent(day).lesson : null;
     return builtIn ?? fetchedBibleYearLessons[dayNumber] ?? null;

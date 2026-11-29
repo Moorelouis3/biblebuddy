@@ -1304,6 +1304,8 @@ export type BibleReaderStudySection = {
   summary: string;
   categories: BibleReaderStudyNoteCategory[];
   preserveExactPhraseFormatting?: boolean;
+  /** Set on German notes (written on the Luther 1912 wording); absent on English. */
+  language?: "de";
 };
 
 function normalizeBook(book: string | null | undefined) {
