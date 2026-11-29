@@ -100,7 +100,7 @@ function normalizeWithMap(input: string) {
   for (let i = 0; i < straight.length; i += 1) {
     const ch = straight[i].toLowerCase();
     // Letters of any alphabet, so German notes match Luther (ä, ö, ü, ß).
-    if (/[p{L}p{N}']/u.test(ch)) {
+    if (/[\p{L}\p{N}']/u.test(ch)) {
       out += ch;
       map.push(i);
       lastWasSpace = false;
