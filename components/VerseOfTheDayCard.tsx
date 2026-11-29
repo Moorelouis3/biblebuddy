@@ -190,12 +190,12 @@ export default function VerseOfTheDayCard({ userId }: { userId: string | null | 
                 </span>
               ) : null}
             </p>
-            <span className="bb-cv-chip rounded-full border border-[rgba(15,23,42,0.12)] bg-white/65 px-3 py-1 text-[10px] font-black tracking-[0.12em] text-[#1f2937] backdrop-blur-sm">
+            <span className="bb-cv-chip shrink-0 whitespace-nowrap rounded-full border border-[rgba(15,23,42,0.12)] bg-white/65 px-3 py-1 text-[10px] font-black tracking-[0.12em] text-[#1f2937] backdrop-blur-sm">
               {votdDateLabel(entry.scheduled_date, t)}
             </span>
           </div>
 
-          <p className="bb-cv-verse-text max-w-[46rem] font-serif text-lg font-bold leading-snug text-[#111827] sm:text-2xl">
+          <p lang={t.language} className="bb-cv-verse-text max-w-[46rem] hyphens-auto font-serif text-lg font-bold leading-[1.45] text-[#111827] sm:text-2xl">
             {entry.verse_text}
           </p>
 
@@ -203,14 +203,14 @@ export default function VerseOfTheDayCard({ userId }: { userId: string | null | 
             {displayReference} · {entry.translation}
           </p>
 
-          <div className="mt-1 flex items-center justify-between gap-3">
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <button
               type="button"
               onClick={(event) => {
                 event.stopPropagation();
                 openBreakdown("votd_read_breakdown_click");
               }}
-              className="bb-cv-verse-link text-[12px] font-black uppercase tracking-[0.14em] text-[#1f2937] transition hover:opacity-70"
+              className="bb-cv-verse-link whitespace-nowrap text-[12px] font-black uppercase tracking-[0.14em] text-[#1f2937] transition hover:opacity-70"
             >
               {t("library.votd.readBreakdown")} <span className="text-[var(--bb-accent,#2f7fe8)]">→</span>
             </button>
@@ -226,7 +226,7 @@ export default function VerseOfTheDayCard({ userId }: { userId: string | null | 
                   aria-pressed={memory.saved}
                   aria-label={memory.saved ? t("library.votd.removeFromMemory") : t("library.votd.addToMemory")}
                   title={memory.saved ? t("library.votd.inMemory") : t("library.votd.addToMemory")}
-                  className={`bb-cv-chip flex h-9 items-center gap-1 rounded-full border border-[rgba(15,23,42,0.12)] px-3 text-[11px] font-black text-[#1f2937] backdrop-blur-sm transition hover:bg-white active:scale-95 ${
+                  className={`bb-cv-chip flex h-9 items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(15,23,42,0.12)] px-3 text-[11px] font-black text-[#1f2937] backdrop-blur-sm transition hover:bg-white active:scale-95 ${
                     memory.saved ? "bg-white/90" : "bg-white/65"
                   }`}
                 >
