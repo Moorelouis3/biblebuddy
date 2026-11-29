@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-samuel-18-explained",
+    title: "2 Samuel 18 Explained: The Death of Absalom and David's Grief",
+    description:
+      "2 Samuel 18 explained verse by verse: Absalom caught in the oak, Joab's defiance of David's order, the two runners, and David's grief.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-samuel-18-explained",
+    publishedAt: "2026-11-29",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Samuel 18 Explained 📖",
+      content:
+        "A king gives one public order.\nHis own general ignores it.\n\n📌 Absalom gets caught by the head in an oak tree, hanging between heaven and earth.\n\n📖 Joab kills him anyway, despite David's command to spare him.\n📖 Two runners race to tell David, and one dodges the real question.\n📖 David's grief ends the chapter: \"O Absalom, my son, my son!\"\n\nNew article on:\n🟢 why Joab disobeys a **direct royal order**\n🟢 the **pillar** Absalom built versus the pit he ended up in\n🟢 why David's grief says more about **a father** than a king\n\nHave you ever given someone a clear instruction and watched it ignored anyway? 🙏",
+    },
+  },
+  {
     slug: "2-samuel-17-explained",
     title: "2 Samuel 17 Explained: Hushai's Counsel and Ahithophel's Death",
     description:
