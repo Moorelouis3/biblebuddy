@@ -13,12 +13,12 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 const src = path.join(root, "data/de/blog");
 const out = path.join(root, "lib/i18n/content");
 
-// The banner each post already has (English text on it for now; German banners replace these files).
+// German banners, made for these posts (Louis, 2026-11-29): the same pictures with the title in German.
 const IMAGES = {
-  "who-created-god": "/who-created-god-banner.png",
-  "how-to-know-gods-will": "/how-to-know-gods-will-banner.png",
-  "are-all-sins-equal": "/are-all-sins-equal-banner.png",
-  "what-does-it-mean-to-fear-god": "/what-does-it-mean-to-fear-god-banner.png",
+  "who-created-god": "/blog-de/who-created-god.webp",
+  "how-to-know-gods-will": "/blog-de/how-to-know-gods-will.webp",
+  "are-all-sins-equal": "/blog-de/are-all-sins-equal.webp",
+  "what-does-it-mean-to-fear-god": "/blog-de/what-does-it-mean-to-fear-god.webp",
 };
 
 const index = [];
