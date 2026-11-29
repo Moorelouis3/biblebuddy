@@ -5,6 +5,7 @@ import { TRIVIA_PROGRESS } from "@/lib/clueGame/progress";
 import { useEffect, useState, type ReactNode, Fragment } from "react";
 import type { DashboardData, DashboardWindow } from "@/lib/adminDashboard";
 import AndroidBetaTracker from "./AndroidBetaTracker";
+import LanguagesTab from "./LanguagesTab";
 
 /**
  * Owner analytics (rebuilt 2026-09-21 from Louis's desktop + mobile mockups).
@@ -32,6 +33,7 @@ export const TABS = [
   { key: "match", label: "Bible Buddy Match" },
   { key: "clue", label: "Bible Trivia" },
   { key: "popups", label: "Popups" },
+  { key: "languages", label: "Languages" },
 ] as const;
 
 export type AnalyticsTab = (typeof TABS)[number]["key"];
@@ -2540,6 +2542,8 @@ export default function AnalyticsDashboardView({
                 </Card>
               )
             ) : null}
+
+            {tab === "languages" ? <LanguagesTab /> : null}
 
             {tab === "features" ? (
               <>
