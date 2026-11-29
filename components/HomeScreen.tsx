@@ -27,6 +27,7 @@ import YourBookshelf from "./home/YourBookshelf";
 import TodaysGroupStudy from "./home/TodaysGroupStudy";
 import { trackVotdEvent as trackHomeEvent } from "../lib/verseOfTheDayContent";
 import { BLOG_ARTICLES } from "../lib/blogContent";
+import OwnerSignupsStrip from "./home/OwnerSignupsStrip";
 import germanBlogIndex from "../lib/i18n/content/blogIndex.de.json";
 import { bibleYearPercent, calculateBibleYearPosition } from "../lib/bibleYearProgress";
 import { BIBLE_STUDY_GROUP_ID } from "../lib/bibleStudiesCatalog";
@@ -637,6 +638,9 @@ export default function HomeScreen() {
           </button>
         ) : null}
       </header>
+
+      {/* Louis only: his sign-up numbers, above everything else. */}
+      <OwnerSignupsStrip />
 
       <HomeWidgetBoard
         userId={userId ?? null}
