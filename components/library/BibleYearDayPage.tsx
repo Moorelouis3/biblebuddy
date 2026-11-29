@@ -14,6 +14,8 @@ import { getBibleYearAudioApiSrc, getBibleYearAudioStoragePath } from "../../lib
 import { completeBibleYearDayCard, type BibleYearCard } from "../../lib/bibleYearDayCompletion";
 import { trackStudyNotesViewed } from "../../lib/deepStudyInterestTracking";
 import { useT } from "../../lib/i18n/useT";
+import { bookName } from "../../lib/i18n/bookNames";
+import { fetchStaticJson, staticBibleUrl } from "../../lib/chapterStaticData";
 import BibleYearLessonAudioPlayer from "../BibleYearLessonAudioPlayer";
 import EmbeddedStudyNotesReader from "../EmbeddedStudyNotesReader";
 
@@ -56,6 +58,59 @@ const ICON_PROPS = {
   strokeLinejoin: "round" as const,
 };
 
+type ScriptureVerse = { number: number; text: string };
+
+/**
+ * The day's Scripture as plain, calm text (Louis, 2026-11-29: the old Bible reader
+ * embedded here showed words after the verses and, in German, English). Straight
+ * from the Bible files the app already holds: Luther 1912 for German readers,
+ * the King James otherwise. No reader chrome, no notes.
+ */
+function DayScripture({ chapters, german }: { chapters: Array<{ book: string; chapter: number }>; german: boolean }) {
+  const [data, setData] = useState<Record<string, ScriptureVerse[]>>({});
+  const key = chapters.map((c) => c.book + ":" + c.chapter).join("|") + (german ? "|de" : "|en");
+  useEffect(() => {
+    let off = false;
+    setData({});
+    chapters.forEach((c) => {
+      void fetchStaticJson<ScriptureVerse[]>(staticBibleUrl(german ? "lut" : "kjv", c.book, c.chapter)).then((verses) => {
+        if (!off) setData((prev) => ({ ...prev, [c.book + ":" + c.chapter]: verses ?? [] }));
+      });
+    });
+    return () => {
+      off = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return (
+    <div className="space-y-6 px-4 py-4">
+      {chapters.map((c) => {
+        const verses = data[c.book + ":" + c.chapter];
+        const name = german ? bookName(c.book, "de") : c.book.replace(/\b\w/g, (m) => m.toUpperCase());
+        return (
+          <div key={c.book + c.chapter}>
+            <h3 className="text-base font-black text-[var(--bb-text-primary,#111827)]">
+              {name} {c.chapter}
+            </h3>
+            <div className="mt-2 space-y-2 font-serif text-[17px] leading-8 text-[var(--bb-text-primary,#111827)]">
+              {verses === undefined ? (
+                <p className="text-sm text-[var(--bb-text-muted,#6b7280)]">…</p>
+              ) : (
+                verses.map((v) => (
+                  <p key={v.number}>
+                    <sup className="mr-1 text-[11px] font-black text-[var(--bb-accent,#0b63f6)]">{v.number}</sup>
+                    {String(v.text).replace(/\s+/g, " ").trim()}
+                  </p>
+                ))
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function TaskCard({
   id,
   open,
@@ -67,6 +122,7 @@ function TaskCard({
   notDoneLabel,
   onToggle,
   children,
+  hidden = false,
 }: {
   id: string;
   open: boolean;
@@ -78,7 +134,9 @@ function TaskCard({
   notDoneLabel: string;
   onToggle: () => void;
   children: ReactNode;
+  hidden?: boolean;
 }) {
+  if (hidden) return null;
   return (
     <section
       id={id}
@@ -252,16 +310,25 @@ export default function BibleYearDayPage({ dayNumber: rawDay }: { dayNumber: num
           notDoneLabel={notDoneLabel}
           onToggle={() => toggle("read")}
         >
-          {chapters.map((chapter) => (
-            <iframe
-              key={`${chapter.book}-${chapter.chapter}`}
-              title={`${chapter.book} ${chapter.chapter}`}
-              src={`/bible/${encodeURIComponent(chapter.book.toLowerCase().trim())}/${chapter.chapter}?dashboardEmbed=1&hideReaderChrome=1&hideEmbedControls=1&hideDiscussion=1`}
-              loading="lazy"
-              style={{ height: "560px" }}
-              className="block w-full border-0 border-b border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-background,#f8fbff)]"
-            />
-          ))}
+          <DayScripture chapters={chapters} german={german} />
+          {german && lesson ? (
+            <div className="space-y-4 border-t border-[var(--bb-card-border,#dbe7f4)] px-4 py-5 text-[15px] leading-7 text-[var(--bb-text-secondary,#2c3e55)]">
+              {lesson.opening.map((paragraph, i) => (
+                <p key={"go" + i}>{paragraph}</p>
+              ))}
+              {lesson.sections.map((section, i) => (
+                <div key={"gs" + i} className="space-y-3">
+                  <h3 className="text-base font-black text-[var(--bb-text-primary,#111827)]">{section.heading}</h3>
+                  {section.teaching.map((paragraph, j) => (
+                    <p key={j}>{paragraph}</p>
+                  ))}
+                </div>
+              ))}
+              {lesson.closing.map((paragraph, i) => (
+                <p key={"gc" + i}>{paragraph}</p>
+              ))}
+            </div>
+          ) : null}
           <div className="px-4 py-4">
             <button
               type="button"
@@ -288,6 +355,7 @@ export default function BibleYearDayPage({ dayNumber: rawDay }: { dayNumber: num
         </TaskCard>
 
         <TaskCard
+          hidden={german}
           id="bible-year-day-listen"
           open={open === "listen"}
           done={dayDone}
@@ -342,6 +410,7 @@ export default function BibleYearDayPage({ dayNumber: rawDay }: { dayNumber: num
         </TaskCard>
 
         <TaskCard
+          hidden={german}
           id="bible-year-day-notes"
           open={open === "notes"}
           done={cards.study_notes === true}
