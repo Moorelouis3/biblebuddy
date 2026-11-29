@@ -503,4 +503,10 @@ export const miscDe: Partial<Record<keyof typeof miscEn, string>> = {
   "misc.comments.closeLikes": "Likes schließen",
   "misc.comments.loadingLikes": "Likes werden geladen …",
   "misc.comments.noLikes": "Noch keine Likes.",
+  "misc.beta.aria": "Über die deutsche Beta",
+  "misc.beta.label": "Beta",
+  "misc.beta.title": "Bible Buddy auf Deutsch: Beta",
+  "misc.beta.body": "Das ist die erste Version der deutschen App, und wir arbeiten jeden Tag daran, sie besser zu machen. Vieles ist schon auf Deutsch, manches ist noch auf Englisch oder noch nicht perfekt übersetzt.",
+  "misc.beta.help": "Du kannst helfen: Wenn du einen Fehler siehst, ein falsch geschriebenes Wort oder etwas, das sich komisch liest, nutze „Problem melden“ unten auf jeder Seite oder schreib Louis eine Nachricht. Danke, dass du dabei bist!",
+  "misc.beta.close": "Verstanden",
 };

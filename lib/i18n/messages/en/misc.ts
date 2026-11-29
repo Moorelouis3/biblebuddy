@@ -512,4 +512,10 @@ export const miscEn = {
   "misc.comments.closeLikes": "Close likes",
   "misc.comments.loadingLikes": "Loading likes...",
   "misc.comments.noLikes": "No likes yet.",
+  "misc.beta.aria": "About the German beta",
+  "misc.beta.label": "Beta",
+  "misc.beta.title": "Bible Buddy in German: Beta",
+  "misc.beta.body": "This is the first version of the German app, and we are working to make it better every day.",
+  "misc.beta.help": "You can help: if you see a mistake, a misspelled word or something that reads strangely, use Report a Problem at the bottom of any page, or send Louis a message. Thank you!",
+  "misc.beta.close": "Got it",
 } as const;

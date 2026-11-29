@@ -78,6 +78,7 @@ import { BIRTHDAY_HAT_SRC, isBirthdayWindow, msUntilBirthdayChange } from "../li
 import { OPEN_REVIEW_FORM_EVENT } from "../lib/reviewForm";
 import { localizeNotificationText } from "@/lib/i18n/notificationText";
 import { useT } from "../lib/i18n/useT";
+import GermanBetaBadge from "./i18n/GermanBetaBadge";
 import {
   clearPendingSignupAttribution,
   getSignupAttributionFromBrowser,
@@ -3175,6 +3176,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   </div>
                 </div>
               </Link>
+              {/* German only: flag + Beta, with a note on tap (Louis, 2026-11-29). */}
+              <GermanBetaBadge />
 
             </div>
 
