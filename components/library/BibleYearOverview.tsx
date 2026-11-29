@@ -23,6 +23,7 @@ import {
 import { Disclosure, ReadersCard, StudyProgressHeader } from "./studyGuideShared";
 import LoadFailedNotice from "../LoadFailedNotice";
 import { useT } from "../../lib/i18n/useT";
+import { germanStudyMeta } from "../../lib/i18n/germanStudies";
 
 /**
  * Bible in One Year's study overview - the screen Wisdom of Proverbs has, for
@@ -164,7 +165,7 @@ export default function BibleYearOverview() {
 
       <div className="mt-6">
         <StudyProgressHeader
-          cover={study.cover_image}
+          cover={germanStudyMeta(t.language, "bible-in-one-year", "", study.cover_image).cover ?? null}
           title={t("library.bibleYear.title")}
           subtitle={t("library.bibleYear.overviewSubtitle", { count: chapters })}
           percent={percent}

@@ -94,6 +94,8 @@ const GERMAN_STUDY_META: Record<string, { title: string; cover?: string }> = {
   "170cb29a-39fc-47b7-9083-db1664df04f6": { title: "Höhere Hoffnung", cover: "/books-de/higher-hope.webp" },
   "2c7641c1-0280-4847-b36e-e89004a58534": { title: "Abrahams Gehorsam", cover: "/books-de/obedience-of-abraham.webp" },
   "17f72207-8693-4577-ac3f-80ddd806c0da": { title: "Die Söhne Abrahams", cover: "/books-de/sons-of-abraham.webp" },
+  // Bible in One Year is not a devotional row; its shelf id is "bible-in-one-year" (lib/libraryCatalog.ts).
+  "bible-in-one-year": { title: "Die Bibel in einem Jahr", cover: "/books-de/bible-in-one-year.webp" },
 };
 
 /** Title and cover to show: the German edition's for a German reader, else the English ones passed in. */

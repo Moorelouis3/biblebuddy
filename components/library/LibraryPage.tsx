@@ -217,7 +217,7 @@ export default function LibraryPage({ embedded = false, onStudySelect }: Library
       entries.push({
         id: BIBLE_YEAR_SHELF_ID,
         title: t("library.bibleYear.title"),
-        cover: imageThumb(BIBLE_YEAR_SHELF_COVER),
+        cover: imageThumb(germanStudyMeta(t.language, BIBLE_YEAR_SHELF_ID, "", BIBLE_YEAR_SHELF_COVER).cover ?? "") || null,
         totalDays: BIBLE_YEAR_TOTAL_DAYS,
         comingSoon: false,
         label: null,

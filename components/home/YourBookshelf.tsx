@@ -361,8 +361,8 @@ export default function YourBookshelf({
       const bibleYearStarted = planCompletedDays > 0;
       const bibleYear: ShelfBook = {
         key: BIBLE_YEAR_KEY,
-        title: BIBLE_YEAR_SHELF_TITLE,
-        cover: imageThumb(BIBLE_YEAR_SHELF_COVER),
+        title: germanStudyMeta(t.language, "bible-in-one-year", BIBLE_YEAR_SHELF_TITLE, BIBLE_YEAR_SHELF_COVER).title,
+        cover: imageThumb(germanStudyMeta(t.language, "bible-in-one-year", BIBLE_YEAR_SHELF_TITLE, BIBLE_YEAR_SHELF_COVER).cover) || "",
         href: BIBLE_YEAR_PLAN_HREF,
         role: "recommended",
         reason: "",

@@ -28,6 +28,7 @@ export type BibleCoverId =
   | "slow-mornings"
   | "morning-mercy"
   | "mount-sinai"
+  | "garden-of-eden"
   | "dark";
 
 /** One light effect per cover (Louis, 2026-11-21: "do all them have light animation like the winter cabin snow one?"). */
@@ -245,6 +246,14 @@ const MORE_COVERS: CoverSpec[] = [
     text: "#FFF6F0", secondary: "#F0CDBE", muted: "#C49F90",
     warm: "#FFC46B", warmText: "#2C1800", cool: "#FFCFB8", done: "#F6C9A0", doneRgb: "110, 66, 44",
   },
+  // Garden of Eden (Louis, 2026-11-29). Greens from the leaves and the shade, the warm
+  // action colour is the sunlight through the canopy, the cool one the river.
+  {
+    id: "garden-of-eden", motion: "rays", name: "Garden of Eden", art: "garden-of-eden",
+    base: "#06160b", readerBg: "#0d2013", panelRgb: "10, 36, 18", frameRgb: "196, 236, 170",
+    text: "#F4FAEE", secondary: "#C8DDC0", muted: "#94AF92",
+    warm: "#F6CB5C", warmText: "#2A1E00", cool: "#9EE0C4", done: "#A9DD8A", doneRgb: "44, 98, 52",
+  },
   {
     id: "mount-sinai", motion: "fire", name: "Mount Sinai", art: "mount-sinai",
     base: "#060403", readerBg: "#120d09", panelRgb: "18, 12, 8", frameRgb: "255, 184, 116",
@@ -393,6 +402,7 @@ export const COVER_FLAMES: Record<BibleCoverId, { light: string; main: string; d
   "slow-mornings": { light: "#FFE2B8", main: "#EFA552", dark: "#8A5218" },
   "morning-mercy": { light: "#FFD8C2", main: "#FF8A5C", dark: "#93351C" },
   "mount-sinai": { light: "#FFC97A", main: "#FF6A12", dark: "#7E2206" },
+  "garden-of-eden": { light: "#FFF1A8", main: "#F5B93A", dark: "#7A4E0C" },
   "winter-cabin": { light: "#FFD9A0", main: "#F28A3A", dark: "#7C2E0E" },
 };
 

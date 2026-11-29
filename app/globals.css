@@ -671,7 +671,7 @@ html {
   background-color: var(--bb-surface-soft) !important;
 }
 
-[data-bb-theme]:not([data-bb-skin="blue-storm"]):not([data-bb-skin="midnight-garden"]):not([data-bb-skin="lavender-prayer"]):not([data-bb-skin="ruby-village"]):not([data-bb-skin="slow-mornings"]):not([data-bb-skin="morning-mercy"]):not([data-bb-skin="carolina-coastline"]):not([data-bb-skin="angel-wings"]):not([data-bb-skin="winter-cabin"]):not([data-bb-skin="mount-sinai"]):not([data-bb-skin="desert-dawn"]):not([data-bb-skin="no-fuss"]) header {
+[data-bb-theme]:not([data-bb-skin="blue-storm"]):not([data-bb-skin="midnight-garden"]):not([data-bb-skin="lavender-prayer"]):not([data-bb-skin="ruby-village"]):not([data-bb-skin="slow-mornings"]):not([data-bb-skin="morning-mercy"]):not([data-bb-skin="carolina-coastline"]):not([data-bb-skin="angel-wings"]):not([data-bb-skin="winter-cabin"]):not([data-bb-skin="mount-sinai"]):not([data-bb-skin="garden-of-eden"]):not([data-bb-skin="desert-dawn"]):not([data-bb-skin="no-fuss"]) header {
   background-color: var(--bb-background) !important;
   border-color: var(--bb-card-border) !important;
 }

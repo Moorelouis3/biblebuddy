@@ -19,7 +19,7 @@ const css = readFileSync("app/bible-covers.css", "utf8");
 const generated = readFileSync("app/bible-covers-remap.generated.css", "utf8");
 
 ok("eleven picture covers plus Dark, Winter Cabin among them", () => {
-  assert.equal(covers.filter((c) => c.art).length, 11);
+  assert.equal(covers.filter((c) => c.art).length, 12);
   assert.ok(BIBLE_COVERS.dark && BIBLE_COVERS.dark.art === null && BIBLE_COVERS.dark.motion === "none");
   assert.ok(BIBLE_COVERS["winter-cabin"]);
 });
@@ -116,7 +116,7 @@ ok("the generated remap is loaded before the hand-written hooks", () => {
 ok("covers are the one design choice: the theme picker is gone, the shelf is in Settings", () => {
   const settings = readFileSync("app/settings/page.tsx", "utf8");
   assert.ok(!settings.includes('title="App theme"'), "App theme section still there");
-  assert.match(settings, /<SettingsSection title="Bible cover"[\s\S]*?<BibleCoverPicker \/>/);
+  assert.ok(settings.includes('title={t("settings.cover.title")}') && settings.includes("<BibleCoverPicker />"), "Bible cover section missing from Settings");
   assert.ok(readFileSync("lib/appThemes.ts", "utf8").includes('getAppTheme("light")'));
 });
 
