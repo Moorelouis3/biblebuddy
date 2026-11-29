@@ -46,15 +46,39 @@ export function isAppLanguage(value: unknown): value is AppLanguage {
   return value === "en" || value === "de";
 }
 
-/** The reader's language. English until they pick another. */
+/**
+ * The language the phone or browser itself is set to, when Bible Buddy has it
+ * (German today). The iPhone and Android apps are web views, and a web view
+ * reports the device's language, so a phone set to German opens Bible Buddy in
+ * German without anyone being asked (Louis, 2026-11-29: "whatever language
+ * their phone is in Bible Buddy will be in").
+ */
+export function deviceLanguage(): AppLanguage {
+  if (typeof navigator === "undefined") return "en";
+  const tags = [...(navigator.languages ?? []), navigator.language].filter(Boolean);
+  // The first language the person ranked that we have wins, so a phone set to
+  // English first and German second stays English.
+  for (const tag of tags) {
+    const base = String(tag).toLowerCase().split("-")[0];
+    if (base === "de") return "de";
+    if (base === "en") return "en";
+  }
+  return "en";
+}
+
+/**
+ * The reader's language: the one they picked, else the one their phone is
+ * set to, else English.
+ */
 export function readAppLanguage(): AppLanguage {
   if (typeof window === "undefined") return "en";
   try {
     const saved = window.localStorage.getItem(KEY);
-    return isAppLanguage(saved) ? saved : "en";
+    if (isAppLanguage(saved)) return saved;
   } catch {
-    return "en";
+    // Blocked storage: fall through to the phone's language.
   }
+  return deviceLanguage();
 }
 
 function writeLocal(language: AppLanguage) {
@@ -140,7 +164,19 @@ export function pullAppLanguageFromAccount(): Promise<void> {
           phoneChoice = null;
         }
         if (!isAppLanguage(phoneChoice)) {
-          if (isAppLanguage(saved) && saved !== "en") writeLocal(saved);
+          // This device has never been told a language. The account's wins;
+          // an account with none takes what the phone is set to, so a German
+          // phone's account, emails and notifications are German from the start.
+          if (isAppLanguage(saved)) {
+            writeLocal(saved);
+            return;
+          }
+          const detected = deviceLanguage();
+          if (detected !== "en") {
+            writeLocal(detected);
+            tellEmailList(detected, session.access_token);
+            return supabase.auth.updateUser({ data: { [ACCOUNT_FIELD]: detected } }).then(() => undefined);
+          }
           return;
         }
         if (saved === phoneChoice) return;
