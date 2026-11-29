@@ -7518,9 +7518,9 @@ export default function DashboardJourneyExperience({
       setBibleYearQuickUpgradeError(null);
       const returnTo =
         bibleYearQuickUpgradeContext === "day3"
-          ? "/dashboard?view=bible-year&day=4"
+          ? "/library/bible-in-one-year/day/4"
           : bibleYearQuickUpgradeContext === "day7"
-            ? "/dashboard?view=bible-year&day=8"
+            ? "/library/bible-in-one-year/day/8"
             : undefined;
       if (bibleYearQuickUpgradeContext === "day3") {
         void logDayThreeProPromptAction(ACTION_TYPE.upgrade_popup_cta_clicked, `Day 3 checkout ${plan} clicked`);

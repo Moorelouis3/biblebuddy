@@ -69,11 +69,10 @@ check(
   GENESIS_BIBLE_IN_ONE_YEAR_SERIES.every((d) => Boolean(d.title?.trim()) && Boolean(d.reference?.trim())),
 );
 
-// Opening a day must still use the address the day rail has always used, or
-// the day experience changes, which this work was explicitly not to do.
-check("a day link is the existing plan address", bibleYearDayHref(75) === "/plan?solo=1&view=bible-year&day=75", bibleYearDayHref(75));
-check("a day link clamps above 365", bibleYearDayHref(900) === "/plan?solo=1&view=bible-year&day=365");
-check("a day link clamps below 1", bibleYearDayHref(0) === "/plan?solo=1&view=bible-year&day=1");
+// Opening a day goes to the study-guide day page (2026-11-29, "one system").
+check("a day link is the study-guide day page", bibleYearDayHref(75) === "/library/bible-in-one-year/day/75", bibleYearDayHref(75));
+check("a day link clamps above 365", bibleYearDayHref(900) === "/library/bible-in-one-year/day/365");
+check("a day link clamps below 1", bibleYearDayHref(0) === "/library/bible-in-one-year/day/1");
 
 // ------------------------------------------------------------ the shelf row --
 console.log("\nTHE CATALOG ENTRY\n");

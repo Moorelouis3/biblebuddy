@@ -1,6 +1,7 @@
 import { supabase } from "./supabaseClient";
 import { GENESIS_BIBLE_IN_ONE_YEAR_SERIES } from "./bibleInOneYearPlan";
 import { ProgressLoadError } from "./progressLoadError";
+import { BIBLE_YEAR_SHELF_ID } from "./libraryCatalog";
 
 export const BIBLE_YEAR_TOTAL_DAYS = 365;
 
@@ -209,7 +210,12 @@ export function bibleYearPercent(completedDays: number): number {
   return Math.min(100, Math.round((completedDays / BIBLE_YEAR_TOTAL_DAYS) * 100));
 }
 
+/**
+ * Since 2026-11-29 a day opens on the study-guide day page, not the
+ * dashboard view the long note above describes. The old /plan?...view=bible-year
+ * addresses redirect here (next.config.ts), which is why that note is history.
+ */
 export function bibleYearDayHref(dayNumber: number): string {
   const day = Math.min(Math.max(Math.round(dayNumber), 1), BIBLE_YEAR_TOTAL_DAYS);
-  return `/plan?solo=1&view=bible-year&day=${day}`;
+  return `/library/${BIBLE_YEAR_SHELF_ID}/day/${day}`;
 }

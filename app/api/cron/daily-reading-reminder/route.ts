@@ -130,7 +130,7 @@ export async function GET(request: NextRequest) {
         type: NOTIFICATION_TYPE,
         from_user_id: null,
         from_user_name: "Bible Buddy",
-        article_slug: `/plan?view=bible-year&day=${day.dayNumber}&solo=1`,
+        article_slug: `/library/bible-in-one-year/day/${day.dayNumber}`,
         message,
         is_read: false,
         created_at: new Date().toISOString(),

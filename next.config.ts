@@ -72,6 +72,35 @@ const nextConfig: NextConfig = {
         destination: "/plan?view=bible_studies&study=:id",
         permanent: false,
       },
+      // Bible in One Year days open on the study-guide day page
+      // (components/library/BibleYearDayPage.tsx). The dashboard's own day
+      // view used to be what these addresses opened; people still hold them in
+      // notifications, bookmarks and emails, so they land on the new page.
+      // Not permanent. /plan itself and the other views are untouched.
+      {
+        source: "/plan",
+        has: [
+          { type: "query", key: "view", value: "bible-year" },
+          { type: "query", key: "day", value: "(?<day>\\d+)" },
+        ],
+        destination: "/library/bible-in-one-year/day/:day",
+        permanent: false,
+      },
+      {
+        source: "/dashboard",
+        has: [
+          { type: "query", key: "view", value: "bible-year" },
+          { type: "query", key: "day", value: "(?<day>\\d+)" },
+        ],
+        destination: "/library/bible-in-one-year/day/:day",
+        permanent: false,
+      },
+      {
+        source: "/plan",
+        has: [{ type: "query", key: "view", value: "bible-year" }],
+        destination: "/library/bible-in-one-year/progress",
+        permanent: false,
+      },
       { source: "/biblebuddy-tv", destination: "/", permanent: false },
       { source: "/biblebuddy-tv/:path*", destination: "/", permanent: false },
       { source: "/study-groups", destination: "/bb-feed", permanent: false },
