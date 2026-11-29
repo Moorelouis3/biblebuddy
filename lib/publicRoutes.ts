@@ -17,6 +17,8 @@ const PUBLIC_EXACT = new Set([
   "/reset-password",
   // Legal and support. Apple and Google both check these, logged out.
   "/privacy",
+  // The German legal notice (2026-11-29).
+  "/impressum",
   "/terms",
   "/community-guidelines",
   "/contact",
