@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-samuel-21-explained",
+    title: "2 Samuel 21 Explained: Rizpah's Vigil and the Four Giants of Gath",
+    description:
+      "2 Samuel 21 explained verse by verse: the famine tied to Saul's broken oath, Rizpah's silent vigil over her sons, and David's four battles against giants.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-samuel-21-explained",
+    publishedAt: "2026-11-29",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Samuel 21 Explained 📖",
+      content:
+        "A famine hits Israel for three straight years.\nDavid finally asks God why.\n\n📌 The answer reaches back to something Saul did.\n\n📖 Seven men die to settle an old broken oath.\n📖 One mother guards their bodies for months, saying nothing.\n📖 David nearly dies fighting a giant, so his men bench him.\n\nNew article on:\n🟢 why an **old oath** still mattered decades later\n🟢 the **silent vigil** that reached all the way to the king\n🟢 the **four giants** David's men fought in his place\n\nEver carried a debt that was never yours to begin with? 🙏",
+    },
+  },
+  {
     slug: "2-samuel-20-explained",
     title: "2 Samuel 20 Explained: Sheba's Revolt and a Wise Woman's Peace",
     description:
