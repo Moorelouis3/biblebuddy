@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-samuel-19-explained",
+    title: "2 Samuel 19 Explained: Shimei Spared and a Kingdom Still Divided",
+    description:
+      "2 Samuel 19 explained verse by verse: Joab's rebuke, Shimei's pardon, Mephibosheth's defense, Barzillai's refusal, and Judah and Israel's quarrel.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-samuel-19-explained",
+    publishedAt: "2026-11-29",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Samuel 19 Explained 📖",
+      content:
+        "A civil war just ended.\nAlmost nobody in this chapter is happy about it.\n\n📌 Joab has to shame David out of his own grief.\n\n📖 Shimei begs for his life, and David spares him.\n📖 Mephibosheth defends himself, and David splits the land in half.\n📖 Barzillai turns down David's reward and sends his son instead.\n\nNew article on:\n🟢 why David's **mercy to Shimei** does not last forever\n🟢 who was telling the truth, **Mephibosheth or Ziba**\n🟢 why the chapter ends in an argument instead of **a celebration**\n\nHave you ever watched a crisis end without the relationships actually healing? 🙏",
+    },
+  },
+  {
     slug: "2-samuel-18-explained",
     title: "2 Samuel 18 Explained: The Death of Absalom and David's Grief",
     description:
