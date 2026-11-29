@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode, Fragment } from "react";
 import type { DashboardData, DashboardWindow } from "@/lib/adminDashboard";
 import AndroidBetaTracker from "./AndroidBetaTracker";
 import LanguagesTab from "./LanguagesTab";
+import BlogSignupsCard from "./BlogSignupsCard";
 
 /**
  * Owner analytics (rebuilt 2026-09-21 from Louis's desktop + mobile mockups).
@@ -1504,6 +1505,7 @@ export default function AnalyticsDashboardView({
               // Stacked rather than two columns: the article table is wide and
               // was unreadable squeezed into a third of the row.
               <div className="space-y-5">
+              <BlogSignupsCard />
               <Section summary={<SectionSummary icon="📝" title="Blog performance" line={`${fmt(d.blog.views)} views (${d.blog.change >= 0 ? "+" : "−"}${pct(Math.abs(d.blog.change))})`} />}>
                 <div className="hidden lg:block">
                   <CardTitle icon="📝">Blog performance</CardTitle>

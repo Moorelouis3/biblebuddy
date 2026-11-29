@@ -1,5 +1,6 @@
 "use client";
 
+import { trackBlogPromoEvent } from "@/lib/blogViewTracking";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -89,6 +90,9 @@ export default function BlogTopNav() {
                 components/blog/PromoSlot.tsx. Signup is the door now. */}
             <Link
               href="/signup?src=blog&promo=nav"
+              // The top button was the biggest blog sign-up source and the one promo with no
+              // click recorded (Louis, 2026-11-29: 998 promo impressions, 2 clicks in 30 days).
+              onClick={() => trackBlogPromoEvent({ eventType: "click", promo: "nav", postSlug: window.location.pathname, slotIndex: 0 })}
               className="rounded-full bg-[#0056fd] px-3 py-1.5 text-white transition hover:bg-[#0049d8] min-[400px]:px-3.5"
             >
               Start&nbsp;Studying
