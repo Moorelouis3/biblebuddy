@@ -68,6 +68,7 @@ const PUBLIC_PREFIXES = [
   "/r",
   // The one thing that belongs on Google.
   "/blog",
+  "/blog-de",
   // Readable deep links from posts, email and social: /study/<slug> only
   // resolves a name to a devotional id and redirects to its landing page.
   "/study",

@@ -27,6 +27,7 @@ import YourBookshelf from "./home/YourBookshelf";
 import TodaysGroupStudy from "./home/TodaysGroupStudy";
 import { trackVotdEvent as trackHomeEvent } from "../lib/verseOfTheDayContent";
 import { BLOG_ARTICLES } from "../lib/blogContent";
+import germanBlogIndex from "../lib/i18n/content/blogIndex.de.json";
 import { bibleYearPercent, calculateBibleYearPosition } from "../lib/bibleYearProgress";
 import { BIBLE_STUDY_GROUP_ID } from "../lib/bibleStudiesCatalog";
 import StreakFlameEmoji from "./StreakFlameEmoji";
@@ -501,7 +502,18 @@ export default function HomeScreen() {
       case "group_study_today":
         // Draws nothing when no study is live; the board hides the empty slot.
         return <TodaysGroupStudy />;
-      case "quick_reads":
+      case "quick_reads": {
+        // German readers get the posts that are translated (Louis, 2026-11-29):
+        // the English blog stays English, and the lead card changes each day.
+        const germanReads =
+          t.language === "de"
+            ? (() => {
+                const posts = germanBlogIndex as Array<{ slug: string; title: string; readTime: string; image: string }>;
+                const start = Math.floor(Date.now() / 86400000) % Math.max(posts.length, 1);
+                return posts.map((_, i) => posts[(start + i) % posts.length]).map((post) => ({ ...post, canonicalPath: "/blog-de/" + post.slug }));
+              })()
+            : null;
+        const quickReads = germanReads && germanReads.length ? germanReads : recommended;
         return (
       <section aria-labelledby="home-recommended-heading">
         {/* "Quick Reads", not "Recommended For You" (Louis, 2026-10-17). The
@@ -509,7 +521,7 @@ export default function HomeScreen() {
             still joins up with the history after it. */}
         <SectionHeading label={t("home.quickReads.title")} href="/blog" onSeeAll={() => trackHomeEvent("home_see_all_click", { section: "recommended" })} />
         <div className="flex snap-x gap-3 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {recommended.map((article, index) => {
+          {quickReads.map((article, index) => {
             const tint = cardTint(index);
             return (
             <Link
@@ -542,6 +554,7 @@ export default function HomeScreen() {
         </div>
       </section>
         );
+      }
       // The three game cards are the Games tab's own rows since 2026-11-27
       // (Louis: "replace the game boxes on the dashboard with the same ones
       // on the game feed"). See GameMenuRow in components/games/GamesMenu.tsx.
