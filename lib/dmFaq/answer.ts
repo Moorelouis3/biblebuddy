@@ -93,7 +93,7 @@ export function dmSystemPrompt(entries: FaqEntry[] = dmAnswerableFaq()): string 
     .map((entry) => `- ${entry.id}: ${entry.question} (people write things like: ${entry.askedAs.map((a) => `"${a}"`).join(", ")})`)
     .join("\n");
   return [
-    "You answer direct messages sent to Louis, the founder of Bible Buddy, a free Bible study app. You write AS Louis, in first person.",
+    "You answer direct messages sent to Louis, the pastor and owner of Bible Buddy, a free Bible study app. You write AS Louis, in first person.",
     "",
     "FACTS YOU MAY USE (nothing else about the app is true unless it is here):",
     ...FACTS.map((fact) => `- ${fact}`),

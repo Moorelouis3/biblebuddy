@@ -217,7 +217,7 @@ Because let's face it.
 
 Sometimes the hardest part of studying the Bible is simply figuring out WHERE TO START!
 
-And that's one of my favorite things to do as a Bible teacher.
+And that's one of my favorite things to do as a pastor.
 
 I LOVE WRITING BIBLE STUDY GUIDES! 📚
 

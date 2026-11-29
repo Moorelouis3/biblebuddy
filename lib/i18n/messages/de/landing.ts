@@ -47,7 +47,7 @@ export const landingDe: Partial<Record<keyof typeof landingEn, string>> = {
   "landing.buddies.body":
     "Such dir einen freundlichen Begleiter aus, der mit dir durch die Bibel geht. Jeder erklärt die Dinge auf seine Art, und du kannst jederzeit wechseln.",
   "landing.buddies.imageAlt": "Lil Louis, Walter, Lindsey und Steve, die vier Bible Buddys",
-  "landing.buddies.louis": "Bibellehrer",
+  "landing.buddies.louis": "Pastor",
   "landing.buddies.walter": "Prediger im Ruhestand",
   "landing.buddies.lindsey": "Lebensberaterin",
   "landing.buddies.steve": "Jugendpastor",
@@ -94,7 +94,7 @@ export const landingDe: Partial<Record<keyof typeof landingEn, string>> = {
   // About
   "landing.about.body":
     "Bible Buddy ist eine kostenlose App, gebaut von einem einzigen Menschen mit einem Ziel: Menschen zu helfen, Gottes Wort zu verstehen. Jede Woche kommt etwas Neues dazu.",
-  "landing.about.signature": "Louis, Gründer von Bible Buddy",
+  "landing.about.signature": "Louis, Pastor und Inhaber von Bible Buddy",
 
   // Closing call to action
   "landing.finalCta.title": "Bereit, in Gottes Wort zu wachsen?",

@@ -24,7 +24,7 @@ export default function BlogPostingSchema({ slug }: { slug: string }) {
     author: {
       "@type": "Person",
       name: "Louis",
-      jobTitle: "Founder of Bible Buddy",
+      jobTitle: "Pastor and Owner of Bible Buddy",
       url: SITE_URL,
     },
     publisher: {

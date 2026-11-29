@@ -43,7 +43,7 @@ export const landingEn = {
   "landing.buddies.body":
     "Pick a friendly guide to walk with you through Scripture. Each one explains things their own way - and you can change your mind whenever you like.",
   "landing.buddies.imageAlt": "Lil Louis, Walter, Lindsey and Steve, the four Bible Buddies",
-  "landing.buddies.louis": "Bible Teacher",
+  "landing.buddies.louis": "Pastor",
   "landing.buddies.walter": "Retired Preacher",
   "landing.buddies.lindsey": "Life Coach",
   "landing.buddies.steve": "Youth Pastor",
@@ -87,7 +87,7 @@ export const landingEn = {
   // About
   "landing.about.body":
     "Bible Buddy is a free app built by one person with one mission: helping people understand God's Word. New features are added every week.",
-  "landing.about.signature": "Louis, founder of Bible Buddy",
+  "landing.about.signature": "Louis, pastor and owner of Bible Buddy",
 
   // Closing call to action
   "landing.finalCta.title": "Ready to grow in God's Word?",

@@ -42,7 +42,7 @@ export const BUDDY_AVATARS: BuddyAvatar[] = [
     id: "louis",
     name: "Lil Louis",
     unlockLevel: 1,
-    title: "Bible Teacher",
+    title: "Pastor",
     description: "Warm, calm, honest, and built to help you keep showing up.",
     profileImage: "/Newlouiswave.png",
     traits: ["Encouraging", "Calm", "Wise", "Funny at times", "Honest"],

@@ -150,7 +150,7 @@ Denn mal ehrlich.
 
 Manchmal ist das Schwerste am Bibelstudium einfach herauszufinden, WO MAN ANFANGEN SOLL!
 
-Und genau das mache ich als Bibellehrer mit am liebsten.
+Und genau das mache ich als Pastor mit am liebsten.
 
 ICH LIEBE ES, BIBELSTUDIEN ZU SCHREIBEN! 📚
 
