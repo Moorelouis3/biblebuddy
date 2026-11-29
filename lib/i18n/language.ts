@@ -41,6 +41,9 @@ export const GERMAN_IS_PUBLIC = true;
 const KEY = "bb:app-language:v1";
 const CHANGE_EVENT = "bb:app-language-changed";
 const ACCOUNT_FIELD = "app_language";
+/** When the choice was made (ms). The newer of the phone's and the account's wins, so the last change on ANY device is the one that sticks. */
+const KEY_AT = "bb:app-language-at:v1";
+const ACCOUNT_AT_FIELD = "app_language_at";
 
 export function isAppLanguage(value: unknown): value is AppLanguage {
   return value === "en" || value === "de";
@@ -81,9 +84,18 @@ export function readAppLanguage(): AppLanguage {
   return deviceLanguage();
 }
 
-function writeLocal(language: AppLanguage) {
+function readLocalAt(): number {
+  try {
+    return Number(window.localStorage.getItem(KEY_AT)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeLocal(language: AppLanguage, at?: number) {
   try {
     window.localStorage.setItem(KEY, language);
+    if (at !== undefined) window.localStorage.setItem(KEY_AT, String(at));
   } catch {
     // Full or blocked storage: the language still holds for this visit.
   }
@@ -120,15 +132,15 @@ function tellEmailList(language: AppLanguage, accessToken: string) {
 export function saveAppLanguage(language: AppLanguage) {
   if (typeof window === "undefined" || !isAppLanguage(language)) return;
   const changed = readAppLanguage() !== language;
-  writeLocal(language);
+  const at = Date.now();
+  writeLocal(language, changed ? at : undefined);
   if (!changed) return;
   void db()
     .then((supabase) => supabase.auth.getSession().then((result) => ({ supabase, ...result })))
     .then(({ supabase, data }) => {
       if (!data.session?.user) return;
       tellEmailList(language, data.session.access_token);
-      if (data.session.user.user_metadata?.[ACCOUNT_FIELD] === language) return;
-      return supabase.auth.updateUser({ data: { [ACCOUNT_FIELD]: language } });
+      return supabase.auth.updateUser({ data: { [ACCOUNT_FIELD]: language, [ACCOUNT_AT_FIELD]: at } });
     })
     .catch(() => {
       // Offline or signed out. The next change will try again.
@@ -136,58 +148,93 @@ export function saveAppLanguage(language: AppLanguage) {
 }
 
 let pulled: Promise<void> | null = null;
+let lastPullAt = 0;
+let watching = false;
 
 /**
- * Once per page load: line the phone and the account up.
+ * Line the phone and the account up. Runs once per page load, and again when
+ * the tab or app comes back to the front after a while.
  *
- * - A phone that has never chosen takes the account's language (a new
- *   device, or a fresh install), so the choice follows the reader.
- * - A phone that HAS chosen keeps its own choice and, if the account says
- *   something else, tells the account. The session the phone holds can be a
- *   few minutes behind the account (it is refreshed, not re-read, on each
- *   load), and trusting it flipped a reader straight back to English after
- *   they had picked Deutsch. Found in testing, 2026-11-28.
+ * The account is the shared truth and is READ FRESH from the server (getUser),
+ * not from the copy of the session the phone holds, which can be minutes
+ * behind. Each side carries the time the choice was made; the newer one wins:
+ *
+ * - The account is newer: this device switches to it. So choosing German on the
+ *   phone makes the laptop German the next time it loads or comes to the front.
+ * - This device is newer: the account (and the email list) take it.
+ * - A device that has never chosen takes the account's language; an account
+ *   with none takes what the phone is set to.
+ * - Neither side has a time (choices made before this existed): the account
+ *   wins, because it is the one place every device shares.
  */
 export function pullAppLanguageFromAccount(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
+  if (!watching) {
+    watching = true;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastPullAt < 30_000) return;
+      pulled = null;
+      void pullAppLanguageFromAccount();
+    });
+  }
   if (!pulled) {
+    lastPullAt = Date.now();
     pulled = db()
-      .then((supabase) => supabase.auth.getSession().then((result) => ({ supabase, ...result })))
-      .then(({ supabase, data }) => {
-        const session = data.session;
-        if (!session?.user) return;
-        const saved = session.user.user_metadata?.[ACCOUNT_FIELD];
+      .then((supabase) => supabase.auth.getUser().then((result) => ({ supabase, ...result })))
+      .then(async ({ supabase, data }) => {
+        const user = data?.user;
+        if (!user) return;
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData.session?.access_token ?? "";
+        const saved = user.user_metadata?.[ACCOUNT_FIELD];
+        const savedAt = Number(user.user_metadata?.[ACCOUNT_AT_FIELD]) || 0;
         let phoneChoice: string | null = null;
         try {
           phoneChoice = window.localStorage.getItem(KEY);
         } catch {
           phoneChoice = null;
         }
+        const phoneAt = readLocalAt();
+
         if (!isAppLanguage(phoneChoice)) {
-          // This device has never been told a language. The account's wins;
-          // an account with none takes what the phone is set to, so a German
-          // phone's account, emails and notifications are German from the start.
+          // This device has never been told a language.
           if (isAppLanguage(saved)) {
-            writeLocal(saved);
+            writeLocal(saved, savedAt);
             return;
           }
           const detected = deviceLanguage();
           if (detected !== "en") {
-            writeLocal(detected);
-            tellEmailList(detected, session.access_token);
-            return supabase.auth.updateUser({ data: { [ACCOUNT_FIELD]: detected } }).then(() => undefined);
+            const at = Date.now();
+            writeLocal(detected, at);
+            if (token) tellEmailList(detected, token);
+            await supabase.auth.updateUser({ data: { [ACCOUNT_FIELD]: detected, [ACCOUNT_AT_FIELD]: at } });
           }
           return;
         }
-        if (saved === phoneChoice) return;
-        // The phone's choice wins; the account and the email list catch up.
+
+        if (isAppLanguage(saved) && saved === phoneChoice) {
+          // Same language: just keep the times in step.
+          if (savedAt > phoneAt) writeLocal(saved, savedAt);
+          return;
+        }
+
+        if (isAppLanguage(saved) && savedAt >= phoneAt) {
+          // The account's choice is the newer one (or neither has a time): follow it.
+          writeLocal(saved, savedAt);
+          return;
+        }
+
+        // This device's choice is the newer one: the account and the email list catch up.
         if (phoneChoice !== "en" || isAppLanguage(saved)) {
-          tellEmailList(phoneChoice, session.access_token);
-          return supabase.auth.updateUser({ data: { [ACCOUNT_FIELD]: phoneChoice } }).then(() => undefined);
+          const at = phoneAt || Date.now();
+          if (phoneAt === 0) writeLocal(phoneChoice, at);
+          if (token) tellEmailList(phoneChoice, token);
+          await supabase.auth.updateUser({ data: { [ACCOUNT_FIELD]: phoneChoice, [ACCOUNT_AT_FIELD]: at } });
         }
       })
       .catch(() => {
-        // No session to read: the phone's own choice stands.
+        // Offline or no session: the phone's own choice stands.
       });
   }
   return pulled;
