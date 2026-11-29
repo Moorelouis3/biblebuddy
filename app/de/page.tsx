@@ -26,7 +26,15 @@ export const metadata: Metadata = {
     canonical: "/de",
     languages: { en: "/", de: "/de", "x-default": "/" },
   },
-  openGraph: { title: TITLE, description: DESCRIPTION, locale: "de_DE", url: "/de" },
+  // The banner people see when /de (or biblebuddy.de, which forwards here) is shared.
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    locale: "de_DE",
+    url: "/de",
+    images: [{ url: "/og/de-banner.jpg", width: 1200, height: 600, alt: "Bible Buddy: Hilft dir, die Bibel besser zu verstehen. Eine kostenlose App für dein Bibelstudium." }],
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/og/de-banner.jpg"] },
   robots: GERMAN_IS_PUBLIC ? undefined : { index: false, follow: true },
 };
 
