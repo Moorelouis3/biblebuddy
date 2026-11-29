@@ -1,3 +1,4 @@
+import { isBotUserAgent } from "./botUserAgent";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readAnalyticsSnapshot, writeAnalyticsSnapshot } from "@/lib/adminAnalyticsSnapshots";
 import { BLOG_ARTICLES } from "@/lib/blogContent";
@@ -189,7 +190,7 @@ type EventRow = {
   source: string | null;
   created_at: string;
 };
-type BlogViewRow = { session_id: string | null; user_id: string | null; article_slug: string; referrer: string | null; created_at: string };
+type BlogViewRow = { session_id: string | null; user_id: string | null; article_slug: string; referrer: string | null; created_at: string; user_agent?: string | null };
 type ActionRow = { user_id: string | null; action_type: string; action_label?: string | null; created_at: string };
 
 const pickedAPath = (p: ProfileRow) =>
@@ -443,7 +444,7 @@ export async function computeDashboard(admin: SupabaseClient, window: DashboardW
   const [profilesAll, events, blogViews, promoEvents, groupPosts, proverbsMembers, emailRowsAll, lifetimeCounts] = await Promise.all([
     fetchAll<ProfileRow>(admin, "profile_stats", profileCols, (q) => q.gte("created_at", widest)),
     fetchAll<EventRow>(admin, "landing_page_events", "session_id, user_id, event_name, referrer, page_path, source, created_at", (q) => q.gte("created_at", sinceIso)),
-    fetchAll<BlogViewRow>(admin, "blog_page_views", "session_id, user_id, article_slug, referrer, created_at", (q) => q.gte("created_at", sinceIso)),
+    fetchAll<BlogViewRow>(admin, "blog_page_views", "session_id, user_id, article_slug, referrer, created_at, user_agent", (q) => q.gte("created_at", sinceIso)).then((rows) => rows.filter((row) => !isBotUserAgent(row.user_agent))),
     fetchAll<{ event_type: string; created_at: string }>(admin, "blog_promo_events", "event_type, created_at", (q) => q.gte("created_at", sinceIso)),
     fetchAll<{ created_at: string; user_id: string | null }>(admin, "group_posts", "created_at, user_id", (q) => q.gte("created_at", sinceIso).is("parent_post_id", null)),
     fetchAll<{ user_id: string; joined_at: string }>(admin, "community_event_members", "user_id, joined_at", (q) => q.eq("event_slug", "wisdom-of-proverbs"), "joined_at"),

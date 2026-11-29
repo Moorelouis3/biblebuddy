@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { isBotUserAgent } from "@/lib/botUserAgent";
 
 function isMissingViewsTable(message?: string | null) {
   return /blog_page_views|schema cache|does not exist|could not find the table/i.test(message || "");
@@ -25,6 +26,11 @@ export async function POST(request: NextRequest) {
 
   if (!isTrackablePath || !sessionId) {
     return NextResponse.json({ ok: false, error: "Invalid view payload." }, { status: 400 });
+  }
+
+  // A robot is not a reader: do not store its view.
+  if (isBotUserAgent(request.headers.get("user-agent"))) {
+    return NextResponse.json({ ok: true, skipped: "bot" });
   }
 
   const authHeader = request.headers.get("authorization");
