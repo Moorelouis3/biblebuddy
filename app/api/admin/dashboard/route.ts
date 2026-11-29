@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { computeDashboard, DASHBOARD_WINDOWS, type DashboardWindow } from "@/lib/adminDashboard";
+import { computeDashboard, DASHBOARD_WINDOWS, getSignupWindows, type DashboardWindow } from "@/lib/adminDashboard";
 import { readAnalyticsSnapshot, writeAnalyticsSnapshot } from "@/lib/adminAnalyticsSnapshots";
 
 // Owner analytics dashboard (2026-09-21). Reads the saved snapshot unless
@@ -44,7 +44,12 @@ export async function GET(request: Request) {
 
   if (!fresh) {
     const snapshot = await readAnalyticsSnapshot(admin, key);
-    if (snapshot) return NextResponse.json(snapshot, { headers: { "Cache-Control": "private, no-store" } });
+    if (snapshot) {
+      // The sign-ups strip is always live, whatever age the snapshot is.
+      const signupWindows = await getSignupWindows(admin).catch(() => null);
+      const body = signupWindows ? { ...(snapshot as Record<string, unknown>), signupWindows } : snapshot;
+      return NextResponse.json(body, { headers: { "Cache-Control": "private, no-store" } });
+    }
   }
 
   try {

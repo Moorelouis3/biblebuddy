@@ -262,6 +262,18 @@ async function walkAuthAccounts(admin: SupabaseClient): Promise<AuthAccountCount
   }
 }
 
+/**
+ * The sign-ups strip on its own (Louis, 2026-11-29). The dashboard serves a saved
+ * snapshot, which was made before the strip existed or up to hours ago; this is
+ * counted from the account list (itself cached for 14 minutes), so the strip is
+ * always current and never waits for a Refresh.
+ */
+export async function getSignupWindows(admin: SupabaseClient) {
+  const now = new Date();
+  const counts = await countAuthAccounts(admin, { start: now, end: now });
+  return counts ? counts.signupWindows : null;
+}
+
 async function countAuthAccounts(admin: SupabaseClient, current: { start: Date; end: Date }) {
   let counts = authCountIsFresh(authCountMemo) ? authCountMemo : null;
 
