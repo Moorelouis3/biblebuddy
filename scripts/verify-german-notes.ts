@@ -77,16 +77,17 @@ for (const book of fs.readdirSync(deRoot).sort()) {
       }
     });
 
-    // Placement: the same matcher the reader uses, one section at a time so a
-    // heading only counts when it sits in its own section's verses.
+    // Placement: the same matcher the reader uses. Like the reader, a heading
+    // may land anywhere in the chapter (its own section's verses are tried
+    // first); a few English notes sit in the section before the verse they
+    // explain, and the German follows the English.
     for (const section of de.sections) {
-      const own = verses.filter((v) => v.number >= section.startVerse && v.number <= section.endVerse);
-      for (const phrase of deriveInsightCards([section], own)) {
+      for (const phrase of deriveInsightCards([section], verses)) {
         notes += 1;
-        const verse = own.find((v) => v.number === phrase.verse);
+        const verse = verses.find((v) => v.number === phrase.verse);
         const found = verse && verse.text.replace(/\s+/g, " ").includes(phrase.underline);
         if (found && phrase.underline.length >= Math.min(phrase.noteTitle.length, 6) * 0.5) placed += 1;
-        else problems.push(`${where}: heading not found in Luther ${section.startVerse}-${section.endVerse}: "${phrase.noteTitle}"`);
+        else problems.push(`${where}: heading not found in the Luther chapter: "${phrase.noteTitle}"`);
         if (KJV_WORDS.test(phrase.noteTitle)) problems.push(`${where}: English in heading: "${phrase.noteTitle}"`);
       }
     }

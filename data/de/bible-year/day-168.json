@@ -1,0 +1,92 @@
+{
+  "dayNumber": 168,
+  "title": "Treue Güte und Pilgerlieder",
+  "opening": [
+    "Hey. Schön, dass du wieder da bist.",
+    "Tag 168. Und dieser ist größer als die meisten.",
+    "Psalm 119 steckt in der heutigen Lesung. Er ist das längste Kapitel der ganzen Bibel. Hundertsechsundsiebzig Verse, alle um eine Sache herum gebaut: Gottes Wort.",
+    "Davor schließt Psalm 118 die Loblieder ab, die du gelesen hast, mit einem verworfenen Stein und einem Ruf, den du vom Palmsonntag kennst.",
+    "Danach ist Psalm 120 das erste von fünfzehn Liedern, die Pilger auf dem Weg hinauf nach Jerusalem gesungen haben.",
+    "Heute geht es also vom Danken in hundertsechsundsiebzig Verse über die Liebe zu einem Buch und dann hinaus auf die Straße.",
+    "Wir sind in Psalm 118, 119 und 120.",
+    "Atme einmal durch. Los geht's."
+  ],
+  "blocks": [
+    {
+      "reference": "Psalms 118:1-29",
+      "book": "psalms",
+      "chapter": 118,
+      "startVerse": 1,
+      "endVerse": 29,
+      "teaching": [
+        "„Danket dem HERRN; denn er ist freundlich.“ Der Psalm beginnt damit und endet mit derselben Zeile, neunundzwanzig Verse später. Was auch immer dazwischen passiert, er beginnt und endet mit demselben Ton.",
+        "„In der Angst rief ich den HERRN an, und der HERR erhörte mich.“ Wörtlich heißt es: Er antwortete mir und stellte mich in einen weiten Raum. Das ist die ganze Form dieses Psalms. Not, und dann Raum zum Atmen.",
+        "„Der Stein, den die Bauleute verworfen haben, ist zum Eckstein geworden.“ Ein verworfener Stein wird am Ende der, nach dem sich alles andere ausrichtet. Jesus zitiert genau diesen Vers über sich selbst.",
+        "„Dies ist der Tag, den der HERR macht; lasset uns freuen und fröhlich darinnen sein.“ Ein paar Zeilen später: „O HERR, hilf!“ Dieses „Hilf doch“ heißt auf Hebräisch Hosianna. Die Menge ruft genau diesen Psalm Jesus zu, als er nach Jerusalem hineinreitet."
+      ]
+    },
+    {
+      "reference": "Psalms 119:1-56",
+      "book": "psalms",
+      "chapter": 119,
+      "startVerse": 1,
+      "endVerse": 56,
+      "teaching": [
+        "„Wohl denen, die ohne Tadel leben, die im Gesetz des HERRN wandeln!“ Psalm 119 beginnt damit, eine bestimmte Art von Leben selig zu nennen, und verbringt dann hundertsechsundsiebzig Verse damit zu beschreiben, wie dieses Leben aussieht.",
+        "„Wie wird ein Jüngling seinen Weg unsträflich gehen? Wenn er sich hält nach deinen Worten.“ Und ein Stück weiter die Zeile, die die meisten schon kennen, ohne zu wissen, woher sie stammt: „Ich behalte dein Wort in meinem Herzen, auf daß ich nicht wieder dich sündige.“",
+        "Dieser ganze Psalm ist in Abschnitten zu je acht Versen gebaut, einer für jeden Buchstaben des hebräischen Alphabets, von Aleph bis Taw. Das ist nicht zufällig. Jemand hat das so sorgfältig gebaut wie irgendetwas in der Bibel.",
+        "„Ich bin ein Gast auf Erden; verbirg deine Gebote nicht vor mir.“ Selbst in all dieser Struktur steckt hier ein echter Mensch, der zugibt, dass er nicht alles durchschaut hat, und um Hilfe bittet."
+      ]
+    },
+    {
+      "reference": "Psalms 119:57-112",
+      "book": "psalms",
+      "chapter": 119,
+      "startVerse": 57,
+      "endVerse": 112,
+      "teaching": [
+        "„HERR, das soll mein Erbe sein, daß ich deine Worte halte.“ Er beschreibt keine Pflicht. Er beschreibt, wovon er entschieden hat, dass es wirklich ihm gehört.",
+        "„Es ist mir lieb, daß du mich gedemütigt hast, daß ich deine Rechte lerne.“ Das ist kein bequemer Satz, und der Psalm versucht auch nicht, einen daraus zu machen.",
+        "„Dein Wort ist meinem Munde süßer denn Honig.“ Vom Gedemütigtwerden zum Honig im selben Abschnitt. Beides ist für ihn gleichzeitig wahr.",
+        "„Dein Wort ist meine Fußes Leuchte und ein Licht auf meinem Wege.“ Kein Flutlicht für die ganze Straße. Gerade genug, um den nächsten Schritt zu sehen."
+      ]
+    },
+    {
+      "reference": "Psalms 119:113-176",
+      "book": "psalms",
+      "chapter": 119,
+      "startVerse": 113,
+      "endVerse": 176,
+      "teaching": [
+        "„Du bist mein Schirm und Schild; ich hoffe auf dein Wort.“ Ein Stück weiter: „Es ist Zeit, daß der HERR dazutue; sie haben dein Gesetz zerrissen.“ Er bewundert das Gesetz nicht aus sicherer Entfernung. Er sieht zu, wie Menschen es mit Füßen treten, und bittet Gott zu handeln.",
+        "„Meine Augen fließen mit Wasser, daß man dein Gesetz nicht hält.“ Trauer über das, was andere ignorieren, nicht nur Dankbarkeit für das, was er hat.",
+        "„Großen Frieden haben, die dein Gesetz lieben; sie werden nicht straucheln.“ Nach hundertsechzig Versen voller Druck und Bedrängnis landet der Psalm genau hier. Frieden, keine Befreiung von Not.",
+        "Der allerletzte Vers: „Ich bin ein verirrtes und verlorenes Schaf. Suche deinen Knecht; denn ich vergesse deiner Gebote nicht.“ Das längste Kapitel der Bibel über die Liebe zu Gottes Wort endet damit, dass der Mann, der es geschrieben hat, zugibt, dass er immer noch verloren ist, und immer noch darum bittet, gefunden zu werden."
+      ]
+    },
+    {
+      "reference": "Psalms 120:1-7",
+      "book": "psalms",
+      "chapter": 120,
+      "startVerse": 1,
+      "endVerse": 7,
+      "teaching": [
+        "„Ich rufe zu dem HERRN in meiner Not, und er erhört mich.“ Derselbe erste Schritt wie in Psalm 118, nur viel kleiner. Not, dann ein Ruf, dann eine Antwort.",
+        "Das ist der erste von fünfzehn Psalmen, die Luther mit „Ein Lied im höhern Chor“ überschreibt, man nennt sie Wallfahrtslieder. Pilger sangen sie, wenn sie zu den Festen die Hügel hinauf nach Jerusalem gingen. Hier beginnt diese ganze Reihe von Liedern.",
+        "„HERR, errette meine Seele von den Lügenmäulern, von den falschen Zungen.“ Die Gefahr ist hier kein Heer. Es ist der Mund von jemandem.",
+        "„Wehe mir, daß ich ein Fremdling bin unter Meschech … Ich halte Frieden; aber wenn ich rede, so fangen sie Krieg an.“ Er lebt unter Menschen, die Streit wollen, egal was er sagt. Genau das ist die Straße, auf der er gleich Richtung Jerusalem losgeht."
+      ]
+    }
+  ],
+  "closing": [
+    "Das war Tag 168.",
+    "Dank, der mit einem verworfenen Stein endet, hundertsechsundsiebzig Verse über die Liebe zu einem Buch und der erste Schritt eines langen Wegs bergauf.",
+    "Du hast gerade das längste Kapitel der ganzen Bibel gelesen, und fast jeder Abschnitt darin sagt eine Version desselben. Ich liebe dein Wort. Hilf mir, es zu halten.",
+    "Das ist es wert, bemerkt zu werden. Das längste Kapitel der Schrift ist kein Gesetzbuch und keine Geschichte. Es ist jemand, der in das verliebt ist, was Gott gesagt hat.",
+    "Und der Psalm, mit dem die heutige Lesung begann, wird am Kreuz zitiert und am Palmsonntag an den Toren Jerusalems gerufen. Der verworfene Stein wird zum Eckstein.",
+    "Morgen Psalm 121 bis 123. Lieder für den Weg, beginnend mit der bekanntesten Zeile der ganzen Reihe. Ich hebe meine Augen auf zu den Bergen.",
+    "Bleib für jetzt bei dem letzten Vers, den du gelesen hast.",
+    "Ich bin ein verirrtes und verlorenes Schaf.",
+    "Suche deinen Knecht. Er hat nie aufgehört zu bitten."
+  ]
+}
