@@ -31,7 +31,6 @@ export type WidgetKind =
   | "bookshelf"
   | "group_study_today"
   | "quick_reads"
-  | "look_it_up"
   | "game_match"
   | "game_trivia"
   | "game_word_search"
@@ -90,7 +89,6 @@ export const WIDGETS: Record<WidgetKind, WidgetDefinition> = {
   group_countdown: { kind: "group_countdown", nameKey: "home.widget.groupCountdown.name", descriptionKey: "home.widget.groupCountdown.description", icon: "⏳", category: "studies", sizes: ["m"] },
   continue_reading: { kind: "continue_reading", nameKey: "home.widget.continueReading.name", descriptionKey: "home.widget.continueReading.description", icon: "🔖", category: "studies", sizes: ["m", "s"] },
   ask_lil_louis: { kind: "ask_lil_louis", nameKey: "home.widget.askLilLouis.name", descriptionKey: "home.widget.askLilLouis.description", icon: "💬", category: "ask", sizes: ["m", "s"] },
-  look_it_up: { kind: "look_it_up", nameKey: "home.widget.lookItUp.name", descriptionKey: "home.widget.lookItUp.description", icon: "🔎", category: "ask", sizes: ["l"] },
   study_notes: { kind: "study_notes", nameKey: "home.widget.studyNotes.name", descriptionKey: "home.widget.studyNotes.description", icon: "📝", category: "saved", sizes: ["m"] },
   saved_verses: { kind: "saved_verses", nameKey: "home.widget.savedVerses.name", descriptionKey: "home.widget.savedVerses.description", icon: "🔖", category: "saved", sizes: ["m"] },
   // Bible Buddy Match took Scrambled's place on Home on 2026-11-27 (Louis:
@@ -133,7 +131,6 @@ export const DEFAULT_LAYOUT: HomeLayout = {
     one("bookshelf"),
     one("group_study_today"),
     one("quick_reads"),
-    one("look_it_up"),
     one("game_match"),
     one("game_trivia"),
     one("game_word_search"),

@@ -32,7 +32,6 @@ import { BIBLE_STUDY_GROUP_ID } from "../lib/bibleStudiesCatalog";
 import StreakFlameEmoji from "./StreakFlameEmoji";
 import StreakShareModal from "./StreakShareModal";
 import LevelProgressCard from "./LevelProgressCard";
-import BibleReferenceCard from "./BibleReferenceCard";
 import { updateWidgets } from "../lib/nativeWidgets";
 import HomeWidgetBoard from "./home/HomeWidgetBoard";
 import {
@@ -543,8 +542,6 @@ export default function HomeScreen() {
         </div>
       </section>
         );
-      case "look_it_up":
-        return <BibleReferenceCard onEvent={trackHomeEvent} />;
       // The three game cards are the Games tab's own rows since 2026-11-27
       // (Louis: "replace the game boxes on the dashboard with the same ones
       // on the game feed"). See GameMenuRow in components/games/GamesMenu.tsx.

@@ -94,8 +94,6 @@ export const homeDe: Partial<Record<keyof typeof homeEn, string>> = {
   "home.widget.continueReading.description": "Öffne die Bibel dort, wo du aufgehört hast.",
   "home.widget.askLilLouis.name": "Frag Lil Louis",
   "home.widget.askLilLouis.description": "Stell deine Frage direkt auf der Startseite.",
-  "home.widget.lookItUp.name": "Nachschlagen",
-  "home.widget.lookItUp.description": "Suche nach Personen, Orten und Begriffen.",
   "home.widget.studyNotes.name": "Notizen",
   "home.widget.studyNotes.description": "Deine neueste Notiz, oder schreib eine neue.",
   "home.widget.savedVerses.name": "Gespeicherte Verse",

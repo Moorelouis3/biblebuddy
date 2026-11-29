@@ -93,8 +93,6 @@ export const homeEn = {
   "home.widget.continueReading.description": "Open the Bible where you left off.",
   "home.widget.askLilLouis.name": "Ask Lil Louis",
   "home.widget.askLilLouis.description": "Ask a question right from Home.",
-  "home.widget.lookItUp.name": "Look It Up",
-  "home.widget.lookItUp.description": "Search people, places and keywords.",
   "home.widget.studyNotes.name": "Study Notes",
   "home.widget.studyNotes.description": "Your latest note, or start a new one.",
   "home.widget.savedVerses.name": "Saved Verses",
