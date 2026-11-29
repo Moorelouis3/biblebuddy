@@ -56,9 +56,9 @@ export const miscEn = {
 
   // Member badges (UserBadge). Labels are worked out, never stored as text.
   "misc.badge.header": "Bible Buddy Badge",
-  "misc.badge.teacher.label": "Pastor",
+  "misc.badge.teacher.label": "Pastor & Owner",
   "misc.badge.teacher.description":
-    "Louis is the owner and pastor of Bible Buddy. This badge marks the person leading, guiding, and teaching inside the study group.",
+    "Louis is a pastor and the owner of Bible Buddy. This badge marks the person leading, guiding, and teaching inside the study group.",
   "misc.badge.moderator.label": "Moderator",
   "misc.badge.moderator.description":
     "This buddy helps keep Bible Buddy healthy, welcoming, and on track. Moderators are trusted to guide the community and support the flow of the group.",
