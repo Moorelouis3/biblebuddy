@@ -140,7 +140,7 @@ And keep an eye on your inbox because tomorrow I'm going to show you how to use 
 
 God bless,
 Louis
-Creator of Bible Buddy 🙏🏾`;
+Pastor and Owner of Bible Buddy 🙏🏾`;
 
 const DAY_2 = `Hey {{first_name}},
 
@@ -207,7 +207,7 @@ And tomorrow, I'm going to show you another feature that can make studying God's
 
 God bless,
 Louis
-Creator of Bible Buddy 🙏🏾`;
+Pastor and Owner of Bible Buddy 🙏🏾`;
 
 const DAY_3 = `Hey {{first_name}},
 
@@ -274,7 +274,7 @@ BIBLE TRIVIA! 🧠
 
 God bless,
 Louis
-Creator of Bible Buddy 🙏🏾`;
+Pastor and Owner of Bible Buddy 🙏🏾`;
 
 const DAY_4 = `Hey {{first_name}},
 
@@ -345,7 +345,7 @@ And tomorrow, I'm going to show you how you can take what you're learning and di
 
 God bless,
 Louis
-Creator of Bible Buddy 🙏🏾`;
+Pastor and Owner of Bible Buddy 🙏🏾`;
 
 const DAY_5 = `Hey {{first_name}},
 
@@ -430,7 +430,7 @@ BUT WE WERE NEVER MEANT TO WALK THIS JOURNEY ALONE. ❤️
 
 God bless,
 Louis
-Creator of Bible Buddy 🙏🏾`;
+Pastor and Owner of Bible Buddy 🙏🏾`;
 
 export const WELCOME_SEQUENCE: WelcomeStep[] = [
   {

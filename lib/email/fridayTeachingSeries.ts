@@ -152,7 +152,7 @@ export type ScriptureBlock = { type: "scripture"; reference: string; text: strin
 
 export type RenderableLesson = Omit<FridayLesson, "blocks"> & {
   blocks: Array<FridayLessonBlock | ScriptureBlock>;
-  /** Overrides the default "Louis / Founder of Bible Buddy". */
+  /** Overrides the default "Louis / Pastor and Owner of Bible Buddy". */
   signoff?: { name: string; title: string };
   /**
    * A hero image across the top, hosted on a public URL (2026-10-28).
@@ -217,7 +217,7 @@ export function renderFridayLessonHtml(lesson: RenderableLesson): string {
   // Louis signs these personally, so the sign-off is part of the template
   // rather than the copy - it is identical in all twelve.
   const signName = lesson.signoff?.name ?? "Louis";
-  const signTitle = lesson.signoff?.title ?? "Founder of Bible Buddy";
+  const signTitle = lesson.signoff?.title ?? "Pastor and Owner of Bible Buddy";
   parts.push(
     `<p style="margin:26px 0 0;">${escapeHtml(signName)}<br>` +
       `<span style="color:#667085;">${escapeHtml(signTitle)}</span></p>`,
@@ -293,7 +293,7 @@ export function renderFridayLessonText(lesson: RenderableLesson): string {
       lines.push(`${strip(block.label)}:`, block.url, "");
     }
   }
-  lines.push(lesson.signoff?.name ?? "Louis", lesson.signoff?.title ?? "Founder of Bible Buddy", "");
+  lines.push(lesson.signoff?.name ?? "Louis", lesson.signoff?.title ?? "Pastor and Owner of Bible Buddy", "");
   lines.push(
     "---",
     "Bible Buddy - You are receiving this because you created a Bible Buddy account.",

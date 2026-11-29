@@ -73,7 +73,7 @@ Und behalte dein Postfach im Auge, denn morgen zeige ich dir, wie du mit den Stu
 
 Gottes Segen,
 Louis
-Gründer von Bible Buddy 🙏🏾`;
+Pastor und Inhaber von Bible Buddy 🙏🏾`;
 
 const DAY_2 = `Hallo {{first_name}},
 
@@ -140,7 +140,7 @@ Und morgen zeige ich dir eine weitere Funktion, die das Studium von Gottes Wort 
 
 Gottes Segen,
 Louis
-Gründer von Bible Buddy 🙏🏾`;
+Pastor und Inhaber von Bible Buddy 🙏🏾`;
 
 const DAY_3 = `Hallo {{first_name}},
 
@@ -207,7 +207,7 @@ DAS BIBELQUIZ! 🧠
 
 Gottes Segen,
 Louis
-Gründer von Bible Buddy 🙏🏾`;
+Pastor und Inhaber von Bible Buddy 🙏🏾`;
 
 const DAY_4 = `Hallo {{first_name}},
 
@@ -278,7 +278,7 @@ Und morgen zeige ich dir, wie du das, was du lernst, in Bible Buddy mit anderen 
 
 Gottes Segen,
 Louis
-Gründer von Bible Buddy 🙏🏾`;
+Pastor und Inhaber von Bible Buddy 🙏🏾`;
 
 const DAY_5 = `Hallo {{first_name}},
 
@@ -363,7 +363,7 @@ ABER WIR WAREN NIE DAFÜR GEMACHT, DIESEN WEG ALLEIN ZU GEHEN. ❤️
 
 Gottes Segen,
 Louis
-Gründer von Bible Buddy 🙏🏾`;
+Pastor und Inhaber von Bible Buddy 🙏🏾`;
 
 /**
  * Fill {{first_name}} in a German email. There is no "friend" stand-in as in

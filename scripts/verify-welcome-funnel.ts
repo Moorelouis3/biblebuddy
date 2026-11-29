@@ -62,7 +62,7 @@ check("the approved subjects, exactly", () => {
 check("every body opens with Hey {{first_name}}, and signs off as Louis", () => {
   for (const s of WELCOME_SEQUENCE) {
     assert.ok(s.body.startsWith("Hey {{first_name}},"), `step ${s.step} does not open correctly`);
-    assert.ok(s.body.trimEnd().endsWith("Creator of Bible Buddy 🙏🏾"), `step ${s.step} sign-off is wrong`);
+    assert.ok(s.body.trimEnd().endsWith("Pastor and Owner of Bible Buddy 🙏🏾"), `step ${s.step} sign-off is wrong`);
   }
 });
 

@@ -86,7 +86,7 @@ export const PART_TWO_NOVEMBER: PartTwoEmail[] = [
     subject: "The Rivers of the Garden of Eden Explained 🌊",
     preheader: "In Genesis 2, I noticed something that I think some people may have missed.",
     bullet: "🌊",
-    signoff: { name: "Louis", title: "Creator of Bible Buddy \u{1F64F}\u{1F3FE}" },
+    signoff: { name: "Louis", title: "Pastor and Owner of Bible Buddy \u{1F64F}\u{1F3FE}" },
     blocks: [
       { type: "p", html: "Hey {{first_name}}," },
       { type: "p", html: "In Genesis 2, I noticed something that I think some people may have missed." },
@@ -151,7 +151,7 @@ export const PART_TWO_NOVEMBER: PartTwoEmail[] = [
     subject: "I Bet You Didn't Know This About Eve... 🤯",
     preheader: "We all know Eve, right?",
     bullet: "🍎",
-    signoff: { name: "Louis", title: "Creator of Bible Buddy \u{1F64F}\u{1F3FE}" },
+    signoff: { name: "Louis", title: "Pastor and Owner of Bible Buddy \u{1F64F}\u{1F3FE}" },
     blocks: [
       { type: "p", html: "Hey {{first_name}}," },
       { type: "p", html: "We all know Eve, right?" },
@@ -243,7 +243,7 @@ export const PART_TWO_NOVEMBER: PartTwoEmail[] = [
     subject: "5 Things You May Have Missed in Genesis 1 🤯",
     preheader: "We all know the first words of the Bible.",
     bullet: "💡",
-    signoff: { name: "Louis", title: "Creator of Bible Buddy \u{1F64F}\u{1F3FE}" },
+    signoff: { name: "Louis", title: "Pastor and Owner of Bible Buddy \u{1F64F}\u{1F3FE}" },
     blocks: [
       { type: "p", html: "Hey {{first_name}}," },
       { type: "p", html: "We all know the first words of the Bible." },
@@ -335,7 +335,7 @@ export const PART_TWO_NOVEMBER: PartTwoEmail[] = [
     subject: "Why Did God Choose Noah? 🤯",
     preheader: "Have you ever thought about what made God choose Noah? 🤯",
     bullet: "🙏",
-    signoff: { name: "Louis", title: "Creator of Bible Buddy \u{1F64F}\u{1F3FE}" },
+    signoff: { name: "Louis", title: "Pastor and Owner of Bible Buddy \u{1F64F}\u{1F3FE}" },
     blocks: [
       { type: "p", html: "Hey {{first_name}}," },
       { type: "p", html: "Have you ever thought about what made God choose Noah? 🤯" },
@@ -436,7 +436,7 @@ export const PART_TWO_NOVEMBER: PartTwoEmail[] = [
     subject: "5 Things You Didn't Know About Noah's Ark 🤯",
     preheader: "I BET THERE ARE A FEW THINGS ABOUT NOAH'S ARK YOU DIDN'T KNOW! 🤯",
     bullet: "🐘",
-    signoff: { name: "Louis", title: "Creator of Bible Buddy \u{1F64F}\u{1F3FE}" },
+    signoff: { name: "Louis", title: "Pastor and Owner of Bible Buddy \u{1F64F}\u{1F3FE}" },
     blocks: [
       { type: "p", html: "Hey {{first_name}}," },
       { type: "p", html: "<strong>I BET THERE ARE A FEW THINGS ABOUT NOAH'S ARK YOU DIDN'T KNOW! 🤯</strong>" },
@@ -533,7 +533,7 @@ export const PART_TWO_NOVEMBER: PartTwoEmail[] = [
     subject: "The First Thing Noah Did After the Flood 🤯",
     preheader: "HAVE YOU EVER WONDERED WHAT NOAH DID FIRST AFTER THE FLOOD? 🤯",
     bullet: "🌿",
-    signoff: { name: "Louis", title: "Creator of Bible Buddy \u{1F64F}\u{1F3FE}" },
+    signoff: { name: "Louis", title: "Pastor and Owner of Bible Buddy \u{1F64F}\u{1F3FE}" },
     blocks: [
       { type: "p", html: "Hey {{first_name}}," },
       { type: "p", html: "<strong>HAVE YOU EVER WONDERED WHAT NOAH DID FIRST AFTER THE FLOOD? 🤯</strong>" },

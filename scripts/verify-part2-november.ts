@@ -61,7 +61,7 @@ for (const e of PART_TWO_NOVEMBER) {
   check(`${e.id}: personalisation token in HTML and text`, html.includes("{{first_name}}") && text.includes("{{first_name}}"));
   check(`${e.id}: the CTA destination is present`, html.includes(CTA) && text.includes(CTA));
   check(`${e.id}: exactly one CTA block`, e.blocks.filter((b) => b.type === "cta").length === 1);
-  check(`${e.id}: signoff is Louis, Creator of Bible Buddy`, e.signoff?.title.startsWith("Creator of Bible Buddy") === true);
+  check(`${e.id}: signoff is Louis, Pastor and Owner of Bible Buddy`, e.signoff?.title.startsWith("Pastor and Owner of Bible Buddy") === true);
   check(`${e.id}: has a subject and a preheader`, !!e.subject && !!e.preheader);
   check(`${e.id}: nothing renders as the literal "undefined"`, !both.includes("undefined"));
 

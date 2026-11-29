@@ -56,7 +56,7 @@ export const miscDe: Partial<Record<keyof typeof miscEn, string>> = {
 
   // Mitglieds-Abzeichen
   "misc.badge.header": "Bible-Buddy-Abzeichen",
-  "misc.badge.teacher.label": "Pastor & Inhaber",
+  "misc.badge.teacher.label": "Pastor",
   "misc.badge.teacher.description":
     "Louis ist Pastor und der Inhaber von Bible Buddy. Dieses Abzeichen zeigt die Person, die in der Studiengruppe leitet, begleitet und lehrt.",
   "misc.badge.moderator.label": "Moderator",
