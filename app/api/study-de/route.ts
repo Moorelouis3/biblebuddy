@@ -21,6 +21,7 @@ const GERMAN_STUDIES: Record<string, () => Promise<{ default: Record<string, { t
   "0a6d6ab9-03a3-4ac6-8a72-44f24f3be254": () => import("@/lib/i18n/content/studies/0a6d6ab9-03a3-4ac6-8a72-44f24f3be254.de.json"),
   "170cb29a-39fc-47b7-9083-db1664df04f6": () => import("@/lib/i18n/content/studies/170cb29a-39fc-47b7-9083-db1664df04f6.de.json"),
   "2c7641c1-0280-4847-b36e-e89004a58534": () => import("@/lib/i18n/content/studies/2c7641c1-0280-4847-b36e-e89004a58534.de.json"),
+  "17f72207-8693-4577-ac3f-80ddd806c0da": () => import("@/lib/i18n/content/studies/17f72207-8693-4577-ac3f-80ddd806c0da.de.json"),
 };
 
 export async function GET(request: NextRequest) {

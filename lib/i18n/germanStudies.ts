@@ -89,7 +89,7 @@ export function useGermanStudyDay<T extends DayLike>(devotionalId: string | null
 const GERMAN_STUDY_META: Record<string, { title: string; cover?: string }> = {
   "486cff66-b50e-488d-9330-3951589e6fa8": { title: "Der Anfang von allem", cover: "/books-de/beginning-of-everything.webp" },
   "c0ca300a-c0e9-47b8-84c5-99aca743a203": { title: "Die Weisheit der Sprüche", cover: "/books-de/wisdom-of-proverbs.webp" },
-  "86cc0f5e-5414-4691-8348-6a91c9354bde": { title: "Die Versuchung Jesu" },
+  "86cc0f5e-5414-4691-8348-6a91c9354bde": { title: "Die Versuchung Jesu", cover: "/books-de/tempting-of-jesus.webp" },
   "0a6d6ab9-03a3-4ac6-8a72-44f24f3be254": { title: "21 Frauen der Bibel", cover: "/books-de/21-women-of-the-bible.webp" },
   "170cb29a-39fc-47b7-9083-db1664df04f6": { title: "Höhere Hoffnung", cover: "/books-de/higher-hope.webp" },
   "2c7641c1-0280-4847-b36e-e89004a58534": { title: "Abrahams Gehorsam", cover: "/books-de/obedience-of-abraham.webp" },

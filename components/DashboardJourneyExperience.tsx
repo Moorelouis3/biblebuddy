@@ -9399,7 +9399,7 @@ No pretending.
 ✨ not yet covered by shame`,
     };
 
-    if (lesson.dayNumber === 1 || lesson.dayNumber === 2 || lesson.dayNumber === 3 || lesson.dayNumber === 4 || lesson.dayNumber === 5 || lesson.dayNumber === 6 || lesson.dayNumber === 7 || lesson.dayNumber === 8) {
+    if ((lesson as { language?: string }).language !== "de" && lesson.dayNumber >= 1 && lesson.dayNumber <= 8) {
       return buildBibleYearSpokenScriptMarkdown(lesson);
     }
 

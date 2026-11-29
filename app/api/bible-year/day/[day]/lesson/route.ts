@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GENESIS_BIBLE_IN_ONE_YEAR_SERIES } from "@/lib/bibleInOneYearPlan";
 import { DAY_SCRIPTS } from "@/lib/bibleYearDayScripts";
+import { GENESIS_DAY_ONE_CREATION_LESSON } from "@/lib/bibleYearDailyLessons";
 import { bookName, formatReference } from "@/lib/i18n/bookNames";
 
 /**
@@ -69,7 +70,18 @@ export async function GET(request: NextRequest, context: { params: Promise<{ day
     return NextResponse.json({ error: "Day must be 1 to 365." }, { status: 400 });
   }
 
-  const script = DAY_SCRIPTS[dayNumber];
+  // Day 1 is not one of the narration scripts: its verse blocks live in the
+  // built-in lesson, so the German day 1 takes its sections from there.
+  const script =
+    DAY_SCRIPTS[dayNumber] ??
+    (dayNumber === 1
+      ? {
+          title: GENESIS_DAY_ONE_CREATION_LESSON.title,
+          opening: [] as Array<[string, number]>,
+          closing: [] as Array<[string, number]>,
+          blocks: GENESIS_DAY_ONE_CREATION_LESSON.sections.map((s) => ({ ...s.verseBlock, book: "genesis" })),
+        }
+      : undefined);
   if (!script) {
     return NextResponse.json({ error: "No script for that day." }, { status: 404 });
   }
