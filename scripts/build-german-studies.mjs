@@ -25,6 +25,7 @@ const STUDIES = {
   "tempting-of-jesus": { id: "86cc0f5e-5414-4691-8348-6a91c9354bde", days: 21 },
   "21-women-of-the-bible": { id: "0a6d6ab9-03a3-4ac6-8a72-44f24f3be254", days: 21 },
   "higher-hope": { id: "170cb29a-39fc-47b7-9083-db1664df04f6", days: 60 },
+  "obedience-of-abraham": { id: "2c7641c1-0280-4847-b36e-e89004a58534", days: 30 },
 };
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
