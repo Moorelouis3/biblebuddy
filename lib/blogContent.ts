@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-samuel-20-explained",
+    title: "2 Samuel 20 Explained: Sheba's Revolt and a Wise Woman's Peace",
+    description:
+      "2 Samuel 20 explained verse by verse: Sheba's rebellion, Joab's murder of Amasa, the siege of Abel, and the wise woman who ends it with words.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-samuel-20-explained",
+    publishedAt: "2026-11-29",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Samuel 20 Explained 📖",
+      content:
+        "One trumpet, and Israel abandons David again.\nA new rebellion, right after the last one.\n\n📌 Joab kills the general David just promoted, mid-greeting.\n\n📖 Amasa dies on the road, and nobody stops to help him.\n📖 A whole city gets besieged to flush out one rebel.\n📖 A wise woman ends it with words, not another battle.\n\nNew article on:\n🟢 why Israel turned on David **so soon** after Absalom\n🟢 why David never punished **Joab** for the killing\n🟢 how one unnamed woman **saved a whole city**\n\nHave you ever watched an old grudge come back wearing a new face? 🙏",
+    },
+  },
+  {
     slug: "2-samuel-19-explained",
     title: "2 Samuel 19 Explained: Shimei Spared and a Kingdom Still Divided",
     description:
