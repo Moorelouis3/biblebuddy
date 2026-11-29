@@ -21,6 +21,7 @@ import { signInWithProviderNatively } from "@/lib/nativeAuth";
 import { reportCloserSignup } from "@/lib/closerSignup";
 import { APP_STORE_ID } from "@/lib/appReviewPrompt";
 import { BETA_OPEN, androidDestination } from "@/lib/androidBeta";
+import { readAppLanguage } from "@/lib/i18n/language";
 import { useT } from "@/lib/i18n/useT";
 
 type PreviewPanel = "watch" | "study" | "trivia";
@@ -1072,7 +1073,7 @@ export default function LandingPage() {
       await fetch("/api/send-welcome-dm", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user.id, firstName: cleanName, lastName: "" }),
+        body: JSON.stringify({ userId: user.id, firstName: cleanName, lastName: "", language: readAppLanguage() }),
       });
     } catch (welcomeError) {
       console.error("Welcome DM failed (non-blocking):", welcomeError);

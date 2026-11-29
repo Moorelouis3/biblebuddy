@@ -9,6 +9,7 @@ import PublicHomeButton from "@/components/PublicHomeButton";
 import BrandHomeLink from "@/components/BrandHomeLink";
 import { supabase } from "../../lib/supabaseClient";
 import { authErrorMessage, isUnreachableAuthError, type AuthErrorish } from "../../lib/authErrorMessage";
+import { readAppLanguage } from "../../lib/i18n/language";
 import { useT, type Translate } from "../../lib/i18n/useT";
 import SignInWithAppleButton from "@/components/SignInWithAppleButton";
 import { markTermsAcceptancePending, recordTermsAcceptance } from "../../lib/termsAcceptance";
@@ -251,7 +252,7 @@ export default function SignupPage() {
       await fetch("/api/send-welcome-dm", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, firstName: username, lastName: "" }),
+        body: JSON.stringify({ userId, firstName: username, lastName: "", language: readAppLanguage() }),
       });
     } catch (welcomeError) {
       console.error("Welcome DM failed (non-blocking):", welcomeError);

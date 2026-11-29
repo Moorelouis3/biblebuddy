@@ -46,6 +46,56 @@ I personally read and reply to every message I receive.
 
 I'm excited to have you here, and I look forward to studying through the Bible together with you 🙏`;
 
+const WELCOME_MESSAGE_DE = `Hey, willkommen bei Bible Buddy 👋
+
+Ich heiße Louis und habe die App gebaut.
+
+Ich habe Bible Buddy gemacht, weil ich früher oft nicht wirklich verstanden habe, was ich in der Bibel lese.
+
+Es fühlte sich an, als bräuchte ich Notizbücher, Videos, Kommentare und Google-Suchen, nur um ein paar Verse zu verstehen. Und selbst dann hatte ich noch Fragen.
+
+Also habe ich beschlossen, etwas Einfacheres zu bauen.
+
+Bible Buddy soll mir und anderen helfen, die Bibel zu verstehen und jeden Tag in Gottes Wort zu lesen.
+
+Das Ziel ist nicht nur, dass du die Bibel durchliest.
+
+Das Ziel ist, dass du wirklich verstehst, was du liest, und dir dabei eine tägliche Gewohnheit aufbaust, die bleibt.
+
+Bible Buddy ist komplett kostenlos, und ich verbessere die App und baue jede Woche neue Funktionen ein.
+
+Wenn du die App noch nicht auf deinem Handy hast: Sie ist in beiden Stores.
+
+iPhone: Suche im App Store nach Bible Buddy oder öffne mybiblebuddy.net/iphone auf deinem Handy.
+
+Android: Suche im Play Store nach Bible Buddy oder öffne mybiblebuddy.net/android auf deinem Handy.
+
+Melde dich mit demselben Konto an, und alles, was du schon gemacht hast, ist wieder da.
+
+Wenn du drin bist, empfehle ich dir, mit Tag 1 der Bibel in einem Jahr zu starten.
+
+Die ganze App ist darauf ausgelegt, dir die Heilige Schrift Tag für Tag verständlich zu machen und dir zu helfen, regelmäßig zu lesen.
+
+Und wenn du Fragen, Rückmeldungen, Vorschläge oder Probleme hast, schreib mir einfach eine Nachricht.
+
+Ich lese und beantworte jede Nachricht persönlich.
+
+Ich freue mich, dass du da bist, und freue mich darauf, mit dir gemeinsam durch die Bibel zu gehen 🙏`;
+
+/**
+ * German readers get the welcome in German (Louis, 2026-11-29). The sign-up
+ * pages send the language the reader was using; the account's own saved
+ * language (set from Settings or a German phone) is the fallback.
+ */
+async function welcomeFor(db: any, userId: string, requested: unknown): Promise<string> {
+  if (requested === "de") return WELCOME_MESSAGE_DE;
+  try {
+    const { data } = await db.auth.admin.getUserById(userId);
+    if (data?.user?.user_metadata?.app_language === "de") return WELCOME_MESSAGE_DE;
+  } catch (_) {}
+  return WELCOME_MESSAGE;
+}
+
 async function resolveFounderId(supabaseUrl: string, serviceKey: string, db: any): Promise<string | null> {
   if (process.env.LOUIS_USER_ID) return process.env.LOUIS_USER_ID;
 
@@ -107,12 +157,14 @@ export async function POST(request: NextRequest) {
   let userId: string;
   let firstName: string | undefined;
   let lastName: string | undefined;
+  let language: unknown;
 
   try {
     const body = await request.json();
     userId = body.userId;
     firstName = body.firstName;
     lastName = body.lastName;
+    language = body.language;
   } catch {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
@@ -183,12 +235,13 @@ export async function POST(request: NextRequest) {
   }
 
   const now = new Date().toISOString();
-  const preview = getDirectMessagePreview(WELCOME_MESSAGE);
+  const welcomeText = await welcomeFor(db, userId, language);
+  const preview = getDirectMessagePreview(welcomeText);
 
   let msgResult = await db.from("messages").insert({
     conversation_id: conversationId,
     sender_id: louisId,
-    content: WELCOME_MESSAGE,
+    content: welcomeText,
     created_at: now,
   });
 
@@ -196,7 +249,7 @@ export async function POST(request: NextRequest) {
     msgResult = await db.from("messages").insert({
       conversation_id: conversationId,
       sender_id: louisId,
-      content: WELCOME_MESSAGE,
+      content: welcomeText,
       created_at: now,
     });
   }
