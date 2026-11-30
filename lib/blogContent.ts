@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-samuel-23-explained",
+    title: "2 Samuel 23 Explained: David's Last Words and His Mighty Men",
+    description:
+      "2 Samuel 23 explained verse by verse: David's final testimony, the water his men risked their lives for, and the full roster of his mighty men.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-samuel-23-explained",
+    publishedAt: "2026-11-30",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Samuel 23 Explained 📖",
+      content:
+        "David gives a short, formal testimony near the end of his reign.\nThen the chapter turns into a roll call.\n\n📌 Three men break through an enemy camp for a cup of water.\n\n📖 David pours it out instead of drinking it.\n📖 One man kills eight hundred men alone.\n📖 The very last name on the list is one you already know.\n\nNew article on:\n🟢 why David calls this his **last words**, even though he keeps speaking\n🟢 the **three** versus **the thirty**, and who outranked who\n🟢 why **Uriah the Hittite** shows up on this list at all\n\nWho are the people who went into danger for you and never got the credit? 🙏",
+    },
+  },
+  {
     slug: "2-samuel-22-explained",
     title: "2 Samuel 22 Explained: David's Song of Deliverance",
     description:
