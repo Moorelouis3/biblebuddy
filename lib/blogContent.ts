@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-2-explained",
+    title: "1 Kings 2 Explained: David's Last Words and Solomon's First Judgments",
+    description:
+      "1 Kings 2 explained verse by verse: David's final charge to Solomon, and how Solomon settles every name on his father's list.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-2-explained",
+    publishedAt: "2026-11-30",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 2 Explained 📖",
+      content:
+        "A dying king hands his son a list.\nNot blessings. Unfinished business.\n\n📌 David names three men Solomon still has to deal with.\n\n📖 One general's bloodguilt was never answered.\n📖 One old enemy swore an oath that was never kept.\n📖 One family's kindness never got repaid.\n\nNew article on:\n🟢 why David waits until he is dying to settle **old scores**\n🟢 why grabbing **the altar** saves one man but not another\n🟢 why Solomon waits **years** before judging Shimei\n\nWhat unfinished business have you been letting sit? 🙏",
+    },
+  },
+  {
     slug: "1-kings-1-explained",
     title: "1 Kings 1 Explained: Adonijah's Coup and Solomon's Anointing",
     description:
