@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-samuel-24-explained",
+    title: "2 Samuel 24 Explained: The Census, the Plague, and the Threshing Floor",
+    description:
+      "2 Samuel 24 explained verse by verse: David's census, the plague it brings, and the threshing floor he buys that becomes the temple site.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-samuel-24-explained",
+    publishedAt: "2026-11-30",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Samuel 24 Explained 📖",
+      content:
+        "The last chapter of 2 Samuel is not a battle.\nIt is a headcount that goes wrong.\n\n📌 David counts his army, and seventy thousand die for it.\n\n📖 God offers David a choice of three punishments.\n📖 A farmer offers David land for free.\n📖 David refuses it and pays full price instead.\n\nNew article on:\n🟢 why a simple **census** turns into a national plague\n🟢 why David picks **the hand of God** over the hand of man\n🟢 why the **threshing floor** he buys still matters today\n\nWhat's the last thing you gave God that actually cost you something? 🙏",
+    },
+  },
+  {
     slug: "2-samuel-23-explained",
     title: "2 Samuel 23 Explained: David's Last Words and His Mighty Men",
     description:
