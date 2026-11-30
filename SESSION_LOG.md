@@ -14212,3 +14212,8 @@ Done: Rachel Moore's report (Scrambled game "won't save my progress") led to a r
 Not live yet: commit 0628c40 ("Bug fix: Scrambled game pages still playable with no way to save progress") - next scheduled deploy is Sat 18:05 Berlin (`npm run pending`).
 Still open: 16 more reports in the queue, left for the next run under the 5-bug cap, including a crash report (PushRegistration on /dashboard, web) and a one-off "conversations" load failure on /plan (ios-app) worth a look next run.
 Next: next scheduled run (14:30 UTC) picks up the oldest of the remaining 16.
+
+## 2026-11-30T22:15:37Z (blog writer run)
+Article: Who Was Elijah? The Prophet Who Called Down Fire | Words: ~4,498 | Category: Character Studies | Status: pass
+Not live yet: no [deploy] tag on this commit (Louis removed the blog exception 2026-10-10) - goes live at the next scheduled deploy, `npm run pending`.
+Queue remaining: 32

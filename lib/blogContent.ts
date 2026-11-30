@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "who-was-elijah",
+    title: "Who Was Elijah? The Prophet Who Called Down Fire",
+    description:
+      "Who was Elijah in the Bible? His full story from the ravens and the widow of Zarephath to Mount Carmel, the still small voice, and the chariot of fire.",
+    category: "Character Studies",
+    categorySlug: "character-studies",
+    canonicalPath: "/blog/who-was-elijah",
+    publishedAt: "2026-11-30",
+    readTime: "22 min read",
+    image: "/who-was-elijah-banner.png",
+    groupPost: {
+      title: "Who Was Elijah? The Prophet Who Called Down Fire 📖",
+      content:
+        "The boldest prophet in Israel also asked God to let him die.\nRight after his biggest victory.\n\n📌 Fire fell from heaven, and one threat still sent him running.\n\n📖 He fed a starving widow from a jar that never ran dry.\n📖 He begged God to take his life under a tree.\n📖 God answered with bread, sleep, and a quiet voice.\n\nNew article on:\n🟢 why God fed him before He corrected him\n🟢 what the **still small voice** actually means\n🟢 why Elijah appears beside **Moses** on the mountain\n\nHave you ever felt alone right after doing the right thing? 🙏",
+    },
+  },
+  {
     slug: "1-kings-2-explained",
     title: "1 Kings 2 Explained: David's Last Words and Solomon's First Judgments",
     description:
