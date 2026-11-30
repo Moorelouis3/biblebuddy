@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-1-explained",
+    title: "1 Kings 1 Explained: Adonijah's Coup and Solomon's Anointing",
+    description:
+      "1 Kings 1 explained verse by verse: Adonijah's attempt to seize David's throne, and the plan that makes Solomon king instead.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-1-explained",
+    publishedAt: "2026-11-30",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 1 Explained 📖",
+      content:
+        "David is too weak to warm his own body.\nHis son is already throwing a party to celebrate being king.\n\n📌 One prophet and one mother stop a coup in one afternoon.\n\n📖 Adonijah copies Absalom's exact old playbook.\n📖 David swears an oath he had somehow never spoken out loud.\n📖 Solomon's first act as king is mercy, not revenge.\n\nNew article on:\n🟢 why **Adonijah** thought the throne was already his\n🟢 how **Nathan and Bathsheba** turn the whole thing around\n🟢 why Adonijah ends up grabbing **the horns of the altar**\n\nHave you ever watched someone move on from you before you were actually gone? 🙏",
+    },
+  },
+  {
     slug: "2-samuel-24-explained",
     title: "2 Samuel 24 Explained: The Census, the Plague, and the Threshing Floor",
     description:
