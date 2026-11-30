@@ -287,7 +287,11 @@ export default function BibleChapterPage() {
   const [viewedKeywords, setViewedKeywords] = useState<Set<string>>(new Set());
   // The site-wide Bible version (lib/bibleVersionPreference.ts): picked here
   // or anywhere else, it is remembered and every reader opens in it.
-  const [translation, setTranslation] = useBibleVersion();
+  const [savedTranslation, setTranslation] = useBibleVersion();
+  // An embedding page (the German Bible in One Year day) may ask for one version for this view
+  // only (?bibleVersion=lut); the reader's saved choice is left alone.
+  const embedVersion = searchParams.get("bibleVersion");
+  const translation = embedVersion === "lut" || embedVersion === "kjv" ? embedVersion : savedTranslation;
   const [translationMenuOpen, setTranslationMenuOpen] = useState(false);
   const [plainTextMode, setPlainTextMode] = useState(false);
   const translationMenuRef = useRef<HTMLDivElement | null>(null);

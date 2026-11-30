@@ -329,9 +329,22 @@ export default function BibleYearDayPage({ dayNumber: rawDay }: { dayNumber: num
         >
           {/* The regular Bible text with Study Mode: tappable underlined verses that open the study cards
               (Louis, 2026-11-29: "just use the regular Bible text"). King James, in both languages. */}
-          <div className="p-2 sm:p-3">
-            <EmbeddedStudyNotesReader chapters={chapters} />
-          </div>
+          {german ? (
+            chapters.map((chapter) => (
+              <iframe
+                key={`${chapter.book}-${chapter.chapter}`}
+                title={`${chapter.book} ${chapter.chapter}`}
+                src={`/bible/${encodeURIComponent(chapter.book.toLowerCase().trim())}/${chapter.chapter}?dashboardEmbed=1&hideReaderChrome=1&hideEmbedControls=1&hideDiscussion=1&bibleVersion=lut`}
+                loading="lazy"
+                style={{ height: "560px" }}
+                className="block w-full border-0 border-b border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-background,#f8fbff)]"
+              />
+            ))
+          ) : (
+            <div className="p-2 sm:p-3">
+              <EmbeddedStudyNotesReader chapters={chapters} />
+            </div>
+          )}
           <div className="px-4 py-4">
             <button
               type="button"
