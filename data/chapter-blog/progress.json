@@ -4,7 +4,7 @@
   "startedAt": "2026-09-17",
   "paused": false,
   "pausedReason": "Unpaused 2026-09-20 by Louis: chapter articles match what people actually search and pin, so this is the production priority again. Next: Genesis 14.",
-  "updatedAt": "2026-11-30T02:34:24.511Z",
+  "updatedAt": "2026-11-30T02:41:20.001Z",
   "nextChapter": "2 Samuel 23",
   "chapters": {
     "genesis-1-explained": {
@@ -2235,8 +2235,9 @@
     },
     "2-samuel-22-explained": {
       "attempts": 1,
-      "status": "generating",
-      "startedAt": "2026-11-30T02:34:13.356Z"
+      "status": "committed",
+      "startedAt": "2026-11-30T02:34:13.356Z",
+      "committedAt": "2026-11-30T02:41:20.001Z"
     }
   },
   "priorityBooks": [

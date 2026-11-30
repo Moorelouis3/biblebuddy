@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-samuel-22-explained",
+    title: "2 Samuel 22 Explained: David's Song of Deliverance",
+    description:
+      "2 Samuel 22 explained verse by verse: David's song of deliverance, the storm that rescues him, and the mercy promised to his seed forever.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-samuel-22-explained",
+    publishedAt: "2026-11-30",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Samuel 22 Explained 📖",
+      content:
+        "David looks back over a whole life of being hunted.\nAnd writes one long song about it.\n\n📌 Eight names for God, just to cover what happened.\n\n📖 Earthquakes and fire describe God coming to rescue him.\n📖 A bow of bronze snaps in hands God trained.\n📖 The song ends on a promise bigger than David.\n\nNew article on:\n🟢 why David stacks up **eight different names** for God\n🟢 how he can call himself **righteous** after his failures\n🟢 what **his seed for evermore** actually points to\n\nWhat name would you give God for what He pulled you through? 🙏",
+    },
+  },
+  {
     slug: "2-samuel-21-explained",
     title: "2 Samuel 21 Explained: Rizpah's Vigil and the Four Giants of Gath",
     description:
