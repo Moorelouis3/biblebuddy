@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { resolveLouisUserId } from "@/lib/bugReports";
 import { classify } from "@/lib/commentReplies/classify";
 import { selectTemplate } from "@/lib/commentReplies/selectTemplate";
+import { devotionalAiEnabled, generateDevotionalReply, parseDevotionalDay } from "@/lib/commentReplies/devotionalAi";
 import { fingerprint, wordCount } from "@/lib/commentReplies/normalise";
 import { loadLibrary, logDecision, notePattern } from "@/lib/commentReplies/store";
 import { FALLBACK_BY_SOURCE } from "@/lib/commentReplies/seed";
@@ -116,6 +117,8 @@ export async function GET(request: NextRequest) {
   const preview: Array<Record<string, unknown>> = [];
   const failures: string[] = [];
   let openTotal = 0;
+  const AI_REPLIES_PER_RUN = 10;
+  let aiRepliesThisRun = 0;
 
   for (const source of SOURCES) {
     let candidates: Candidate[] = [];
@@ -136,7 +139,83 @@ export async function GET(request: NextRequest) {
     // under three different posts in one pass.
     const recent: string[] = [];
 
+    // Live devotional discussions are answered first (Louis, 2026-12-01).
+    open.sort((a, b) => Number(Boolean(parseDevotionalDay(b.context))) - Number(Boolean(parseDevotionalDay(a.context))));
+
     for (const candidate of open) {
+      // A comment in a live study's per-day thread gets a real reply that answers what the person
+      // wrote (lib/commentReplies/devotionalAi.ts) instead of a prepared line. Off unless
+      // DEVOTIONAL_AI_REPLIES=1; at most AI_REPLIES_PER_RUN per run, which bounds the cost.
+      const dayThread = parseDevotionalDay(candidate.context);
+      if (dayThread && devotionalAiEnabled() && aiRepliesThisRun < AI_REPLIES_PER_RUN) {
+        aiRepliesThisRun += 1;
+        const ai = await generateDevotionalReply(admin, dayThread.devotionalId, dayThread.day, candidate.content, candidate.authorName);
+        const aiContext = `${source.name}:${candidate.context}`;
+        if ("skip" in ai) {
+          counts.skipped += 1;
+          if (!dryRun) {
+            await logDecision(admin, {
+              commentId: candidate.id,
+              articleSlug: aiContext,
+              fingerprint: fingerprint(candidate.content),
+              wordCount: wordCount(candidate.content),
+              categorySlug: "ai-devotional",
+              ruleId: null,
+              confidence: 0,
+              templateId: null,
+              action: "review",
+              reason: `ai-devotional: ${ai.skip}`,
+              commentText: candidate.content,
+            });
+          }
+          continue;
+        }
+        preview.push({ source: source.name, action: "replied", category: "ai-devotional", comment: candidate.content.slice(0, 80), reply: ai.body });
+        if (dryRun) {
+          counts.replied += 1;
+          continue;
+        }
+        const aiCost = (ai.inputTokens * 0.15 + ai.outputTokens * 0.6) / 1_000_000;
+        const aiReason = `ai-devotional ${ai.model} in=${ai.inputTokens} out=${ai.outputTokens} usd=${aiCost.toFixed(5)}`;
+        if (mode === "shadow") {
+          counts.replied += 1;
+          await logDecision(admin, {
+            commentId: candidate.id,
+            articleSlug: aiContext,
+            fingerprint: fingerprint(candidate.content),
+            wordCount: wordCount(candidate.content),
+            categorySlug: "ai-devotional",
+            ruleId: null,
+            confidence: 1,
+            templateId: null,
+            action: "shadow",
+            reason: `${aiReason} -> "${ai.body}"`,
+            commentText: candidate.content,
+          });
+          continue;
+        }
+        const aiPostError = await source.postReply(admin, candidate, ai.body, louis);
+        if (aiPostError) {
+          failures.push(`${source.name}/${candidate.id}: ${aiPostError}`);
+          continue;
+        }
+        counts.replied += 1;
+        await logDecision(admin, {
+          commentId: candidate.id,
+          articleSlug: aiContext,
+          fingerprint: fingerprint(candidate.content),
+          wordCount: wordCount(candidate.content),
+          categorySlug: "ai-devotional",
+          ruleId: null,
+          confidence: 1,
+          templateId: null,
+          action: "replied",
+          reason: aiReason,
+          commentText: candidate.content,
+        });
+        continue;
+      }
+
       const decision = classify(
         candidate.content,
         library.categories,

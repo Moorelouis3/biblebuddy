@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
+import AuthorReflectionsPanel from "@/components/admin/AuthorReflectionsPanel";
 
 // The zero-AI study-comment replier, from Louis's side.
 //
@@ -210,6 +211,8 @@ export default function CommentRepliesAdminPage() {
           </div>
         ))}
       </section>
+
+      <AuthorReflectionsPanel />
     </main>
   );
 }
