@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-4-explained",
+    title: "1 Kings 4 Explained: Solomon's Court and Kingdom at Its Peak",
+    description:
+      "1 Kings 4 explained verse by verse: Solomon's officials, his kingdom's borders and wealth, and the wisdom behind all of it.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-4-explained",
+    publishedAt: "2026-12-01",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 4 Explained 📖",
+      content:
+        "No battle in this chapter.\nNo crisis at all.\n\n📌 Just a kingdom running exactly the way wisdom builds one.\n\n📖 Twelve officers keep the royal table fed, month by month.\n📖 Every man sits under his own vine and fig tree.\n📖 Solomon writes 3,000 proverbs and over 1,000 songs.\n\nNew article on:\n🟢 why **Abiathar** is still called a priest\n🟢 what **vine and fig tree** actually means\n🟢 the **horses** quietly echoing an old warning\n\nWhat would real peace look like in your life right now? 🙏",
+    },
+  },
+  {
     slug: "1-kings-3-explained",
     title: "1 Kings 3 Explained: Solomon's Dream and the Wisdom to Judge",
     description:
