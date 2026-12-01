@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { readAnalyticsSnapshot, writeAnalyticsSnapshot } from "./adminAnalyticsSnapshots";
 import { COMMUNITY_EVENTS, isCommunityEventDayUnlocked, type CommunityEvent } from "./communityEvents";
 import { discussionSlug } from "./devotionalDiscussion";
 import abrahamSeed from "../data/author-reflections/obedience-of-abraham.json";
@@ -17,8 +16,9 @@ import abrahamSeed from "../data/author-reflections/obedience-of-abraham.json";
  * draft text) and an entry in COMMUNITY_EVENTS. Nothing else is
  * study-specific.
  *
- * Where it lives. The set (text, approval, publishing state) is kept in the
- * analytics snapshot store, one key per study, so Louis can edit and approve in
+ * Where it lives. The set (text, approval, publishing state) is kept as one file
+ * per study in the private admin-analytics storage bucket (NOT through the analytics
+ * snapshot helpers, which throw a file away after six hours), so Louis can edit and approve in
  * the admin page without a database change. The first read seeds it from the
  * file; after that the store is the truth.
  *
@@ -54,14 +54,36 @@ const SEEDS: Record<string, Seed> = {
 
 export const REFLECTION_NOTE = "\n\n(Scheduled author reflection, AI-assisted)";
 
-const keyFor = (devotionalId: string) => `author-reflections:${devotionalId}`;
+const BUCKET = "admin-analytics";
+const pathFor = (devotionalId: string) => `author-reflections/${devotionalId}.json`;
+
+async function readStored(admin: SupabaseClient, devotionalId: string): Promise<ReflectionSet | null> {
+  try {
+    const { data, error } = await admin.storage.from(BUCKET).download(pathFor(devotionalId));
+    if (error || !data) return null;
+    return JSON.parse(await data.text()) as ReflectionSet;
+  } catch {
+    return null;
+  }
+}
+
+async function writeStored(admin: SupabaseClient, set: ReflectionSet): Promise<void> {
+  const upload = () =>
+    admin.storage.from(BUCKET).upload(pathFor(set.devotionalId), JSON.stringify(set), { contentType: "application/json", upsert: true });
+  let { error } = await upload();
+  if (error && /bucket not found|not found/i.test(error.message)) {
+    await admin.storage.createBucket(BUCKET, { public: false });
+    ({ error } = await upload());
+  }
+  if (error) throw new Error(`Could not save reflections: ${error.message}`);
+}
 
 export function reflectionStudies(): Array<{ devotionalId: string; title: string }> {
   return Object.values(SEEDS).map((s) => ({ devotionalId: s.devotionalId, title: s.title }));
 }
 
 export async function loadReflectionSet(admin: SupabaseClient, devotionalId: string): Promise<ReflectionSet | null> {
-  const stored = (await readAnalyticsSnapshot(admin, keyFor(devotionalId))) as ReflectionSet | null;
+  const stored = await readStored(admin, devotionalId);
   if (stored && Array.isArray(stored.items) && stored.items.length) return stored;
   const seed = SEEDS[devotionalId];
   if (!seed) return null;
@@ -70,12 +92,12 @@ export async function loadReflectionSet(admin: SupabaseClient, devotionalId: str
     title: seed.title,
     items: seed.items.map((item) => ({ ...item, status: "draft" as const })),
   };
-  await writeAnalyticsSnapshot(admin, keyFor(devotionalId), fresh as unknown as Record<string, unknown>);
+  await writeStored(admin, fresh);
   return fresh;
 }
 
 export async function saveReflectionSet(admin: SupabaseClient, set: ReflectionSet) {
-  await writeAnalyticsSnapshot(admin, keyFor(set.devotionalId), set as unknown as Record<string, unknown>);
+  await writeStored(admin, set);
 }
 
 /** The same id every time for the same (study, day): what makes publishing idempotent. */
