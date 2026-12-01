@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-6-explained",
+    title: "1 Kings 6 Explained: Solomon Builds the Temple of the LORD",
+    description:
+      "1 Kings 6 explained verse by verse: the temple's dimensions, the silent stonework, the gold covered oracle, and the warning built into its walls.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-6-explained",
+    publishedAt: "2026-12-01",
+    readTime: "16 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 6 Explained 📖",
+      content:
+        "No hammer.\nNo axe.\nNot one iron tool heard on site the whole time it went up.\n\n📌 The temple finally rises, and God still stops to say the building was never the point.\n\n📖 Every stone arrived already shaped, cut far from the site.\n📖 Two ten cubit cherubim stretch their wings across the whole ceiling.\n📖 The oracle was built as a perfect cube, gold on every surface.\n\nNew article on:\n🟢 the **warning** tucked into the middle of the construction report\n🟢 why the oracle was built as a **perfect cube**\n🟢 what the **cherubim, palm trees, and flowers** everywhere were pointing back to\n\nWhat are you building right now that needs more obedience than polish? 🙏",
+    },
+  },
+  {
     slug: "1-kings-5-explained",
     title: "1 Kings 5 Explained: Hiram, Cedar, and Building the Temple",
     description:
