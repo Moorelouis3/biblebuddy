@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-3-explained",
+    title: "1 Kings 3 Explained: Solomon's Dream and the Wisdom to Judge",
+    description:
+      "1 Kings 3 explained verse by verse: Solomon's dream at Gibeon, his request for wisdom, and the famous court case that proves it.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-3-explained",
+    publishedAt: "2026-12-01",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 3 Explained 📖",
+      content:
+        "A baby is dead.\nTwo women both swear he is hers.\n\n📌 A brand new king gets handed a case no one else can solve.\n\n📖 God offers Solomon anything he wants.\n📖 He asks for one thing, not riches or long life.\n📖 A sword settles what words never could.\n\nNew article on:\n🟢 what Solomon actually **asks God for**\n🟢 why he sacrifices at **Gibeon**, not Jerusalem\n🟢 how one order **exposes the real mother**\n\nIf God offered you anything right now, what would you ask for? 🙏",
+    },
+  },
+  {
     slug: "who-was-elijah",
     title: "Who Was Elijah? The Prophet Who Called Down Fire",
     description:
