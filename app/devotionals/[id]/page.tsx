@@ -95,6 +95,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import ChapterNotesMarkdown from "../../../components/ChapterNotesMarkdown";
+import { discussionSlug } from "../../../lib/devotionalDiscussion";
 import CommentSection from "../../../components/comments/CommentSection";
 import GroupPostThread from "../../../components/GroupPostThread";
 import {
@@ -1006,7 +1007,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
         const discussionDaySet = new Set<number>();
 
         if (isChapterJourneyStudyTitle(devotionalData.title)) {
-          const reflectionSlugs = daysData.map((day) => chapterSlug(day.bible_reading_book, day.bible_reading_chapter));
+          const reflectionSlugs = daysData.map((day) => discussionSlug(devotionalId, day.day_number, day.bible_reading_book, day.bible_reading_chapter));
           let eventReadFailed = false;
           const [actionsRes, reflectionsRes, eventDiscussedDays] = await Promise.all([
             supabase
@@ -1059,7 +1060,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
               String(row.action_label || "").toLowerCase().startsWith(chapterLabelLower)
             );
             const hasReflection =
-              reflectionSet.has(chapterSlug(day.bible_reading_book, day.bible_reading_chapter)) ||
+              reflectionSet.has(discussionSlug(devotionalId, day.day_number, day.bible_reading_book, day.bible_reading_chapter)) ||
               eventDiscussedDays.has(day.day_number);
             if (hasTrivia) triviaDaySet.add(day.day_number);
             if (hasReflection) discussionDaySet.add(day.day_number);
@@ -1159,7 +1160,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
     if (days.length === 0) return;
     let cancelled = false;
     const slugs = Array.from(
-      new Set(days.map((day) => chapterSlug(day.bible_reading_book, day.bible_reading_chapter))),
+      new Set(days.map((day) => discussionSlug(devotionalId, day.day_number, day.bible_reading_book, day.bible_reading_chapter))),
     );
     void (async () => {
       try {
@@ -2757,7 +2758,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
               const chapterLabel = `${bookName(day.bible_reading_book, t.language)} ${day.bible_reading_chapter}`;
               const isExpanded = expandedDayNumber === day.day_number;
               const dayCommentCount =
-                commentCounts.get(chapterSlug(day.bible_reading_book, day.bible_reading_chapter)) || 0;
+                commentCounts.get(discussionSlug(devotionalId, day.day_number, day.bible_reading_book, day.bible_reading_chapter)) || 0;
               const wisdomTriviaConfig = getDevotionalReadingGameConfig(day);
               const readerChapterKey = completedReaderChapterKey(day.bible_reading_book, day.bible_reading_chapter);
               const readerChapterDone = completedReaderChapterKeys.has(readerChapterKey);
@@ -3166,7 +3167,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                                   </>
                                 ) : (
                                 <CommentSection
-                                  articleSlug={chapterSlug(day.bible_reading_book, day.bible_reading_chapter)}
+                                  articleSlug={discussionSlug(devotionalId, day.day_number, day.bible_reading_book, day.bible_reading_chapter)}
                                   headingText=""
                                   placeholderText={t("library.day.typeThoughts")}
                                   submitButtonText={t("library.day.postComment")}
@@ -3241,7 +3242,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                               </p>
                               <div className="mt-4">
                                 <CommentSection
-                                  articleSlug={chapterSlug(day.bible_reading_book, day.bible_reading_chapter)}
+                                  articleSlug={discussionSlug(devotionalId, day.day_number, day.bible_reading_book, day.bible_reading_chapter)}
                                   headingText=""
                                   placeholderText={t("library.day.typeThoughts")}
                                   submitButtonText={t("library.day.postComment")}

@@ -11,6 +11,7 @@ import { useGermanStudyDay } from "@/lib/i18n/germanStudies";
 import { getGenesisOneTtsSrc } from "@/lib/genesisOneTts";
 import { maybeRequestAppReview } from "@/lib/appReviewPrompt";
 import CommentSection from "@/components/comments/CommentSection";
+import { discussionSlug } from "@/lib/devotionalDiscussion";
 import GroupPostThread from "@/components/GroupPostThread";
 import { getEventDayPost, type EventDayPost } from "@/lib/communityEventDays";
 import { eventSlugForDevotional, getEventDayRepliers, getEventDiscussedDayNumbers } from "@/lib/eventDiscussion";
@@ -513,7 +514,7 @@ export default function ProverbsStudyDayPage() {
 
     const label = `${dayRow.bible_reading_book} ${dayRow.bible_reading_chapter}`;
     const noteLabel = notesActionLabel(dayRow.bible_reading_book, dayRow.bible_reading_chapter);
-    const reflectionSlug = chapterSlug(dayRow.bible_reading_book, dayRow.bible_reading_chapter);
+    const reflectionSlug = discussionSlug(devotionalId, dayRow.day_number ?? dayNumber, dayRow.bible_reading_book, dayRow.bible_reading_chapter);
 
     const [progressRes, actionsRes, commentsRes, eventDiscussedDays] = await Promise.all([
       supabase
@@ -570,7 +571,7 @@ export default function ProverbsStudyDayPage() {
   ) {
     const label = `${dayRow.bible_reading_book} ${dayRow.bible_reading_chapter}`;
     const noteLabel = notesActionLabel(dayRow.bible_reading_book, dayRow.bible_reading_chapter);
-    const reflectionSlug = chapterSlug(dayRow.bible_reading_book, dayRow.bible_reading_chapter);
+    const reflectionSlug = discussionSlug(devotionalId, dayRow.day_number ?? dayNumber, dayRow.bible_reading_book, dayRow.bible_reading_chapter);
     const devotionalActionPrefix = devotionalRow?.title ? `${devotionalRow.title} - Day ${dayNumber}` : null;
     const normalizedBook = dayRow.bible_reading_book.toLowerCase().trim();
     const requestId = ++finishersRequestRef.current;
@@ -1311,7 +1312,7 @@ export default function ProverbsStudyDayPage() {
               </>
             ) : (
             <CommentSection
-              articleSlug={chapterSlug(day.bible_reading_book, day.bible_reading_chapter)}
+              articleSlug={discussionSlug(devotionalId, day.day_number, day.bible_reading_book, day.bible_reading_chapter)}
               headingText=""
               placeholderText={t("library.day.startTyping")}
               submitButtonText={t("library.day.postDiscussion")}
