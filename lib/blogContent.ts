@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-5-explained",
+    title: "1 Kings 5 Explained: Hiram, Cedar, and Building the Temple",
+    description:
+      "1 Kings 5 explained verse by verse: Solomon's deal with Hiram of Tyre, the labor force behind the temple, and the promise finally underway.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-5-explained",
+    publishedAt: "2026-12-01",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 5 Explained 📖",
+      content:
+        "No stone is cut yet.\nBut the deal that builds the temple just got made.\n\n📌 A foreign king helps build God's house, and nobody saw that coming.\n\n📖 Hiram sends cedar from Lebanon by sea.\n📖 Solomon pays with wheat and oil, year by year.\n📖 Thirty thousand men rotate through the labor force.\n\nNew article on:\n🟢 why **David** never got to build the temple\n🟢 whether the labor force was real **slavery**\n🟢 how a **promise from Nathan** finally gets built\n\nWhat has God promised you that is still waiting on the right season? 🙏",
+    },
+  },
+  {
     slug: "1-kings-4-explained",
     title: "1 Kings 4 Explained: Solomon's Court and Kingdom at Its Peak",
     description:
