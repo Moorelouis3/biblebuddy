@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-11-explained",
+    title: "1 Kings 11 Explained: Solomon's Fall and the Kingdom Torn in Two",
+    description:
+      "1 Kings 11 explained verse by verse: Solomon's foreign wives, God's warning fulfilled, the rise of Hadad and Rezon, and Ahijah's torn garment.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-11-explained",
+    publishedAt: "2026-12-02",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 11 Explained 📖",
+      content:
+        "Solomon once asked God for wisdom instead of riches.\nNow a thousand wives turn his heart somewhere else.\n\n📌 God warned him twice before the kingdom was torn away.\n\n📖 Solomon marries women from 5 forbidden nations.\n📖 God raises up two adversaries against his own king.\n📖 A prophet tears a robe into 12 pieces.\n\nNew article on:\n🟢 what actually turned **Solomon's heart**\n🟢 why **Jeroboam** gets 10 tribes\n🟢 how **David's promise** still protects one tribe\n\nWhat small compromise have you been calling harmless? 🙏",
+    },
+  },
+  {
     slug: "1-kings-10-explained",
     title: "1 Kings 10 Explained: The Queen of Sheba and Solomon's Gold",
     description:
