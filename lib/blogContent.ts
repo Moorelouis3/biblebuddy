@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-7-explained",
+    title: "1 Kings 7 Explained: Solomon's Palace and the Twin Bronze Pillars",
+    description:
+      "1 Kings 7 explained verse by verse: Solomon's own palace, the craftsman Hiram, the pillars Jachin and Boaz, and the bronze sea built for the temple.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-7-explained",
+    publishedAt: "2026-12-02",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 7 Explained 📖",
+      content:
+        "The temple took seven years.\nSolomon's own house took thirteen.\n\n📌 A craftsman named Hiram casts the bronze that will stand for centuries.\n\n📖 Two named pillars guard the temple door.\n📖 A bronze sea rests on twelve oxen.\n📖 Ten rolling stands carry their own basins.\n\nNew article on:\n🟢 what **Jachin and Boaz** actually mean\n🟢 why Solomon's own house took **longer than God's**\n🟢 the **Freemasonry** question people keep asking\n\nWhere does your own time actually go this week? 🙏",
+    },
+  },
+  {
     slug: "1-kings-6-explained",
     title: "1 Kings 6 Explained: Solomon Builds the Temple of the LORD",
     description:
