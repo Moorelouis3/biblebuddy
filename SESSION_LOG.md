@@ -14217,3 +14217,8 @@ Next: next scheduled run (14:30 UTC) picks up the oldest of the remaining 16.
 Article: Who Was Elijah? The Prophet Who Called Down Fire | Words: ~4,498 | Category: Character Studies | Status: pass
 Not live yet: no [deploy] tag on this commit (Louis removed the blog exception 2026-10-10) - goes live at the next scheduled deploy, `npm run pending`.
 Queue remaining: 32
+
+## 2026-12-02T22:15:05Z (blog writer run)
+Article: Who Was Cain's Wife, and Who Was Cain Afraid Of? | Words: ~3,002 | Category: Bible Insights | Status: pass
+Not live yet: no [deploy] tag on this commit (Louis removed the blog exception 2026-10-10) - goes live at the next scheduled deploy, `npm run pending`.
+Queue remaining: 31

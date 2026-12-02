@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "who-was-cains-wife",
+    title: "Who Was Cain's Wife, and Who Was Cain Afraid Of?",
+    description:
+      "Who was Cain's wife, and who was Cain afraid of? What Genesis 4 and 5 actually say about his fear, his wife, and the family nobody pictures.",
+    category: "Bible Insights",
+    categorySlug: "bible-insights",
+    canonicalPath: "/blog/who-was-cains-wife",
+    publishedAt: "2026-12-02",
+    readTime: "15 min read",
+    image: "/who-was-cains-wife-banner.png",
+    groupPost: {
+      title: "Who Was Cain's Wife? 📖",
+      content:
+        "Cain says someone out there might kill him.\nBut Scripture only names four people so far.\n\n📌 Genesis already answers where everyone else came from.\n\n📖 Adam had sons and daughters we never hear named.\n📖 Cain built a city after his own son.\n📖 The law against close marriage came centuries later.\n\nNew article on:\n🟢 who Cain was really **afraid of**\n🟢 where **Cain's wife** actually came from\n🟢 why reading the whole chapter changes everything\n\nWhat Bible question have you been afraid to ask? 🙏",
+    },
+  },
+  {
     slug: "1-kings-11-explained",
     title: "1 Kings 11 Explained: Solomon's Fall and the Kingdom Torn in Two",
     description:
