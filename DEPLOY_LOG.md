@@ -153,3 +153,4 @@
 2026-11-30T17:02:59Z | 6 commits | 1 Kings 1-2 Explained chapter library entries
 2026-12-01T09:02:51Z | 6 commits | Blog article (Who Was Elijah? The Prophet Who Called Down Fire), and 1 Kings 3-4 Explained chapter library entries
 2026-12-01T17:02:33Z | 7 commits | 1 Kings 5-6 Explained chapter library entries, per-day devotional discussion threads for live studies, and 30 Abraham author reflections with AI-assisted devotional replies (both off until enabled)
+2026-12-02T09:02:52Z | 8 commits | 1 Kings 7-9 Explained chapter library entries
