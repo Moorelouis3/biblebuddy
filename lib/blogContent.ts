@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-9-explained",
+    title: "1 Kings 9 Explained: God's Warning and the Land of Cabul",
+    description:
+      "1 Kings 9 explained verse by verse: God's second warning to Solomon, Hiram's cities called Cabul, and the forced labor behind the kingdom.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-9-explained",
+    publishedAt: "2026-12-02",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 9 Explained 📖",
+      content:
+        "The temple is finished.\nGod shows up to attach a condition to it.\n\n📌 Solomon's second dream reads nothing like the first one.\n\n📖 He gives Hiram 20 cities, and Hiram hates them.\n📖 No Israelite was ever made a slave to build the temple.\n📖 A navy brings home 420 talents of gold from Ophir.\n\nNew article on:\n🟢 why God's **second appearance** sounds like a threat\n🟢 what **the land of Cabul** actually means\n🟢 the **labor line** drawn between two groups of people\n\nWhat have you finished lately that still comes with a condition attached? 🙏",
+    },
+  },
+  {
     slug: "1-kings-8-explained",
     title: "1 Kings 8 Explained: The Ark, the Cloud, and Solomon's Prayer",
     description:
