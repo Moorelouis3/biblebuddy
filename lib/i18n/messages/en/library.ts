@@ -117,6 +117,7 @@ export const libraryEn = {
   "library.bibleYear.signInSaves": "Sign in and your place saves as you go, on every device.",
 
   // Progress lines and status words
+  "library.progress.studyProgress": "Study Progress",
   "library.progress.percentComplete": "{percent}% complete",
   "library.progress.percentTasks": "{percent}% of all tasks done",
   "library.progress.daysCount": "{done}/{total} days",

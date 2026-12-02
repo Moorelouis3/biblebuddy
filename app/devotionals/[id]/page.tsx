@@ -2545,6 +2545,10 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
               <p className="mt-2 text-sm font-bold text-[var(--bb-text-secondary,#5f6368)]">{scriptureRange ?? devotional.subtitle}</p>
 
               <div className="mx-auto mt-6 w-full max-w-3xl md:mx-0">
+                <p className="mb-2 flex items-baseline justify-between gap-3 text-sm font-black text-[var(--bb-text-primary,#111827)]">
+                  <span>{t("library.progress.studyProgress")}</span>
+                  <span className="text-xs text-[var(--bb-text-secondary,#5f6368)]">{Math.round(progressPercent)}%</span>
+                </p>
                 <div className="h-3 overflow-hidden rounded-full bg-[var(--bb-surface-soft,#f8fbff)] shadow-inner">
                   <div
                     className="h-full rounded-full bg-[var(--bb-accent,#2f7fe8)] transition-all duration-500"
@@ -2785,46 +2789,66 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                   : dayProgress?.is_completed === true;
               const wisdomOverviewText = stripWisdomOverviewHeading(day.devotional_text);
               const wisdomTaskKey = (task: WisdomTaskKey) => `${day.day_number}:${task}`;
+              // Compact activity rows (Louis's mock-up, 2026-12-03): a check or an empty
+              // ring, then a chevron. The study's accent colour marks the open row.
               const wisdomStatusPill = (done: boolean) => (
-                <span
-                  className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-[0.14em] ${
-                    done
-                      ? "bg-emerald-500 text-white"
-                      : "bg-[var(--bb-surface-soft,#eef4f8)] text-[var(--bb-text-muted,#637083)]"
-                  }`}
-                >
-                  {done ? t("library.status.done") : t("library.status.notDone")}
+                <span className="flex shrink-0 items-center gap-2">
+                  <span
+                    role="img"
+                    aria-label={done ? t("library.status.done") : t("library.status.notDone")}
+                    className={`flex h-6 w-6 items-center justify-center rounded-full text-sm font-black ${
+                      done
+                        ? "bg-emerald-500 text-white"
+                        : "border-2 border-[var(--bb-card-border,#cbd5e1)] text-transparent"
+                    }`}
+                  >
+                    ✓
+                  </span>
+                  <span aria-hidden="true" className="text-lg font-black text-[var(--bb-text-muted,#6b7280)]">›</span>
                 </span>
               );
-              const wisdomTaskSummaryClass = (done: boolean) =>
-                `flex w-full cursor-pointer list-none items-center gap-3 px-4 py-4 text-left transition ${
-                  done ? "bg-emerald-50 hover:bg-emerald-100" : "hover:bg-[var(--bb-surface-soft,#f8fbff)]"
-                }`;
-              const wisdomTaskCardClass = (done: boolean, open: boolean) =>
-                `overflow-hidden rounded-[24px] border shadow-[0_10px_24px_rgba(15,23,42,0.05)] transition ${
-                  done
-                    ? open
-                      ? "border-emerald-300 bg-white"
-                      : "border-emerald-300 bg-emerald-50"
-                    : "border-[var(--bb-card-border,#dbe7f4)] bg-white"
-                }`;
+              const wisdomTaskSummaryClass = (_done: boolean) =>
+                "flex min-h-[56px] w-full cursor-pointer list-none items-center gap-3 px-3 py-2.5 text-left transition hover:bg-[color-mix(in_srgb,var(--bb-accent,#2f7fe8)_8%,transparent)]";
+              const wisdomTaskCardClass = (_done: boolean, open: boolean) =>
+                `overflow-hidden transition ${open ? "bg-[color-mix(in_srgb,var(--bb-accent,#2f7fe8)_7%,transparent)]" : ""}`;
+
+              const dotTotal = Math.max(displayedTaskProgress.total, 0);
+              const dotDone = isModernStudyPlan ? wisdomCompletedCount : displayedTaskProgress.completed;
+              const progressDots =
+                dotTotal > 0 && dotTotal <= 8 ? (
+                  <span className="flex items-center gap-1.5" aria-hidden="true">
+                    {Array.from({ length: dotTotal }).map((_, dotIndex) => (
+                      <span
+                        key={dotIndex}
+                        className={`h-2.5 w-2.5 rounded-full ${
+                          dotIndex < dotDone
+                            ? "bg-[var(--bb-accent,#2f7fe8)]"
+                            : "bg-[color-mix(in_srgb,var(--bb-text-muted,#6b7280)_30%,transparent)]"
+                        }`}
+                      />
+                    ))}
+                  </span>
+                ) : null;
+              const completionText =
+                dotTotal > 0
+                  ? t("library.progress.partsCompleted", { done: dotDone, total: dotTotal })
+                  : isCompleted
+                    ? t("library.tiles.complete")
+                    : "";
 
               return (
                 <div
                   key={day.id}
                   id={`devotional-day-${day.day_number}`}
-                  className={`overflow-hidden rounded-lg border transition ${
-                    isCompleted
-                      ? isModernStudyPlan
-                        ? "border-emerald-300 bg-emerald-50"
-                        : "bg-[#eaf5ff] border-[#b9dcf4]"
-                      : isUnlocked
-                      ? "bg-white border-gray-200"
-                      : "bg-gray-50 border-gray-200 opacity-60"
-                  }`}
+                  className={`overflow-hidden rounded-2xl border bg-[var(--bb-card,#ffffff)] shadow-sm transition ${
+                    isExpanded
+                      ? "border-[var(--bb-accent,#2f7fe8)] ring-2 ring-[color-mix(in_srgb,var(--bb-accent,#2f7fe8)_35%,transparent)]"
+                      : "border-[var(--bb-card-border,#dbe7f4)]"
+                  } ${isUnlocked ? "" : "opacity-60"}`}
                 >
                   <button
                     type="button"
+                    aria-expanded={isExpanded}
                     onClick={() => {
                       if (shouldBlockFreeWisdomDay(day.day_number)) {
                         openFreeWisdomDayGate();
@@ -2843,93 +2867,60 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                       });
                     }}
                     disabled={!isUnlocked}
-                    className={`w-full text-left px-4 py-3 transition ${
-                      isUnlocked ? "hover:bg-blue-50 hover:border-blue-300 cursor-pointer" : "cursor-not-allowed"
+                    className={`flex w-full items-center gap-3 p-2.5 text-left transition ${
+                      isUnlocked
+                        ? "cursor-pointer hover:bg-[color-mix(in_srgb,var(--bb-accent,#2f7fe8)_8%,transparent)]"
+                        : "cursor-not-allowed"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="font-semibold text-gray-700">
-                          {isModernStudyPlan
-                            ? t("library.day.number", { day: day.day_number })
-                            : isChapterJourneyStudy
-                              ? chapterLabel
-                              : t("library.day.number", { day: day.day_number })}
-                        </span>
-                        <span className="truncate text-gray-700">{day.day_title}</span>
+                    <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-[var(--bb-accent,#2f7fe8)] leading-none text-white">
+                      <span className="text-[11px] font-black">
+                        {isChapterJourneyStudy && !isModernStudyPlan
+                          ? t.language === "de"
+                            ? "Kap."
+                            : "Ch."
+                          : t("library.day.number", { day: "" }).trim()}
+                      </span>
+                      <span className={`mt-0.5 font-black ${day.day_number > 99 ? "text-lg" : "text-2xl"}`}>
+                        {isChapterJourneyStudy && !isModernStudyPlan ? day.bible_reading_chapter : day.day_number}
+                      </span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className="block text-base font-black leading-snug text-[var(--bb-text-primary,#111827)] [overflow-wrap:anywhere]"
+                        lang={t.language}
+                        style={{ hyphens: "auto" }}
+                      >
+                        {day.day_title}
+                      </span>
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-[var(--bb-text-secondary,#5f6368)]">
                         {dayCommentCount > 0 ? (
-                          <span
-                            className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--bb-surface-soft,#eef3fa)] px-2 py-0.5 text-xs font-black text-[var(--bb-text-secondary,#5f6368)]"
-                            title={t.plural(dayCommentCount, "library.comments.onDay.one", "library.comments.onDay.other")}
-                          >
-                            <span aria-hidden>💬</span>
-                            {dayCommentCount}
+                          <span title={t.plural(dayCommentCount, "library.comments.onDay.one", "library.comments.onDay.other")}>
+                            💬 {dayCommentCount}
                           </span>
                         ) : null}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {!isUnlocked && (
-                          <svg
-                            className="h-5 w-5 text-gray-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                            />
-                          </svg>
-                        )}
-                        {isModernStudyPlan ? (
-                          <span className="flex shrink-0 items-center gap-2">
-                            <span
-                              className={`text-sm font-black ${
-                                isCompleted ? "text-emerald-700" : "text-[var(--bb-text-secondary,#5f6368)]"
-                              }`}
-                            >
-                              {t("library.progress.partsCompleted", { done: displayedTaskProgress.completed, total: displayedTaskProgress.total })}
-                            </span>
-                            <span className="flex items-center gap-1" aria-hidden="true">
-                              {Array.from({ length: WISDOM_TASK_TOTAL }).map((_, taskIndex) => (
-                                <span
-                                  key={taskIndex}
-                                  className={`h-2.5 w-2.5 rounded-full ${
-                                    taskIndex < wisdomCompletedCount
-                                      ? "bg-emerald-500"
-                                      : "bg-[var(--bb-surface-soft,#eaf1f7)]"
-                                  }`}
-                                />
-                              ))}
-                            </span>
-                          </span>
-                        ) : isChapterJourneyStudy && isCompleted ? (
-                          <span className="font-semibold text-[#2f6685]">{t("library.tiles.complete")}</span>
-                        ) : isChapterJourneyStudy && isUnlocked ? (
-                          <span className="text-sm font-semibold text-gray-600">
-                            {remainingTasks > 0
-                              ? t.plural(remainingTasks, "library.progress.partsLeft.one", "library.progress.partsLeft.other", {
-                                  done: displayedTaskProgress.completed,
-                                  total: displayedTaskProgress.total,
-                                })
-                              : t("library.progress.partsCompleted", { done: displayedTaskProgress.completed, total: displayedTaskProgress.total })}
-                          </span>
-                        ) : null}
-                        {isCompleted && !isChapterJourneyStudy && (
-                          <span className="font-semibold text-[#2f6685]">{t("library.tiles.complete")}</span>
-                        )}
-                      </div>
-                    </div>
+                        {dayCommentCount > 0 && completionText ? <span aria-hidden="true">·</span> : null}
+                        {completionText ? <span>{completionText}</span> : null}
+                        {/* On a phone the dots sit under the title, so the title keeps the width. */}
+                        <span className="basis-full sm:hidden">{progressDots}</span>
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-3">
+                      <span className="hidden sm:block">{progressDots}</span>
+                      {!isUnlocked ? (
+                        <span aria-hidden="true">🔒</span>
+                      ) : (
+                        <span aria-hidden="true" className="text-xl font-black text-[var(--bb-text-muted,#6b7280)]">
+                          {isExpanded ? "⌄" : "›"}
+                        </span>
+                      )}
+                    </span>
                   </button>
 
                   {isUnlocked && isExpanded && (
-                    <div className="border-t border-[var(--bb-card-border,#dbe7f4)] bg-white px-4 py-4">
-                      {/* Buy the paperback, at the top of every day (Louis, 2026-10-17). */}
-                      <PaperbackStrip href={devotional?.paperback_url} title={devotional?.title} placement="study_page" />
+                    <div className="border-t border-[var(--bb-card-border,#dbe7f4)] px-2 py-2">
                       {isModernStudyPlan ? (
-                        <div className="space-y-3">
+                        <div className="divide-y divide-[var(--bb-card-border,#dbe7f4)] overflow-hidden rounded-xl border border-[var(--bb-card-border,#dbe7f4)]">
                           <details
                             id={`devotional-day-${day.day_number}-overview`}
                             open={expandedWisdomTask === wisdomTaskKey("overview")}
@@ -2959,7 +2950,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                               </span>
                               {wisdomStatusPill(wisdomBigPictureDone)}
                             </summary>
-                            <div className="border-t border-[var(--bb-card-border,#dbe7f4)] bg-white px-4 py-4 text-sm leading-7 text-[var(--bb-text-secondary,#5f6368)]">
+                            <div className="border-t border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] px-4 py-4 text-sm leading-7 text-[var(--bb-text-secondary,#5f6368)]">
                               <BrowserTtsButton
                                 text={wisdomOverviewText}
                                 label={t("library.task.listenOverview")}
@@ -3080,7 +3071,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                               </span>
                               {wisdomStatusPill(wisdomTriviaDone)}
                             </summary>
-                            <div className="border-t border-[var(--bb-card-border,#dbe7f4)] bg-white px-4 py-4">
+                            <div className="border-t border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] px-4 py-4">
                               <TriviaGamePlayer
                                 bookName={day.bible_reading_book}
                                 bookSlug={wisdomTriviaConfig.triviaRouteSlug}
@@ -3129,7 +3120,7 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                               </span>
                               {wisdomStatusPill(wisdomDiscussionDone)}
                             </summary>
-                            <div className="border-t border-[var(--bb-card-border,#dbe7f4)] bg-white px-4 py-4">
+                            <div className="border-t border-[var(--bb-card-border,#dbe7f4)] bg-[var(--bb-card,#ffffff)] px-4 py-4">
                               <p className="text-sm font-bold text-[var(--bb-text-primary,#111827)]">
                                 {day.reflection_question ||
                                   t("library.day.standOut", { label: t("library.day.number", { day: day.day_number }) })}
@@ -3263,6 +3254,10 @@ function DevotionalDetailView({ devotionalIdOverride, embedded = false, initialD
                           </div>
                         </>
                       )}
+                      {/* The printed book, compact, under the day's activities so it never interrupts them. */}
+                      <div className="mt-2">
+                        <PaperbackStrip href={devotional?.paperback_url} title={devotional?.title} placement="study_page" />
+                      </div>
                     </div>
                   )}
                 </div>

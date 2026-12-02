@@ -117,6 +117,7 @@ export const libraryDe: Partial<Record<keyof typeof libraryEn, string>> = {
   "library.bibleYear.signInSaves": "Melde dich an, dann wird deine Stelle auf jedem Gerät gespeichert.",
 
   // Fortschritt
+  "library.progress.studyProgress": "Studienfortschritt",
   "library.progress.percentComplete": "{percent} % geschafft",
   "library.progress.percentTasks": "{percent} % aller Aufgaben erledigt",
   "library.progress.daysCount": "{done}/{total} Tage",
