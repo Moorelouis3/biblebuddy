@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-8-explained",
+    title: "1 Kings 8 Explained: The Ark, the Cloud, and Solomon's Prayer",
+    description:
+      "1 Kings 8 explained verse by verse: the ark's last journey, the glory cloud, Solomon's prayer, and the seven things he asks God to forgive.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-8-explained",
+    publishedAt: "2026-12-02",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 8 Explained 📖",
+      content:
+        "The temple is finished.\nThen the glory cloud fills it so full the priests cannot stand inside.\n\n📌 Solomon prays the longest dedication prayer of any king in the Old Testament.\n\n📖 The ark holds only two stone tables, nothing else.\n📖 He prays for a foreigner who isn't even an Israelite.\n📖 He asks God to forgive a captivity that hasn't happened yet.\n\nNew article on:\n🟢 what **thick darkness** means for God's presence\n🟢 the **seven situations** Solomon prays for in advance\n🟢 why the **altar was too small** for the dedication\n\nWhat would you ask God to forgive in advance? 🙏",
+    },
+  },
+  {
     slug: "1-kings-7-explained",
     title: "1 Kings 7 Explained: Solomon's Palace and the Twin Bronze Pillars",
     description:
