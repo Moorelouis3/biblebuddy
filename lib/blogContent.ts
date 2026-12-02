@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-10-explained",
+    title: "1 Kings 10 Explained: The Queen of Sheba and Solomon's Gold",
+    description:
+      "1 Kings 10 explained verse by verse: the queen of Sheba's visit, Solomon's gold and ivory throne, and the warning hidden inside his wealth.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-10-explained",
+    publishedAt: "2026-12-02",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 10 Explained 📖",
+      content:
+        "A queen crosses a continent to test a rumor about Solomon.\nShe leaves saying the half was not told her.\n\n📌 Her hard questions turn into a blessing on the LORD by name.\n\n📖 Solomon takes in 666 talents of gold in one year.\n📖 His throne has 14 carved lions on it.\n📖 His horses come from Egypt, the exact thing God's law warned against.\n\nNew article on:\n🟢 who the **queen of Sheba** actually was\n🟢 the **ivory throne** no other kingdom could match\n🟢 why **horses from Egypt** set up the next chapter's fall\n\nWhat have you been quietly multiplying lately? 🙏",
+    },
+  },
+  {
     slug: "1-kings-9-explained",
     title: "1 Kings 9 Explained: God's Warning and the Land of Cabul",
     description:
