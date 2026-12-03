@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-14-explained",
+    title: "1 Kings 14 Explained: Ahijah's Final Word to Jeroboam",
+    description:
+      "1 Kings 14 explained verse by verse: Ahijah's judgment on Jeroboam's house, the death of his son, and Shishak's raid on Jerusalem.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-14-explained",
+    publishedAt: "2026-12-03",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 14 Explained 📖",
+      content:
+        "A blind prophet knows who is at the door before she speaks.\nThe news he gives her is the hardest word yet in this book.\n\n📌 A disguise cannot hide anything from God.\n\n📖 Jeroboam sends his wife in disguise to ask about their sick son.\n📖 The prophet tells her the boy will die the moment she gets home.\n📖 Egypt's king Shishak later strips Jerusalem's gold.\n\nNew article on:\n🟢 why the **disguise** fooled no one who truly sees\n🟢 how **one good thing** earned a dying child an honest grave\n🟢 why **Shishak's raid** is confirmed outside the Bible itself\n\nHave you ever gotten an honest answer you did not want to hear? 🙏",
+    },
+  },
+  {
     slug: "1-kings-13-explained",
     title: "1 Kings 13 Explained: The Man of God and the Lying Prophet",
     description:
