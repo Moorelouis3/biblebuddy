@@ -156,3 +156,4 @@
 2026-12-02T09:02:52Z | 8 commits | 1 Kings 7-9 Explained chapter library entries
 2026-12-02T17:02:44Z | 5 commits | 1 Kings 10-11 Explained chapter library entries
 2026-12-03T09:02:56Z | 15 commits | Who Was Cain's Wife blog article, Study day list card redesign, AI-assisted devotional replies and author reflections publishing switched on, AI label removed from comments, weekly trivia question refresh for all 28 themes, and 1 Kings 12-14 Explained chapter library entries
+2026-12-03T17:02:23Z | 7 commits | 1 Kings 15-16 Explained chapter library entries and a crawler-traffic bug fix (crawler hits no longer logged as app crashes/failures)
