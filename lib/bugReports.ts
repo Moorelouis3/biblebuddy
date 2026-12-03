@@ -107,6 +107,23 @@ export function platformFromUserAgent(userAgent: string | null | undefined): str
   return native ? "app" : "web";
 }
 
+/**
+ * Search engines and link-preview crawlers (Bing, Meta's link-preview
+ * fetcher, etc.) name themselves in the user agent by convention - that is
+ * how every site tells them apart from a real visitor. One of them re-running
+ * a stale copy of a page days after we deployed over it was filling the bug
+ * queue with "Crash: Whole app" reports that nobody reported and no reader
+ * ever saw (2026-12-03). Filtering on the self-declared name, the same way
+ * search engines expect to be filtered everywhere, keeps real crashes and
+ * real failed requests visible without that noise.
+ */
+const KNOWN_BOT_USER_AGENT = /bot|crawler|spider|facebookexternalhit|meta-webindexer|bingpreview|slurp|duckduckbot|baiduspider|yandexbot|applebot|ia_archiver/i;
+
+export function isKnownBotUserAgent(userAgent: string | null | undefined): boolean {
+  if (!userAgent) return false;
+  return KNOWN_BOT_USER_AGENT.test(userAgent);
+}
+
 const clip = (value: string | null | undefined, max: number) => (value ? value.slice(0, max) : null);
 
 /**

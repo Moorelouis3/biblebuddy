@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { platformFromUserAgent, recordBugReport } from "@/lib/bugReports";
+import { isKnownBotUserAgent, platformFromUserAgent, recordBugReport } from "@/lib/bugReports";
 
 // Supabase requests that failed in somebody's browser, from the client's own
 // fetch wrapper (lib/supabaseFailureReporter.ts).
@@ -25,6 +25,12 @@ export async function POST(request: NextRequest) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !serviceKey) {
     return NextResponse.json({ error: "Server not configured." }, { status: 500 });
+  }
+
+  // A search engine or link-preview crawler failing a read it had no session
+  // for is not a reader hitting a bug - see isKnownBotUserAgent.
+  if (isKnownBotUserAgent(request.headers.get("user-agent"))) {
+    return NextResponse.json({ ok: true });
   }
 
   const body = await request.json().catch(() => null);

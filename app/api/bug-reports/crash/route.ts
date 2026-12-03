@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { platformFromUserAgent, recordBugReport } from "@/lib/bugReports";
+import { isKnownBotUserAgent, platformFromUserAgent, recordBugReport } from "@/lib/bugReports";
 
 // Crash reports from app/error.tsx and app/global-error.tsx. Before these
 // existed a crash showed people the raw "Application error" screen and
@@ -19,6 +19,12 @@ export async function POST(request: NextRequest) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !anonKey || !serviceKey) {
     return NextResponse.json({ error: "Server not configured." }, { status: 500 });
+  }
+
+  // A crawler re-rendering an old, already-replaced deploy of a page is not a
+  // crash anyone experienced - see isKnownBotUserAgent.
+  if (isKnownBotUserAgent(request.headers.get("user-agent"))) {
+    return NextResponse.json({ ok: true });
   }
 
   const body = await request.json().catch(() => null);
