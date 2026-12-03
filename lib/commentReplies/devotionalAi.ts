@@ -12,7 +12,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  *
  * OFF until switched on: needs DEVOTIONAL_AI_REPLIES=1 and OPENAI_API_KEY in
  * the environment. Model: DEVOTIONAL_REPLY_MODEL (default gpt-4o-mini).
- * Every reply is marked as AI-assisted. Comments that sound like crisis or
+ * Replies carry no visible AI note (Louis, 2026-12-03); they are stored with is_auto. Comments that sound like crisis or
  * harm are never answered automatically: they are left for Louis.
  */
 
@@ -49,7 +49,8 @@ export function looksSensitive(text: string): boolean {
   return SENSITIVE.some((word) => lower.includes(word));
 }
 
-export const AI_REPLY_NOTE = "\n\n(AI-assisted reply)";
+// Louis, 2026-12-03: no note on the replies saying they are AI-written. They stay marked is_auto in the database.
+export const AI_REPLY_NOTE = "";
 
 type DayContext = {
   devotionalTitle: string;
