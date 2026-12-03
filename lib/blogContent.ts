@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-13-explained",
+    title: "1 Kings 13 Explained: The Man of God and the Lying Prophet",
+    description:
+      "1 Kings 13 explained verse by verse: the man of God who confronts Jeroboam's altar, the old prophet who deceives him, and the lion that judges him.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-13-explained",
+    publishedAt: "2026-12-03",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 13 Explained 📖",
+      content:
+        "A prophet confronts a king, then dies for breaking one rule.\nGod's word still comes true either way.\n\n📌 A lion kills him, but won't touch his body or the donkey.\n\n📖 He names a king who won't be born for 300 years.\n📖 An old prophet lies, claiming an angel told him to.\n📖 Jeroboam watches three miracles and changes nothing at all.\n\nNew article on:\n🟢 why the **one command** mattered more than the miracle\n🟢 how a **lying prophet** still spoke God's true word\n🟢 why **obeying what you know** beats a newer claim\n\nHave you ever let someone talk you out of something you already knew? 🙏",
+    },
+  },
+  {
     slug: "1-kings-12-explained",
     title: "1 Kings 12 Explained: The Kingdom Splits and Jeroboam's Calves",
     description:
