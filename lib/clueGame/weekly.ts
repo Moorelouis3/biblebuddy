@@ -21,6 +21,7 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import FAMILIAR from "./weeklyFamiliar.json";
 import { WEEKLY_SETTINGS, type BankItem } from "./engine";
 import { BIBLE_BUDDY_USER_ID } from "../bibleBuddyAccount";
 
@@ -129,12 +130,17 @@ const LEVEL_ORDER = { beginner: 0, medium: 1, hard: 2 } as const;
 
 
 /**
- * Ten questions, not used by this theme before while any are left: 7 easy and
- * 3 medium, never hard. The first week ran 4/4/2 and Louis got 4 right
- * (2026-11-24: "very hard.. to hard.. make it easier"); a game the whole
- * community plays should be one most people can do well in.
+ * Ten questions: EIGHT everyday ones and a couple of harder ones.
+ *
+ * The bank's own "beginner" label was not enough (Louis, 2026-12-03: "way too
+ * hard, so hard it's no fun"; it had already happened on 2026-11-24). So the
+ * eight come from weeklyFamiliar.json, a hand-picked list per theme of the
+ * questions somebody new to the Bible could answer (famous people, places and
+ * events). Fresh ones first; if a theme runs out of fresh familiar questions,
+ * familiar ones are asked again before anything obscure is. The last two are
+ * medium questions, never the hard level.
  */
-export function drawWeek(pool: BankItem[], used: Set<string>, seed: number): BankItem[] {
+export function drawWeek(pool: BankItem[], used: Set<string>, seed: number, themeKey = ""): BankItem[] {
   let rand = seed >>> 0 || 1;
   const next = () => ((rand = (rand * 1664525 + 1013904223) >>> 0) / 2 ** 32);
   const shuffle = <T,>(list: T[]) => {
@@ -145,20 +151,21 @@ export function drawWeek(pool: BankItem[], used: Set<string>, seed: number): Ban
     }
     return a;
   };
-  const fresh = pool.filter((q) => !used.has(q.id));
-  const from = fresh.length >= 10 ? fresh : pool;
-  // The imported old Trivia questions ("old-…") are all labelled easy whatever
-  // they are (the first Disciples week drew Gamaliel and "sanctify through
-  // what?" as easy), so the question writer's own ratings come first.
-  const rated = (q: BankItem) => (q.id.startsWith("old-") ? 1 : 0);
-  const byLevel = (level: keyof typeof LEVEL_ORDER) => shuffle(from.filter((q) => q.level === level)).sort((a, b) => rated(a) - rated(b));
-  const picked: BankItem[] = [...byLevel("beginner").slice(0, 7), ...byLevel("medium").slice(0, 3)];
-  // Not enough of a level: fill from the rest, easiest first.
-  for (const q of shuffle(from).sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level])) {
-    if (picked.length >= 10) break;
-    if (!picked.includes(q)) picked.push(q);
-  }
-  return picked.slice(0, 10).sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
+  const freshFirst = (list: BankItem[]) => [...shuffle(list.filter((q) => !used.has(q.id))), ...shuffle(list.filter((q) => used.has(q.id)))];
+  const familiarIds = new Set<string>((FAMILIAR as Record<string, string[]>)[themeKey] ?? []);
+  const picked: BankItem[] = [];
+  const take = (list: BankItem[], upTo: number) => {
+    for (const q of list) {
+      if (picked.length >= upTo) break;
+      if (!picked.includes(q)) picked.push(q);
+    }
+  };
+  take(freshFirst(pool.filter((q) => familiarIds.has(q.id))), 8);
+  // Not enough familiar ones listed for this theme: plain easy questions fill the gap.
+  take(freshFirst(pool.filter((q) => q.level === "beginner" && !q.id.startsWith("old-"))), 8);
+  take(freshFirst(pool.filter((q) => q.level === "medium" && !familiarIds.has(q.id))), 10);
+  take(freshFirst(pool).sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]), 10);
+  return picked.slice(0, 10).sort((a, b) => Number(!familiarIds.has(a.id)) - Number(!familiarIds.has(b.id)) || LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
 }
 
 /** The theme for the coming week: never played, else the one played longest ago. */
@@ -300,7 +307,7 @@ export async function ensureWeeklyTrivia(admin: SupabaseClient, bank: Iterable<B
   const theme = forced ?? nextTheme(history, (t) => (pools.get(t.key)?.length ?? 0) >= 10);
   const used = new Set(rows.filter((r) => r.settings.weekly!.key === theme.key).flatMap((r) => r.card_ids));
   const seed = Number(week.replace(/-/g, "")) || Date.now();
-  const cards = drawWeek(pools.get(theme.key) || [], used, seed);
+  const cards = drawWeek(pools.get(theme.key) || [], used, seed, theme.key);
   if (cards.length < 10) return { error: `Not enough questions for ${theme.title}.` };
 
   const weekly: WeeklyInfo = { key: theme.key, title: theme.title, intro: theme.intro, week };
