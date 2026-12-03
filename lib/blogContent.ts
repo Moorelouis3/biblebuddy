@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-12-explained",
+    title: "1 Kings 12 Explained: The Kingdom Splits and Jeroboam's Calves",
+    description:
+      "1 Kings 12 explained verse by verse: Rehoboam's harsh answer, the kingdom torn in two, God stopping a civil war, and Jeroboam's golden calves.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-12-explained",
+    publishedAt: "2026-12-03",
+    readTime: "17 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 12 Explained 📖",
+      content:
+        "Rehoboam gets one chance to lower a heavy tax burden.\nHe threatens to raise it instead.\n\n📌 Ten tribes walk away from David's house the same day.\n\n📖 Old men and young men give him opposite advice.\n📖 God personally stops a civil war before it starts.\n📖 Jeroboam repeats Aaron's exact golden calf words.\n\nNew article on:\n🟢 why **Rehoboam's answer** tore the kingdom in two\n🟢 how **Jeroboam's fear** led straight to idols\n🟢 why God calls the rebel tribes **brethren**, not enemies\n\nWhen was the last time you got advice you didn't want to hear? 🙏",
+    },
+  },
+  {
     slug: "who-was-cains-wife",
     title: "Who Was Cain's Wife, and Who Was Cain Afraid Of?",
     description:
