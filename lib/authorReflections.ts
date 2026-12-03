@@ -52,7 +52,8 @@ const SEEDS: Record<string, Seed> = {
   [(abrahamSeed as Seed).devotionalId]: abrahamSeed as Seed,
 };
 
-export const REFLECTION_NOTE = "\n\n(Scheduled author reflection, AI-assisted)";
+// Louis, 2026-12-03: nothing on his comments says AI. They are stored with is_auto in the database.
+export const REFLECTION_NOTE = "";
 
 const BUCKET = "admin-analytics";
 const pathFor = (devotionalId: string) => `author-reflections/${devotionalId}.json`;
