@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-16-explained",
+    title: "1 Kings 16 Explained: Baasha's Fall and Ahab's Rise",
+    description:
+      "1 Kings 16 explained verse by verse: Baasha's judgment, Elah and Zimri's quick falls, Omri building Samaria, and Ahab's marriage to Jezebel.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-16-explained",
+    publishedAt: "2026-12-03",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 16 Explained 📖",
+      content:
+        "Four kings in one chapter. One of them lasts seven days.\nEach one is worse than the king before him.\n\n📌 Sin in this chapter doesn't repeat. It escalates.\n\n📖 Zimri burns himself alive inside his own stolen palace.\n📖 Omri buys a hill and builds a whole new capital.\n📖 Ahab marries Jezebel and builds Baal his own temple.\n\nNew article on:\n🟢 why carrying out **God's judgment** didn't excuse Baasha\n🟢 how **Samaria** became Israel's new capital\n🟢 why a **400 year old curse** came true in one quiet verse\n\nHave you ever let a small compromise grow into something worse? 🙏",
+    },
+  },
+  {
     slug: "1-kings-15-explained",
     title: "1 Kings 15 Explained: Asa's Reforms and a Costly Alliance",
     description:
