@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-15-explained",
+    title: "1 Kings 15 Explained: Asa's Reforms and a Costly Alliance",
+    description:
+      "1 Kings 15 explained verse by verse: Abijam's failure, Asa's reforms, his alliance with Syria, and Baasha fulfilling judgment on Jeroboam's house.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-15-explained",
+    publishedAt: "2026-12-03",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 15 Explained 📖",
+      content:
+        "Two kings in Judah. Two kings in Israel. All in one chapter.\nAsa starts strong, but doesn't finish every reform.\n\n📌 A sentence spoken a chapter earlier finally gets carried out.\n\n📖 Abijam copies his father's sins and still gets a king's grave.\n📖 Asa pulls down idols, but leaves the high places standing.\n📖 Baasha wipes out every person tied to Jeroboam's house.\n\nNew article on:\n🟢 why God kept a **lamp** burning through an unfaithful king\n🟢 what it really means for a heart to be **perfect** with God\n🟢 how **Ahijah's old warning** finally came true\n\nHave you ever started a good change and stopped halfway? 🙏",
+    },
+  },
+  {
     slug: "1-kings-14-explained",
     title: "1 Kings 14 Explained: Ahijah's Final Word to Jeroboam",
     description:
