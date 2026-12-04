@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-21-explained",
+    title: "1 Kings 21 Explained: Naboth's Vineyard and Ahab's Stolen Mercy",
+    description:
+      "1 Kings 21 explained verse by verse: Naboth's refusal, Jezebel's fake trial, the murder dressed up as a legal execution, and the judgment it brings on both of them.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-21-explained",
+    publishedAt: "2026-12-04",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 21 Explained 📖",
+      content:
+        "A farmer says no to a king.\nBy the end of the chapter, he is dead.\n\n📌 It starts with a vegetable garden, not an idol.\n\n📖 Naboth refuses to sell land his family inherited.\n📖 Jezebel buys a fake trial, not a quiet murder.\n📖 Ahab and Jezebel each get their own named judgment.\n\nNew article on:\n🟢 how a **corrupted law** still produced a death sentence\n🟢 why Ahab's **sackcloth** only delayed the judgment\n🟢 what the text actually says about **who ordered it**\n\nHave you ever wanted something badly enough to cut a corner for it? 🙏",
+    },
+  },
+  {
     slug: "1-kings-20-explained",
     title: "1 Kings 20 Explained: Ahab, Benhadad, and the Prophet's Trap",
     description:

@@ -1082,7 +1082,7 @@ uses the verse-breakdowns fallback (`/Whatisthebiblebanner.png`):
 1-kings-10-explained, 1-kings-11-explained, 1-kings-12-explained,
 1-kings-13-explained, 1-kings-14-explained, 1-kings-15-explained,
 1-kings-16-explained, 1-kings-17-explained, 1-kings-18-explained,
-1-kings-19-explained, 1-kings-20-explained.
+1-kings-19-explained, 1-kings-20-explained, 1-kings-21-explained.
 (Ruth 1-4 and 1 Samuel 1-8 got their real banners from Louis on
 2026-11-21.) Updating this one line going forward (per the routine's own
 doc) rather than adding a new block each time a chapter lands without a
