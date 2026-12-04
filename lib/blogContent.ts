@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-20-explained",
+    title: "1 Kings 20 Explained: Ahab, Benhadad, and the Prophet's Trap",
+    description:
+      "1 Kings 20 explained verse by verse: Benhadad's siege, Ahab's two unlikely victories, the mercy he had no right to give, and the prophet's trap.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-20-explained",
+    publishedAt: "2026-12-04",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 20 Explained 📖",
+      content:
+        "Thirty two kings surround the capital.\nIsrael wins anyway, twice.\n\n📌 Both wins happen for one reason, and it is not Ahab.\n\n📖 Ahab hands over his family on the first demand, no fight.\n📖 God wins the second battle on the exact ground meant to disprove Him.\n📖 Ahab frees a condemned king and calls him brother.\n\nNew article on:\n🟢 what **God is not God of the valleys** actually answers\n🟢 why a prophet gets **wounded on purpose** before he speaks\n🟢 how Ahab **judges himself** before he knows the story is his\n\nHave you ever called disobedience mercy because the outcome felt kind? 🙏",
+    },
+  },
+  {
     slug: "1-kings-19-explained",
     title: "1 Kings 19 Explained: Elijah at Horeb and the Still Small Voice",
     description:
