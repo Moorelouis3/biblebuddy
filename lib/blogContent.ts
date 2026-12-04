@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-19-explained",
+    title: "1 Kings 19 Explained: Elijah at Horeb and the Still Small Voice",
+    description:
+      "1 Kings 19 explained verse by verse: Jezebel's threat, Elijah's despair, the angel who feeds him, and the still small voice at Horeb.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-19-explained",
+    publishedAt: "2026-12-04",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 19 Explained 📖",
+      content:
+        "Fire fell from heaven one chapter ago.\nNow he's begging God to let him die.\n\n📌 A victory doesn't make you immune to collapse after.\n\n📖 An angel feeds Elijah twice before God ever questions him.\n📖 Wind, earthquake, and fire pass by, and none of them are God.\n📖 \"I, even I only, am left\" turns out to be false.\n\nNew article on:\n🟢 what the **still small voice** actually was\n🟢 why God asks the **same question** twice\n🟢 how Horeb connects Elijah to **Moses, centuries apart**\n\nHave you ever felt alone right after a win nobody else saw cost you? 🙏",
+    },
+  },
+  {
     slug: "1-kings-18-explained",
     title: "1 Kings 18 Explained: Elijah's Showdown on Mount Carmel",
     description:
