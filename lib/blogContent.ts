@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-17-explained",
+    title: "1 Kings 17 Explained: Elijah, the Ravens, and the Widow of Zarephath",
+    description:
+      "1 Kings 17 explained verse by verse: Elijah's drought, the ravens at Cherith, the widow of Zarephath's meal, and her son raised from the dead.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-17-explained",
+    publishedAt: "2026-12-04",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 17 Explained 📖",
+      content:
+        "A prophet shows up with no introduction and shuts the sky.\nThen God feeds him in the strangest ways possible.\n\n📌 Every provision in this chapter looks nothing like a plan.\n\n📖 Ravens, unclean birds, feed Elijah by hand at a dried up brook.\n📖 A starving widow's last meal never actually runs out.\n📖 Her dead son breathes again after one honest prayer.\n\nNew article on:\n🟢 why God sent Elijah to **Jezebel's own homeland**\n🟢 what **\"make me a cake first\"** really asked of her\n🟢 the first **resurrection** recorded in the whole Bible\n\nHave you ever had to act on God's word before you saw any proof? 🙏",
+    },
+  },
+  {
     slug: "1-kings-16-explained",
     title: "1 Kings 16 Explained: Baasha's Fall and Ahab's Rise",
     description:
