@@ -204,6 +204,42 @@ export function isPageUnloading(): boolean {
 }
 
 /**
+ * How long after the app leaves the foreground a failed request is still
+ * blamed on that, rather than on the app itself.
+ *
+ * iOS suspends a WKWebView's network as soon as the app is backgrounded -
+ * no navigation, no `pagehide`, just every in-flight request rejecting with
+ * the same generic `TypeError: Load failed`. The rejection usually lands
+ * right as the reader switches back, a moment after `visibilitychange`
+ * already fired, so the window has to outlast that gap.
+ */
+const BACKGROUND_GRACE_MS = 5000;
+
+let lastHiddenAt: number | null = null;
+
+try {
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        lastHiddenAt = Date.now();
+      }
+    });
+  }
+} catch {
+  // Monitoring must never make the thing it monitors worse.
+}
+
+/** Is the app backgrounded right now, or was it in the last few seconds? */
+export function wasRecentlyBackgrounded(): boolean {
+  try {
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return true;
+  } catch {
+    // fall through to the timestamp check below
+  }
+  return lastHiddenAt !== null && Date.now() - lastHiddenAt < BACKGROUND_GRACE_MS;
+}
+
+/**
  * Fire and forget. Never awaited, never throws, never the reason a page breaks.
  *
  * Deliberately uses plain `fetch` and sends no auth token: reaching for

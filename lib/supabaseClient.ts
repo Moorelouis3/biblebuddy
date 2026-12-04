@@ -3,7 +3,7 @@
 
 import { createBrowserClient } from "@supabase/ssr";
 import { boundedAuthLock, fetchWithTimeout } from "./supabaseAuthLock";
-import { isPageUnloading, reportSupabaseFailure } from "./supabaseFailureReporter";
+import { isPageUnloading, reportSupabaseFailure, wasRecentlyBackgrounded } from "./supabaseFailureReporter";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -80,6 +80,14 @@ function instrumentedFetch(input: RequestInfo | URL, init?: RequestInit): Promis
       // hard `window.location.href` redirect right after a fire-and-forget
       // app_logins insert is exactly this, on iOS Safari.
       if (isPageUnloading()) {
+        throw error;
+      }
+      // Same case again, different cause: the iOS app backgrounds and WKWebKit
+      // kills every in-flight request, which also rejects as a plain
+      // "TypeError: Load failed" (see lib/supabaseFailureReporter.ts). Nobody
+      // reading the tracker can tell that apart from a real outage, so it was
+      // filing one bug report per table every time a reader switched apps.
+      if (wasRecentlyBackgrounded()) {
         throw error;
       }
       const reason = error instanceof Error ? `${error.name}: ${error.message}` : "fetch failed";
