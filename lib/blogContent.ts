@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "why-is-baptism-important",
+    title: "Why Is Baptism Important? What the Bible Says",
+    description:
+      "Why is baptism important? What the Bible says about why Jesus was baptized, why He commanded it, what it pictures, and whether it saves you.",
+    category: "Christian Foundations",
+    categorySlug: "christian-foundations",
+    canonicalPath: "/blog/why-is-baptism-important",
+    publishedAt: "2026-12-04",
+    readTime: "15 min read",
+    image: "/why-is-baptism-important-banner.png",
+    groupPost: {
+      title: "Why Is Baptism Important? 📖",
+      content:
+        "You believe in Jesus.\nNow somebody wants you in the water, and you're not sure why.\n\n📌 Jesus got baptized first, with no sin of His own to wash.\n\n📖 He commanded His followers to baptize, not just teach.\n📖 The first believers got baptized the same day they believed.\n📖 Baptism pictures a burial and a resurrection, not a bath.\n\nNew article on:\n🟢 what **saves you** versus what baptism **pictures**\n🟢 where good Christians **honestly disagree**\n🟢 what to do if you've **never been baptized**\n\nHave you been baptized, or is it still on your list? 🙏",
+    },
+  },
+  {
     slug: "1-kings-21-explained",
     title: "1 Kings 21 Explained: Naboth's Vineyard and Ahab's Stolen Mercy",
     description:

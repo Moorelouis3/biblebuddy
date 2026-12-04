@@ -14238,3 +14238,7 @@ Done: fixed the app-backgrounding false alarm at the source (same place as yeste
 Not live yet: commit a144750 ("Bug fix: stop logging app-backgrounding as a request failure") - next scheduled deploy is Fri 18:05 Berlin (`npm run pending`). Did not auto-escalate to awaiting_approval.
 Still open: 20 reports left in the queue, including more copies of both now-fixed patterns (bot crawler, app backgrounding) which the next run can close quickly, plus reports in the auth/completed_chapters/master_actions areas not yet looked at.
 Next: next scheduled run (06:30 UTC) picks up the oldest 5 of the remaining 20.
+
+## 2026-12-04T22:14:30Z (blog writer run)
+Article: Why Is Baptism Important? What the Bible Says | Words: ~3010 | Category: Christian Foundations | Status: pass
+Queue remaining: 29

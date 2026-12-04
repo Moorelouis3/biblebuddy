@@ -1125,3 +1125,13 @@ no unpushed work at risk), so a plain `git merge --ff-only origin/main`
 fixed it with no rescue branch needed. Still the same container-startup
 pattern as every prior entry above; raising the environment-fix question
 again rather than re-describing it.
+
+## New blog post touches contested doctrine: baptism
+The blog writer agent just published "Why Is Baptism Important? What the
+Bible Says" (/blog/why-is-baptism-important). It presents infant vs.
+believer baptism and sprinkling vs. immersion as two fair views held by
+sincere Christians, without picking a denominational side, and is clear
+that salvation is by grace through faith alone (Ephesians 2:8-9, the
+thief on the cross in Luke 23:43), while baptism itself is never treated
+as optional for a believer able to obey. Flagging per the format spec's
+doctrinal-sensitivity rule since this ships unreviewed.
