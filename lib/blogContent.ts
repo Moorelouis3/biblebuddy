@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-18-explained",
+    title: "1 Kings 18 Explained: Elijah's Showdown on Mount Carmel",
+    description:
+      "1 Kings 18 explained verse by verse: Elijah's challenge to Ahab, the Mount Carmel contest with Baal's prophets, the fire that falls, and the drought that ends.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-18-explained",
+    publishedAt: "2026-12-04",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 18 Explained 📖",
+      content:
+        "One prophet against four hundred fifty, on one mountain.\nOnly one side gets an answer.\n\n📌 Fire falls and burns the sacrifice, the stones, even the water.\n\n📖 Baal's prophets shout and cut themselves all day for nothing.\n📖 Elijah soaks his own altar in twelve barrels of water first.\n📖 A three year drought ends with a cloud the size of a hand.\n\nNew article on:\n🟢 what **\"halt between two opinions\"** really means\n🟢 why Elijah made his own test **harder**, not easier\n🟢 how **James 5** says Elijah actually ended the drought\n\nHave you ever had to pick a side everyone could see? 🙏",
+    },
+  },
+  {
     slug: "1-kings-17-explained",
     title: "1 Kings 17 Explained: Elijah, the Ravens, and the Widow of Zarephath",
     description:
