@@ -64,7 +64,7 @@ export const landingDe: Partial<Record<keyof typeof landingEn, string>> = {
   "landing.steps.habit.body": "Behalte deinen Fortschritt im Blick und bleib dran.",
 
   // Founder video
-  "landing.video.title": "Sieh dir an, wie es funktioniert",
+  "landing.video.title": "Wie die Idee zu Bible Buddy entstand",
   "landing.video.unsupported": "Dein Browser kann dieses Video nicht abspielen.",
 
   // FAQ

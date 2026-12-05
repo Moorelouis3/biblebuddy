@@ -1603,6 +1603,9 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
               }
               className="mt-5 aspect-video w-full rounded-[22px] bg-[#0b1220] shadow-[0_30px_80px_rgba(7,22,47,0.18)]"
             >
+              {/* Captions (Louis, 2026-12-05), timed to the real audio. German readers get the German track switched on; English captions are there to turn on. */}
+              <track kind="captions" srcLang="de" label="Deutsch" src="/landing-video.de.vtt" default={t.language === "de"} />
+              <track kind="captions" srcLang="en" label="English" src="/landing-video.en.vtt" default={t.language !== "de"} />
               {t("landing.video.unsupported")}
             </video>
           </section>
