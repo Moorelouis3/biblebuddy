@@ -20,6 +20,13 @@ const IMAGES = {
   "how-to-know-gods-will": "/blog-de/how-to-know-gods-will.webp",
   "are-all-sins-equal": "/blog-de/are-all-sins-equal.webp",
   "what-does-it-mean-to-fear-god": "/blog-de/what-does-it-mean-to-fear-god.webp",
+  // These six still show their English banners; German banners replace them when Louis has made them.
+  "names-of-god-meanings": "/names-of-god-meanings-banner-v2.jpg",
+  "garden-of-eden-four-rivers": "/blog-banners/garden-of-eden-four-rivers.jpg",
+  "genesis-1-explained": "/blog-banners/genesis-1-explained.jpg",
+  "men-who-walked-with-god": "/blog-banners/men-who-walked-with-god.jpg",
+  "genesis-2-explained": "/blog-banners/genesis-2-explained.jpg",
+  "what-is-the-fruit-of-the-spirit": "/blog-banners/what-is-the-fruit-of-the-spirit.jpg",
 };
 
 // The German category name of each post (the English one is in lib/blogContent.ts).
@@ -28,6 +35,12 @@ const CATEGORY = {
   "what-does-it-mean-to-fear-god": "Bibel-Einblicke",
   "how-to-know-gods-will": "Christliche Grundlagen",
   "are-all-sins-equal": "Christliche Grundlagen",
+  "names-of-god-meanings": "Bibel-Einblicke",
+  "garden-of-eden-four-rivers": "Bibel-Einblicke",
+  "men-who-walked-with-god": "Bibel-Einblicke",
+  "genesis-1-explained": "Verse erklärt",
+  "genesis-2-explained": "Verse erklärt",
+  "what-is-the-fruit-of-the-spirit": "Christliche Grundlagen",
 };
 
 // REVIEW WORKFLOW. Each German post is translated once and saved in data/de/blog/<slug>.md.
