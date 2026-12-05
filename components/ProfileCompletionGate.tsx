@@ -37,6 +37,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
+import { useT } from "../lib/i18n/useT";
 import { supabase } from "../lib/supabaseClient";
 import { isPublicPath } from "../lib/publicRoutes";
 import {
@@ -110,7 +111,23 @@ function metaString(meta: Record<string, unknown>, ...keys: string[]): string {
   return "";
 }
 
+/** The name rules (lib/profileCompleteness) answer in English; this puts the sentence in the reader's language. */
+const NAME_ERRORS: Array<[RegExp, string]> = [
+  [/^Please enter your first name\.$/, "profile.gate.name.enterFirst"],
+  [/^Please enter your last name\.$/, "profile.gate.name.enterLast"],
+  [/^That first name is too long\.$/, "profile.gate.name.longFirst"],
+  [/^That last name is too long\.$/, "profile.gate.name.longLast"],
+  [/^Please enter your real first name\.$/, "profile.gate.name.realFirst"],
+  [/^Please enter your real last name\.$/, "profile.gate.name.realLast"],
+  [/^A first name should not contain numbers\.$/, "profile.gate.name.numbersFirst"],
+  [/^A last name should not contain numbers\.$/, "profile.gate.name.numbersLast"],
+  [/^Please enter your first name, not an address\.$/, "profile.gate.name.addressFirst"],
+  [/^Please enter your last name, not an address\.$/, "profile.gate.name.addressLast"],
+  [/^Please enter your real name\.$/, "profile.gate.name.realName"],
+];
+
 export default function ProfileCompletionGate({ children }: { children: ReactNode }) {
+  const t = useT();
   const pathname = usePathname();
   const exempt = isProfileGateExemptPath(pathname, isPublicPath);
 
@@ -235,11 +252,12 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
     if (saving || !session) return;
     const name = validateFullName(firstName, lastName, session.email);
     if (!name.ok) {
-      setError(name.error);
+      const known = NAME_ERRORS.find(([pattern]) => pattern.test(name.error));
+      setError(known ? t(known[1] as never) : name.error);
       return;
     }
     if (!photoFile && !existingPhoto) {
-      setError("Please choose a profile picture. It can be any image you like.");
+      setError(t("profile.gate.err.needPhoto"));
       return;
     }
 
@@ -254,7 +272,7 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
         const { error: uploadError } = await supabase.storage
           .from("avatars")
           .upload(path, photoFile, { upsert: true, contentType: photoFile.type || undefined });
-        if (uploadError) throw new Error("Your picture could not be uploaded. Please try again or choose another image.");
+        if (uploadError) throw new Error(t("profile.gate.err.upload"));
         // The path is reused on every change, so version the URL or phones
         // keep showing the old picture from cache.
         imageUrl = `${supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
@@ -262,7 +280,7 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
 
       const { data: authData } = await supabase.auth.getSession();
       const token = authData?.session?.access_token;
-      if (!token) throw new Error("Your session has ended. Please log in again.");
+      if (!token) throw new Error(t("profile.gate.err.session"));
 
       // Absolute URL: a relative fetch can hang forever under CapacitorHttp.
       const response = await fetch(`${window.location.origin}/api/profile/complete`, {
@@ -273,7 +291,7 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
       });
       const payload = (await response.json().catch(() => ({}))) as { complete?: boolean; error?: string };
       if (!response.ok || !payload.complete) {
-        throw new Error(payload.error || "Could not save your profile. Please try again.");
+        throw new Error(t("profile.gate.err.save"));
       }
 
       // The browser client caches the session's metadata; pick up the new name.
@@ -284,7 +302,7 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
       const message =
         saveError instanceof Error && saveError.name !== "AbortError" && saveError.name !== "TimeoutError"
           ? saveError.message
-          : "The connection timed out. Please try again.";
+          : t("profile.gate.err.timeout");
       setError(message);
     } finally {
       setSaving(false);
@@ -316,15 +334,15 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
             {state === "checking" ? (
               <div className="flex flex-col items-center gap-3 py-24 text-sm font-semibold text-[var(--bb-text-secondary,#4b5563)]">
                 <span className="h-8 w-8 animate-spin rounded-full border-4 border-[#0056FD]/20 border-t-[#0056FD]" aria-hidden="true" />
-                Loading your profile...
+                {t("profile.gate.loading")}
               </div>
             ) : state === "error" ? (
               <div className="rounded-[28px] border border-[var(--bb-card-border,#dbe7f4)] bg-white p-5 text-left shadow-xl">
                 <h2 id="bb-profile-gate-title" className="text-xl font-black text-[var(--bb-text-primary,#111827)]">
-                  We could not load your profile
+                  {t("profile.gate.loadErrorTitle")}
                 </h2>
                 <p className="mt-2 text-sm font-medium leading-6 text-[var(--bb-text-secondary,#4b5563)]">
-                  Check your connection and try again.
+                  {t("profile.gate.loadErrorBody")}
                 </p>
                 <button
                   type="button"
@@ -332,19 +350,19 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
                   className="mt-4 w-full rounded-2xl px-5 py-3 text-sm font-black"
                   style={{ backgroundColor: "var(--bb-cv-primary-bg, #0056FD)", color: "var(--bb-cv-primary-text, #ffffff)" }}
                 >
-                  Try again
+                  {t("profile.gate.tryAgain")}
                 </button>
               </div>
             ) : (
               <div className="rounded-[28px] border border-[var(--bb-card-border,#dbe7f4)] bg-white p-5 text-left shadow-xl">
                 <p className="text-xs font-black uppercase tracking-[0.18em]" style={{ color: "var(--bb-cv-link, #0056FD)" }}>
-                  Complete your profile
+                  {t("profile.gate.kicker")}
                 </p>
                 <h2 id="bb-profile-gate-title" className="mt-2 text-xl font-black leading-tight text-[var(--bb-text-primary,#111827)]">
-                  Welcome to the community
+                  {t("profile.gate.title")}
                 </h2>
                 <p className="mt-2 text-sm font-medium leading-6 text-[var(--bb-text-secondary,#4b5563)]">
-                  {PROFILE_COMPLETION_COPY}
+                  {t.language === "de" ? t("profile.gate.copy") : PROFILE_COMPLETION_COPY}
                 </p>
 
                 <div className="mt-5 grid gap-4">
@@ -353,7 +371,7 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={photoPreview}
-                        alt="Your profile picture"
+                        alt={t("profile.gate.photoAlt")}
                         className="h-24 w-24 rounded-full border border-[var(--bb-card-border,#dbe7f4)] object-cover"
                       />
                     ) : (
@@ -366,7 +384,7 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
                       </span>
                     )}
                     <span className="text-sm font-black" style={{ color: "var(--bb-cv-link, #0056FD)" }}>
-                      {photoPreview ? "Change picture" : "Choose a profile picture"}
+                      {photoPreview ? t("profile.gate.changePhoto") : t("profile.gate.choosePhoto")}
                     </span>
                     <input
                       type="file"
@@ -377,11 +395,11 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
                         event.target.value = "";
                         if (!file) return;
                         if (file.type && !file.type.startsWith("image/")) {
-                          setError("Please choose an image file.");
+                          setError(t("profile.gate.err.notImage"));
                           return;
                         }
                         if (file.size > MAX_PHOTO_BYTES) {
-                          setError("That image is too large. Please choose one under 15 MB.");
+                          setError(t("profile.gate.err.tooLarge"));
                           return;
                         }
                         setError(null);
@@ -395,16 +413,16 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
                     <input
                       value={firstName}
                       onChange={(event) => setFirstName(event.target.value)}
-                      placeholder="First name"
-                      aria-label="First name"
+                      placeholder={t("profile.gate.firstName")}
+                      aria-label={t("profile.gate.firstName")}
                       autoComplete="given-name"
                       className="rounded-xl border border-[var(--bb-card-border,#dbe7f4)] px-3 py-2.5 text-base font-semibold outline-none focus:border-[#0056FD]"
                     />
                     <input
                       value={lastName}
                       onChange={(event) => setLastName(event.target.value)}
-                      placeholder="Last name"
-                      aria-label="Last name"
+                      placeholder={t("profile.gate.lastName")}
+                      aria-label={t("profile.gate.lastName")}
                       autoComplete="family-name"
                       className="rounded-xl border border-[var(--bb-card-border,#dbe7f4)] px-3 py-2.5 text-base font-semibold outline-none focus:border-[#0056FD]"
                     />
@@ -423,7 +441,7 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
                     className="rounded-2xl px-5 py-3 text-sm font-black disabled:cursor-wait disabled:opacity-70"
                     style={{ backgroundColor: "var(--bb-cv-primary-bg, #0056FD)", color: "var(--bb-cv-primary-text, #ffffff)" }}
                   >
-                    {saving ? "Saving..." : "Save & continue"}
+                    {saving ? t("profile.gate.saving") : t("profile.gate.save")}
                   </button>
                 </div>
               </div>
@@ -432,13 +450,13 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
             {state !== "checking" ? (
               <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-bold text-[var(--bb-text-secondary,#4b5563)]">
                 <button type="button" onClick={() => void logOut()} className="underline">
-                  Log out
+                  {t("profile.gate.logOut")}
                 </button>
                 <a href="/contact" className="underline" style={{ color: "inherit" }}>
-                  Need help?
+                  {t("profile.gate.help")}
                 </a>
                 <a href="/delete-account" className="underline" style={{ color: "inherit" }}>
-                  Delete account
+                  {t("profile.gate.deleteAccount")}
                 </a>
               </div>
             ) : null}
