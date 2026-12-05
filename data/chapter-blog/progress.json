@@ -4,8 +4,8 @@
   "startedAt": "2026-09-17",
   "paused": false,
   "pausedReason": "Unpaused 2026-09-20 by Louis: chapter articles match what people actually search and pin, so this is the production priority again. Next: Genesis 14.",
-  "updatedAt": "2026-12-05T13:34:55.798Z",
-  "nextChapter": "2 Kings 4",
+  "updatedAt": "2026-12-05T13:35:17.962Z",
+  "nextChapter": "2 Kings 5",
   "chapters": {
     "genesis-1-explained": {
       "status": "published",
@@ -2424,6 +2424,11 @@
       "status": "committed",
       "startedAt": "2026-12-05T10:33:46.315Z",
       "committedAt": "2026-12-05T10:47:06.621Z"
+    },
+    "2-kings-4-explained": {
+      "attempts": 1,
+      "status": "generating",
+      "startedAt": "2026-12-05T13:35:17.962Z"
     }
   },
   "priorityBooks": [
