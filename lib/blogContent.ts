@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-4-explained",
+    title: "2 Kings 4 Explained: The Widow's Oil and the Shunammite's Son",
+    description:
+      "2 Kings 4 explained verse by verse: the widow's oil, the Shunammite's promised son, his death and resurrection, poisoned food made safe, and twenty loaves that fed a hundred men.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-4-explained",
+    publishedAt: "2026-12-05",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 4 Explained 📖",
+      content:
+        "A widow has one jar of oil and a debt she cannot pay.\nA woman has no child and never asked for one.\n\n📌 Elisha's first question is never how bad it is, it's what you already have.\n\n📖 One jar of oil fills every borrowed vessel in the house.\n📖 A promised son dies, and his mother rides for help.\n📖 Twenty loaves feed a hundred men, with food left over.\n\nNew article on:\n🟢 why Elisha asks a grieving widow **what she has**, not what she needs\n🟢 why a **staff** alone cannot raise a dead child\n🟢 the hard question behind the **wild gourds** in the pot\n\nWhat ordinary thing in your own house have you been treating as too small for God to use? 🙏",
+    },
+  },
+  {
     slug: "2-kings-3-explained",
     title: "2 Kings 3 Explained: Water in the Desert and Moab's Rebellion",
     description:
