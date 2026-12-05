@@ -27,6 +27,16 @@ const IMAGES = {
   "men-who-walked-with-god": "/blog-banners/men-who-walked-with-god.jpg",
   "genesis-2-explained": "/blog-banners/genesis-2-explained.jpg",
   "what-is-the-fruit-of-the-spirit": "/blog-banners/what-is-the-fruit-of-the-spirit.jpg",
+  "moses": "/blog-banners/moses.jpg",
+  "is-anxiety-a-sin": "/blog-banners/is-anxiety-a-sin.jpg",
+  "who-is-leah": "/blog-banners/who-is-leah.jpg",
+  "who-is-jezebel": "/blog-banners/who-is-jezebel.jpg",
+  "a-simple-bible-highlighting-system": "/blog-banners/a-simple-bible-highlighting-system.jpg",
+  "why-so-many-denominations": "/blog-banners/why-so-many-denominations.jpg",
+  "what-does-the-bible-say-about-zodiac-signs": "/blog-banners/what-does-the-bible-say-about-zodiac-signs.jpg",
+  "genesis-5-explained": "/blog-banners/genesis-5-explained.jpg",
+  "biblical-numbers-meanings": "/blog-banners/biblical-numbers-meanings.jpg",
+  "can-you-lose-your-salvation": "/blog-banners/can-you-lose-your-salvation.jpg",
 };
 
 // The German category name of each post (the English one is in lib/blogContent.ts).
@@ -41,6 +51,16 @@ const CATEGORY = {
   "genesis-1-explained": "Verse erklärt",
   "genesis-2-explained": "Verse erklärt",
   "what-is-the-fruit-of-the-spirit": "Christliche Grundlagen",
+  "moses": "Charakterstudien",
+  "is-anxiety-a-sin": "Christliche Grundlagen",
+  "who-is-leah": "Charakterstudien",
+  "who-is-jezebel": "Charakterstudien",
+  "a-simple-bible-highlighting-system": "Tipps fürs Bibelstudium",
+  "why-so-many-denominations": "Christliche Grundlagen",
+  "what-does-the-bible-say-about-zodiac-signs": "Christliche Grundlagen",
+  "genesis-5-explained": "Verse erklärt",
+  "biblical-numbers-meanings": "Bibel-Einblicke",
+  "can-you-lose-your-salvation": "Christliche Grundlagen",
 };
 
 // REVIEW WORKFLOW. Each German post is translated once and saved in data/de/blog/<slug>.md.
