@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-2-explained",
+    title: "2 Kings 2 Explained: Elijah's Chariot of Fire and Elisha's Rise",
+    description:
+      "2 Kings 2 explained verse by verse: Elijah's last journey, the double portion, the chariot of fire, Elisha's mantle, the healed spring, and the bears at Bethel.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-2-explained",
+    publishedAt: "2026-12-05",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 2 Explained 📖",
+      content:
+        "A chariot of fire splits two men apart.\nOne of them never comes back down.\n\n📌 Elisha asks for an inheritance no one can hand him.\n\n📖 Elijah crosses the Jordan one last time.\n📖 Elisha asks for a double portion of his spirit.\n📖 The mantle falls, and the river parts again.\n\nNew article on:\n🟢 what the **double portion** Elisha asked for really meant\n🟢 why the **mantle** falling matters so much\n🟢 the hard question behind the **bears** at Bethel\n\nWho taught you the most about following God, and are you carrying it forward? 🙏",
+    },
+  },
+  {
     slug: "2-kings-1-explained",
     title: "2 Kings 1 Explained: Fire From Heaven and the Death of Ahaziah",
     description:
