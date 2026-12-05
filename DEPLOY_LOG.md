@@ -159,3 +159,4 @@
 2026-12-03T17:02:23Z | 7 commits | 1 Kings 15-16 Explained chapter library entries and a crawler-traffic bug fix (crawler hits no longer logged as app crashes/failures)
 2026-12-04T09:02:07Z | 7 commits | 1 Kings 17-19 Explained chapter library entries
 2026-12-04T17:02:10Z | 8 commits | 1 Kings 20-21 Explained chapter library entries and a bug fix (app-backgrounding no longer logged as a request failure)
+2026-12-05T09:01:54Z | 9 commits | Why Is Baptism Important blog article, and 1 Kings 22 and 2 Kings 1-2 Explained chapter library entries
