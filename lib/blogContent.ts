@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-kings-22-explained",
+    title: "1 Kings 22 Explained: Micaiah's Warning and the Death of Ahab",
+    description:
+      "1 Kings 22 explained verse by verse: the four hundred prophets, Micaiah's vision of the lying spirit, Ahab's disguise, and the death that fulfills Elijah's old judgment.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-kings-22-explained",
+    publishedAt: "2026-12-05",
+    readTime: "17 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Kings 22 Explained 📖",
+      content:
+        "Four hundred prophets say yes.\nOne says no.\n\n📌 The king goes to war anyway, in disguise.\n\n📖 Micaiah sees God's own throne room before he speaks.\n📖 A lying spirit fools the prophets who wanted to be fooled.\n📖 A random arrow finds the one king it was never aimed at.\n\nNew article on:\n🟢 why **unanimous agreement** was never proof\n🟢 what the **lying spirit** vision actually means\n🟢 how this death **fulfills** Elijah's old judgment\n\nEver been the one honest voice in a room that didn't want to hear it? 🙏",
+    },
+  },
+  {
     slug: "why-is-baptism-important",
     title: "Why Is Baptism Important? What the Bible Says",
     description:
