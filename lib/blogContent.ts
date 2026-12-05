@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-3-explained",
+    title: "2 Kings 3 Explained: Water in the Desert and Moab's Rebellion",
+    description:
+      "2 Kings 3 explained verse by verse: Moab's rebellion, the three kings' alliance, Elisha's minstrel, the water in the desert, and Mesha's desperate sacrifice.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-3-explained",
+    publishedAt: "2026-12-05",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 3 Explained 📖",
+      content:
+        "Three kings march into the desert with no water.\nOne of them didn't even want God's help.\n\n📌 Elisha asks for a musician before he gives an answer.\n\n📖 Moab rebels the moment Ahab is dead.\n📖 Water fills dry ditches with no rain and no wind.\n📖 Moab's king makes one horrifying final choice.\n\nNew article on:\n🟢 why Elisha calls for a **minstrel** before he speaks\n🟢 what a **light thing in the sight of the Lord** means\n🟢 the hard question behind verse 27's **great indignation**\n\nHave you ever needed God's help right after ignoring Him for years? 🙏",
+    },
+  },
+  {
     slug: "2-kings-2-explained",
     title: "2 Kings 2 Explained: Elijah's Chariot of Fire and Elisha's Rise",
     description:
