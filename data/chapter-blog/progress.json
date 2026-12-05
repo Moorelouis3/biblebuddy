@@ -4,7 +4,7 @@
   "startedAt": "2026-09-17",
   "paused": false,
   "pausedReason": "Unpaused 2026-09-20 by Louis: chapter articles match what people actually search and pin, so this is the production priority again. Next: Genesis 14.",
-  "updatedAt": "2026-12-04T13:42:20.799Z",
+  "updatedAt": "2026-12-05T02:33:50.892Z",
   "nextChapter": "1 Kings 22",
   "chapters": {
     "genesis-1-explained": {
@@ -2368,33 +2368,38 @@
     },
     "1-kings-17-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-04T02:34:02.895Z",
-      "committedAt": "2026-12-04T02:42:42.115Z"
+      "committedAt": "2026-12-04T02:42:42.115Z",
+      "publishedAt": "2026-12-05T02:33:50.320Z"
     },
     "1-kings-18-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-04T04:33:49.198Z",
-      "committedAt": "2026-12-04T04:43:46.715Z"
+      "committedAt": "2026-12-04T04:43:46.715Z",
+      "publishedAt": "2026-12-05T02:33:50.413Z"
     },
     "1-kings-19-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-04T06:34:24.473Z",
-      "committedAt": "2026-12-04T06:43:11.396Z"
+      "committedAt": "2026-12-04T06:43:11.396Z",
+      "publishedAt": "2026-12-05T02:33:50.470Z"
     },
     "1-kings-20-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-04T10:34:47.191Z",
-      "committedAt": "2026-12-04T10:43:06.640Z"
+      "committedAt": "2026-12-04T10:43:06.640Z",
+      "publishedAt": "2026-12-05T02:33:50.637Z"
     },
     "1-kings-21-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-04T13:34:10.913Z",
-      "committedAt": "2026-12-04T13:42:20.799Z"
+      "committedAt": "2026-12-04T13:42:20.799Z",
+      "publishedAt": "2026-12-05T02:33:50.892Z"
     }
   },
   "priorityBooks": [
