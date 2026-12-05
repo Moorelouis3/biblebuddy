@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BLOG_STAY_ENGLISH_KEY, slugFromPath } from "@/lib/blogLanguage";
 import { usePathname } from "next/navigation";
 
 /**
@@ -16,10 +17,14 @@ import { usePathname } from "next/navigation";
  * address, which says so and offers the English post (never English under a
  * German label).
  */
-export function slugFromPath(pathname: string | null): string | null {
-  const match = /^\/(?:de\/)?blog\/([^/?#]+)\/?$/.exec(pathname ?? "");
-  if (!match || match[1] === "category") return null;
-  return match[1];
+/** Remember the reader's own choice on this device: English stops the automatic move to German, Deutsch starts it again. */
+function remember(stayEnglish: boolean) {
+  try {
+    if (stayEnglish) window.localStorage.setItem(BLOG_STAY_ENGLISH_KEY, "1");
+    else window.localStorage.removeItem(BLOG_STAY_ENGLISH_KEY);
+  } catch {
+    // Blocked storage: the choice still applies to this page.
+  }
 }
 
 export default function BlogLanguageSwitch({ language }: { language: "en" | "de" }) {
@@ -32,6 +37,7 @@ export default function BlogLanguageSwitch({ language }: { language: "en" | "de"
     <span className="inline-flex items-center gap-0.5 rounded-full border border-[#d6e0f0] bg-white p-0.5" role="group" aria-label="Language">
       <Link
         href={englishHref}
+        onClick={() => remember(true)}
         hrefLang="en"
         lang="en"
         aria-current={language === "en" ? "true" : undefined}
@@ -41,6 +47,7 @@ export default function BlogLanguageSwitch({ language }: { language: "en" | "de"
       </Link>
       <Link
         href={germanHref}
+        onClick={() => remember(false)}
         hrefLang="de"
         lang="de"
         aria-current={language === "de" ? "true" : undefined}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import BlogArticleGrid from "@/components/BlogArticleGrid";
 import BlogCategoryNav from "@/components/blog/BlogCategoryNav";
 import BlogTopNav from "@/components/blog/BlogTopNav";
+import BlogAutoLanguage from "@/components/blog/BlogAutoLanguage";
 import BlogFeatured from "@/components/blog/BlogFeatured";
 import { BLOG_ARTICLES } from "@/lib/blogContent";
 
@@ -40,6 +41,7 @@ export default async function BlogPage({
 
   return (
     <main className="min-h-screen bg-[#f7fafc] px-4 py-4 text-slate-950 sm:px-6">
+      <BlogAutoLanguage />
       <BlogTopNav />
       <section className="mx-auto max-w-[1180px]">
         <BlogCategoryNav />

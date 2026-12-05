@@ -10,6 +10,7 @@ import BibleYearNotesNav from "./BibleYearNotesNav";
 import BlogPostBreaker from "@/components/blog/BlogPostBreaker";
 import BlogPostBottom from "@/components/blog/BlogPostBottom";
 import BlogTopNav from "@/components/blog/BlogTopNav";
+import BlogAutoLanguage from "@/components/blog/BlogAutoLanguage";
 import BlogViewTracker from "@/components/blog/BlogViewTracker";
 import PromoSlot from "@/components/blog/PromoSlot";
 import { getArticleEngagementKey, getBlogArticle } from "@/lib/blogContent";
@@ -540,6 +541,7 @@ export default function BlogPostShell({ slug, title, intro, children }: BlogPost
 
   return (
     <>
+    <BlogAutoLanguage />
     <BlogTopNav />
     <div className="mx-auto max-w-2xl px-4 pb-10 pt-4">
       <BlogPostingSchema slug={slug} />
