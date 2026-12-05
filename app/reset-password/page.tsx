@@ -1,5 +1,6 @@
 "use client";
 
+import { authErrorKey as authErrorKeyFor } from "@/lib/authErrorKey";
 import { FormEvent, Suspense, type ReactNode, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,9 +23,8 @@ const UNREACHABLE_KEY = "@auth.error.unreachable";
 /** authErrorMessage, with the two sentences the app wrote itself as keys. */
 const authErrorKey = (err: AuthErrorish) => {
   if (isUnreachableAuthError(err)) return UNREACHABLE_KEY;
-  const message = authErrorMessage(err);
-  // authErrorMessage(null) is its own "something went wrong" sentence.
-  return message === authErrorMessage(null) ? "@auth.error.generic" : message;
+  const known = authErrorKeyFor(err, "reset");
+  return known ? "@" + known : "@auth.error.generic";
 };
 
 /**

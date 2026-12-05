@@ -71,4 +71,12 @@ export const authEn = {
   "auth.reset.tooShort": "Password must be at least 6 characters",
   "auth.reset.mismatch": "Passwords do not match",
   "auth.reset.failed": "Failed to reset password. The link may have expired.",
+  "auth.error.invalidCredentials": "That email or password is not right. Check both and try again.",
+  "auth.error.invalidCredentialsSignup": "There may already be an account with this email. Try logging in, or reset your password.",
+  "auth.error.weakPassword": "Your password is too short. Please use at least 6 characters.",
+  "auth.error.invalidEmail": "That email address does not look right. Please check it.",
+  "auth.error.rateLimit": "Too many attempts. Please wait a minute and try again.",
+  "auth.error.emailNotConfirmed": "Please confirm your email first. Check your inbox for the link.",
+  "auth.error.signupClosed": "Sign-up is not available right now. Please try again later.",
+  "auth.error.samePassword": "Your new password has to be different from the old one.",
 } as const;

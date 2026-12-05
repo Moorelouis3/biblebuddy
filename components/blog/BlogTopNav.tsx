@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { isNativeApp } from "@/lib/nativeApp";
+import BlogLanguageSwitch from "@/components/blog/BlogLanguageSwitch";
 
 /**
  * The blog's top menu.
@@ -68,6 +69,7 @@ export default function BlogTopNav() {
         <span className="whitespace-nowrap text-base font-black tracking-tight max-[359px]:hidden sm:text-lg">Bible Buddy</span>
       </Link>
       <nav className="flex items-center gap-2.5 whitespace-nowrap text-[12px] font-black text-[#07162f] min-[400px]:gap-3 min-[400px]:text-[13px] sm:gap-7 sm:text-sm">
+        <BlogLanguageSwitch language="en" />
         {signedIn ? (
           <>
             <Link href="/blog" className="transition hover:text-[#0056fd] max-[399px]:hidden">Blog</Link>

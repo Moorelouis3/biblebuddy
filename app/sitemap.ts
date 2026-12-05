@@ -1,3 +1,4 @@
+import germanBlogIndex from "@/lib/i18n/content/blogIndex.de.json";
 import type { MetadataRoute } from "next";
 import { BLOG_ARTICLES, BLOG_CATEGORIES } from "@/lib/blogContent";
 
@@ -25,6 +26,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    { url: `${SITE_URL}/de/blog`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.8 },
+    ...(germanBlogIndex as Array<{ slug: string }>).map((post) => ({
+      url: `${SITE_URL}/de/blog/${post.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     {
       url: `${SITE_URL}/blog`,
       lastModified: newestPost,

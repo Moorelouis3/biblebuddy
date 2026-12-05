@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { readFileSync } from "node:fs";
 
 const nextConfig: NextConfig = {
   experimental: {
@@ -35,6 +36,9 @@ const nextConfig: NextConfig = {
     // 301s so old links, Pinterest pins, and any indexed URLs pass on to
     // the new canonical /blog addresses.
     return [
+      // The German blog moved from /blog-de to /de/blog (2026-12-05).
+      { source: "/blog-de", destination: "/de/blog", permanent: false },
+      { source: "/blog-de/:slug", destination: "/de/blog/:slug", permanent: false },
       /**
        * The group is closed. Every address under it goes to the feed.
        *
@@ -254,7 +258,20 @@ const nextConfig: NextConfig = {
     // those keep their immutable caching and nothing is re-downloaded. Every
     // browser that matters has sent this header since 2019; one that does not
     // simply behaves as it did before.
+    // English posts that now have a German version point at it (and the German blog at the English one).
+    const germanPosts: string[] = (JSON.parse(readFileSync("./lib/i18n/content/blogIndex.de.json", "utf8")) as Array<{ slug: string }>).map((post) => post.slug);
+    const hreflang = [
+      {
+        source: "/blog",
+        headers: [{ key: "Link", value: '</de/blog>; rel="alternate"; hreflang="de", </blog>; rel="alternate"; hreflang="en"' }],
+      },
+      ...germanPosts.map((slug) => ({
+        source: `/blog/${slug}`,
+        headers: [{ key: "Link", value: `</de/blog/${slug}>; rel="alternate"; hreflang="de", </blog/${slug}>; rel="alternate"; hreflang="en"` }],
+      })),
+    ];
     return [
+      ...hreflang,
       {
         source: "/:path*",
         has: [{ type: "header", key: "sec-fetch-dest", value: "document" }],

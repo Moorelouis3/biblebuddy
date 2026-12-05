@@ -72,4 +72,12 @@ export const authDe: Partial<Record<keyof typeof authEn, string>> = {
   "auth.reset.tooShort": "Das Passwort braucht mindestens 6 Zeichen.",
   "auth.reset.mismatch": "Die Passwörter stimmen nicht überein.",
   "auth.reset.failed": "Das Passwort konnte nicht geändert werden. Vielleicht ist der Link abgelaufen.",
+  "auth.error.invalidCredentials": "E-Mail oder Passwort stimmt nicht. Bitte prüfe beides und versuche es noch einmal.",
+  "auth.error.invalidCredentialsSignup": "Zu dieser E-Mail-Adresse gibt es vielleicht schon ein Konto. Melde dich an oder setze dein Passwort zurück.",
+  "auth.error.weakPassword": "Dein Passwort ist zu kurz. Bitte nimm mindestens 6 Zeichen.",
+  "auth.error.invalidEmail": "Diese E-Mail-Adresse sieht nicht richtig aus. Bitte prüfe sie.",
+  "auth.error.rateLimit": "Zu viele Versuche. Bitte warte eine Minute und versuche es dann noch einmal.",
+  "auth.error.emailNotConfirmed": "Bitte bestätige zuerst deine E-Mail-Adresse. Den Link findest du in deinem Postfach.",
+  "auth.error.signupClosed": "Die Registrierung ist gerade nicht möglich. Bitte versuche es später noch einmal.",
+  "auth.error.samePassword": "Dein neues Passwort muss sich vom alten unterscheiden.",
 };

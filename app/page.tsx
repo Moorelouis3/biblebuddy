@@ -2,6 +2,7 @@
 
 /* eslint-disable react/no-unescaped-entities */
 
+import { authErrorKey } from "@/lib/authErrorKey";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
@@ -482,6 +483,7 @@ async function initializeLandingUserDashboard({
 
 export default function LandingPage() {
   const router = useRouter();
+  const t = useT();
   const [isChecking, setIsChecking] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState<OnboardingStep>("intro");
@@ -961,7 +963,7 @@ export default function LandingPage() {
     });
 
     if (signupError) {
-      setError(authErrorMessage(signupError));
+      setError(t(authErrorKey(signupError, "signup") ?? "auth.error.generic"));
       setSubmitting(false);
       return;
     }
@@ -1131,7 +1133,7 @@ export default function LandingPage() {
     });
     if (oauthError) {
       setSubmitting(false);
-      setError(authErrorMessage(oauthError));
+      setError(t(authErrorKey(oauthError, "login") ?? "auth.error.generic"));
     }
   }
 
@@ -1394,7 +1396,7 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
           <nav className="flex items-center gap-5 text-sm font-black text-[#07162f] sm:gap-7">
             <a href="#features" className="hidden transition hover:text-[#0056FD] sm:inline">{t("landing.nav.features")}</a>
             <a href="#about" className="transition hover:text-[#0056FD]">{t("landing.nav.about")}</a>
-            <Link href="/blog" className="transition hover:text-[#0056FD]">{t("landing.nav.blog")}</Link>
+            <Link href={t.language === "de" ? "/de/blog" : "/blog"} className="transition hover:text-[#0056FD]">{t("landing.nav.blog")}</Link>
             <Link href="/login" className="transition hover:text-[#0056FD]">{t("landing.nav.login")}</Link>
           </nav>
         </div>
@@ -1655,7 +1657,7 @@ function MinimalLandingPage({ onStartJourney }: { onStartJourney: (clickedFrom: 
               <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm font-bold text-[#526075]">
                 <a href="#about" className="transition hover:text-[#0056FD]">{t("landing.footer.about")}</a>
                 <a href="#faq" className="transition hover:text-[#0056FD]">{t("landing.footer.faq")}</a>
-                <Link href="/blog" className="transition hover:text-[#0056FD]">{t("landing.footer.blog")}</Link>
+                <Link href={t.language === "de" ? "/de/blog" : "/blog"} className="transition hover:text-[#0056FD]">{t("landing.footer.blog")}</Link>
                 <Link href="/contact" className="transition hover:text-[#0056FD]">{t("landing.footer.contact")}</Link>
                 <Link href="/community-guidelines" className="transition hover:text-[#0056FD]">{t("landing.footer.community")}</Link>
                 <Link href="/privacy" className="transition hover:text-[#0056FD]">{t("landing.footer.privacy")}</Link>

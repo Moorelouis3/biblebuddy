@@ -15,6 +15,7 @@ import { chapterSlug } from "../chapterStaticData";
 import { useT } from "./useT";
 
 type VerseLike = {
+  scheduled_date?: string;
   book: string;
   chapter: number;
   verse_start: number;
@@ -22,6 +23,25 @@ type VerseLike = {
   verse_text: string;
   translation: string;
 };
+
+const texts = new Map<string, Promise<Record<string, string> | null>>();
+
+/** The day's German commentary, or null when it has not been translated yet. */
+function loadGermanTexts(date: string) {
+  if (!texts.has(date)) {
+    texts.set(
+      date,
+      fetch(`${window.location.origin}/api/verse-of-the-day/de?date=${encodeURIComponent(date)}`)
+        .then((response) => (response.ok ? response.json() : null))
+        .then((body) => (body && body.text ? (body.text as Record<string, string>) : null))
+        .catch(() => {
+          texts.delete(date);
+          return null;
+        }),
+    );
+  }
+  return texts.get(date)!;
+}
 
 const chapters = new Map<string, Promise<Array<{ number: number; text: string }> | null>>();
 
@@ -45,6 +65,8 @@ function loadLutherChapter(book: string, chapter: number) {
 export function useGermanVerse<T extends VerseLike>(entry: T | null): T | null {
   const t = useT();
   const [german, setGerman] = useState<{ key: string; text: string } | null>(null);
+  const [commentary, setCommentary] = useState<{ date: string; text: Record<string, string> } | null>(null);
+  const date = entry?.scheduled_date ?? "";
   const key = entry ? `${entry.book}|${entry.chapter}|${entry.verse_start}|${entry.verse_end ?? ""}` : "";
 
   useEffect(() => {
@@ -68,7 +90,24 @@ export function useGermanVerse<T extends VerseLike>(entry: T | null): T | null {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, t.language]);
 
+  // The commentary under the verse: German from the reviewed file, English where there is none yet.
+  useEffect(() => {
+    if (!date || t.language !== "de") {
+      setCommentary(null);
+      return;
+    }
+    let cancelled = false;
+    void loadGermanTexts(date).then((text) => {
+      if (!cancelled && text) setCommentary({ date, text });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [date, t.language]);
+
   if (!entry) return entry;
-  if (t.language === "de" && german && german.key === key) return { ...entry, verse_text: german.text, translation: "LUT" };
-  return entry;
+  let out: T = entry;
+  if (t.language === "de" && commentary && commentary.date === date) out = { ...out, ...commentary.text };
+  if (t.language === "de" && german && german.key === key) out = { ...out, verse_text: german.text, translation: "LUT" };
+  return out;
 }

@@ -511,7 +511,7 @@ export default function HomeScreen() {
             ? (() => {
                 const posts = germanBlogIndex as Array<{ slug: string; title: string; readTime: string; image: string }>;
                 const start = Math.floor(Date.now() / 86400000) % Math.max(posts.length, 1);
-                return posts.map((_, i) => posts[(start + i) % posts.length]).map((post) => ({ ...post, canonicalPath: "/blog-de/" + post.slug }));
+                return posts.map((_, i) => posts[(start + i) % posts.length]).map((post) => ({ ...post, canonicalPath: "/de/blog/" + post.slug }));
               })()
             : null;
         const quickReads = germanReads && germanReads.length ? germanReads : recommended;

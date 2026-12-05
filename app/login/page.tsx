@@ -1,6 +1,7 @@
 // app/login/page.tsx
 "use client";
 
+import { authErrorKey } from "@/lib/authErrorKey";
 import { FormEvent, Fragment, type ReactNode, useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -33,9 +34,10 @@ function nextPath() {
 /** What to tell the reader, with the two sentences the app wrote itself translated. */
 function authErrorText(t: Translate, error: AuthErrorish) {
   if (isUnreachableAuthError(error)) return t("auth.error.unreachable");
-  const message = authErrorMessage(error);
-  // authErrorMessage(null) is its own "something went wrong" sentence.
-  return message === authErrorMessage(null) ? t("auth.error.generic") : message;
+  const known = authErrorKey(error, "login");
+  if (known) return t(known);
+  // Never the service's own English wording (Louis, 2026-12-05): anything we do not know says the generic sentence.
+  return t("auth.error.generic");
 }
 
 /** One translated sentence with links inside it: "{terms}" becomes that link. */
