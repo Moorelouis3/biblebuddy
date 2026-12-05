@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-1-explained",
+    title: "2 Kings 1 Explained: Fire From Heaven and the Death of Ahaziah",
+    description:
+      "2 Kings 1 explained verse by verse: Ahaziah's fall, his message to Baalzebub, Elijah's warning, the fire that answers two captains, and the death Elijah pronounced.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-1-explained",
+    publishedAt: "2026-12-05",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 1 Explained 📖",
+      content:
+        "A king falls through his own roof.\nHe asks a foreign idol if he will live.\n\n📌 Elijah intercepts the answer before it ever arrives.\n\n📖 Fire from heaven answers two captains who command instead of ask.\n📖 A third captain kneels, and lives.\n📖 The king dies exactly as the word said he would.\n\nNew article on:\n🟢 who **Baalzebub** actually was\n🟢 why the **fire** answers one captain and spares another\n🟢 how this compares to **Luke 9** and James and John\n\nWhere do you turn first in a crisis, before you even think about it? 🙏",
+    },
+  },
+  {
     slug: "1-kings-22-explained",
     title: "1 Kings 22 Explained: Micaiah's Warning and the Death of Ahab",
     description:
