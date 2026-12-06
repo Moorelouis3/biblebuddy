@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-7-explained",
+    title: "2 Kings 7 Explained: The Four Lepers and the End of the Famine",
+    description:
+      "2 Kings 7 explained verse by verse: Elisha's impossible prophecy, four desperate lepers, the Syrian army's panicked flight, and the famine that ended exactly as he said.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-7-explained",
+    publishedAt: "2026-12-06",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 7 Explained 📖",
+      content:
+        "A famine this bad, and Elisha promises it ends tomorrow.\nAn officer laughs in his face.\n\n📌 Four outcasts find the answer before anyone inside the walls does.\n\n📖 A whole army flees a sound that was never real.\n📖 Four lepers debate whether to keep good news to themselves.\n📖 The exact price Elisha named shows up at the exact hour.\n\nNew article on:\n🟢 why Elisha's prophecy sounds **impossible** given the famine\n🟢 why four **lepers** are the ones who find the empty camp\n🟢 what happens to the officer who **doubted** it\n\nHave you ever heard a promise that sounded too far from your own situation to be real? 🙏",
+    },
+  },
+  {
     slug: "2-kings-6-explained",
     title: "2 Kings 6 Explained: Elisha's Axe Head and the Horses of Fire",
     description:
