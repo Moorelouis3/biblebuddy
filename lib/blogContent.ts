@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-8-explained",
+    title: "2 Kings 8 Explained: Hazael's Rise and the Kings Who Copied Ahab",
+    description:
+      "2 Kings 8 explained verse by verse: the Shunammite's restored land, Elisha's tears over Hazael, Benhadad's murder, and two kings of Judah undone by marrying into Ahab's house.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-8-explained",
+    publishedAt: "2026-12-06",
+    readTime: "16 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 8 Explained 📖",
+      content:
+        "A widow fights to get her own land back.\nA prophet weeps over a man who has not sinned yet.\n\n📌 Every person here inherits something they did not build.\n\n📖 Seven lost harvests get fully repaid.\n📖 A wet cloth turns a prophecy into a throne.\n📖 Two kings of Judah copy the one family God already judged.\n\nNew article on:\n🟢 why Elisha **weeps** over a man not yet crowned\n🟢 what really happens to **Benhadad**\n🟢 how one **marriage** wrecks two generations of kings\n\nHave you ever watched someone inherit a mess they never chose? 🙏",
+    },
+  },
+  {
     slug: "2-kings-7-explained",
     title: "2 Kings 7 Explained: The Four Lepers and the End of the Famine",
     description:
