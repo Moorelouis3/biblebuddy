@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-9-explained",
+    title: "2 Kings 9 Explained: Jehu's Anointing and the Death of Jezebel",
+    description:
+      "2 Kings 9 explained verse by verse: Jehu's secret anointing, the old judgment against Ahab's house, Joram's death in Naboth's field, and Jezebel's fall exactly as Elijah foretold.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-9-explained",
+    publishedAt: "2026-12-06",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 9 Explained 📖",
+      content:
+        "A captain gets oil poured on his head in secret.\nBy nightfall, two kings are dead.\n\n📌 An old judgment finally reaches the hand meant to carry it out.\n\n📖 Jehu rides so fast no warning beats him to Jezreel.\n📖 A king dies in the exact field his father stole.\n📖 Jezebel's fall matches a prophecy spoken years before.\n\nNew article on:\n🟢 why Elisha sends someone else to **anoint** Jehu\n🟢 how Naboth's stolen **field** becomes the scene of judgment\n🟢 what finally happens to **Jezebel**\n\nHave you ever waited years for a promise God made to actually land? 🙏",
+    },
+  },
+  {
     slug: "2-kings-8-explained",
     title: "2 Kings 8 Explained: Hazael's Rise and the Kings Who Copied Ahab",
     description:
