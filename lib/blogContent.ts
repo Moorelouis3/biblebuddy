@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-5-explained",
+    title: "2 Kings 5 Explained: Naaman's Healing and Gehazi's Greed",
+    description:
+      "2 Kings 5 explained verse by verse: Naaman's leprosy, the captive girl's suggestion, Elisha's seven washings in the Jordan, Naaman's healing, and Gehazi's greed and curse.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-5-explained",
+    publishedAt: "2026-12-06",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 5 Explained 📖",
+      content:
+        "A powerful general gets sick, and his cure is almost too simple.\nA servant's greed costs him more than gold.\n\n📌 Naaman's healing comes through obedience, not applause.\n\n📖 A captive slave girl points a desperate man to hope.\n📖 Seven dips in a muddy river heal what nothing else could.\n📖 Elisha refuses every gift Naaman offers him.\n\nNew article on:\n🟢 why Naaman almost **walked away healthy and still angry**\n🟢 why Elisha would not accept **any payment**\n🟢 what Gehazi's greed actually **cost him**\n\nHave you ever wanted God's help to look more impressive than it did?\n🙏",
+    },
+  },
+  {
     slug: "2-kings-4-explained",
     title: "2 Kings 4 Explained: The Widow's Oil and the Shunammite's Son",
     description:
