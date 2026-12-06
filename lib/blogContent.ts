@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-6-explained",
+    title: "2 Kings 6 Explained: Elisha's Axe Head and the Horses of Fire",
+    description:
+      "2 Kings 6 explained verse by verse: the floating axe head, the horses and chariots of fire at Dothan, mercy shown to captured soldiers, and the famine inside Samaria.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-6-explained",
+    publishedAt: "2026-12-06",
+    readTime: "16 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 6 Explained 📖",
+      content:
+        "A borrowed axe head sinks in a river.\nAn army surrounds one city at night.\n\n📌 Help was already there before anyone could see it.\n\n📖 A lost tool floats back into a worried man's hand.\n📖 Fire fills the mountain around Elisha at Dothan.\n📖 A captured army gets fed instead of killed.\n\nNew article on:\n🟢 why Elisha prays to **open** his servant's eyes\n🟢 why Elisha shows **mercy** to soldiers who came for him\n🟢 the hard famine behind Samaria's **closed gates**\n\nHave you ever felt surrounded by something you could not see a way out of? 🙏",
+    },
+  },
+  {
     slug: "2-kings-5-explained",
     title: "2 Kings 5 Explained: Naaman's Healing and Gehazi's Greed",
     description:
