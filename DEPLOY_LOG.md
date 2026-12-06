@@ -162,3 +162,4 @@
 2026-12-05T09:01:54Z | 9 commits | Why Is Baptism Important blog article, and 1 Kings 22 and 2 Kings 1-2 Explained chapter library entries
 2026-12-05T17:02:01Z | 8 commits | 2 Kings 3-4 Explained chapter library entries, German localization launch (bilingual blog at /de/blog, German Verse of the Day, localized sign-in errors, German name/profile picture popup), and bilingual homepage video captions
 2026-12-06T09:02:18Z | 10 commits | German blog posts (sixteen new articles plus two Luther-text typo fixes), a German-reader redirect fix for the blog, and 2 Kings 5-7 Explained chapter library entries
+2026-12-06T13:08:00Z | 6 commits | 2 Kings 8-9 Explained chapter library entries
