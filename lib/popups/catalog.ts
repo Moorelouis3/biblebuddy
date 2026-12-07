@@ -585,8 +585,8 @@ export const POPUP_CATALOG: PopupDefinition[] = [
   // Sign-up for The Sons of Abraham (2026-11-28). Louis: "the sign up and all
   // that start dec 1 until the last day of dec". It starts on the event's
   // signupOpens day, the moment the Abraham sign-up above ends, and stops by
-  // itself when Day 1 opens on 1 January. No poster artwork yet, so it is
-  // drawn as the plain sign-up card with a crop of the cover.
+  // itself when Day 1 opens on 1 January. Drawn as a poster since 2026-12-07,
+  // like Abraham's; before that it was the plain sign-up card.
   {
     id: "signup_sons_of_abraham",
     version: 1,
@@ -622,6 +622,29 @@ export const POPUP_CATALOG: PopupDefinition[] = [
       ],
       doneTitle: "You're signed up!",
       doneLine: "The Sons of Abraham starts January 1st. Day 1 opens that morning.",
+      // Louis's artwork, 2026-12-07 (made in ChatGPT in the Obedience of
+      // Abraham style). The phone image is the artwork side of the same
+      // poster, cropped; the phone types the words below it from here.
+      poster: {
+        desktop: "/events/sons-of-abraham-popup-desktop.webp",
+        mobile: "/events/sons-of-abraham-popup-mobile.webp",
+        alt: "The Sons of Abraham: a free 21-day community study starting January 1st. Abraham had eight sons. Follow his family through Genesis 25 to 36: Jacob and Esau, the stolen blessing, and the night Jacob wrestled with God. Study together with Bible Buddies around the world, with daily discussion. Sign up for the free study.",
+        button: { left: 3.3, top: 86, width: 93.5, height: 8 },
+        title: ["The Sons", "of Abraham"],
+        lead: [
+          "Abraham had eight sons.",
+          "Follow his family through Genesis 25 to 36: Jacob and Esau, the stolen blessing, and the night Jacob wrestled with God.",
+        ],
+        features: [
+          { icon: "📅", title: "21 Days", text: "Starts January 1st" },
+          { icon: "👥", title: "Study Together", text: "With Bible Buddies around the world" },
+          { icon: "💬", title: "Daily Discussion", text: "Share insights, ask questions" },
+          { icon: "📈", title: "Grow in Faith", text: "See God keep His promises through every generation" },
+        ],
+        verse: "And, behold, I am with thee, and will keep thee in all places whither thou goest.",
+        verseRef: "Genesis 28:15",
+        ctaLabel: "Sign up for the free study",
+      },
     },
   },
   // The Beginning of Everything invitation (2026-10-25). Its own component
