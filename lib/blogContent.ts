@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-11-explained",
+    title: "2 Kings 11 Explained: Athaliah's Massacre and the Hidden King Joash",
+    description:
+      "2 Kings 11 explained verse by verse: Athaliah's massacre, Joash hidden six years in the temple, Jehoiada's covenant, and the fall of Baal worship in Judah.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-11-explained",
+    publishedAt: "2026-12-07",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 11 Explained 📖",
+      content:
+        "A grandmother kills her own grandsons for a throne.\nOne baby survives, hidden in the temple.\n\n📌 Hidden is not the same as gone.\n\n📖 Six years pass before anyone acts.\n📖 A priest arms guards with David's own weapons.\n📖 A seven year old is crowned, and the city stays quiet.\n\nNew article on:\n🟢 how **Jehosheba** saved the one surviving heir\n🟢 why Jehoiada waited **six years** to act\n🟢 what happens when Athaliah cries **treason**\n\nHave you ever trusted God with something that looked completely buried? 🙏",
+    },
+  },
+  {
     slug: "2-kings-10-explained",
     title: "2 Kings 10 Explained: Jehu's Purge of Ahab's House and the Fall of Baal",
     description:
