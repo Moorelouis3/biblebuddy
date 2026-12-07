@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-12-explained",
+    title: "2 Kings 12 Explained: Joash Repairs the Temple, Then Pays Off Hazael",
+    description:
+      "2 Kings 12 explained verse by verse: Jehoiada's temple repair chest, the honest workmen, Hazael's threat, and the conspiracy that killed Jehoash.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-12-explained",
+    publishedAt: "2026-12-07",
+    readTime: "16 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 12 Explained 📖",
+      content:
+        "A boy hidden in a temple grows up to fix it.\nThen he empties it to pay off an invader.\n\n📌 Borrowed faithfulness is real, but it is not the same as tested faithfulness.\n\n📖 A repair plan fails for twenty three years.\n📖 A simple chest fixes what threats never could.\n📖 His own servants turn on him at the end.\n\nNew article on:\n🟢 why the first temple **repair** plan fails\n🟢 how a **chest** with a hole in the lid changes everything\n🟢 why Jehoash pays off **Hazael** with the temple's own gold\n\nHave you ever watched someone's faith hold strong, until the person who steadied them was gone? 🙏",
+    },
+  },
+  {
     slug: "2-kings-11-explained",
     title: "2 Kings 11 Explained: Athaliah's Massacre and the Hidden King Joash",
     description:
