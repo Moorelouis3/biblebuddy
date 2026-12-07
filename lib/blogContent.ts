@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-10-explained",
+    title: "2 Kings 10 Explained: Jehu's Purge of Ahab's House and the Fall of Baal",
+    description:
+      "2 Kings 10 explained verse by verse: Ahab's seventy sons, Jehu's trap for Baal's worshippers, the handshake with Jehonadab, and the reward and rebuke God gives Jehu in the same breath.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-10-explained",
+    publishedAt: "2026-12-07",
+    readTime: "16 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 10 Explained 📖",
+      content:
+        "Two baskets sit at a city gate by morning.\nThey hold exactly what one letter demanded.\n\n📌 Zeal against one sin is not a whole heart toward God.\n\n📖 Seventy sons die without lifting a weapon.\n📖 A fake festival becomes a trap for Baal's prophets.\n📖 God rewards Jehu and rebukes him in the same verse.\n\nNew article on:\n🟢 why Jehu tests Samaria with a **letter** first\n🟢 what really happens inside the house of **Baal**\n🟢 why God's reward comes with a **rebuke** attached\n\nHave you ever done something right and still felt unsure how you did it? 🙏",
+    },
+  },
+  {
     slug: "2-kings-9-explained",
     title: "2 Kings 9 Explained: Jehu's Anointing and the Death of Jezebel",
     description:
