@@ -10,15 +10,16 @@ import { en, type MessageKey } from "@/lib/i18n/messages/en";
 import { bookName as bookNameIn, formatReference } from "@/lib/i18n/bookNames";
 import { bookName as bankBookName } from "@/lib/clueGame/bank";
 import type { ClueSelection } from "@/lib/clueGame/engine";
-import { LEVEL_PICKER, type ClueLevel, type ClueRef } from "@/lib/clueGame/types";
+import { LEVEL_PICKER, type ClueRef, type ClueSelectionLevel } from "@/lib/clueGame/types";
 
-const LEVEL_KEY: Record<ClueLevel, MessageKey> = {
+const LEVEL_KEY: Record<ClueSelectionLevel, MessageKey> = {
   beginner: "games.trivia.level.beginner",
   medium: "games.trivia.level.medium",
   hard: "games.trivia.level.hard",
+  mixed: "games.trivia.level.mixed",
 };
 
-export const levelLabel = (t: Translate, level: ClueLevel) => t(LEVEL_KEY[level]);
+export const levelLabel = (t: Translate, level: ClueSelectionLevel) => t(LEVEL_KEY[level]);
 
 /** A book as shown, from its English name ("1 Samuel") or its id ("1-samuel"). */
 export const shownBook = (t: Translate, englishName: string) => bookNameIn(englishName, t.language);

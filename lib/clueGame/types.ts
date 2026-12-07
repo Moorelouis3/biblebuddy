@@ -130,6 +130,21 @@ export const CLUE_LEVELS: ClueLevel[] = ["beginner", "medium", "hard"];
  * "can u automatically add back the difficulty option when its done").
  */
 export const LEVEL_PICKER = TRIVIA_PROGRESS.complete;
+/**
+ * What a game is set to (Louis, 2026-12-07): one level, or Random, which
+ * mixes all three. Random is a game setting only; a question is always
+ * Easy, Medium or Hard.
+ */
+export type ClueSelectionLevel = ClueLevel | "mixed";
+export const SELECTION_LEVELS: ClueSelectionLevel[] = ["beginner", "medium", "hard", "mixed"];
+export const SELECTION_LEVEL_LABEL: Record<ClueSelectionLevel, string> = { ...LEVEL_LABEL, mixed: "Random" };
+/**
+ * Harder questions are worth more (Louis, 2026-12-07: "pick easy and get
+ * less points than you would for hard"). Speed points (500 to 1,000, times
+ * the streak) are multiplied by the question's own level, so a Random game
+ * pays each question at its level.
+ */
+export const LEVEL_POINTS: Record<ClueLevel, number> = { beginner: 1, medium: 1.5, hard: 2 };
 export type ClueQuestion = {
   /** Stable id, e.g. "gen29-m-03". Never reuse one for a different question. */
   id: string;

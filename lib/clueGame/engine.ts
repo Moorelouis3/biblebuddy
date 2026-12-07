@@ -26,7 +26,7 @@
  */
 
 import type { ClueCategory, ClueLevel, ClueRef } from "./types";
-import { LEVEL_PICKER } from "./types";
+import { LEVEL_PICKER, LEVEL_POINTS, type ClueSelectionLevel } from "./types";
 
 /** A playable question with its art resolved (lib/clueGame/bank builds these). */
 export type BankItem = {
@@ -49,7 +49,7 @@ export type BankItem = {
   study?: { label: string; href: string };
 };
 
-export type ClueSelection = { book: string; chapters: number[] | "all"; level: ClueLevel };
+export type ClueSelection = { book: string; chapters: number[] | "all"; level: ClueSelectionLevel };
 
 export type ClueSettings = {
   /** Seconds a question stays open. */
@@ -193,7 +193,7 @@ function choiceOrder(seed: number, id: string, salt: number): [number, number, n
 /** The questions a selection may use. */
 export function poolForSelection(items: BankItem[], sel: ClueSelection): BankItem[] {
   return items.filter(
-    (q) => q.book === sel.book && (!LEVEL_PICKER || q.level === sel.level) && (sel.chapters === "all" || sel.chapters.includes(q.chapter)),
+    (q) => q.book === sel.book && (!LEVEL_PICKER || sel.level === "mixed" || q.level === sel.level) && (sel.chapters === "all" || sel.chapters.includes(q.chapter)),
   );
 }
 
@@ -351,7 +351,8 @@ function close(match: ClueMatch, at: number, bank: ClueBank): ClueMatch {
       }
       streaks[p.id] = (streaks[p.id] || 0) + 1;
       mult[p.id] = streakMultiplier(streaks[p.id]);
-      const pts = Math.round((speedPoints(r.closesAt - a.at, r.closesAt - r.openAt) * mult[p.id]) / 10) * 10;
+      const level = LEVEL_PICKER ? LEVEL_POINTS[item.level] ?? 1 : 1;
+      const pts = Math.round((speedPoints(r.closesAt - a.at, r.closesAt - r.openAt) * mult[p.id] * level) / 10) * 10;
       points[p.id] = pts;
       scores[p.sideId] = (scores[p.sideId] ?? 0) + pts;
     }

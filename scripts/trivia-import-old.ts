@@ -35,6 +35,7 @@ import { CLUE_DECKS } from "../lib/clueGame/catalog";
 import { BANK_FILES } from "../lib/clueGame/bank/files";
 import { ref } from "../lib/clueGame/ref";
 import type { ClueCategory, ClueLevel } from "../lib/clueGame/types";
+import { targetFor } from "./trivia-target";
 
 type Stored = {
   id: string;
@@ -179,6 +180,14 @@ for (const slug of files) {
   }
 }
 fs.writeFileSync(path.join(BOOKS, "index.json"), JSON.stringify(index) + "\n");
+// Each chapter's target per level (scripts/trivia-target.ts), so the app can
+// tell a finished chapter from an unfinished one without the KJV files:
+// short and list chapters are done below 15 (lib/clueGame/progress.ts).
+const targets: Record<string, Record<string, number>> = {};
+for (const [slug, b] of Object.entries(index)) {
+  targets[slug] = Object.fromEntries(Object.keys(b.chapters).map((ch) => [ch, targetFor(slug, Number(ch))]));
+}
+fs.writeFileSync(path.join(BOOKS, "..", "targets.json"), JSON.stringify(targets) + "\n");
 
 const sorted = files.sort((a, b) => (order.get(a)?.i ?? 999) - (order.get(b)?.i ?? 999));
 const ident = (slug: string) => "b_" + slug.replace(/-/g, "_");

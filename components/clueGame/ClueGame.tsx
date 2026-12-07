@@ -24,16 +24,17 @@ import {
   selectionStatus,
   selectionToKeys,
 } from "@/lib/clueGame/bank";
-import { CLUE_LEVELS, LEVEL_PICKER, type ClueLevel } from "@/lib/clueGame/types";
+import { LEVEL_PICKER, SELECTION_LEVELS, type ClueSelectionLevel } from "@/lib/clueGame/types";
 import { useT } from "@/lib/i18n/useT";
 import type { MessageKey } from "@/lib/i18n/messages/en";
 import { levelLabel, selectionText, shownBankBook, shownBook } from "./triviaText";
 
 /** What each level asks (Louis, 2026-11-23: Hard, "but not super hard"). */
-const LEVEL_HINT: Record<ClueLevel, MessageKey> = {
+const LEVEL_HINT: Record<ClueSelectionLevel, MessageKey> = {
   beginner: "games.trivia.levelHint.beginner",
   medium: "games.trivia.levelHint.medium",
   hard: "games.trivia.levelHint.hard",
+  mixed: "games.trivia.levelHint.mixed",
 };
 
 /** The menu's card: Joseph, mystery then revealed (Louis's mockup). */
@@ -174,6 +175,21 @@ function SetupPicker({
   };
   return (
     <div className="bb-clue-panel bb-clue-parchment bb-clue-setup">
+      {/* Level first (Louis, 2026-12-07). Hidden while the levels were being filled (LEVEL_PICKER). */}
+      {LEVEL_PICKER ? (
+        <>
+          <p className="bb-clue-setup-step">{t("games.trivia.setup.stepLevel")}</p>
+          <div className="bb-clue-tabs">
+            {SELECTION_LEVELS.map((lv) => (
+              <button key={lv} type="button" className={sel.level === lv ? "is-on" : ""} onClick={() => setSel((s) => ({ ...s, level: lv }))}>
+                {levelLabel(t, lv)}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1 text-center text-[12.5px] font-bold opacity-75">{t(LEVEL_HINT[sel.level])}</p>
+        </>
+      ) : null}
+
       <p className="bb-clue-setup-step">{t("games.trivia.setup.stepBook")}</p>
       <select
         className="bb-clue-input w-full text-center font-bold"
@@ -207,20 +223,6 @@ function SetupPicker({
         </div>
       ) : null}
 
-      {/* Hidden while the levels are being filled: every game mixes them (LEVEL_PICKER). */}
-      {LEVEL_PICKER ? (
-        <>
-          <p className="bb-clue-setup-step">{t("games.trivia.setup.stepLevel")}</p>
-          <div className="bb-clue-tabs">
-            {CLUE_LEVELS.map((lv) => (
-              <button key={lv} type="button" className={sel.level === lv ? "is-on" : ""} onClick={() => setSel((s) => ({ ...s, level: lv }))}>
-                {levelLabel(t, lv)}
-              </button>
-            ))}
-          </div>
-          <p className="mt-1 text-center text-[12.5px] font-bold opacity-75">{t(LEVEL_HINT[sel.level])}</p>
-        </>
-      ) : null}
 
       <div className="bb-clue-setup-summary" aria-live="polite">
         {!status ? (
