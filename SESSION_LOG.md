@@ -14249,3 +14249,7 @@ Done: Bible Trivia levels are back. Every chapter had its questions since 25 Nov
 Not live yet: these commits, on branch claude/instagram-like-to-dm-epntac, not on main. Once merged they go out with the next scheduled deploy (step 3).
 Still open: no browser check of the setup screen (no app env in the cloud session).
 Next: merge, then check the setup screen on the phone after the deploy.
+
+## 2026-12-07T22:12:32Z (blog writer run)
+Article: Who Was Samson? Strength, Weakness and One Last Prayer | Words: ~3900 | Category: Character Studies | Status: pass
+Queue remaining: 29

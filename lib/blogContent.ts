@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "who-was-samson",
+    title: "Who Was Samson? Strength, Weakness and One Last Prayer",
+    description:
+      "Who was Samson in the Bible? The full story of his strength, his falls with Delilah, and the last prayer God answered between the pillars.",
+    category: "Character Studies",
+    categorySlug: "character-studies",
+    canonicalPath: "/blog/who-was-samson",
+    publishedAt: "2026-12-07",
+    readTime: "20 min read",
+    image: "/who-was-samson-banner.png",
+    groupPost: {
+      title: "Who Was Samson? Strength, Weakness and One Last Prayer 📖",
+      content:
+        "Judges 13 to 16. The strongest man in the Bible.\nHe spent most of it on the wrong things.\n\n📌 The real strength was never in his hair.\n\n📖 A lion torn apart with bare hands.\n📖 Three lies told to a woman he should have left.\n📖 One final prayer God still answered.\n\nNew article on:\n🟢 what the **Nazarite vow** actually meant\n🟢 why his strength was never about his **hair**\n🟢 how Hebrews 11 still calls him a **man of faith**\n\nHave you ever wasted a gift God gave you on purpose? 🙏",
+    },
+  },
+  {
     slug: "2-kings-14-explained",
     title: "2 Kings 14 Explained: Amaziah's Fall and Jeroboam II's Rise",
     description:
