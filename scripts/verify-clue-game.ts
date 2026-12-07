@@ -11,7 +11,8 @@ import { BANK_ITEMS, BOOK_INDEX, CLUE_BANK, MIN_ROUND, bookItems, booksWithQuest
 // Every book file in the registry, as the server has it.
 import "../lib/clueGame/bank/all";
 import { chainPostText } from "../lib/clueGame/server";
-import { LEVEL_PICKER } from "../lib/clueGame/types";
+import { LEVEL_PICKER, LEVEL_POINTS } from "../lib/clueGame/types";
+import { TRIVIA_PROGRESS } from "../lib/clueGame/progress";
 import { readClueChallenge } from "../components/feed/ClueChallengePost";
 
 let n = 0;
@@ -464,6 +465,25 @@ ok("speed points: 500-1,000 by speed; 3 in a row ×1.5, 5 in a row ×2; wrong is
   assert.deepEqual(got, [1000, 1000, 1500, 1500, 2000, 0]);
   assert.equal(m.streaks!.me, 0);
   assert.equal(m.scores.me, 7000);
+});
+
+ok("levels: the picker is on now every chapter has its target; Hard pays 2×, Medium 1.5×, Random mixes and pays each at its level", () => {
+  assert.ok(TRIVIA_PROGRESS.complete, `not complete: next is ${TRIVIA_PROGRESS.next}`);
+  assert.ok(LEVEL_PICKER);
+  for (const level of ["beginner", "medium", "hard"] as const) {
+    let m = createMatch({ items: bookItems("genesis"), selection: { book: "genesis", chapters: "all", level }, ...soloSetup(), settings: SOLO_SETTINGS, seed: 11 });
+    m = reduceClueMatch(m, { type: "deal", now: 1000 }, CLUE_BANK);
+    const item = CLUE_BANK.get(m.round!.cardId)!;
+    assert.equal(item.level, level);
+    m = reduceClueMatch(m, { type: "answer", now: m.round!.openAt, playerId: "me", choice: soloRight(m) }, CLUE_BANK);
+    assert.equal(m.round!.points.me, 1000 * LEVEL_POINTS[level]);
+  }
+  const mixed = cleanSelection({ book: "genesis", level: "mixed" });
+  assert.equal(mixed.level, "mixed");
+  const levels = new Set(poolForSelection(bookItems("genesis"), mixed).map((q) => q.level));
+  assert.equal(levels.size, 3);
+  assert.deepEqual(selectionFromKeys(selectionToKeys(mixed)), mixed, "a room keeps Random");
+  assert.match(selectionLabel(mixed), /Random$/);
 });
 
 ok("helpers: 50/50 takes away two wrong answers once; +5s adds five seconds once; rooms have neither", () => {

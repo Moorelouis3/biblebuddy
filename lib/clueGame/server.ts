@@ -365,7 +365,7 @@ export type ChallengeInput = {
   speed?: boolean;
 };
 
-/** A score, clamped: speed points run 0 to 20,000; the old +1/−1 scoring ±50. */
+/** A score, clamped: speed points run 0 to about 34,000 with Hard at 2× (2026-12-07), so 40,000; the old +1/−1 scoring ±50. */
 const clampScore = (raw: unknown, speed: boolean) =>
   speed ? Math.max(0, Math.min(40000, Math.round(Number(raw) || 0))) : Math.max(-50, Math.min(50, Math.round(Number(raw) || 0)));
 

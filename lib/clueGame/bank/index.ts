@@ -24,7 +24,7 @@ import type { BankItem, ClueSelection } from "../engine";
 import { DEFAULT_CLUE_SETTINGS } from "../engine";
 import { GENESIS_CARDS } from "../decks/genesis";
 import { ref } from "../ref";
-import { CLUE_LEVELS, LEVEL_LABEL, LEVEL_PICKER, type ClueCategory, type ClueLevel, type ClueQuestion } from "../types";
+import { CLUE_LEVELS, LEVEL_PICKER, SELECTION_LEVEL_LABEL, type ClueCategory, type ClueLevel, type ClueQuestion, type ClueSelectionLevel } from "../types";
 import { BANK_FILES } from "./files";
 import { artFor } from "./art";
 import BOOK_INDEX_JSON from "./books/index.json";
@@ -139,10 +139,10 @@ export function chaptersWithQuestions(book: string): number[] {
 /** Questions a selection has at its level (from the index, so no book needs loading). */
 export function selectionCount(sel: ClueSelection): number {
   const chapters = BOOK_INDEX[sel.book]?.chapters || {};
-  const li = CLUE_LEVELS.indexOf(sel.level);
+  const li = CLUE_LEVELS.indexOf(sel.level as ClueLevel);
   return Object.entries(chapters)
     .filter(([n]) => sel.chapters === "all" || sel.chapters.includes(Number(n)))
-    .reduce((sum, [, counts]) => sum + (LEVEL_PICKER ? counts[li] || 0 : counts.reduce((a, b) => a + (b || 0), 0)), 0);
+    .reduce((sum, [, counts]) => sum + (LEVEL_PICKER && li >= 0 ? counts[li] || 0 : counts.reduce((a, b) => a + (b || 0), 0)), 0);
 }
 
 /**
@@ -166,7 +166,7 @@ export const DEFAULT_SELECTION: ClueSelection = { book: "genesis", chapters: "al
 export function cleanSelection(raw: unknown): ClueSelection {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const book = typeof r.book === "string" && chaptersWithQuestions(r.book).length ? r.book : "genesis";
-  const level: ClueLevel = r.level === "medium" || r.level === "hard" ? r.level : "beginner";
+  const level: ClueSelectionLevel = r.level === "medium" || r.level === "hard" || r.level === "mixed" ? r.level : "beginner";
   const have = new Set(chaptersWithQuestions(book));
   const chapters = Array.isArray(r.chapters)
     ? [...new Set(r.chapters.map(Number).filter((n) => have.has(n)))].sort((a, b) => a - b)
@@ -207,5 +207,5 @@ function chapterList(chs: number[]) {
 export function selectionLabel(sel: ClueSelection) {
   const book = bookName(sel.book);
   const where = sel.chapters === "all" ? `${book} · All chapters` : `${book} ${chapterList(sel.chapters)}`;
-  return LEVEL_PICKER ? `${where} · ${LEVEL_LABEL[sel.level]}` : where;
+  return LEVEL_PICKER ? `${where} · ${SELECTION_LEVEL_LABEL[sel.level]}` : where;
 }

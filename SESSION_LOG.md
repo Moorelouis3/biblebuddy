@@ -14242,3 +14242,10 @@ Next: next scheduled run (06:30 UTC) picks up the oldest 5 of the remaining 20.
 ## 2026-12-04T22:14:30Z (blog writer run)
 Article: Why Is Baptism Important? What the Bible Says | Words: ~3010 | Category: Christian Foundations | Status: pass
 Queue remaining: 29
+
+## 2026-12-07 (night)
+Time spent: ~1h
+Done: Bible Trivia levels are back. Every chapter had its questions since 25 Nov (1,189 chapters, 42,932 questions), but progress.ts still checked a flat 15 per level, so short chapters never counted as done and LEVEL_PICKER stayed off. Now it reads per-chapter targets (lib/clueGame/bank/targets.json, written by trivia-import-old.ts --index). Setup is Level first (Easy / Medium / Hard / Random), then book, then chapters. Speed points pay Medium 1.5x and Hard 2x, by the question's own level (Random pays each at its level). Rooms keep the old one-point scoring. verify-clue-game 33 checks, tsc clean.
+Not live yet: these commits, on branch claude/instagram-like-to-dm-epntac, not on main. Once merged they go out with the next scheduled deploy (step 3).
+Still open: no browser check of the setup screen (no app env in the cloud session).
+Next: merge, then check the setup screen on the phone after the deploy.
