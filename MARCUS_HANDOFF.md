@@ -1087,7 +1087,7 @@ uses the verse-breakdowns fallback (`/Whatisthebiblebanner.png`):
 2-kings-3-explained, 2-kings-4-explained, 2-kings-5-explained,
 2-kings-6-explained, 2-kings-7-explained, 2-kings-8-explained,
 2-kings-9-explained, 2-kings-10-explained, 2-kings-11-explained,
-2-kings-12-explained.
+2-kings-12-explained, 2-kings-13-explained.
 (Ruth 1-4 and 1 Samuel 1-8 got their real banners from Louis on
 2026-11-21.) Updating this one line going forward (per the routine's own
 doc) rather than adding a new block each time a chapter lands without a
@@ -1130,6 +1130,15 @@ no unpushed work at risk), so a plain `git merge --ff-only origin/main`
 fixed it with no rescue branch needed. Still the same container-startup
 pattern as every prior entry above; raising the environment-fix question
 again rather than re-describing it.
+
+**2026-12-07 recurrence (Chapter Blog Writer run, 2 Kings 13):** same
+benign shape again, HEAD detached 24 commits ahead of a stale local
+`main` (stale since "2 Kings 5 Explained"). `git fetch origin main`
+confirmed origin/main already matched the detached HEAD exactly, so
+nothing was stranded or at risk; fixed with `git branch -f main
+origin/main && git checkout main`, no rescue branch needed. Noting only
+to keep the recurrence count accurate; same container-startup pattern as
+every entry above.
 
 ## New blog post touches contested doctrine: baptism
 The blog writer agent just published "Why Is Baptism Important? What the

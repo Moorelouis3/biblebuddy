@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-13-explained",
+    title: "2 Kings 13 Explained: Elisha's Death and the Arrow of Deliverance",
+    description:
+      "2 Kings 13 explained verse by verse: Jehoahaz's prayer, Elisha's final prophecy with the bow and the arrows, and the miracle at Elisha's tomb.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-13-explained",
+    publishedAt: "2026-12-07",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 13 Explained 📖",
+      content:
+        "A dying prophet hands a king a bow.\nThen tells him to strike the ground.\n\n📌 An open ended offer still gets capped by your own effort.\n\n📖 A king only strikes the ground three times.\n📖 Elisha dies, and his bones still carry life.\n📖 God's mercy runs on a covenant, not on Israel's record.\n\nNew article on:\n🟢 why Elisha gets **angry** at a king's half effort\n🟢 how a dead man revives touching Elisha's **bones**\n🟢 who the unnamed **saviour** in verse 5 might be\n\nHave you ever stopped short when more was just as available to you? 🙏",
+    },
+  },
+  {
     slug: "2-kings-12-explained",
     title: "2 Kings 12 Explained: Joash Repairs the Temple, Then Pays Off Hazael",
     description:
