@@ -164,3 +164,4 @@
 2026-12-06T09:02:18Z | 10 commits | German blog posts (sixteen new articles plus two Luther-text typo fixes), a German-reader redirect fix for the blog, and 2 Kings 5-7 Explained chapter library entries
 2026-12-06T13:08:00Z | 6 commits | 2 Kings 8-9 Explained chapter library entries
 2026-12-07T09:02:22Z | 10 commits | 2 Kings 10-12 chapter explainer pages + Bible Trivia level choice/Random feature
+2026-12-07T17:02:24Z | 4 commits | 2 Kings 13-14 Explained chapter library entries
