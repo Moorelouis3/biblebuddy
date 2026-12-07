@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-14-explained",
+    title: "2 Kings 14 Explained: Amaziah's Fall and Jeroboam II's Rise",
+    description:
+      "2 Kings 14 explained verse by verse: Amaziah's mercy, the thistle and cedar fable, the defeat at Beth-shemesh, and Jeroboam II's rescue of Israel.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-14-explained",
+    publishedAt: "2026-12-07",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 14 Explained 📖",
+      content:
+        "A king wins a real war.\nThen picks a fight he cannot win.\n\n📌 A real win does not qualify you for the next fight.\n\n📖 A rival king answers with a strange fable.\n📖 Jerusalem's wall and treasury both get broken.\n📖 God saves Israel through a king called evil.\n\nNew article on:\n🟢 the fable of the **thistle** and the cedar\n🟢 why Amaziah spares his enemies' **children**\n🟢 how **Jonah** shows up before his own book\n\nHas a real win ever lifted your heart into a fight you were not called to start? 🙏",
+    },
+  },
+  {
     slug: "2-kings-13-explained",
     title: "2 Kings 13 Explained: Elisha's Death and the Arrow of Deliverance",
     description:
