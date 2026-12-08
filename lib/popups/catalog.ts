@@ -587,10 +587,13 @@ export const POPUP_CATALOG: PopupDefinition[] = [
   // signupOpens day, the moment the Abraham sign-up above ends, and stops by
   // itself when Day 1 opens on 1 January. No poster artwork yet, so it is
   // drawn as the plain sign-up card with a crop of the cover.
+  // A headline since 2026-12-08 (Louis): only 99 of 312 active people had seen
+  // it, because the other headline popups always went first.
   {
     id: "signup_sons_of_abraham",
     version: 1,
     kind: "announcement",
+    level: "headline",
     priority: 100,
     sections: ["/events"],
     pill: "Coming next · Live Bible study",
