@@ -165,3 +165,4 @@
 2026-12-06T13:08:00Z | 6 commits | 2 Kings 8-9 Explained chapter library entries
 2026-12-07T09:02:22Z | 10 commits | 2 Kings 10-12 chapter explainer pages + Bible Trivia level choice/Random feature
 2026-12-07T17:02:24Z | 4 commits | 2 Kings 13-14 Explained chapter library entries
+2026-12-08T09:02:09Z | 9 commits | 2 Kings 15-17 Explained chapter library entries and a blog article (Who Was Samson? Strength, Weakness and One Last Prayer)
