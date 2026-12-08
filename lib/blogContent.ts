@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-15-explained",
+    title: "2 Kings 15 Explained: A Leper King and Four Murdered Kings",
+    description:
+      "2 Kings 15 explained verse by verse: Uzziah's leprosy, the fourth generation prophecy to Jehu fulfilled, Israel's five kings, and Assyria's first captives.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-15-explained",
+    publishedAt: "2026-12-08",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 15 Explained 📖",
+      content:
+        "A king who did right his whole reign still gets shut out of his own temple.\nNext door, five kings in one chapter, four of them murdered.\n\n📌 A promise spoken generations earlier lands exactly where it was aimed.\n\n📖 Uzziah reaches past a boundary that was never his to cross.\n📖 A captain kills his own king inside the palace.\n📖 Assyria takes land and people captive for the first time.\n\nNew article on:\n🟢 why **Uzziah** became a leper\n🟢 how an old prophecy to **Jehu** finally comes true\n🟢 who **Pul** and Tiglathpileser really were\n\nIs there a boundary you have started treating as optional just because you kept it for a long time? 🙏",
+    },
+  },
+  {
     slug: "who-was-samson",
     title: "Who Was Samson? Strength, Weakness and One Last Prayer",
     description:
