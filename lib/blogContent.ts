@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-16-explained",
+    title: "2 Kings 16 Explained: Ahaz, a Pagan Altar, and a Sign Refused",
+    description:
+      "2 Kings 16 explained verse by verse: Ahaz's child sacrifice, the siege he answered with a bribe, Isaiah's refused sign, and the altar copied from Damascus.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-16-explained",
+    publishedAt: "2026-12-08",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 16 Explained 📖",
+      content:
+        "Two armies camp outside Jerusalem.\nGod offers the king any sign he wants.\n\n📌 The king says no, and turns to an empire instead.\n\n📖 Ahaz pays Assyria with the temple's own treasure.\n📖 He copies a pagan altar and installs it in God's house.\n📖 Isaiah answers the refusal with Immanuel anyway.\n\nNew article on:\n🟢 why **Ahaz** was judged worse than any king before him\n🟢 the sign he refused in **Isaiah 7**\n🟢 what happened to the temple's own **bronze altar**\n\nWhat has quietly become your private altar instead of His? 🙏",
+    },
+  },
+  {
     slug: "2-kings-15-explained",
     title: "2 Kings 15 Explained: A Leper King and Four Murdered Kings",
     description:
