@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-17-explained",
+    title: "2 Kings 17 Explained: Why the Northern Kingdom Fell",
+    description:
+      "2 Kings 17 explained verse by verse: Hoshea's broken vassal treaty, the three year siege of Samaria, the Bible's own list of causes for the exile, and the mixed religion that replaced it.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-17-explained",
+    publishedAt: "2026-12-08",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 17 Explained 📖",
+      content:
+        "Nineteen kings. Two hundred years of warnings.\nThen the kingdom simply ends.\n\n📌 The fall was never a surprise. It was warnings refused.\n\n📖 A three year siege finally breaks Samaria.\n📖 The Bible gives its longest list of causes for any exile.\n📖 New settlers end up fearing the LORD and idols at once.\n\nNew article on:\n🟢 why **Hoshea** still loses the kingdom\n🟢 the real reasons Scripture gives for **Israel's** exile\n🟢 where the **Samaritans** actually came from\n\nWhat have you quietly added next to God instead of letting it answer to Him? 🙏",
+    },
+  },
+  {
     slug: "2-kings-16-explained",
     title: "2 Kings 16 Explained: Ahaz, a Pagan Altar, and a Sign Refused",
     description:
