@@ -58,6 +58,7 @@ const STUDY_COVERS = [
   "tempting-of-jesus-cover.png",
   "beginning-of-everything-cover.webp",
   "higher-hope.webp",
+  "sons-of-abraham-cover.webp",
   "bible-in-one-year-cover.png",
 ];
 

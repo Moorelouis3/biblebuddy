@@ -23,6 +23,7 @@ export const IMAGE_THUMBS: Record<string, string> = {
   "/higher-hope.webp": "/thumbs/higher-hope.webp",
   "/obedienceofabraham28day.png": "/thumbs/obedienceofabraham28day.webp",
   "/promieslandcover.png": "/thumbs/promieslandcover.webp",
+  "/sons-of-abraham-cover.webp": "/thumbs/sons-of-abraham-cover.webp",
   "/tempting-of-jesus-cover.png": "/thumbs/tempting-of-jesus-cover.webp",
   "/thecourageofdaniel.png": "/thumbs/thecourageofdaniel.webp",
   "/thefallofman.png": "/thumbs/thefallofman.webp",
