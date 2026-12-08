@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-19-explained",
+    title: "2 Kings 19 Explained: Hezekiah's Prayer and Sennacherib's Defeat",
+    description:
+      "2 Kings 19 explained verse by verse: Hezekiah's prayer over Sennacherib's letter, Isaiah's answer, and the night that ended the siege.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-19-explained",
+    publishedAt: "2026-12-08",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 19 Explained 📖",
+      content:
+        "A king takes a letter of threats into the temple.\nThen God tells him exactly how the siege ends.\n\n📌 Agreeing with hard facts is not the same as agreeing with the threat.\n\n📖 Hezekiah spreads Sennacherib's letter before the LORD.\n📖 Isaiah pictures Jerusalem laughing at the empire.\n📖 One night ends the siege without a single arrow.\n\nNew article on:\n🟢 why **Hezekiah** prayed over an actual letter\n🟢 the sign Isaiah gave about **planting again**\n🟢 what really happened to **Sennacherib**\n\nWhat threat are you still carrying alone instead of bringing to God? 🙏",
+    },
+  },
+  {
     slug: "2-kings-18-explained",
     title: "2 Kings 18 Explained: Hezekiah's Trust and Assyria's Threat",
     description:
