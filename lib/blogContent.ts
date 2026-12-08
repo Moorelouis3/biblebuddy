@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-18-explained",
+    title: "2 Kings 18 Explained: Hezekiah's Trust and Assyria's Threat",
+    description:
+      "2 Kings 18 explained verse by verse: Hezekiah's reforms, the bronze serpent Nehushtan, tribute paid to Sennacherib, and Rabshakeh's taunt at Jerusalem's wall.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-18-explained",
+    publishedAt: "2026-12-08",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 18 Explained 📖",
+      content:
+        "A king trusts God like no one before him.\nAn empire shows up at his gate anyway.\n\n📌 An attack on faith rarely denies it matters. It just tries to redirect it.\n\n📖 Hezekiah destroys a bronze object Moses himself made.\n📖 He pays Assyria with the temple's own gold.\n📖 An officer claims God sent him to destroy Jerusalem.\n\nNew article on:\n🟢 why **Hezekiah** destroyed Nehushtan\n🟢 the taunt **Rabshakeh** shouted at the wall\n🟢 why trust and fear show up in the same king\n\nIs there a gift God once gave you that has quietly become something you trust instead of Him? 🙏",
+    },
+  },
+  {
     slug: "2-kings-17-explained",
     title: "2 Kings 17 Explained: Why the Northern Kingdom Fell",
     description:
