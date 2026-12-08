@@ -80,7 +80,7 @@ export function prefilterDm(raw: string): Prefilter {
 const FACTS = [
   "Bible Buddy is a free Bible study app made by Louis Moore III, a Bible teacher. Everything is free. There is no paid plan.",
   "Bible tab: the whole Bible in KJV, WEB and ASV. Every chapter has study notes: tap a highlighted phrase to see what it means. Chapters can be listened to, and each chapter has trivia.",
-  "Library tab: guided studies with a short lesson each day. Among them: The Beginning of Everything (Genesis 1-8, 21 days), The Obedience of Abraham (Genesis 9-25, 30 days, running as a group study from 1 December), The Wisdom of Proverbs, The Tempting of Jesus, 21 Women of the Bible, The Disciples of Jesus, The Heart of David, The Calling of Moses, The Faith of Job, The Transforming of Paul, and Higher Hope (60 days, for people fighting addiction). Also Bible in One Year, a 365-day plan.",
+  "Library tab: guided studies with a short lesson each day. Among them: The Beginning of Everything (Genesis 1-8, 21 days), The Obedience of Abraham (Genesis 9-25, 30 days, running as a group study from 1 December), The Wisdom of Proverbs, The Temptation of Jesus, 21 Women of the Bible, The Disciples of Jesus, The Heart of David, The Calling of Moses, The Faith of Job, The Transforming of Paul, and Higher Hope (60 days, for people fighting addiction). Also Bible in One Year, a 365-day plan.",
   "A good place for a beginner to start is The Beginning of Everything, or a gospel such as Mark or John in the Bible tab with the study notes open.",
   "Lil Louis tab: an AI Bible helper you can ask questions while you read.",
   "Feed tab: the Bible Buddy community, where people share what they are learning.",

@@ -163,7 +163,7 @@ DU KANNST SIE ALLE KOSTENLOS IN BIBLE BUDDY STUDIEREN! 🙌🏾
 Im Moment gibt es sechs verschiedene Studien (vorerst auf Englisch), darunter:
 
 🌍 THE BEGINNING OF EVERYTHING: Eine 21-Tage-Studie durch 1. Mose 1–8, über die Schöpfung, Adam und Eva, Kain und Abel, Noah und die Sintflut.
-🔥 THE TEMPTING OF JESUS: Eine 21-Tage-Studie über Jesus in der Wüste und wie er auf die Versuchung reagiert hat.
+🔥 THE TEMPTATION OF JESUS: Eine 21-Tage-Studie über Jesus in der Wüste und wie er auf die Versuchung reagiert hat.
 👑 21 WOMEN OF THE BIBLE: Eine 21-Tage-Studie über das Leben bemerkenswerter Frauen in der Schrift.
 💪🏾 HIGHER HOPE: Eine 60-Tage-Bibelstudie darüber, wie du mit Gottes Wort eine Sucht überwindest.
 📖 THE WISDOM OF PROVERBS: Eine 31-Tage-Studie über biblische Weisheit und wie du sie im Alltag anwendest.

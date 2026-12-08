@@ -7,7 +7,7 @@ import { useSupabaseUser } from "@/lib/useSupabaseUser";
 import { getLandingSessionId, markShareLandingClick } from "@/lib/shareLandingReferral";
 
 /**
- * The permanent, shareable entry page for The Tempting of Jesus.
+ * The permanent, shareable entry page for The Temptation of Jesus.
  *
  * Built 2026-10-16, the day the 21 days were rebased on the second edition of
  * the book. Until now this study had no public door at all: /devotionals/<id> is
@@ -181,7 +181,7 @@ export default function TemptingLandingPage() {
         <div className="overflow-hidden rounded-3xl border border-[#dce7f7] bg-white shadow-sm">
           <Image
             src="/og/tempting-of-jesus.png"
-            alt="The Tempting of Jesus — a free 21-day Bible study from Bible Buddy"
+            alt="The Temptation of Jesus — a free 21-day Bible study from Bible Buddy"
             width={1200}
             height={630}
             priority

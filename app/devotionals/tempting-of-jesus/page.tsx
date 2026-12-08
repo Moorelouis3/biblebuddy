@@ -17,10 +17,10 @@ import TemptingLandingPage from "@/components/tempting/TemptingLandingPage";
 
 const url = "https://www.mybiblebuddy.net/devotionals/tempting-of-jesus";
 const image = "https://www.mybiblebuddy.net/og/tempting-of-jesus.png";
-const title = "The Tempting of Jesus | Free 21-Day Bible Study";
+const title = "The Temptation of Jesus | Free 21-Day Bible Study";
 const description =
   "Jesus faced the devil in the wilderness and beat every trick he had. Walk through exactly how, in a free 21-day study with Bible Buddy.";
-const imageAlt = "The Tempting of Jesus — a free 21-day Bible study from Bible Buddy";
+const imageAlt = "The Temptation of Jesus — a free 21-day Bible study from Bible Buddy";
 
 export const metadata: Metadata = {
   title,

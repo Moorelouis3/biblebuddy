@@ -4,7 +4,8 @@ function getCoverImage(title: string): string | null {
   // The published second-edition cover, lifted from the print wrap on 2026-10-16
   // when the 21 days were rebased on the book. The old /newtempting.png still
   // said "A 21 Day Devotional" and used the previous artwork.
-  if (title === "The Tempting of Jesus") return "/tempting-of-jesus-cover.png";
+  // Renamed from "The Tempting of Jesus" on 2026-12-08 to match the new book cover.
+  if (title === "The Temptation of Jesus" || title === "The Tempting of Jesus") return "/tempting-of-jesus-cover.png";
   if (title === "The Testing of Joseph") return "/TheTestingofJospehnewcover.png";
   if (title === "The Disciples of Jesus") return "/disciplesofjesusdevotional.png";
   // The front of the printed book, cropped off the paperback wrap (2026-10-18),
@@ -35,7 +36,7 @@ function getCoverImage(title: string): string | null {
 
 function getPreviewDescription(title: string, fallback: string): string {
   const descriptions: Record<string, string> = {
-    "The Tempting of Jesus":
+    "The Temptation of Jesus":
       "Jesus walks into the wilderness alone, hungry, and led by the Spirit. What follows is not a small private struggle, but a direct showdown between the Son of God and the voice of temptation. This Bible study follows that tension closely, showing how Jesus answered pressure with truth instead of impulse. You will see the enemy's strategy, the power of Scripture, and the strength of obedience when no one else is watching. If you have ever felt tired, tempted, or spiritually stretched, this story will hit close to home.",
     "The Testing of Joseph":
       "Joseph's life turns fast.\n\nHe moves from favored son to betrayed brother, from slave to prisoner, and from forgotten man to ruler in Egypt.\n\nThis 14-chapter journey walks through:\n\n🧥 the coat and family tension\n🌙 the dreams that made everything louder\n🕳️ the pit, betrayal, and Egypt\n🔒 prison, waiting, and hidden faithfulness\n🌾 famine, wisdom, and promotion\n🤝 forgiveness, reunion, and God's providence\n\nEvery chapter keeps the same Bible Buddy flow: intro, Bible reading, notes, trivia, and reflection.\n\nIf you have ever wondered what God is doing in a long painful season, Joseph's story speaks right into that question.",
@@ -87,7 +88,7 @@ function getPreviewDescription(title: string, fallback: string): string {
       "Numbers 26-36 turns toward the promised land as a new generation is counted and prepared. This Bible Study walks chapter by chapter through inheritance, Joshua's commissioning, offerings, vows, justice, refuge cities, boundaries, and the final lessons Israel needs before crossing into the land God promised.",
   };
 
-  return descriptions[title] ?? fallback;
+  return descriptions[title === "The Tempting of Jesus" ? "The Temptation of Jesus" : title] ?? fallback;
 }
 import { claimDevotionalDayCompletion } from "@/lib/devotionalDayClaim";
 import { studyDayMayComplete } from "@/lib/studyDayPace";

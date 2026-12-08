@@ -896,6 +896,7 @@ type NextStudyRecommendation = {
 };
 
 const HIDDEN_STUDY_SWITCHER_TITLES = new Set([
+  "The Temptation of Jesus",
   "The Tempting of Jesus",
   "The Disciples of Jesus",
 ]);
@@ -1969,7 +1970,7 @@ const bibleStudyThemeMaps: Record<string, string[]> = {
     "Priscilla teaching with clarity",
     "what these women's lives mean",
   ],
-  "the tempting of jesus": [
+  "the temptation of jesus": [
     "the enemy's tricks and Jesus' victory",
     "Jesus entering the wilderness",
     "why fighting temptation is hard",
@@ -2053,7 +2054,7 @@ function normalizeStudyTitle(value: string | null | undefined) {
 }
 
 function getStudyTheme(task: TaskState | null, offset = 0) {
-  const studyKey = normalizeStudyTitle(task?.devotionalTitle || task?.devotionalId);
+  const studyKey = normalizeStudyTitle(task?.devotionalTitle || task?.devotionalId).replace("tempting of jesus", "temptation of jesus");
   const exactKey = Object.keys(bibleStudyThemeMaps).find((key) => studyKey === key || studyKey.includes(key) || key.includes(studyKey));
   if (!exactKey) return null;
   const themes = bibleStudyThemeMaps[exactKey];

@@ -230,7 +230,7 @@ YOU CAN STUDY ALL OF THEM FOR FREE INSIDE BIBLE BUDDY! 🙌🏾
 Right now, we have six different studies available, including:
 
 🌍 THE BEGINNING OF EVERYTHING: A 21-day study through Genesis 1–8, covering creation, Adam and Eve, Cain and Abel, Noah, and the flood.
-🔥 THE TEMPTING OF JESUS: A 21-day study of Jesus in the wilderness and how He responded to temptation.
+🔥 THE TEMPTATION OF JESUS: A 21-day study of Jesus in the wilderness and how He responded to temptation.
 👑 21 WOMEN OF THE BIBLE: A 21-day study exploring the lives of remarkable women in Scripture.
 💪🏾 HIGHER HOPE: A 60-day Bible study focused on overcoming addiction through God's Word.
 📖 THE WISDOM OF PROVERBS: A 31-day study exploring biblical wisdom and how to apply it to everyday life.
