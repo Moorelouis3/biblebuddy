@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-24-explained",
+    title: "2 Kings 24 Explained: Jehoiakim's Revolt and Jehoiachin's Exile",
+    description:
+      "2 Kings 24 explained verse by verse: Jehoiakim's revolt, Jehoiachin's three month reign and surrender, the temple stripped bare, and Zedekiah installed by Babylon.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-24-explained",
+    publishedAt: "2026-12-09",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 24 Explained 📖",
+      content:
+        "One revolt ends a reign.\nAnother revolt starts the next chapter's disaster.\n\n📌 A borrowed throne is not a safe one.\n\n📖 Babylon strips the temple of Solomon's own gold.\n📖 Ten thousand people leave Jerusalem in one deportation.\n📖 A new king gets a new name he never asked for.\n\nNew article on:\n🟢 why **Jehoiakim's** revolt brought an empire down on Judah\n🟢 what happened to **Jehoiachin** after only three months as king\n🟢 how **Zedekiah** ended up on a throne that was not his to keep\n\nWhat damage in your own life started before you had any say in it? 🙏",
+    },
+  },
+  {
     slug: "2-kings-23-explained",
     title: "2 Kings 23 Explained: Josiah's Reform and the Death at Megiddo",
     description:
