@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-21-explained",
+    title: "2 Kings 21 Explained: Manasseh's Idols and the Blood of the Innocent",
+    description:
+      "2 Kings 21 explained verse by verse: Manasseh's fifty five year reign, the idols set up inside the temple, and the innocent blood later Scripture never forgets.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-21-explained",
+    publishedAt: "2026-12-09",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 21 Explained 📖",
+      content:
+        "A faithful king dies.\nHis own son undoes everything he built.\n\n📌 A faithful parent does not guarantee a faithful child.\n\n📖 Idols move inside the temple itself.\n📖 A king sacrifices his own son.\n📖 Later Scripture blames him by name for the exile.\n\nNew article on:\n🟢 how **Manasseh** reversed his father's reforms\n🟢 why God let a fifty five year reign of evil continue\n🟢 what **innocent blood** has to do with Judah's exile\n\nWhat have you taught someone else that you would not want them still doing fifty years from now? 🙏",
+    },
+  },
+  {
     slug: "2-kings-20-explained",
     title: "2 Kings 20 Explained: Hezekiah's Healing and Babylon's Warning",
     description:
