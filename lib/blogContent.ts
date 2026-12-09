@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-22-explained",
+    title: "2 Kings 22 Explained: Josiah Finds the Book of the Law",
+    description:
+      "2 Kings 22 explained verse by verse: Hilkiah finds the lost book of the law, Josiah tears his robe, and Huldah the prophetess delivers the LORD's answer.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-22-explained",
+    publishedAt: "2026-12-09",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 22 Explained 📖",
+      content:
+        "A repair crew finds a scroll nobody was looking for.\nIt undoes a king the moment it is read aloud.\n\n📌 A forgotten word can undo you faster than a loud threat.\n\n📖 The book of the law was lost inside the temple itself.\n📖 Josiah tears his robe over a reading, not an army.\n📖 A prophetess named Huldah delivers God's own answer.\n\nNew article on:\n🟢 how **Josiah** found the lost book of the law\n🟢 why **Huldah the prophetess** was the one they asked\n🟢 what mercy actually looked like once judgment was fixed\n\nWhat is something you have not actually read in years that might still change you if you did? 🙏",
+    },
+  },
+  {
     slug: "2-kings-21-explained",
     title: "2 Kings 21 Explained: Manasseh's Idols and the Blood of the Innocent",
     description:
