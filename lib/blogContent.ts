@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-23-explained",
+    title: "2 Kings 23 Explained: Josiah's Reform and the Death at Megiddo",
+    description:
+      "2 Kings 23 explained verse by verse: Josiah renews the covenant, purges every idol from Judah to Bethel, keeps the greatest Passover in generations, and dies at Megiddo.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-23-explained",
+    publishedAt: "2026-12-09",
+    readTime: "17 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 23 Explained 📖",
+      content:
+        "A king reads a scroll out loud to an entire city.\nThen he spends the chapter undoing centuries of damage.\n\n📌 Being the best does not mean every consequence disappears.\n\n📖 Josiah tears down what Solomon and Jeroboam built.\n📖 A prophecy names him three hundred years early.\n📖 Judah's judgment still stands anyway.\n\nNew article on:\n🟢 how **Josiah** renewed the covenant before all the people\n🟢 the three hundred year old prophecy fulfilled at **Bethel**\n🟢 why his reform could not undo **Manasseh's** damage\n\nWhat damage in your own life started long before you had any say in it? 🙏",
+    },
+  },
+  {
     slug: "2-kings-22-explained",
     title: "2 Kings 22 Explained: Josiah Finds the Book of the Law",
     description:
