@@ -757,7 +757,13 @@ async function runRegistration(
     if (permission.receive !== "granted") {
       // A no is a no (see ensureNativeNotifications above) - the reader
       // declining the prompt is an expected outcome, not a failure to report.
-      if (permission.receive !== "denied") {
+      // Android answers "prompt-with-rationale" the same way after a reader
+      // has already said no once - it is Android's own state for "ask more
+      // gently next time", not a stall, and askForAuthorization above returns
+      // it immediately rather than timing out. It was missing from this list,
+      // so every Android reader who had declined once filed a fresh "crash"
+      // report every time the app tried to register them again.
+      if (permission.receive !== "denied" && permission.receive !== "prompt-with-rationale") {
         void reportPushFailure(`permission is "${permission.receive}"`);
       }
       return false;
