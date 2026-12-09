@@ -14261,3 +14261,7 @@ Done: fixed the Android permission false alarm (lib/nativePush.ts) - tsc clean, 
 Not live yet: commit 09afd79 ("Bug fix: Android notification permission 'ask again later' state no longer logged as a crash") - waiting on Louis's approval before it can go out with a scheduled deploy, `npm run pending`.
 Still open: 20 reports left in the queue, mostly more copies of the same already-fixed backgrounding/connection pattern (auth, notifications, profile_stats, master_actions, community_event_members tables) plus one slow-loading study complaint, for the next run under the 5-bug cap.
 Next: next scheduled run (06:30 UTC) picks up the oldest 5 of the remaining 20.
+
+## 2026-12-09T22:14:00Z (blog writer run)
+Article: God Warned Cain Before He Killed Abel | Words: ~3230 | Category: Bible Insights | Status: pass
+Queue remaining: 28

@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "god-warned-cain-before-he-killed-abel",
+    title: "God Warned Cain Before He Killed Abel",
+    description:
+      "God warned Cain before he killed Abel. What Genesis 4:7 says about sin crouching at the door, and the choice Cain still had.",
+    category: "Bible Insights",
+    categorySlug: "bible-insights",
+    canonicalPath: "/blog/god-warned-cain-before-he-killed-abel",
+    publishedAt: "2026-12-09",
+    readTime: "16 min read",
+    image: "/god-warned-cain-before-he-killed-abel-banner.png",
+    groupPost: {
+      title: "God Warned Cain Before He Killed Abel 📖",
+      content:
+        "Everybody knows Cain killed Abel.\nFew know God warned him first.\n\n📌 God spoke to Cain before anything happened.\n\n📖 His offering was turned down, and his face fell.\n📖 God said sin was crouching at the door.\n📖 Cain still chose to open it anyway.\n\nNew article on:\n🟢 why God accepted **Abel's offering** and not Cain's\n🟢 what **sin lieth at the door** actually pictures\n🟢 why Cain's problem started in his **heart**, not the field\n\nWhat are you letting grow in your heart right now? 🙏",
+    },
+  },
+  {
     slug: "2-kings-24-explained",
     title: "2 Kings 24 Explained: Jehoiakim's Revolt and Jehoiachin's Exile",
     description:
