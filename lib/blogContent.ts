@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-20-explained",
+    title: "2 Kings 20 Explained: Hezekiah's Healing and Babylon's Warning",
+    description:
+      "2 Kings 20 explained verse by verse: Hezekiah's illness and prayer, the sign on the sundial, the Babylonian envoys, and Isaiah's warning of exile.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-20-explained",
+    publishedAt: "2026-12-09",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 20 Explained 📖",
+      content:
+        "A king is told he will die.\nHe prays, and the verdict changes.\n\n📌 Borrowed time still asks something of you.\n\n📖 Hezekiah gets a sign in the shadow on a sundial.\n📖 Envoys from Babylon arrive to see him.\n📖 He shows them everything he owns.\n\nNew article on:\n🟢 the sign God gave **Hezekiah**\n🟢 why **Babylon** shows up for the first time here\n🟢 what Isaiah says will happen to it all\n\nWhat would you be quickest to show off to an impressed visitor this week? 🙏",
+    },
+  },
+  {
     slug: "2-kings-19-explained",
     title: "2 Kings 19 Explained: Hezekiah's Prayer and Sennacherib's Defeat",
     description:
