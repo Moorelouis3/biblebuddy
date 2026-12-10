@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-4-explained",
+    title: "1 Chronicles 4 Explained: The Prayer of Jabez and Judah's Clans",
+    description:
+      "1 Chronicles 4 explained verse by verse: the Prayer of Jabez, Othniel and Caleb the spy, an Egyptian princess grafted into Judah, and Simeon's family inside Judah's own land.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-4-explained",
+    publishedAt: "2026-12-10",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 4 Explained 📖",
+      content:
+        "Forty three verses of names.\nOne of them stops to pray out loud.\n\n📌 Jabez means sorrow, and he asked God to change what that name meant.\n\n📖 An Egyptian princess married into Judah's own family.\n📖 Two different men named Caleb show up in this same book.\n📖 Simeon's whole genealogy sits inside Judah's chapter, not its own.\n\nNew article on:\n🟢 what the **Prayer of Jabez** actually says, and what it never claims\n🟢 why **Caleb the spy** gets named differently than the other Caleb\n🟢 why **Simeon** needed Judah's land to hold its own family record\n\nWhat has your own name meant, and would you ever ask God to change it? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-3-explained",
     title: "1 Chronicles 3 Explained: David's Sons and the Line of the Kings",
     description:
