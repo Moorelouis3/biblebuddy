@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-1-explained",
+    title: "1 Chronicles 1 Explained: The Family Line From Adam to Israel",
+    description:
+      "1 Chronicles 1 explained verse by verse: the genealogy from Adam to Noah, the nations of Genesis 10, Abraham's sons, and the kings of Edom.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-1-explained",
+    publishedAt: "2026-12-10",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 1 Explained 📖",
+      content:
+        "Fifty four verses. Not one story.\nJust names, from Adam onward.\n\n📌 A nation rebuilding itself needed its roots laid out first.\n\n📖 Ten generations carry the line from Adam to Noah.\n📖 Esau's family gets kings before Jacob's own sons are named.\n📖 Every branch is recorded, even the ones the promise does not follow.\n\nNew article on:\n🟢 why this book opens with a list instead of a story\n🟢 how **Ishmael** and **Keturah's sons** fit into Abraham's family\n🟢 what the **kings of Edom** reveal before Israel ever had one\n\nWhere do you come from, and who says so? 🙏",
+    },
+  },
+  {
     slug: "2-kings-25-explained",
     title: "2 Kings 25 Explained: The Fall of Jerusalem and the Temple Burned",
     description:
