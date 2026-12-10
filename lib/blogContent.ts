@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-3-explained",
+    title: "1 Chronicles 3 Explained: David's Sons and the Line of the Kings",
+    description:
+      "1 Chronicles 3 explained verse by verse: David's nineteen sons, the royal line from Solomon to Josiah, the last kings of Judah, and Zerubbabel's family after exile.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-3-explained",
+    publishedAt: "2026-12-10",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 3 Explained 📖",
+      content:
+        "Nineteen sons get named here.\nOnly one daughter does.\n\n📌 The throne never passed by birth order alone, not once.\n\n📖 David's firstborn never reigned at all.\n📖 Josiah's youngest son reigned first, not his oldest.\n📖 A captive king's son was literally named Captive.\n\nNew article on:\n🟢 why **Jeconiah** having real sons doesn't contradict Jeremiah's prophecy\n🟢 how **Zerubbabel's** father differs between this chapter and Ezra\n🟢 why the family record keeps going after the kingdom does not\n\nWhat name in your own family carries a story nobody explains anymore? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-2-explained",
     title: "1 Chronicles 2 Explained: Judah's Line From Jacob to David",
     description:
