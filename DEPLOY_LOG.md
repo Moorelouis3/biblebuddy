@@ -170,3 +170,4 @@
 2026-12-09T09:02:09Z | 10 commits | 2 Kings 20-22 Explained chapter library entries, Temptation of Jesus title rename, and new study covers (Pastor Louis Moore III fronts from the 4 December KDP set)
 2026-12-09T17:02:27Z | 8 commits | 2 Kings 23-24 Explained chapter library entries, an Android notification-permission "ask again later" bug fix, and a Bug Fixer session log
 2026-12-10T09:02:16Z | 10 commits | Chapter library entries for 2 Kings 25, 1 Chronicles 1-2 Explained, and new blog article God Warned Cain Before He Killed Abel
+2026-12-10T17:01:59Z | 6 commits | 1 Chronicles 3 and 4 Explained chapter pages
