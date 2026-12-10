@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-kings-25-explained",
+    title: "2 Kings 25 Explained: The Fall of Jerusalem and the Temple Burned",
+    description:
+      "2 Kings 25 explained verse by verse: the fall of Jerusalem, Zedekiah's capture and blinding, the temple burned, Gedaliah's murder, and Jehoiachin's release.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-kings-25-explained",
+    publishedAt: "2026-12-10",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Kings 25 Explained 📖",
+      content:
+        "A king flees in the dark.\nHe does not get far enough.\n\n📌 Judgment arrives in full, after generations of warning.\n\n📖 Jerusalem's walls and temple burn to the ground.\n📖 A new governor is murdered within the year.\n📖 Decades later, a prisoner is freed and honored.\n\nNew article on:\n🟢 why **Zedekiah** lost his sons and his sight at Riblah\n🟢 who **Gedaliah** was, and why his peace did not last\n🟢 why the book ends with **Jehoiachin** eating at a king's table\n\nWhat are you still waiting on kindness for, after something you thought was already finished? 🙏",
+    },
+  },
+  {
     slug: "god-warned-cain-before-he-killed-abel",
     title: "God Warned Cain Before He Killed Abel",
     description:
