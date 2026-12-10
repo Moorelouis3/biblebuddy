@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-2-explained",
+    title: "1 Chronicles 2 Explained: Judah's Line From Jacob to David",
+    description:
+      "1 Chronicles 2 explained verse by verse: Israel's twelve sons, Judah's line through Tamar, the family that reaches Jesse and David, and Caleb's descendants.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-2-explained",
+    publishedAt: "2026-12-10",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 2 Explained 📖",
+      content:
+        "Twelve sons get named in two verses.\nOne of them gets the next fifty three.\n\n📌 This chapter is a search, narrowing down to one man at a time.\n\n📖 Judah's line survives through Tamar, not the sons he expected.\n📖 David is named here as the seventh son, almost in passing.\n📖 An Egyptian servant's family gets six generations of careful record.\n\nNew article on:\n🟢 why **Judah** gets more space than the other eleven brothers combined\n🟢 how **Boaz, Jesse, and David** connect straight back to Ruth's own story\n🟢 why a servant grafted into this family still made it into the record\n\nWho in your own story got written in from somewhere nobody expected? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-1-explained",
     title: "1 Chronicles 1 Explained: The Family Line From Adam to Israel",
     description:
