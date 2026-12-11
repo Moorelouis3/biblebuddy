@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-8-explained",
+    title: "1 Chronicles 8 Explained: Benjamin's Line and the Family of Saul",
+    description:
+      "1 Chronicles 8 explained verse by verse: Benjamin's third genealogy, builders who drove Gath out of Aijalon, and the family tree that runs to King Saul.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-8-explained",
+    publishedAt: "2026-12-11",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 8 Explained 📖",
+      content:
+        "Benjamin gets a whole chapter to itself.\nThe names are building toward one king.\n\n📌 Saul's own family tree sits inside Benjamin's genealogy, name by name.\n\n📖 Benjamin gets a third, different list of sons in this one book.\n📖 Two brothers drove Gath's people out of Aijalon.\n📖 Saul's family kept being counted for generations after the crown was gone.\n\nNew article on:\n🟢 why **Benjamin's sons** get a third different count here\n🟢 who **Eshbaal** really is, and why his name sounds unfamiliar\n🟢 what happened to **Saul's family** after he lost the throne\n\nDoes your family's story get remembered past its hardest chapter? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-7-explained",
     title: "1 Chronicles 7 Explained: Joshua's Hidden Line and Six Tribes",
     description:
