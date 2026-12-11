@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-9-explained",
+    title: "1 Chronicles 9 Explained: The First Exiles Who Came Home",
+    description:
+      "1 Chronicles 9 explained verse by verse: the first exiles who resettled Jerusalem, the gatekeepers descended from Korah, and why Saul's genealogy appears a second time.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-9-explained",
+    publishedAt: "2026-12-11",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 9 Explained 📖",
+      content:
+        "Nine chapters of names finally come home.\nThen the chapter does something strange.\n\n📌 Saul's genealogy shows up again, almost word for word from the chapter before.\n\n📖 956 families resettled Jerusalem after the exile.\n📖 212 gatekeepers traced their office back to David and Samuel.\n📖 Some Levites were freed from every duty just to sing, day and night.\n\nNew article on:\n🟢 why a genealogy chapter opens by naming **Babylon** and sin\n🟢 what a **Nethinim** actually was in ancient Israel\n🟢 why **Saul's family tree** gets repeated right before he dies\n\nWhat would it look like for you to get back to work before everything feels fully restored? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-8-explained",
     title: "1 Chronicles 8 Explained: Benjamin's Line and the Family of Saul",
     description:
