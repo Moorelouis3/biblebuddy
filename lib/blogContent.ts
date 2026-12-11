@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "do-pets-go-to-heaven",
+    title: "Do Pets Go to Heaven? What the Bible Actually Says",
+    description:
+      "Do pets go to heaven? An honest look at what the Bible says about animals, grief, and the hope of a new creation.",
+    category: "Christian Foundations",
+    categorySlug: "christian-foundations",
+    canonicalPath: "/blog/do-pets-go-to-heaven",
+    publishedAt: "2026-12-11",
+    readTime: "17 min read",
+    image: "/do-pets-go-to-heaven-banner.png",
+    groupPost: {
+      title: "Do Pets Go to Heaven? 📖",
+      content:
+        "The house feels too quiet without them.\nYou typed the question into your phone at the worst moment.\n\n📌 The Bible never answers this directly, and we should be honest about that.\n\n📖 God preserves man and beast together, Psalm 36 says.\n📖 Not one sparrow falls without your Father noticing.\n📖 Isaiah pictures God's coming kingdom full of animals at peace.\n\nNew article on:\n🟢 what Scripture actually says about **animals and eternity**\n🟢 the real difference between us and them: **made in God's image**\n🟢 why **grief over a pet** is never silly to God\n\nWhat verse has helped you most after losing a pet? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-9-explained",
     title: "1 Chronicles 9 Explained: The First Exiles Who Came Home",
     description:

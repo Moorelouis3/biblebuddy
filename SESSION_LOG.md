@@ -14265,3 +14265,7 @@ Next: next scheduled run (06:30 UTC) picks up the oldest 5 of the remaining 20.
 ## 2026-12-09T22:14:00Z (blog writer run)
 Article: God Warned Cain Before He Killed Abel | Words: ~3230 | Category: Bible Insights | Status: pass
 Queue remaining: 28
+
+## 2026-12-11T22:01:00Z (blog writer run)
+Article: Do Pets Go to Heaven? What the Bible Actually Says | Words: ~3358 | Category: Christian Foundations | Status: pass
+Queue remaining: 27
