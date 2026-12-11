@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-7-explained",
+    title: "1 Chronicles 7 Explained: Joshua's Hidden Line and Six Tribes",
+    description:
+      "1 Chronicles 7 explained verse by verse: Joshua's ancestry hidden inside Ephraim's line, Benjamin's strange son list, and Ephraim's sons killed at Gath.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-7-explained",
+    publishedAt: "2026-12-11",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 7 Explained 📖",
+      content:
+        "Six tribes get listed in this chapter.\nOne name hides in plain sight.\n\n📌 Joshua's own ancestry sits inside Ephraim's family line, with zero fanfare.\n\n📖 Two of Ephraim's sons were killed near Gath over stolen cattle.\n📖 Ephraim mourned many days before his family came to comfort him.\n📖 A daughter named Sherah gets credit for building three actual cities.\n\nNew article on:\n🟢 how **Joshua's name** hides inside an ordinary genealogy\n🟢 why **Benjamin's sons** get listed three different ways in this book\n🟢 what happened when grief met a brand new name, Beriah\n\nDoes your own grief get space to be sat with, or do you rush past it? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-6-explained",
     title: "1 Chronicles 6 Explained: Levi's Priests, Singers, and Cities",
     description:
