@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-6-explained",
+    title: "1 Chronicles 6 Explained: Levi's Priests, Singers, and Cities",
+    description:
+      "1 Chronicles 6 explained verse by verse: the priestly line from Aaron to exile, Heman's descent from the rebel Korah, David's temple singers, and the 48 Levite cities.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-6-explained",
+    publishedAt: "2026-12-11",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 6 Explained 📖",
+      content:
+        "One tribe got no land of its own.\nIt still got an entire chapter.\n\n📌 David's chief musician was a direct descendant of Korah, the man the ground swallowed for rebellion.\n\n📖 The priestly line runs 22 names, Aaron to the Babylonian exile.\n📖 The Levites got 48 cities instead of one territory.\n📖 Six of those cities were cities of refuge, safe from revenge.\n\nNew article on:\n🟢 why **Korah's own descendant** led worship before the ark\n🟢 how a landless tribe ended up with **48 cities** across Israel\n🟢 why Aaron's sons alone could make **atonement** for Israel\n\nWhat would it mean if God were still writing your family's story past your worst decision? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-5-explained",
     title: "1 Chronicles 5 Explained: Reuben's Lost Birthright and an Army Exiled",
     description:
