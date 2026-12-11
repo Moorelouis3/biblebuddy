@@ -172,3 +172,4 @@
 2026-12-10T09:02:16Z | 10 commits | Chapter library entries for 2 Kings 25, 1 Chronicles 1-2 Explained, and new blog article God Warned Cain Before He Killed Abel
 2026-12-10T17:01:59Z | 6 commits | 1 Chronicles 3 and 4 Explained chapter pages
 2026-12-11T09:02:13Z | 8 commits | 1 Chronicles 5-7 Explained chapter library entries
+2026-12-11T17:02:11Z | 6 commits | 1 Chronicles 8-9 Explained chapter library entries
