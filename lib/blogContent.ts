@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-5-explained",
+    title: "1 Chronicles 5 Explained: Reuben's Lost Birthright and an Army Exiled",
+    description:
+      "1 Chronicles 5 explained verse by verse: Reuben's lost birthright, an army of 44,760 that won by trust, and the idolatry that led to Assyrian exile.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-5-explained",
+    publishedAt: "2026-12-11",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 5 Explained 📖",
+      content:
+        "The firstborn opens this chapter.\nHe does not get to lead it.\n\n📌 Reuben lost his birthright over one choice, and it split between two other tribes.\n\n📖 An army of over forty four thousand men won a war by crying out to God.\n📖 The same three tribes were later carried off to Assyria for chasing other gods.\n📖 Pul and Tilgathpilneser may be one Assyrian king named twice.\n\nNew article on:\n🟢 why **Reuben** lost the birthright everyone assumed was his\n🟢 how **44,760 soldiers** won a war Scripture credits to trust, not weapons\n🟢 why the same tribes who won that war still ended up in exile\n\nWhat strength are you quietly trusting more than you trust God? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-4-explained",
     title: "1 Chronicles 4 Explained: The Prayer of Jabez and Judah's Clans",
     description:
