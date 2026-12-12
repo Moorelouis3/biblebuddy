@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-12-explained",
+    title: "1 Chronicles 12 Explained: The Army That Made David King",
+    description:
+      "1 Chronicles 12 explained verse by verse: the warriors who joined David before Hebron, the Gadites who crossed the flooded Jordan, and the army that crowned him king.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-12-explained",
+    publishedAt: "2026-12-12",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 12 Explained 📖",
+      content:
+        "A fugitive hiding from a king builds an army.\nOver three hundred thousand men crown him later.\n\n📌 Loyalty in this chapter forms years before the crown does.\n\n📖 Saul's own kinsmen defected to the man Saul was hunting.\n📖 Soldiers crossed a flooded river just to reach David.\n📖 The Spirit fell on a man named Amasai mid speech.\n\nNew article on:\n🟢 why Saul's own **kinsmen** joined the fugitive he hunted\n🟢 the soldiers who crossed a flooded **river** to find David\n🟢 how over **300,000** men gathered to crown one king\n\nWhat would make you commit to something before it looked certain? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-11-explained",
     title: "1 Chronicles 11 Explained: David's Crown and His Mighty Men",
     description:
