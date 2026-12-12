@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-11-explained",
+    title: "1 Chronicles 11 Explained: David's Crown and His Mighty Men",
+    description:
+      "1 Chronicles 11 explained verse by verse: David crowned king at Hebron, the capture of Jerusalem, and the mighty men named one by one under him.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-11-explained",
+    publishedAt: "2026-12-12",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 11 Explained 📖",
+      content:
+        "All Israel comes to David with the same four words.\nBehold, we are thy bone and thy flesh.\n\n📌 A whole chapter names the men who risked their lives for one king.\n\n📖 David captured Jerusalem from the Jebusites by force.\n📖 Three men broke through enemy lines for a cup of water.\n📖 David poured that water out instead of drinking it.\n\nNew article on:\n🟢 why Israel crowned David **after** rejecting him for years\n🟢 the three men who risked their **lives** for a cup of water\n🟢 why Benaiah fought a **lion** alone, in a pit, in snow\n\nWhat would you risk your life for, the way these men did for David? 🙏",
+    },
+  },
+  {
     slug: "do-pets-go-to-heaven",
     title: "Do Pets Go to Heaven? What the Bible Actually Says",
     description:
