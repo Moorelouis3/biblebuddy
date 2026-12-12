@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-14-explained",
+    title: "1 Chronicles 14 Explained: Houses, Sons, and Two Battles Won",
+    description:
+      "1 Chronicles 14 explained verse by verse: Hiram's alliance, David's sons born in Jerusalem, and two battles against the Philistines won by asking God first.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-14-explained",
+    publishedAt: "2026-12-12",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 14 Explained 📖",
+      content:
+        "A man dies for touching the ark in one chapter.\nA king wins two wars in the next.\n\n📌 Blessing kept moving even while the ark waited.\n\n📖 Hiram sent cedar and craftsmen for David's house.\n📖 Thirteen sons were born to David in Jerusalem.\n📖 David asked God first, twice, before two battles.\n\nNew article on:\n🟢 why David **asked God** before marching this time\n🟢 the two different battle **plans** God gave him\n🟢 what **Baalperazim** actually means\n\nDo you ask God first, or only after things go wrong? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-13-explained",
     title: "1 Chronicles 13 Explained: The Ark, the Cart, and Uzza's Death",
     description:
