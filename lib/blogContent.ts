@@ -127,6 +127,23 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     },
   },
   {
+    slug: "1-chronicles-10-explained",
+    title: "1 Chronicles 10 Explained: Saul's Death and the Verdict on It",
+    description:
+      "1 Chronicles 10 explained verse by verse: Saul's death at Gilboa, his head in Dagon's temple, Jabesh-gilead's loyalty, and the verdict only Chronicles gives for why he died.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-10-explained",
+    publishedAt: "2026-12-12",
+    readTime: "11 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 10 Explained 📖",
+      content:
+        "A king dies in fourteen verses.\nChronicles adds something Samuel never says.\n\n📌 Saul's death gets an actual verdict here, not just a report.\n\n📖 Saul fell on his own sword rather than face capture.\n📖 His head was fastened in the temple of Dagon.\n📖 The town he rescued first came back to bury him last.\n\nNew article on:\n🟢 why Chronicles adds a **verdict** 1 Samuel never states\n🟢 what a **familiar spirit** actually means in verse 13\n🟢 how **Jabesh-gilead** repaid a decades old debt\n\nWhat happens when you stop asking God for answers before the crisis even hits? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-9-explained",
     title: "1 Chronicles 9 Explained: The First Exiles Who Came Home",
     description:
