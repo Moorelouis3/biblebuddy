@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-13-explained",
+    title: "1 Chronicles 13 Explained: The Ark, the Cart, and Uzza's Death",
+    description:
+      "1 Chronicles 13 explained verse by verse: David's first attempt to bring the ark to Jerusalem, Uzza's sudden death, and the three months at Obed-edom's house.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-13-explained",
+    publishedAt: "2026-12-12",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 13 Explained 📖",
+      content:
+        "Music plays. An ox stumbles. A man reaches out his hand.\nThe celebration ends before it reaches Jerusalem.\n\n📌 Good intentions did not replace what God had actually commanded.\n\n📖 The whole nation agreed to bring the ark home.\n📖 Uzza touched it to keep it from falling.\n📖 David left the ark at a stranger's house for three months.\n\nNew article on:\n🟢 why David's **cart** broke a command no one checked first\n🟢 the man struck down for trying to **help**\n🟢 the family **blessed** for keeping the ark anyway\n\nHave you ever meant well and still gotten the method wrong? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-12-explained",
     title: "1 Chronicles 12 Explained: The Army That Made David King",
     description:
