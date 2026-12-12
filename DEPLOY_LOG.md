@@ -174,3 +174,4 @@
 2026-12-11T09:02:13Z | 8 commits | 1 Chronicles 5-7 Explained chapter library entries
 2026-12-11T17:02:11Z | 6 commits | 1 Chronicles 8-9 Explained chapter library entries
 2026-12-12T09:02:13Z | 9 commits | 1 Chronicles 10-12 Explained chapter library entries, and a new blog article (Do Pets Go to Heaven? What the Bible Actually Says)
+2026-12-12T17:02:01Z | 5 commits | 1 Chronicles 13 and 14 chapter library notes (start + explained) and a chapter-library verify-live check
