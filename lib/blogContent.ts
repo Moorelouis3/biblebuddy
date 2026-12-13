@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-15-explained",
+    title: "1 Chronicles 15 Explained: Doing It the Right Way This Time",
+    description:
+      "1 Chronicles 15 explained verse by verse: David names the real cause of Uzza's death, counts 868 Levites, and finally carries the ark the right way.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-15-explained",
+    publishedAt: "2026-12-13",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 15 Explained 📖",
+      content:
+        "A man died touching the ark three months ago.\nNow David tries again.\n\n📌 This time he names the real mistake first.\n\n📖 868 Levites were counted and given a place.\n📖 The ark went up on shoulders, not a cart.\n📖 Someone watching from a window hated it anyway.\n\nNew article on:\n🟢 the **due order** David admits Israel skipped\n🟢 who **Heman, Asaph, and Ethan** were\n🟢 why doing it right didn't win **everyone** over\n\nHave you ever fixed a mistake and still faced criticism? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-14-explained",
     title: "1 Chronicles 14 Explained: Houses, Sons, and Two Battles Won",
     description:
