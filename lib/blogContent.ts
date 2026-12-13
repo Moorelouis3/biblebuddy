@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-16-explained",
+    title: "1 Chronicles 16 Explained: David's Psalm and the Two Altars",
+    description:
+      "1 Chronicles 16 explained verse by verse: David's psalm of thanksgiving, bread and wine for all Israel, and worship split between Jerusalem and Gibeon.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-16-explained",
+    publishedAt: "2026-12-13",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 16 Explained 📖",
+      content:
+        "The ark finally stops moving.\nNow the whole nation sits down to feast and sing.\n\n📌 David hands Asaph a psalm meant to outlast that day.\n\n📖 Bread, meat, and wine went to every man and woman.\n📖 The same song later splits into three different Psalms.\n📖 Two altars burned that same week, in two cities.\n\nNew article on:\n🟢 the **psalm** that becomes Psalms 96, 105, and 106\n🟢 why **Gibeon** still had an altar burning too\n🟢 what **touch not mine anointed** really meant\n\nDo you stop to say thank you once something finally goes right? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-15-explained",
     title: "1 Chronicles 15 Explained: Doing It the Right Way This Time",
     description:
