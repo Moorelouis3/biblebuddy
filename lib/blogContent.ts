@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-18-explained",
+    title: "1 Chronicles 18 Explained: Every Victory Dedicated to God",
+    description:
+      "1 Chronicles 18 explained verse by verse: David defeats the Philistines, Moab, Zobah, Damascus, and Edom, then dedicates every bit of the plunder to the LORD.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-18-explained",
+    publishedAt: "2026-12-13",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 18 Explained 📖",
+      content:
+        "Five wars. Five wins. Zero kept for himself.\n\n📌 Every bit of plunder in this chapter gets dedicated, not banked.\n\n📖 David crippled nearly every horse he captured.\n📖 The bronze he won built Solomon's temple decades later.\n📖 Gold and silver from five nations all went to the LORD.\n\nNew article on:\n🟢 why David **houghed** (hamstrung) his own captured horses\n🟢 who really gets credit for the **Valley of Salt**\n🟢 why the numbers here don't match **2 Samuel 8**\n\nWhat do you do with your wins: keep them, or dedicate them? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-17-explained",
     title: "1 Chronicles 17 Explained: The Promise Bigger Than a Temple",
     description:
