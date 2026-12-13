@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-19-explained",
+    title: "1 Chronicles 19 Explained: An Insult Ammon Could Not Afford",
+    description:
+      "1 Chronicles 19 explained verse by verse: Hanun humiliates David's envoys of comfort, Ammon hires Syrian mercenaries, and Joab and David win a two front war.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-19-explained",
+    publishedAt: "2026-12-13",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 19 Explained 📖",
+      content:
+        "David sends comfort to a grieving king.\nAmmon reads it as an act of war.\n\n📌 One untested guess costs Ammon the largest army it could buy.\n\n📖 Hanun shaves David's envoys and sends them home in shame.\n📖 Joab fights a battle on two fronts at once.\n📖 David finishes the war himself when the Syrians come back.\n\nNew article on:\n🟢 why a **shaved beard** was such a serious insult\n🟢 how Joab's **two front** plan actually worked\n🟢 why **Hadarezer** from the last chapter shows up again\n\nHave you ever had a kindness you offered get completely misread? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-18-explained",
     title: "1 Chronicles 18 Explained: Every Victory Dedicated to God",
     description:
