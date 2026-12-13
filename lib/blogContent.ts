@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-17-explained",
+    title: "1 Chronicles 17 Explained: The Promise Bigger Than a Temple",
+    description:
+      "1 Chronicles 17 explained verse by verse: David wants to build God a temple, God promises him an everlasting throne instead, and David prays in amazement.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-17-explained",
+    publishedAt: "2026-12-13",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 17 Explained 📖",
+      content:
+        "David wants to build God a house.\nGod has a very different plan.\n\n📌 A no turns into one of the Bible's biggest promises.\n\n📖 Nathan blesses the plan, then God overrules it that night.\n📖 God promises David an everlasting throne instead.\n📖 David ends up out of words in front of the promise.\n\nNew article on:\n🟢 why God never asked for a **cedar house**\n🟢 what **he shall be my son** really means\n🟢 why 2 Samuel 7 adds a warning this chapter leaves out\n\nHave you ever had a plan for God redirected into something bigger? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-16-explained",
     title: "1 Chronicles 16 Explained: David's Psalm and the Two Altars",
     description:
