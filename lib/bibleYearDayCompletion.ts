@@ -84,6 +84,18 @@ export async function completeBibleYearDayCard(
   if (!day) return;
   const occurredAt = new Date().toISOString();
 
+  // Chapters must actually save before the day gets marked done. They used to
+  // save after, with failures swallowed by allSettled - so a reader could see
+  // "day complete" while one chapter silently never reached completed_chapters,
+  // leaving it locked forever in the regular Bible reader (reported on day 68
+  // / 1 Samuel 1).
+  if (card === "reading") {
+    const chapters = Array.from(
+      new Map(day.readings.map((r) => [`${r.book.toLowerCase()}:${r.chapter}`, r])).values(),
+    );
+    await Promise.all(chapters.map((r) => markChapterDone(userId, r.book, r.chapter)));
+  }
+
   const payload: Record<string, unknown> = { user_id: userId, day_number: dayNumber, [`${card}_completed`]: true };
   let { error } = await supabase.from("bible_year_day_progress").upsert(payload, { onConflict: "user_id,day_number" });
   if (error && /study_notes_completed/i.test(error.message || "")) {
@@ -95,10 +107,6 @@ export async function completeBibleYearDayCard(
   if (card === "reading") {
     // The day is finished: its chapters count as read, and the profile's
     // chapter total follows.
-    const chapters = Array.from(
-      new Map(day.readings.map((r) => [`${r.book.toLowerCase()}:${r.chapter}`, r])).values(),
-    );
-    await Promise.allSettled(chapters.map((r) => markChapterDone(userId, r.book, r.chapter)));
     const { count } = await supabase
       .from("completed_chapters")
       .select("*", { count: "exact", head: true })
