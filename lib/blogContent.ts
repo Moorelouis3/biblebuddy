@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-22-explained",
+    title: "1 Chronicles 22 Explained: Building What He Would Never See",
+    description:
+      "1 Chronicles 22 explained verse by verse: David gathers gold, iron, and cedar for a temple he will never build, and tells Solomon exactly why the task skipped him.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-22-explained",
+    publishedAt: "2026-12-14",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 22 Explained 📖",
+      content:
+        "David gathers gold, cedar, and iron.\nHe already knows he won't build with them.\n\n📌 Preparation can be its own kind of worship.\n\n📖 God gives David the exact reason he can't build the temple.\n📖 Solomon's own name is part of the prophecy over him.\n📖 David hands the job to every leader in Israel, not just his son.\n\nNew article on:\n🟢 why **shed blood** kept David from this one task\n🟢 what **Solomon's name** actually means\n🟢 whether David's huge gold total can really be **that large**\n\nEver prepared something you knew someone else would finish? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-21-explained",
     title: "1 Chronicles 21 Explained: The Census That Brought a Plague",
     description:
