@@ -4,7 +4,7 @@
   "startedAt": "2026-09-17",
   "paused": false,
   "pausedReason": "Unpaused 2026-09-20 by Louis: chapter articles match what people actually search and pin, so this is the production priority again. Next: Genesis 14.",
-  "updatedAt": "2026-12-14T06:43:12.624Z",
+  "updatedAt": "2026-12-14T10:33:48.960Z",
   "nextChapter": "1 Chronicles 23",
   "chapters": {
     "genesis-1-explained": {
@@ -2704,33 +2704,38 @@
     },
     "1-chronicles-18-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-13T10:34:03.715Z",
-      "committedAt": "2026-12-13T10:42:53.883Z"
+      "committedAt": "2026-12-13T10:42:53.883Z",
+      "publishedAt": "2026-12-14T10:33:48.057Z"
     },
     "1-chronicles-19-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-13T13:33:56.165Z",
-      "committedAt": "2026-12-13T13:43:17.650Z"
+      "committedAt": "2026-12-13T13:43:17.650Z",
+      "publishedAt": "2026-12-14T10:33:48.269Z"
     },
     "1-chronicles-20-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-14T02:33:23.962Z",
-      "committedAt": "2026-12-14T02:46:50.448Z"
+      "committedAt": "2026-12-14T02:46:50.448Z",
+      "publishedAt": "2026-12-14T10:33:48.591Z"
     },
     "1-chronicles-21-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-14T04:34:49.424Z",
-      "committedAt": "2026-12-14T04:44:10.896Z"
+      "committedAt": "2026-12-14T04:44:10.896Z",
+      "publishedAt": "2026-12-14T10:33:48.787Z"
     },
     "1-chronicles-22-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-14T06:35:41.070Z",
-      "committedAt": "2026-12-14T06:43:12.624Z"
+      "committedAt": "2026-12-14T06:43:12.624Z",
+      "publishedAt": "2026-12-14T10:33:48.960Z"
     }
   },
   "priorityBooks": [
