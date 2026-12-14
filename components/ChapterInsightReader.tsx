@@ -285,6 +285,12 @@ export default function ChapterInsightReader({
       setCompleted(true);
     } catch (error) {
       console.warn("[GENESIS_ONE] Could not mark complete:", error);
+      // This used to fail silently: the button just stopped saving and
+      // nothing told the reader it had not actually gone through, so a
+      // dropped connection looked exactly like a successful save (Elaine,
+      // 2026-11-25, Genesis 2-3). The other reader (FullChapterReader) already
+      // alerts on this failure - this matches it.
+      alert("Couldn't mark this chapter complete. Please check your connection and try again.");
     } finally {
       setSaving(false);
     }
