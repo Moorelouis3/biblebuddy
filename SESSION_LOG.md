@@ -14285,3 +14285,8 @@ Done: fixed the silent failure in components/ChapterInsightReader.tsx so Mark Co
 Not live yet: commit 2104963 ("Bug fix: Mark Complete on study-note chapters failed silently") - next scheduled deploy per `npm run pending`.
 Still open: 20 reports left in the queue, almost all more copies of the same connection-drop pattern (completed_chapters, bible_year_day_progress, profile_stats, notifications, auth) plus several one-off blog comment/like pairs from the same cause on different articles.
 Next: next scheduled run picks up the oldest of the remaining 20.
+
+## 2026-12-14T22:10:00Z (blog writer run)
+Article: Who Was King Solomon? The Wisest Man Who Lost His Way | Words: ~3186 | Category: Character Studies | Status: pass
+Queue remaining: 26
+Not live yet: this post and the blogContent.ts entry, committed and pushed to main untagged per the 2026-10-10 decision - goes live at the next scheduled deploy (08:05 Berlin), not immediately.

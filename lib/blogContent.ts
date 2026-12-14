@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "who-was-king-solomon",
+    title: "Who Was King Solomon? The Wisest Man Who Lost His Way",
+    description:
+      "Who was King Solomon? The full true story of the wisest man who ever lived, and how his own heart slowly turned away from God.",
+    category: "Character Studies",
+    categorySlug: "character-studies",
+    canonicalPath: "/blog/who-was-king-solomon",
+    publishedAt: "2026-12-14",
+    readTime: "16 min read",
+    image: "/who-was-king-solomon-banner.png",
+    groupPost: {
+      title: "Who Was King Solomon? 📖",
+      content:
+        "He asked God for one thing, not wealth.\nDecades later his heart still drifted.\n\n📌 Knowing what is right is not the same as doing it.\n\n📖 Solomon judged two mothers with one hard test.\n📖 He built the temple, then warned his own heart.\n📖 Seven hundred wives slowly pulled him toward other gods.\n\nNew article on:\n🟢 what Solomon **actually asked God** for\n🟢 why his **wisdom** could not save his heart\n🟢 the verse where it all **turned**\n\nEver known the right thing and done something else? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-24-explained",
     title: "1 Chronicles 24 Explained: Two Brothers, Twenty Four Courses",
     description:
