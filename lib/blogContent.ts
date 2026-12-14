@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-23-explained",
+    title: "1 Chronicles 23 Explained: Crowning Solomon, Retiring a Tribe",
+    description:
+      "1 Chronicles 23 explained verse by verse: David crowns Solomon early, numbers 38,000 Levites, and retires their old job of carrying the tabernacle.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-23-explained",
+    publishedAt: "2026-12-14",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 23 Explained 📖",
+      content:
+        "David crowns Solomon while he is still alive.\nThen he retires an entire tribe's old job.\n\n📌 A calling is not a reward for being the greatest.\n\n📖 38,000 Levites get counted and split into four jobs.\n📖 Aaron's family gets the priesthood forever, Moses' sons do not.\n📖 The minimum service age drops once the carrying work ends.\n\nNew article on:\n🟢 why the age requirement changes inside **one chapter**\n🟢 why **Moses' own sons** never became priests\n🟢 what happened to a family line that **ran out of sons**\n\nEver kept doing a job long after its real purpose ended? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-22-explained",
     title: "1 Chronicles 22 Explained: Building What He Would Never See",
     description:
