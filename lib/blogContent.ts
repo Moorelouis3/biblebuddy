@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-21-explained",
+    title: "1 Chronicles 21 Explained: The Census That Brought a Plague",
+    description:
+      "1 Chronicles 21 explained verse by verse: Satan provokes David to count Israel, a plague kills seventy thousand, and David buys the threshingfloor behind the temple.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-21-explained",
+    publishedAt: "2026-12-14",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 21 Explained 📖",
+      content:
+        "David counts his own army.\nSeventy thousand people die for it.\n\n📌 Trusting your own numbers and trusting God rarely share a throne.\n\n📖 Joab warns David not to count Israel, and gets overruled.\n📖 A plague stops at one farmer's threshingfloor in Jerusalem.\n📖 David pays full price for land offered to him for free.\n\nNew article on:\n🟢 whether **Satan or God** provoked this census\n🟢 why the numbers here do not match **2 Samuel 24**\n🟢 how this one threshingfloor sets up **Solomon's temple**\n\nEver measured your own strength instead of resting in God's promise? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-20-explained",
     title: "1 Chronicles 20 Explained: The Chapter That Skips a Year",
     description:
