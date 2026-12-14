@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-20-explained",
+    title: "1 Chronicles 20 Explained: The Chapter That Skips a Year",
+    description:
+      "1 Chronicles 20 explained verse by verse: Joab captures Rabbah while David stays home, and three giant Philistine warriors from Gath fall to Israel's soldiers.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-20-explained",
+    publishedAt: "2026-12-14",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 20 Explained 📖",
+      content:
+        "A whole year of David's life.\nEight verses.\n\n📌 What this chapter leaves out says as much as what it keeps.\n\n📖 Joab finishes the siege of Rabbah while David stays home.\n📖 A hard verse about Rabbah's people, read two honest ways.\n📖 Three different giants fall to three different soldiers.\n\nNew article on:\n🟢 why this chapter never mentions **David and Bathsheba**\n🟢 whether Elhanan really killed **Goliath's brother**\n🟢 who the **giant with 12 fingers and 12 toes** really was\n\nEver read a Bible verse that would not resolve into one neat answer? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-19-explained",
     title: "1 Chronicles 19 Explained: An Insult Ammon Could Not Afford",
     description:
