@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-24-explained",
+    title: "1 Chronicles 24 Explained: Two Brothers, Twenty Four Courses",
+    description:
+      "1 Chronicles 24 explained verse by verse: two of Aaron's sons die without heirs, and David splits the priesthood into 24 courses still running in Luke 1.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-24-explained",
+    publishedAt: "2026-12-14",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 24 Explained 📖",
+      content:
+        "Two of Aaron's sons never show up here.\nThe other two get split into 24 courses.\n\n📌 A fair method can keep deciding long after the people who set it up are gone.\n\n📖 Lots decide the order, not family size.\n📖 The oldest household draws alongside the youngest.\n📖 One of these 24 courses shows up again in Luke 1.\n\nNew article on:\n🟢 why **Nadab and Abihu** never get a turn\n🟢 the mixed up **Ahimelech and Abiathar** puzzle\n🟢 how this lottery reached **Zechariah's day**\n\nEver let a fair method decide instead of your own preference? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-23-explained",
     title: "1 Chronicles 23 Explained: Crowning Solomon, Retiring a Tribe",
     description:
