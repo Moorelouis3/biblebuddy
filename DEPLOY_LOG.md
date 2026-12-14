@@ -177,3 +177,4 @@
 2026-12-12T17:02:01Z | 5 commits | 1 Chronicles 13 and 14 chapter library notes (start + explained) and a chapter-library verify-live check
 2026-12-13T09:02:12Z | 9 commits | 1 Chronicles 15-17 Explained chapter library entries
 2026-12-13T17:02:01Z | 8 commits | 1 Chronicles 18-19 Explained chapter library entries and a Bible in One Year bug fix (a day could mark done before its chapter actually saved)
+2026-12-14T09:02:21Z | 10 commits | 1 Chronicles 20-22 Explained chapter library entries and a bug fix (Mark Complete on study-note chapters failed silently)
