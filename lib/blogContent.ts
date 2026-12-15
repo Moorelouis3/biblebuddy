@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-29-explained",
+    title: "1 Chronicles 29 Explained: David's Last Prayer and Solomon's Second Crowning",
+    description:
+      "1 Chronicles 29 explained verse by verse: David gives his own fortune for the temple, prays his famous prayer over it, and Solomon is crowned king.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-29-explained",
+    publishedAt: "2026-12-15",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 29 Explained 📖",
+      content:
+        "David empties his own pockets for the temple.\nThen he says none of it was ever his.\n\n📌 Of thine own have we given thee.\n\n📖 David gives 3,000 talents of his own gold.\n📖 He prays the line behind the Lord's Prayer.\n📖 Solomon is crowned king a second time.\n\nNew article on:\n🟢 the **prayer** David prays over the gift\n🟢 why a **perfect heart** could only be asked for, not handed over\n🟢 the five verses that sum up David's whole **reign**\n\nWhat is something you hold onto that was never really yours to begin with? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-28-explained",
     title: "1 Chronicles 28 Explained: David Hands Solomon the Pattern",
     description:
