@@ -179,3 +179,4 @@
 2026-12-13T17:02:01Z | 8 commits | 1 Chronicles 18-19 Explained chapter library entries and a Bible in One Year bug fix (a day could mark done before its chapter actually saved)
 2026-12-14T09:02:21Z | 10 commits | 1 Chronicles 20-22 Explained chapter library entries and a bug fix (Mark Complete on study-note chapters failed silently)
 2026-12-14T17:02:09Z | 6 commits | 1 Chronicles 23 and 24 Explained chapter library entries
+2026-12-15T09:02:10Z | 10 commits | 1 Chronicles 25-27 chapter library entries (start + explained, verify-live checks) and a blog article: Who Was King Solomon?
