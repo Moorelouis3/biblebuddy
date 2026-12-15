@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-27-explained",
+    title: "1 Chronicles 27 Explained: An Army Nobody Saw All at Once",
+    description:
+      "1 Chronicles 27 explained verse by verse: David organizes a 288,000 man rotating army, names tribal rulers, and leaves a census unfinished.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-27-explained",
+    publishedAt: "2026-12-15",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 27 Explained 📖",
+      content:
+        "288,000 soldiers.\nNever all called up at once.\n\n📌 A system built to last does not need everyone at once.\n\n📖 A dead man still heads a military course, his son named after him.\n📖 Two whole tribes are simply missing from the list.\n📖 Ahithophel's name stays, right next to his replacement.\n\nNew article on:\n🟢 David's **rotating national army**\n🟢 the census he refused to **let Joab finish**\n🟢 why **Ahithophel's** name still matters here\n\nIs there something right now that only keeps working because you personally show up for it? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-26-explained",
     title: "1 Chronicles 26 Explained: Gatekeepers and a Blessed House",
     description:
