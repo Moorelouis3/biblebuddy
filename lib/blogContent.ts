@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-28-explained",
+    title: "1 Chronicles 28 Explained: David Hands Solomon the Pattern",
+    description:
+      "1 Chronicles 28 explained verse by verse: David gathers Israel's leaders, confirms Solomon as king, and hands over the temple's pattern by the spirit.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-28-explained",
+    publishedAt: "2026-12-15",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 28 Explained 📖",
+      content:
+        "David stands up one last time.\nEvery leader he built is in the room.\n\n📌 A perfect heart cannot be handed down like a throne.\n\n📖 David gives Solomon a full temple blueprint.\n📖 He says it came to him by the spirit.\n📖 He warns Solomon he could still be cast off.\n\nNew article on:\n🟢 the **pattern** David hands over\n🟢 why David himself could not **build it**\n🟢 the warning hiding inside an eternal **promise**\n\nWhat is something you can hand someone, but their heart still has to choose? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-27-explained",
     title: "1 Chronicles 27 Explained: An Army Nobody Saw All at Once",
     description:
