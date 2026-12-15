@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-26-explained",
+    title: "1 Chronicles 26 Explained: Gatekeepers and a Blessed House",
+    description:
+      "1 Chronicles 26 explained verse by verse: gatekeepers cast lots for every gate, Obededom's house is blessed, and war spoils fund the temple treasury.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-26-explained",
+    publishedAt: "2026-12-15",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 26 Explained 📖",
+      content:
+        "One family here is famous for one thing: taking in what nobody else wanted.\nDecades later, their household is still called blessed for it.\n\n📌 What you give to God is not measured by who else gave.\n\n📖 Obededom once housed the ark. His family is still called blessed.\n📖 A father, not a lot, made a younger son the chief.\n📖 Enemies Samuel, Saul, Abner and Joab share one treasury.\n\nNew article on:\n🟢 the gatekeeper family tied to **Korah's rebellion**\n🟢 why **Obededom's house** is still called blessed\n🟢 how rival generals' gifts shared **one treasury**\n\nEver said yes to something nobody else wanted to take on? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-25-explained",
     title: "1 Chronicles 25 Explained: 288 Musicians Chosen by Lot",
     description:
