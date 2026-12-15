@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "1-chronicles-25-explained",
+    title: "1 Chronicles 25 Explained: 288 Musicians Chosen by Lot",
+    description:
+      "1 Chronicles 25 explained verse by verse: David sets apart Asaph, Heman and Jeduthun's families to prophesy with music, then schedules 288 musicians by lot.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/1-chronicles-25-explained",
+    publishedAt: "2026-12-15",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "1 Chronicles 25 Explained 📖",
+      content:
+        "288 musicians, scheduled like priests.\nAnd David calls playing a harp prophesying.\n\n📌 Experience bought no shortcut past the draw.\n\n📖 Heman has 17 children, called a gift from God.\n📖 The teacher drew the same lot as his own student.\n📖 Asaph's own son got the first turn, not Asaph.\n\nNew article on:\n🟢 why music counts as **prophesying** here\n🟢 Heman's surprising link to **Samuel the prophet**\n🟢 how **288 skilled men** got scheduled fairly\n\nEver let your own experience ask for a shortcut past a fair process? 🙏",
+    },
+  },
+  {
     slug: "who-was-king-solomon",
     title: "Who Was King Solomon? The Wisest Man Who Lost His Way",
     description:
