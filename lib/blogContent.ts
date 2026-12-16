@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-4-explained",
+    title: "2 Chronicles 4 Explained: The Bronze Altar, the Molten Sea, and the Temple's Furnishings",
+    description:
+      "2 Chronicles 4 explained verse by verse: the bronze altar, the molten sea on twelve oxen, the ten lavers and candlesticks, and Solomon's golden instruments.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-4-explained",
+    publishedAt: "2026-12-16",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 4 Explained 📖",
+      content:
+        "The walls are gold. Now Solomon fills the house.\nA bronze basin big enough to bathe in goes up next.\n\n📌 Washing came before worship, twice over.\n\n📖 The sea holds thousands of baths on twelve bronze oxen.\n📖 Ten lavers wash the offering, the sea washes the priests.\n📖 Bronze furnished the outside, gold furnished the inside.\n\nNew article on:\n🟢 what the massive **molten sea** was actually for\n🟢 why Chronicles and Kings give it different **capacities**\n🟢 why the weight of the brass could not be **found out**\n\nWhat's the unglamorous prep work standing between you and what you actually want to build? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-3-explained",
     title: "2 Chronicles 3 Explained: The Temple, Its Gold, and the Two Pillars",
     description:
