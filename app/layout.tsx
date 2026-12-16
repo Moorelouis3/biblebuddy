@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 import AppShell from "@/components/AppShell";
@@ -37,10 +37,16 @@ import { Analytics } from "@vercel/analytics/react"; // ✅ ADD THIS
  *
  * Self-hosted by next/font, which matters in a WebView on a phone: it arrives
  * with the page rather than after a round trip to Google.
+ *
+ * The file itself is in the repo (2026-12-13). next/font/google downloads it
+ * during every build, and Google sometimes hands back files Turbopack cannot
+ * resolve, which failed production builds. Do not move it back.
  */
-const brandSerif = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+const brandSerif = localFont({
+  src: "./fonts/PlayfairDisplay-latin-600-800.woff2",
+  weight: "600 800",
+  style: "normal",
+  adjustFontFallback: "Times New Roman",
   variable: "--font-bb-serif",
   display: "swap",
 });

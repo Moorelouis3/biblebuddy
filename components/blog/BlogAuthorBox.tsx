@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Caveat } from "next/font/google";
 import localFont from "next/font/local";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { trackBlogPromoEvent } from "@/lib/blogViewTracking";
@@ -23,7 +22,13 @@ const heading = localFont({
   style: "normal",
   display: "swap",
 });
-const script = Caveat({ subsets: ["latin"], weight: ["500", "600"], display: "swap" });
+// Caveat followed on 2026-12-13, after it failed a build the same way.
+const script = localFont({
+  src: "./fonts/Caveat-latin-500-600.woff2",
+  weight: "500 600",
+  style: "normal",
+  display: "swap",
+});
 
 // End-of-post card (2026-09-17, replaces the "Written by Louis" box). Built
 // natively from Louis's reference design so the CTA is a real button. Same
