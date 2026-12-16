@@ -181,3 +181,4 @@
 2026-12-14T17:02:09Z | 6 commits | 1 Chronicles 23 and 24 Explained chapter library entries
 2026-12-15T09:02:10Z | 10 commits | 1 Chronicles 25-27 chapter library entries (start + explained, verify-live checks) and a blog article: Who Was King Solomon?
 2026-12-15T17:02:14Z | 6 commits | 1 Chronicles 28-29 Explained chapter library entries (start + explained, verify-live checks)
+2026-12-16T09:02:08Z | 10 commits | 2 Chronicles 1-3 chapter notes, local font serving fix
