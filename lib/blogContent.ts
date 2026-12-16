@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-1-explained",
+    title: "2 Chronicles 1 Explained: Solomon Asks for Wisdom at Gibeon",
+    description:
+      "2 Chronicles 1 explained verse by verse: Solomon's sacrifice at Gibeon, God's offer of anything he wants, and the wisdom and riches that follow.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-1-explained",
+    publishedAt: "2026-12-16",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 1 Explained 📖",
+      content:
+        "A brand new king gets handed a blank check from God.\nHe spends it on the one thing nobody expected.\n\n📌 Give me wisdom and knowledge, not riches.\n\n📖 Solomon sacrifices a thousand offerings at Gibeon.\n📖 God offers to give him literally anything.\n📖 Solomon ends up rich anyway, chariots and all.\n\nNew article on:\n🟢 why Solomon worships at **Gibeon**, not Jerusalem\n🟢 the **Deuteronomy** rule his own horse trade breaks\n🟢 what God adds on top of the **wisdom** he asked for\n\nWhat would you actually ask for, if nothing was off limits? 🙏",
+    },
+  },
+  {
     slug: "1-chronicles-29-explained",
     title: "1 Chronicles 29 Explained: David's Last Prayer and Solomon's Second Crowning",
     description:
