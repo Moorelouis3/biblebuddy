@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-2-explained",
+    title: "2 Chronicles 2 Explained: Solomon's Letter to Huram of Tyre",
+    description:
+      "2 Chronicles 2 explained verse by verse: Solomon's letter to Huram of Tyre, the workforce he counts, and the craftsman and timber he asks for to build the temple.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-2-explained",
+    publishedAt: "2026-12-16",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 2 Explained 📖",
+      content:
+        "Solomon writes one letter before a single stone is cut.\nA foreign king answers with worship, not just wood.\n\n📌 Great is our God above all gods.\n\n📖 Solomon counts 153,600 laborers for the temple.\n📖 Huram blesses the LORD before agreeing to the deal.\n📖 Solomon admits heaven itself cannot contain God.\n\nNew article on:\n🟢 why Solomon writes to **Huram** of Tyre for help\n🟢 the **craftsman** Kings and Chronicles describe differently\n🟢 why God cannot be **contained** in any house\n\nWhat unglamorous prep work is God asking you to do before the exciting part starts? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-1-explained",
     title: "2 Chronicles 1 Explained: Solomon Asks for Wisdom at Gibeon",
     description:
