@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-3-explained",
+    title: "2 Chronicles 3 Explained: The Temple, Its Gold, and the Two Pillars",
+    description:
+      "2 Chronicles 3 explained verse by verse: Solomon builds the temple on Mount Moriah, its gold and cherubim, and the two pillars named Jachin and Boaz.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-3-explained",
+    publishedAt: "2026-12-16",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 3 Explained 📖",
+      content:
+        "A king finishes the letter and starts cutting stone.\nOne verse later, the temple has walls.\n\n📌 Great is our God, so Solomon built great.\n\n📖 Solomon builds on the same mountain tied to Abraham and Isaac.\n📖 The most holy place holds two cherubim with ten cubit wings.\n📖 Two pillars stand at the door, named Jachin and Boaz.\n\nNew article on:\n🟢 why Solomon builds on **Mount Moriah**\n🟢 the porch height number scholars still debate\n🟢 what **Jachin** and **Boaz** actually mean\n\nWhat ground has God already met you on that you keep building somewhere easier instead? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-2-explained",
     title: "2 Chronicles 2 Explained: Solomon's Letter to Huram of Tyre",
     description:
