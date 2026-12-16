@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-5-explained",
+    title: "2 Chronicles 5 Explained: The Ark Enters the Temple",
+    description:
+      "2 Chronicles 5 explained verse by verse: the ark enters the temple's most holy place, the priests and Levites praise with one voice, and the glory cloud fills the house.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-5-explained",
+    publishedAt: "2026-12-16",
+    readTime: "16 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 5 Explained 📖",
+      content:
+        "The temple is finished. Now the ark finally moves in.\nEvery priest and singer becomes one voice.\n\n📌 The glory fell the moment they became one sound.\n\n📖 The ark comes to rest under ten cubit wide cherubim wings.\n📖 Only the two tables of the law remain inside it.\n📖 A cloud stops the priests from even standing to serve.\n\nNew article on:\n🟢 why Solomon timed this for the **Feast of Tabernacles**\n🟢 what was actually still inside the **ark**\n🟢 why the cloud arrived at that exact **moment**\n\nWhat does unified worship look like in your own life, not just loud worship? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-4-explained",
     title: "2 Chronicles 4 Explained: The Bronze Altar, the Molten Sea, and the Temple's Furnishings",
     description:
