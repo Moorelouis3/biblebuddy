@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-7-explained",
+    title: "2 Chronicles 7 Explained: Fire Falls and God Answers Solomon",
+    description:
+      "2 Chronicles 7 explained verse by verse: fire falls on the sacrifice, the glory fills the temple, and God answers Solomon with a promise and a warning.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-7-explained",
+    publishedAt: "2026-12-17",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 7 Explained 📖",
+      content:
+        "Solomon is still on his knees.\nThen fire falls from heaven.\n\n📌 God answers the prayer before Solomon even stands up.\n\n📖 22,000 oxen and 120,000 sheep are sacrificed in days.\n📖 The feast runs 23 days, not just 14.\n📖 God answers with a promise, then a warning.\n\nNew article on:\n🟢 why the **altar** could not hold the offering\n🟢 who **2 Chronicles 7:14** was actually written to\n🟢 the **warning** hiding right next to the promise\n\nWhich half of this chapter, the promise or the warning, do you need to hear this week? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-6-explained",
     title: "2 Chronicles 6 Explained: Solomon's Prayer of Dedication",
     description:
