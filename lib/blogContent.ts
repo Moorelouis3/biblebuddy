@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-10-explained",
+    title: "2 Chronicles 10 Explained: One Answer Splits the Kingdom",
+    description:
+      "2 Chronicles 10 explained verse by verse: Rehoboam's harsh answer, the counsel he rejected, and why ten tribes rebelled against David's house for good.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-10-explained",
+    publishedAt: "2026-12-17",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 10 Explained 📖",
+      content:
+        "A new king gets 3 days to think it over.\nHe asks his friends instead of his elders.\n\n📌 One harsh answer, and 10 tribes walk away for good.\n\n📖 The people only asked him to lighten the load.\n📖 His friends told him to threaten scorpions instead of whips.\n📖 His own tax official gets stoned to death.\n\nNew article on:\n🟢 why Rehoboam rejected the **wise counsel**\n🟢 what **the cause was of God** actually means\n🟢 why the split **never healed**\n\nWhose advice do you actually follow when it is inconvenient? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-9-explained",
     title: "2 Chronicles 9 Explained: The Queen of Sheba and Solomon's Peak",
     description:
