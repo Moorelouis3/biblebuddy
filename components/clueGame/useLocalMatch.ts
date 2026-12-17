@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CLUE_BANK } from "@/lib/clueGame/bank";
 import { publicView, reduceClueMatch, ROUND_INTRO_MS, type ClueAction, type ClueMatch } from "@/lib/clueGame/engine";
 import { trackClue } from "@/lib/clueGame/track";
+import { askForReviewAfter, countFinishedTriviaGame } from "@/lib/askForReview";
 
 /**
  * How long before the first question: the "How to play" card the first time
@@ -115,6 +116,8 @@ export function useLocalMatch(initial: () => ClueMatch, opts: { persistKey?: str
       const side = match.sides[0]?.id;
       const right = match.done.filter((d) => !d.tiebreak && (d.points[side] ?? 0) > 0).length;
       trackClue("clue_game_finished", { mode: opts.mode, decks: opts.deckIds, score: match.scores[side] ?? 0, won: right, cards: match.deck.length });
+      // A third finished game can be a store-review moment (rules in appReviewPrompt).
+      askForReviewAfter("trivia_chapter_completed", countFinishedTriviaGame());
     }
   }, [match, opts.mode, opts.deckIds]);
 

@@ -175,6 +175,21 @@ all 66 books and 1,189 chapters open. Check on a real phone in airplane
 mode before submitting: open the app cold, read a chapter, turn airplane
 mode off and confirm it returns to Bible Buddy by itself.
 
+### 7. Ask for App Store reviews (the rating sheet)
+**Code ready, needs the build** (2026-12-17). No build has ever had a review
+plugin, so nobody has ever been shown Apple's rating sheet: 0 prompts on
+record, and the 9 ratings in the store (7 US, 2 DE) were all unprompted.
+
+- Plugin `@capacitor-community/in-app-review` is in package.json; `npx cap sync`
+  in the Codemagic workflow links it. Nothing to tick in App Store Connect.
+- Called over the native bridge in `lib/appReviewPrompt.ts`. On builds without
+  the plugin the call fails quietly, so it is safe to be live on the site now.
+- Asks after day 5+ of a study, day 7+ of Bible in One Year, and the third
+  finished Bible Trivia game; only people 7+ days in with 5+ actions, at most
+  3 times a year, 90 days apart. iOS still decides whether the sheet appears.
+- **Check after release:** `master_actions` rows with action_type
+  `app_review_prompt_shown` should start appearing.
+
 ## Waiting for the next Android build
 
 **Production release 1.06 (version code 6, Codemagic build 6b0184318f52ca275129b059, commit 3e906e0) sent to Google for review on 21 Nov 2026**, all 177 countries plus rest of world, full rollout. Production access was granted 20 Nov. Every Android item below is in that build; it is live for nobody until Google approves it.
@@ -231,6 +246,10 @@ in `shareImage`. That is a new plugin, so it needs an iOS and an Android build.
 Same change as iOS item 6, same page, same script. On Android the website's
 own offline cache also works, so this screen only appears when that cache
 has nothing for the page being opened. Not verified on a device.
+
+### 6. Ask for Play Store reviews (the rating sheet)
+Same plugin and rules as iOS item 7; on Android it shows Google's in-app
+review card. Needs the next Play build.
 
 ## Before an iOS release can be submitted at all
 

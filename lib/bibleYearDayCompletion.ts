@@ -4,6 +4,7 @@ import { CORE_STUDY_IS_FREE } from "./accessPolicy";
 import { GENESIS_BIBLE_IN_ONE_YEAR_SERIES } from "./bibleInOneYearPlan";
 import { markChapterDone } from "./readingProgress";
 import { getBibleBuddyLocalDayKey } from "./louisDailyFlow";
+import { askForReviewAfter } from "./askForReview";
 
 /**
  * Finishing a Bible in One Year day from the study-guide day page
@@ -146,6 +147,8 @@ export async function completeBibleYearDayCard(
           occurredAt,
         },
       });
+      // Day 7 and beyond can be a store-review moment (rules in appReviewPrompt).
+      askForReviewAfter("bible_year_day_completed", dayNumber);
       if (typeof window !== "undefined") {
         // AppShell offers "remind me when the next day is ready" on this.
         window.dispatchEvent(

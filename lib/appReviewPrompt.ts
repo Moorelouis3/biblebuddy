@@ -94,12 +94,29 @@ export function triggerQualifies(trigger: ReviewTrigger, value: number): boolean
   }
 }
 
-/** Fires the real store sheet. Returns false when the platform gave us nothing. */
+/**
+ * Fires the real store sheet. Returns false when the platform gave us nothing.
+ *
+ * The plugin is @capacitor-community/in-app-review (added 2026-12-17; until
+ * then no build had one, so nobody had ever been asked). It is called straight
+ * over the native bridge with nativePromise, the way lib/nativePush.ts calls
+ * push: registerPlugin and window.Capacitor.Plugins can hand back a web stub
+ * inside the app. On a build without the plugin the call rejects, and that is
+ * a quiet "no", not an error.
+ */
 async function showNativeReviewSheet(): Promise<boolean> {
   try {
-    const plugins = (window as unknown as { Capacitor?: { Plugins?: Record<string, any> } })
-      .Capacitor?.Plugins;
-    const plugin = plugins?.InAppReview ?? plugins?.RateApp;
+    const cap = (window as unknown as {
+      Capacitor?: {
+        nativePromise?: (plugin: string, method: string, options?: unknown) => Promise<unknown>;
+        Plugins?: Record<string, any>;
+      };
+    }).Capacitor;
+    if (typeof cap?.nativePromise === "function") {
+      await cap.nativePromise("InAppReview", "requestReview", {});
+      return true;
+    }
+    const plugin = cap?.Plugins?.InAppReview;
     if (!plugin?.requestReview) return false;
     await plugin.requestReview();
     return true;
