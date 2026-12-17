@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-6-explained",
+    title: "2 Chronicles 6 Explained: Solomon's Prayer of Dedication",
+    description:
+      "2 Chronicles 6 explained verse by verse: Solomon's prayer of dedication, his bronze platform, and why he says no house can contain God.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-6-explained",
+    publishedAt: "2026-12-17",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 6 Explained 📖",
+      content:
+        "The cloud just filled the temple.\nNow Solomon kneels and prays out loud.\n\n📌 He admits no house can hold God.\n\n📖 Solomon kneels on a bronze platform Kings never mentions.\n📖 He prays for drought, war, famine, and exile in advance.\n📖 He even prays for a foreigner with no ties to Israel.\n\nNew article on:\n🟢 why Solomon doubts his own **temple**\n🟢 what the **bronze scaffold** was for\n🟢 how the ending echoes **Psalm 132**\n\nWhat would it look like to pray Solomon's three steps over your own life? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-5-explained",
     title: "2 Chronicles 5 Explained: The Ark Enters the Temple",
     description:
