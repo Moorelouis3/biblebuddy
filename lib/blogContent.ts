@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-8-explained",
+    title: "2 Chronicles 8 Explained: Cities, Labor, and a Fleet to Ophir",
+    description:
+      "2 Chronicles 8 explained verse by verse: Solomon's building projects, the labor system for conquered peoples, Pharaoh's daughter's new house, and the fleet that brought gold from Ophir.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-8-explained",
+    publishedAt: "2026-12-17",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 8 Explained 📖",
+      content:
+        "Twenty years of building are finally done.\nNow Solomon just governs.\n\n📌 No fire this time, just ordinary obedience.\n\n📖 Israelites were never made forced laborers.\n📖 Pharaoh's daughter got her own house.\n📖 A fleet sailed to Ophir for gold.\n\nNew article on:\n🟢 why Solomon moved his **wife's household**\n🟢 the **worship schedule** he never changed\n🟢 why **Kings and Chronicles** give different numbers\n\nDo you keep your own routines when nothing dramatic is happening? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-7-explained",
     title: "2 Chronicles 7 Explained: Fire Falls and God Answers Solomon",
     description:
