@@ -184,3 +184,4 @@
 2026-12-16T09:02:08Z | 10 commits | 2 Chronicles 1-3 chapter notes, local font serving fix
 2026-12-16T17:02:11Z | 6 commits | 2 Chronicles 4-5 Explained chapter library entries
 2026-12-17T09:02:12Z | 8 commits | 2 Chronicles 6-8 Explained chapter library entries, plus a chapter-library verify-live check
+2026-12-17T17:02:31Z | 5 commits | 2 Chronicles 9-10 Explained chapter library entries, and the in-app App Store review prompt plugin
