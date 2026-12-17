@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-9-explained",
+    title: "2 Chronicles 9 Explained: The Queen of Sheba and Solomon's Peak",
+    description:
+      "2 Chronicles 9 explained verse by verse: the queen of Sheba's visit, Solomon's gold, ivory throne, and horse trade with Egypt, and how his reign ends.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-9-explained",
+    publishedAt: "2026-12-17",
+    readTime: "16 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 9 Explained 📖",
+      content:
+        "A queen crosses a desert on a rumor.\nShe leaves having underestimated Solomon twice.\n\n📌 She came to test him. She left blessing his God.\n\n📖 Solomon brought in 666 talents of gold a year.\n📖 His throne had twelve gold lions on six steps.\n📖 His reign ends in just two verses.\n\nNew article on:\n🟢 why she tested him with **hard questions**\n🟢 the **horses from Egypt** that broke a law\n🟢 why Kings and Chronicles give different **numbers**\n\nWhat would someone find if they tested your faith up close? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-8-explained",
     title: "2 Chronicles 8 Explained: Cities, Labor, and a Fleet to Ophir",
     description:
