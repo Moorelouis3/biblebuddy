@@ -1105,7 +1105,8 @@ uses the verse-breakdowns fallback (`/Whatisthebiblebanner.png`):
 2-chronicles-3-explained, 2-chronicles-4-explained, 2-chronicles-5-explained,
 2-chronicles-6-explained, 2-chronicles-7-explained, 2-chronicles-8-explained,
 2-chronicles-9-explained, 2-chronicles-10-explained, 2-chronicles-11-explained,
-2-chronicles-12-explained, 2-chronicles-13-explained, 2-chronicles-14-explained.
+2-chronicles-12-explained, 2-chronicles-13-explained, 2-chronicles-14-explained,
+2-chronicles-15-explained.
 (Ruth 1-4 and 1 Samuel 1-8 got their real banners from Louis on
 2026-11-21.) Updating this one line going forward (per the routine's own
 doc) rather than adding a new block each time a chapter lands without a
@@ -1157,6 +1158,15 @@ nothing was stranded or at risk; fixed with `git branch -f main
 origin/main && git checkout main`, no rescue branch needed. Noting only
 to keep the recurrence count accurate; same container-startup pattern as
 every entry above.
+
+**2026-12-18 recurrence (Chapter Blog Writer run, 2 Chronicles 15):** same
+benign shape again, HEAD detached at "2 Chronicles 14 Explained" while
+local `main`'s cached ref was stale at "2 Chronicles 8 Explained" (21
+commits behind). `git fetch origin main` showed origin/main already
+matched the detached HEAD exactly, so nothing was stranded; fixed with
+`git checkout main && git reset --hard origin/main`, no rescue branch
+needed. Noting only to keep the recurrence count accurate; same
+container-startup pattern as every entry above.
 
 ## New blog post touches contested doctrine: baptism
 The blog writer agent just published "Why Is Baptism Important? What the

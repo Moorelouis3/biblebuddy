@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-15-explained",
+    title: "2 Chronicles 15 Explained: A Prophet's Warning After the Victory",
+    description:
+      "2 Chronicles 15 explained verse by verse: Azariah's prophecy, Asa's covenant at Jerusalem, Maachah's idol destroyed, and a chapter that still calls his heart perfect.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-15-explained",
+    publishedAt: "2026-12-18",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 15 Explained 📖",
+      content:
+        "Asa just won his biggest battle.\nA prophet meets him with a warning, not applause.\n\n📌 Victory never settles whether you keep seeking God.\n\n📖 Azariah warns Asa before Asa even reaches home.\n📖 A whole nation swears a covenant at Jerusalem.\n📖 Asa removes his own grandmother for keeping an idol.\n\nNew article on:\n🟢 why the covenant carried a **death penalty** clause\n🟢 why the **high places** stayed standing anyway\n🟢 how Asa's heart stayed **perfect** despite the gap\n\nWhat do you let slide once your own crisis ends? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-14-explained",
     title: "2 Chronicles 14 Explained: Asa's Reforms, and a Prayer Before a Million Men",
     description:
