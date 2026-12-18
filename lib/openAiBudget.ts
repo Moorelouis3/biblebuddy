@@ -58,11 +58,15 @@ export const BILLABLE_FEATURES = [
 ] as const;
 export type BillableFeature = (typeof BILLABLE_FEATURES)[number];
 
-/** $10 a month, Louis's figure. */
-export const OPENAI_MONTHLY_BUDGET_USD = 10;
+/**
+ * $25 a month (Louis, 2026-12-18: "make the cap 25 dollars"; the earlier $10
+ * was not his figure). December's $10 ran out on chapter audio alone and Lil
+ * Louis was refused from then on.
+ */
+export const OPENAI_MONTHLY_BUDGET_USD = 25;
 
 /** Logged loudly as the month's estimate crosses each one. */
-export const OPENAI_BUDGET_WARNING_THRESHOLDS = [5, 7.5, 9];
+export const OPENAI_BUDGET_WARNING_THRESHOLDS = [12.5, 18.75, 22.5];
 
 export const OPENAI_SPEND_EVENT = "openai_spend";
 export const OPENAI_BLOCKED_EVENT = "openai_spend_blocked";

@@ -1,6 +1,6 @@
 /**
  * Proves the OpenAI budget gate lets the two approved features through and
- * nothing else, and that it stops at $10 a month.
+ * nothing else, and that it stops at OPENAI_MONTHLY_BUDGET_USD a month ($25 since 2026-12-18).
  *
  *   npx tsx scripts/verify-openai-budget.ts
  *
@@ -112,7 +112,8 @@ async function main() {
 
   // --- a spent month refuses both approved features -------------------------
   {
-    const spent = Array.from({ length: 72 }, () => ({
+    const overBudgetChapters = Math.ceil(OPENAI_MONTHLY_BUDGET_USD / ESTIMATED_COST_USD.bible_text_to_speech) + 1;
+    const spent = Array.from({ length: overBudgetChapters }, () => ({
       event_name: OPENAI_SPEND_EVENT,
       metadata: { cost_usd: ESTIMATED_COST_USD.bible_text_to_speech },
     }));
@@ -120,7 +121,7 @@ async function main() {
     const total = await monthlySpendUsd(admin);
     check(
       "ledger adds the month up",
-      total !== null && Math.abs(total - 72 * ESTIMATED_COST_USD.bible_text_to_speech) < 0.001,
+      total !== null && Math.abs(total - overBudgetChapters * ESTIMATED_COST_USD.bible_text_to_speech) < 0.001,
       `$${total?.toFixed(2)}`,
     );
     check("that is over budget", (total ?? 0) > OPENAI_MONTHLY_BUDGET_USD);
@@ -136,15 +137,16 @@ async function main() {
 
   // --- the last few cents still work ----------------------------------------
   {
-    // $9.90 spent: a 14c chapter would cross $10, a 0.2c reply would not.
-    const spent = Array.from({ length: 4950 }, () => ({
+    // 10c under the cap: a 14c chapter would cross it, a 0.2c reply would not.
+    // One-cent rows keep the fake ledger under monthlySpendUsd's 5000-row read.
+    const spent = Array.from({ length: Math.round((OPENAI_MONTHLY_BUDGET_USD - 0.1) / 0.01) }, () => ({
       event_name: OPENAI_SPEND_EVENT,
-      metadata: { cost_usd: 0.002 },
+      metadata: { cost_usd: 0.01 },
     }));
     const admin = fakeAdmin(spent);
     let audioError: unknown = null;
     await assertOpenAiSpendAllowed(admin, "bible_text_to_speech").catch((e) => (audioError = e));
-    check("a chapter that would cross $10 is refused", audioError instanceof OpenAiBudgetExceeded);
+    check("a chapter that would cross the cap is refused", audioError instanceof OpenAiBudgetExceeded);
 
     let chatAllowed = true;
     await assertOpenAiSpendAllowed(admin, "little_louis_reply").catch(() => (chatAllowed = false));
@@ -179,7 +181,7 @@ async function main() {
     check("an unreadable ledger does not block the app", allowed);
   }
 
-  // --- the daily caps still agree with a $10 month --------------------------
+  // --- the daily caps still agree with the monthly cap --------------------------
   {
     const worstDay = TTS_GLOBAL_DAILY_CAP * ESTIMATED_COST_USD.bible_text_to_speech;
     check(
