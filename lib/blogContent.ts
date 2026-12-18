@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-14-explained",
+    title: "2 Chronicles 14 Explained: Asa's Reforms, and a Prayer Before a Million Men",
+    description:
+      "2 Chronicles 14 explained verse by verse: Asa's reforms, ten quiet years of building, and the prayer he prays before Zerah's huge invading army.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-14-explained",
+    publishedAt: "2026-12-18",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 14 Explained 📖",
+      content:
+        "10 quiet years. Then 1 army a million strong shows up.\n\nThe king prays before a single sword is drawn.\n\n📌 Asa never asks God for bigger numbers.\n\n📖 Asa tears down idols before any crisis forces him to.\n📖 He builds cities while the land still rests.\n📖 1 prayer names the real fight before the battle starts.\n\nNew article on:\n🟢 what Asa actually **asks God for** in his prayer\n🟢 who **Zerah the Ethiopian** may have been\n🟢 why quiet years are never **empty years**\n\nWhat are you building during your own quiet season? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-13-explained",
     title: "2 Chronicles 13 Explained: Outnumbered Two to One, Judah Still Wins",
     description:
