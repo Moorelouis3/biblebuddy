@@ -1,4 +1,5 @@
 // app/api/chat/route.ts
+import { answerLanguageFor } from "@/lib/answerLanguage";
 import OpenAI from "openai";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
@@ -1085,6 +1086,23 @@ END OF GROW MODE INSTRUCTIONS
         .replaceAll("Louis has", `${selectedBuddyName} has`)
         .replaceAll("Louis is", `${selectedBuddyName} is`);
     }
+
+    // The answer language, as the prompt's last instruction (see answerLanguageFor).
+    const latestUserText = [...userMessages]
+      .reverse()
+      .find((m: { role?: string; content?: unknown }) => m.role === "user" && typeof m.content === "string")
+      ?.content as string | undefined;
+    const answerLanguage = answerLanguageFor(latestUserText ?? "", body.appLanguage);
+    systemContent +=
+      answerLanguage === "de"
+        ? `
+
+ANSWER LANGUAGE (final instruction, overrides anything above): The user's latest message is in German. Answer in German.
+`
+        : `
+
+ANSWER LANGUAGE (final instruction, overrides anything above): The user's latest message is in English. Answer only in English, with English Bible references (for example John 3:16), whatever the app language or the German notes above say.
+`;
 
     console.log("Sending to OpenAI:", {
       messageCount: userMessages.length,
