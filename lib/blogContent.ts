@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-13-explained",
+    title: "2 Chronicles 13 Explained: Outnumbered Two to One, Judah Still Wins",
+    description:
+      "2 Chronicles 13 explained verse by verse: Abijah's covenant of salt speech, an ambush behind Judah's lines, and why relying on God decided the battle.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-13-explained",
+    publishedAt: "2026-12-18",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 13 Explained 📖",
+      content:
+        "400,000 men line up against 800,000.\nThe king responds by preaching a sermon.\n\n📌 This chapter isn't really about the numbers.\n\n📖 A covenant of salt backs up the whole speech.\n📖 Jeroboam ambushes Judah from behind, mid sermon.\n📖 1 cry and 1 shout turn the whole battle.\n\nNew article on:\n🟢 what a **covenant of salt** actually means\n🟢 why Judah **relied on the LORD**, not the math\n🟢 why 1 Kings describes this king so differently\n\nWhat are you actually relying on when the odds look bad? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-12-explained",
     title: "2 Chronicles 12 Explained: Shishak Invades, and Rehoboam Humbles Himself",
     description:
