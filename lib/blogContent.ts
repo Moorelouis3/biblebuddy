@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-12-explained",
+    title: "2 Chronicles 12 Explained: Shishak Invades, and Rehoboam Humbles Himself",
+    description:
+      "2 Chronicles 12 explained verse by verse: Rehoboam forsakes the law, Shishak invades Jerusalem, a prophet's rebuke, and why humbling himself still mattered.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-12-explained",
+    publishedAt: "2026-12-18",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 12 Explained 📖",
+      content:
+        "3 good years end in 1 sentence.\nThe king forsakes the law the moment he feels safe.\n\n📌 Security broke him faster than losing a kingdom did.\n\n📖 Egypt's army strips Solomon's gold shields.\n📖 1 confession spares Jerusalem from destruction.\n📖 Bronze shields replace gold, for show.\n\nNew article on:\n🟢 why **Shishak invaded** right after verse 1\n🟢 what **some deliverance** actually means\n🟢 why his heart was never **prepared to seek God**\n\nDoes your obedience need a crisis to show up? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-11-explained",
     title: "2 Chronicles 11 Explained: An Army Stands Down, and a Kingdom Holds",
     description:
