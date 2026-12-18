@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-11-explained",
+    title: "2 Chronicles 11 Explained: An Army Stands Down, and a Kingdom Holds",
+    description:
+      "2 Chronicles 11 explained verse by verse: Rehoboam's army stands down, priests flee Jeroboam's golden calves, and three years of faithfulness hold.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-11-explained",
+    publishedAt: "2026-12-18",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 11 Explained 📖",
+      content:
+        "180,000 soldiers are ready to march.\nOne sentence from a prophet turns them all around.\n\n📌 Rehoboam actually obeys this time.\n\n📖 He builds 15 cities for defense, not conquest.\n📖 Priests leave everything behind rather than bow to golden calves.\n📖 3 years of real faithfulness, right before it slips.\n\nNew article on:\n🟢 why the army never marched\n🟢 who left the north, and why\n🟢 the one choice that set up the next king\n\nDoes your obedience hold up once life feels secure? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-10-explained",
     title: "2 Chronicles 10 Explained: One Answer Splits the Kingdom",
     description:
