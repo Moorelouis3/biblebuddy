@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "why-did-god-choose-noah",
+    title: "Why Did God Choose Noah?",
+    description:
+      "Why did God choose Noah? Genesis 6 to 8 explained: the grace he found, his obedience building the ark, and why God remembered him in the flood.",
+    category: "Bible Insights",
+    categorySlug: "bible-insights",
+    canonicalPath: "/blog/why-did-god-choose-noah",
+    publishedAt: "2026-12-18",
+    readTime: "17 min read",
+    image: "/why-did-god-choose-noah-banner.png",
+    groupPost: {
+      title: "Why Did God Choose Noah? 📖",
+      content:
+        "Why did God pick 1 man to save?\nNot a king. Not a prophet. Just Noah.\n\n📌 Grace came before Noah ever proved himself.\n\n📖 Noah found grace while the whole earth was violent.\n📖 He built the ark before a drop of rain fell.\n📖 God remembered him and the water went down.\n\nNew article on:\n🟢 why Genesis calls Noah **righteous** right after calling him graced\n🟢 how his faithfulness saved his **whole family**\n🟢 what it means that God **remembered** him\n\nDo you ever feel like the only one still walking with God? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-15-explained",
     title: "2 Chronicles 15 Explained: A Prophet's Warning After the Victory",
     description:

@@ -14290,3 +14290,8 @@ Next: next scheduled run picks up the oldest of the remaining 20.
 Article: Who Was King Solomon? The Wisest Man Who Lost His Way | Words: ~3186 | Category: Character Studies | Status: pass
 Queue remaining: 26
 Not live yet: this post and the blogContent.ts entry, committed and pushed to main untagged per the 2026-10-10 decision - goes live at the next scheduled deploy (08:05 Berlin), not immediately.
+
+## 2026-12-18T22:12:51Z (blog writer run)
+Article: Why Did God Choose Noah? | Words: ~3388 | Category: Bible Insights | Status: pass
+Queue remaining: 25
+Not live yet: this post and the blogContent.ts entry, committed and pushed to main untagged per the 2026-10-10 decision - goes live at the next scheduled deploy (08:05 Berlin), not immediately.
