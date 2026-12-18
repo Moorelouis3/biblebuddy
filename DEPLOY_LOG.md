@@ -185,3 +185,4 @@
 2026-12-16T17:02:11Z | 6 commits | 2 Chronicles 4-5 Explained chapter library entries
 2026-12-17T09:02:12Z | 8 commits | 2 Chronicles 6-8 Explained chapter library entries, plus a chapter-library verify-live check
 2026-12-17T17:02:31Z | 5 commits | 2 Chronicles 9-10 Explained chapter library entries, and the in-app App Store review prompt plugin
+2026-12-18T09:02:26Z | 10 commits | 2 Chronicles 11-13 Explained chapter library entries (start + explained, verify-live checks), and the OpenAI monthly cap raise ($10 -> $25) for Lil Louis
