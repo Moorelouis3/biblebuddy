@@ -5,8 +5,8 @@
  */
 import type { BankItem } from "../lib/clueGame/engine";
 import {
-  POWER_UP_IDS, ROUND_MS, cleanProgress, drawPowerUp, earnsPowerUp, earnsTime, isMilestone, journeyIndex,
-  levelFrom, levelSize, addHeld, spendHeld, heldCount, orderPool, poolFor, starsFor, usable, wrongToRemove, xpFor,
+  POWER_UP_IDS, ROUND_MS, cleanProgress, drawPowerUp, earnsPowerUp, earnsTime, isMilestone, chapterAfter, chapterKey, chapterRound, nextChapter,
+  levelFrom, levelSize, addHeld, spendHeld, heldCount, orderPool, starsFor, usable, wrongToRemove, xpFor,
 } from "../lib/clueGame/quickStudy";
 
 let failed = 0;
@@ -23,12 +23,16 @@ check("levels grow by 50 and cap at 800", levelSize(1) === 200 && levelSize(2) =
 check("0 XP is level 1", levelFrom(0).level === 1 && levelFrom(0).into === 0);
 check("200 XP is level 2", levelFrom(200).level === 2 && levelFrom(200).into === 0);
 check("449 XP is still level 2", levelFrom(449).level === 2 && levelFrom(449).into === 249);
-check("journey: level 1 Genesis, level 66 Revelation, level 67 Genesis again", journeyIndex(1, 66) === 0 && journeyIndex(66, 66) === 65 && journeyIndex(67, 66) === 0);
+const BOOKS = [{ id: "genesis", chapters: [1, 2, 3] }, { id: "exodus", chapters: [1, 2] }];
+check("journey starts at Genesis 1", JSON.stringify(nextChapter(BOOKS, {})) === '{"book":"genesis","chapter":1}');
+check("journey skips chapters with an Easy star", JSON.stringify(nextChapter(BOOKS, { [chapterKey("genesis", 1, "beginner")]: 1, [chapterKey("genesis", 2, "beginner")]: 2 })) === '{"book":"genesis","chapter":3}');
+check("a Medium star alone does not move the journey", nextChapter(BOOKS, { [chapterKey("genesis", 1, "medium")]: 3 }).chapter === 1);
+check("after a book's last chapter comes the next book", JSON.stringify(chapterAfter(BOOKS, "genesis", 3)) === '{"book":"exodus","chapter":1}' && chapterAfter(BOOKS, "exodus", 2) === null);
 check("milestones at 5, 10, 25, 50, 75, 100, then every 50", [5, 10, 25, 50, 75, 100, 150, 200].every(isMilestone) && ![3, 7, 30, 120].some(isMilestone));
 check("+3s every third answer of a combo", earnsTime(3) && earnsTime(6) && !earnsTime(4) && !earnsTime(0));
 check("a power-up every 5 right answers", earnsPowerUp(5) && earnsPowerUp(10) && !earnsPowerUp(4) && !earnsPowerUp(0));
-check("stars: 0 / 1 / 2 / 3", starsFor(0, 5) === 0 && starsFor(3, 10) === 1 && starsFor(7, 9) === 2 && starsFor(13, 14) === 3);
-check("stars: many right but careless is 2, not 3", starsFor(12, 20) === 1 && starsFor(12, 16) === 2);
+check("stars: 0 / 1 / 2 / 3 out of 10", starsFor(4, 10) === 0 && starsFor(5, 10) === 1 && starsFor(7, 10) === 2 && starsFor(9, 10) === 3);
+check("stars: no questions is no stars", starsFor(0, 0) === 0);
 check("every draw is a real power-up", Array.from({ length: 50 }, (_, i) => drawPowerUp(i / 50)).every((id) => POWER_UP_IDS.includes(id)));
 check("draw at the edges", POWER_UP_IDS.includes(drawPowerUp(0)) && POWER_UP_IDS.includes(drawPowerUp(1)));
 const waiting = { waiting: true, wrongLeft: 3, frozen: false, doubled: false, shielded: false };
@@ -45,12 +49,19 @@ check("remove-2 never takes the right answer", true);
 check("removal always leaves one wrong answer", wrongToRemove([0, 1, 2, 3], 0, [1], 2, rand).length === 1);
 const item = (id: string, level: BankItem["level"], chapter = 1) => ({ id, level, chapter } as BankItem);
 const items = [...Array.from({ length: 10 }, (_, i) => item(`e${i}`, "beginner", i + 1)), item("m1", "medium"), item("h1", "hard")];
-check("pool keeps the level", poolFor(items, "beginner", "all").length === 10);
-check("pool falls back to every level when too few", poolFor(items, "hard", "all").length === 12);
-check("pool keeps the chapters", poolFor(items, "mixed", [1, 2]).every((q) => q.chapter <= 2));
+const ch = [
+  ...Array.from({ length: 14 }, (_, i) => item(`b${i}`, "beginner", 3)),
+  ...Array.from({ length: 4 }, (_, i) => item(`m${i}`, "medium", 3)),
+  ...Array.from({ length: 3 }, (_, i) => item(`h${i}`, "hard", 3)),
+  item("other", "beginner", 4),
+];
+check("a chapter round is 10 of that chapter at the level", (() => { const r = chapterRound(ch, 3, "beginner", [], rand); return r.length === 10 && r.every((q) => q.chapter === 3 && q.level === "beginner"); })());
+check("a short level is topped up from the chapter's other levels", (() => { const r = chapterRound(ch, 3, "medium", [], rand); return r.length === 10 && r.slice(0, 4).every((q) => q.level === "medium") && r.every((q) => q.chapter === 3); })());
+check("a round never has the same question twice", new Set(chapterRound(ch, 3, "medium", [], rand).map((q) => q.id)).size === 10);
 const ordered = orderPool(items, ["e0", "e1"], rand);
 check("questions seen lately come last", ordered.slice(-2).every((q) => q.id === "e0" || q.id === "e1") && ordered.length === items.length);
-check("saved progress is cleaned", JSON.stringify(cleanProgress({ xp: -5, powerUps: { red_sea: 2, bogus: 4, grace: 40 }, seen: [1, "a"] })) === JSON.stringify({ xp: 0, best: 0, rounds: 0, powerUps: { red_sea: 2, grace: 9 }, seen: ["a"] }));
+check("saved progress is cleaned", JSON.stringify(cleanProgress({ xp: -5, powerUps: { red_sea: 2, bogus: 4, grace: 40 }, seen: [1, "a"] })) === JSON.stringify({ xp: 0, best: 0, rounds: 0, powerUps: { red_sea: 2, grace: 9 }, seen: ["a"], stars: {} }));
+check("chapter stars are kept and cleaned", JSON.stringify(cleanProgress({ stars: { "genesis:3:beginner": 2, "genesis:3:medium": 9, "bad key": 1, "exodus:1:hard": 2 } }).stars) === '{"genesis:3:beginner":2,"genesis:3:medium":3}');
 check("old list-shaped power-ups are dropped", JSON.stringify(cleanProgress({ powerUps: ["fire"] }).powerUps) === "{}");
 check("a power-up is added and spent", (() => { const h = addHeld({}, "sling").held; return h.sling === 1 && spendHeld(h, "sling").sling === 0 && heldCount(h) === 1; })());
 check("a full kind gives another kind", (() => { const r = addHeld({ sling: 9 }, "sling"); return r.got !== "sling" && r.got !== null && r.held.sling === 9; })());

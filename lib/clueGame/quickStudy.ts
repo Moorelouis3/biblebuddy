@@ -7,25 +7,27 @@
  * src/lib/quickstudy.js and quickstudy-belohnung.js), less the hearts: Bible
  * Buddy has no hearts, learning is unlimited (Louis, same day). What is kept:
  *
- *  - A round is a 60-second clock that only runs while a question waits for
- *    an answer, after a 3-2-1-GO count-in.
+ *  - A round is 10 questions from one Bible chapter, Easy or Medium, against
+ *    a 60-second clock that only runs while a question waits for an answer,
+ *    after a 3-2-1-GO count-in (Louis, 2026-12-19: "under each chapter of the
+ *    bible you should have one round of questions ... easy mode / medium mode
+ *    maybe 10 each"; he chose to keep the clock).
  *  - A combo: every right answer in a row raises it, a wrong one resets it.
  *    XP for a right answer is 10 x combo (at most 100), times the question's
  *    level, doubled under Double XP. Every third answer of a combo adds 3s.
  *  - Every 5 right answers earn a power-up. You hold a count of each kind
  *    (at most 9), kept between rounds, shown as cards like Pflege's.
  *  - Levels need 200 XP, 50 more each level, at most 800.
- *  - Your journey: level 1 is Genesis, level 2 Exodus, and on through the 66
- *    books; after Revelation it starts again at Genesis. A level's questions
- *    come from every chapter of its book.
- *  - 1 to 3 stars at the end of a round.
+ *  - Your journey: Genesis 1 to Revelation 22, chapter by chapter. Next up is
+ *    the first chapter whose Easy round has no star yet. Nothing is locked.
+ *  - 1 to 3 stars per chapter and level, the best kept.
  *
  * The screens are components/clueGame/QuickTrivia.tsx. Pure functions only,
  * so scripts/verify-quick-trivia.ts can check them offline.
  */
 
 import type { BankItem } from "./engine";
-import { LEVEL_POINTS, type ClueLevel, type ClueSelectionLevel } from "./types";
+import { LEVEL_POINTS, type ClueLevel } from "./types";
 
 export const ROUND_MS = 60_000;
 export const COUNT_IN = ["3", "2", "1", "GO!"] as const;
@@ -63,12 +65,33 @@ export function levelFrom(totalXp: number): { level: number; into: number; size:
   return { level, into: left, size: levelSize(level) };
 }
 
-/* ---------- the journey through the books ---------- */
+/* ---------- the journey through the chapters ---------- */
 
-/** The book a level studies: level 1 = the first book, round again after the last. */
-export function journeyIndex(level: number, bookCount: number): number {
-  if (bookCount <= 0) return 0;
-  return (Math.max(1, level) - 1) % bookCount;
+/** The two levels a chapter has a round for. */
+export const CHAPTER_LEVELS = ["beginner", "medium"] as const;
+export type ChapterLevel = (typeof CHAPTER_LEVELS)[number];
+/** Questions in a chapter round. */
+export const CHAPTER_ROUND = 10;
+
+export const chapterKey = (book: string, chapter: number, level: ChapterLevel) => `${book}:${chapter}:${level}`;
+
+/** The first chapter, in Bible order, whose Easy round has no star yet (Genesis 1 again when all have). */
+export function nextChapter(
+  books: Array<{ id: string; chapters: number[] }>,
+  stars: Record<string, number>,
+): { book: string; chapter: number } {
+  for (const b of books) for (const c of b.chapters) if (!stars[chapterKey(b.id, c, "beginner")]) return { book: b.id, chapter: c };
+  return { book: books[0]?.id ?? "genesis", chapter: books[0]?.chapters[0] ?? 1 };
+}
+
+/** The chapter after this one, into the next book after a book's last chapter. */
+export function chapterAfter(books: Array<{ id: string; chapters: number[] }>, book: string, chapter: number): { book: string; chapter: number } | null {
+  const i = books.findIndex((b) => b.id === book);
+  if (i < 0) return null;
+  const later = books[i].chapters.find((c) => c > chapter);
+  if (later) return { book, chapter: later };
+  const nb = books[i + 1];
+  return nb?.chapters.length ? { book: nb.id, chapter: nb.chapters[0] } : null;
 }
 
 /* ---------- combo ---------- */
@@ -82,12 +105,14 @@ export const earnsPowerUp = (rightInRound: number) => rightInRound > 0 && rightI
 
 /* ---------- stars ---------- */
 
-export function starsFor(right: number, answered: number): 0 | 1 | 2 | 3 {
-  if (right <= 0) return 0;
-  const pct = answered ? right / answered : 0;
-  if (right >= 12 && pct >= 0.85) return 3;
-  if (right >= 6 && pct >= 0.7) return 2;
-  return 1;
+/** Stars for a chapter round: right out of the round's questions (unanswered count as missed). */
+export function starsFor(right: number, total: number): 0 | 1 | 2 | 3 {
+  if (right <= 0 || total <= 0) return 0;
+  const pct = right / total;
+  if (pct >= 0.9) return 3;
+  if (pct >= 0.7) return 2;
+  if (pct >= 0.5) return 1;
+  return 0;
 }
 
 /* ---------- power-ups ---------- */
@@ -175,11 +200,18 @@ export function wrongToRemove(display: number[], correct: number, gone: number[]
 
 /* ---------- questions ---------- */
 
-/** Questions for a round: the book (and chapters) at the level, falling back to every level when too few. */
-export function poolFor(items: BankItem[], level: ClueSelectionLevel, chapters: number[] | "all"): BankItem[] {
-  const inChapters = items.filter((q) => chapters === "all" || chapters.includes(q.chapter));
-  const atLevel = level === "mixed" ? inChapters : inChapters.filter((q) => q.level === level);
-  return atLevel.length >= 8 ? atLevel : inChapters;
+/**
+ * A chapter round: up to CHAPTER_ROUND questions of the chapter at the level,
+ * ones seen lately last. A short chapter with fewer is topped up from its
+ * other levels (Easy from Medium first, Medium from Easy).
+ */
+export function chapterRound(items: BankItem[], chapter: number, level: ChapterLevel, seen: string[], rand: () => number): BankItem[] {
+  const inChapter = items.filter((q) => q.chapter === chapter);
+  const atLevel = orderPool(inChapter.filter((q) => q.level === level), seen, rand);
+  if (atLevel.length >= CHAPTER_ROUND) return atLevel.slice(0, CHAPTER_ROUND);
+  const order: ClueLevel[] = level === "beginner" ? ["medium", "hard"] : ["beginner", "hard"];
+  const extra = order.flatMap((l) => orderPool(inChapter.filter((q) => q.level === l), seen, rand));
+  return [...atLevel, ...extra].slice(0, CHAPTER_ROUND);
 }
 
 /** Shuffled order, questions seen lately last. */
@@ -214,10 +246,12 @@ export type QuickProgress = {
   rounds: number;
   powerUps: Held;
   seen: string[];
+  /** Best stars per chapter round, keyed by chapterKey. */
+  stars: Record<string, number>;
 };
 
 export const PROGRESS_KEY = "bb:quick-trivia:v1";
-export const EMPTY_PROGRESS: QuickProgress = { xp: 0, best: 0, rounds: 0, powerUps: {}, seen: [] };
+export const EMPTY_PROGRESS: QuickProgress = { xp: 0, best: 0, rounds: 0, powerUps: {}, seen: [], stars: {} };
 
 export function cleanProgress(raw: unknown): QuickProgress {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
@@ -230,5 +264,10 @@ export function cleanProgress(raw: unknown): QuickProgress {
       POWER_UP_IDS.map((id) => [id, Math.min(MAX_HELD, num((r.powerUps as Record<string, unknown> | undefined)?.[id]))]).filter(([, n]) => (n as number) > 0),
     ) as Held,
     seen: (Array.isArray(r.seen) ? r.seen : []).filter((s): s is string => typeof s === "string").slice(-300),
+    stars: Object.fromEntries(
+      Object.entries(r.stars && typeof r.stars === "object" ? (r.stars as Record<string, unknown>) : {})
+        .map(([k, v]) => [k, Math.min(3, num(v))] as const)
+        .filter(([k, n]) => /^[a-z0-9-]+:\d+:(beginner|medium)$/.test(k) && n > 0),
+    ),
   };
 }

@@ -30,7 +30,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { ACTION_TYPE } from "@/lib/actionTypes";
 import type { TriviaChapterPack } from "@/lib/triviaGameData";
 import { CHAPTER_BASED_TRIVIA_BOOK_CONFIG } from "@/lib/triviaCatalog";
-import { trackNavigationActionOnce } from "@/lib/navigationActionTracker";
+import { gameBook, recordChapterTrivia, recordTriviaStarted } from "@/lib/clueGame/recordChapterTrivia";
 import { dispatchLouisMoment } from "@/lib/louisMoments";
 import { BOOK_INDEX, MIN_ROUND } from "@/lib/clueGame/bank";
 import { CLUE_LEVELS, LEVEL_PICKER, type ClueLevel } from "@/lib/clueGame/types";
@@ -51,8 +51,6 @@ type TriviaGamePlayerProps = {
   hideSkipButton?: boolean;
 };
 
-/** The old trivia's route slug → the game's book id (only Song of Songs differs). */
-const gameBook = (routeSlug: string) => (routeSlug === "song-of-songs" ? "song-of-solomon" : routeSlug);
 
 export default function TriviaGamePlayer({ bookName, bookSlug, chapter, onClose, onComplete, compact = false }: TriviaGamePlayerProps) {
   const t = useT();
@@ -97,55 +95,35 @@ export default function TriviaGamePlayer({ bookName, bookSlug, chapter, onClose,
     inGame.current = true;
     setPlaying(level);
     // The same "trivia started" record the old quiz made.
-    void fetch("/api/consume-credit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ actionType: ACTION_TYPE.trivia_started }),
-    }).catch(() => null);
+    recordTriviaStarted();
   };
 
   const finish = useCallback(
     async (r: ChapterTriviaResult) => {
       setLast(r);
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) return;
-      const meta = (user.user_metadata ?? {}) as Record<string, string | undefined>;
-      const username = meta.firstName || meta.first_name || (user.email ? user.email.split("@")[0] : null) || "User";
-
-      // Every answer, as the old quiz recorded them (XP for a first right answer).
-      let earned = 0;
-      for (const a of r.answers) {
-        try {
-          const res = await fetch("/api/trivia-answer", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId: user.id, questionId: a.id, username, isCorrect: a.correct, book: chapter?.progressKey ?? `${bookKey}:${chapterNumber}` }),
-          });
-          const payload = (await res.json().catch(() => ({}))) as { awardedPoint?: boolean };
-          if (payload.awardedPoint) earned += 1;
-        } catch {}
-      }
-
-      if (!completed.current) {
-        try {
-          const logged = await trackNavigationActionOnce({
-            userId: user.id,
-            actionType: ACTION_TYPE.trivia_chapter_completed,
-            actionLabel: `${bookName} ${chapterNumber} - ${r.right}/${r.total}`,
-            dedupeKey: `trivia-chapter-completed:${bookKey}:${chapterNumber}`,
-          });
+      try {
+        const saved = await recordChapterTrivia({
+          bookName,
+          bookKey,
+          chapter: chapterNumber,
+          progressKey: chapter?.progressKey,
+          right: r.right,
+          total: r.total,
+          answers: r.answers,
+          logCompletion: !completed.current,
+        });
+        if (!saved.signedIn) return;
+        if (!completed.current) {
           completed.current = true;
           setDoneBefore(true);
-          if (logged) triggerPoints(Math.round(earned * (TASK_XP.triviaPerfect / Math.max(r.total, 1))));
+          if (saved.logged) triggerPoints(Math.round(saved.earned * (TASK_XP.triviaPerfect / Math.max(r.total, 1))));
           // Held until the player leaves the game (2026-11-23, Louis: "people should be able to
           // do the quiz over"): callers close the quiz on onComplete, which took the results
           // screen and its Play again button away the moment the last answer was in.
           afterExit(() => onComplete?.());
-        } catch (error) {
-          console.error("[NAV] Failed to track Trivia chapter completion:", error);
         }
+      } catch (error) {
+        console.error("[NAV] Failed to track Trivia chapter completion:", error);
       }
 
       afterExit(() => dispatchLouisMoment({
