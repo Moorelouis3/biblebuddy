@@ -43,11 +43,11 @@ import { bookItems, booksWithQuestions, chaptersWithQuestions, loadBook } from "
 import {
   CHAPTER_LEVELS, COMBO_BONUS_MS, COUNT_IN, COUNT_STEP_MS, DOUBLE_XP_ANSWERS, EMPTY_PROGRESS, FREEZE_MS, NEXT_AFTER_RIGHT_MS,
   NEXT_AFTER_WRONG_MS, POWER_UPS, POWER_UP_IDS, PROGRESS_KEY, ROUND_MS, TIME_BONUS_MS, addHeld, chapterAfter, chapterKey,
-  chapterRound, bookRound, boardArt, boardOf, journeyLevel, levelsOnBoard, stonesFor, BOARD_COUNT, JOURNEY_LEVELS, cleanProgress, drawPowerUp, earnsPowerUp, earnsTime, isMilestone, levelFrom, nextChapter, powerUpArt,
+  chapterRound, bookRound, boardArt, boardOf, journeyLevel, levelsOnBoard, stonesFor, BOARD_COUNT, JOURNEY_LEVELS, cleanProgress, drawPowerUp, earnsPowerUp, earnsTime, isMilestone, levelFrom, nextChapter, powerUpArt, powerUpSmall,
   shuffledChoices, spendHeld, starsFor, usable, wrongToRemove, xpFor, type ChapterLevel, type Held, type PowerUpId, type QuickProgress,
 } from "@/lib/clueGame/quickStudy";
 import { catalogBook, recordChapterTrivia, recordTriviaStarted } from "@/lib/clueGame/recordChapterTrivia";
-import { ALL_TRIVIA_ART, MILESTONE_ART, MOMENT_ART, XP_ART, pickPraise } from "@/lib/clueGame/triviaArt";
+import { ALL_TRIVIA_ART, MILESTONE_ART, MOMENT_ART, XP_ART, pickPraise, type MomentArt } from "@/lib/clueGame/triviaArt";
 import { clueSound, primeClueSound, quickSound, setMusicOn, setSoundOn, soundOn, startClueMusic } from "@/lib/clueGame/sound";
 import { clueUserId, trackClue } from "@/lib/clueGame/track";
 import { askForReviewAfter, countFinishedTriviaGame } from "@/lib/askForReview";
@@ -108,6 +108,7 @@ type Result = {
   toLevel: number;
   fromJourney: number;
   toJourney: number;
+  newBest: boolean;
   answers: Array<{ id: string; correct: boolean }>;
   roundId: string;
 };
@@ -203,7 +204,8 @@ function LevelBar({ xp }: { xp: number }) {
 /** One power-up card: its picture (or emoji until the art lands), its name, how many you hold. */
 function PowerCard({ id, count, onUse, wobble, size = "big" }: { id: PowerUpId; count: number; onUse?: () => void; wobble?: boolean; size?: "big" | "small" }) {
   const t = useT();
-  const art = powerUpArt(id);
+  // The sticker carries its own title, so with art in the name is only read out, not printed.
+  const art = size === "small" ? powerUpSmall(id) : powerUpArt(id);
   const name = t(`games.quick.pu.${id}` as MessageKey);
   const body = (
     <>
@@ -215,11 +217,11 @@ function PowerCard({ id, count, onUse, wobble, size = "big" }: { id: PowerUpId; 
           POWER_UPS[id].icon
         )}
       </span>
-      <span className="qt-pcname">{name}</span>
+      {art ? null : <span className="qt-pcname">{name}</span>}
       <span className={`qt-pccount ${count ? "" : "is-zero"}`}>{count}</span>
     </>
   );
-  const cls = `qt-pc qt-pc-${size} ${count ? "is-held" : "is-empty"} ${wobble ? "qt-wobble" : ""}`;
+  const cls = `qt-pc qt-pc-${size} ${art ? "has-art" : ""} ${count ? "is-held" : "is-empty"} ${wobble ? "qt-wobble" : ""}`;
   if (!onUse) return <div className={cls} title={`${name}: ${t(`games.quick.puText.${id}` as MessageKey)}`}>{body}</div>;
   return (
     <button type="button" className={cls} disabled={!count} aria-label={`${name}, ${count}: ${t(`games.quick.puText.${id}` as MessageKey)}`} onClick={onUse}>
@@ -542,6 +544,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
         toLevel: levelFrom(nextP.xp).level,
         fromJourney: journeyLevel(prev.xp),
         toJourney: journeyLevel(nextP.xp),
+        newBest: prev.rounds > 0 && r.right > prev.best,
         answers: r.answers,
         roundId: newRoundId(),
       };
@@ -1051,7 +1054,27 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       <div className="qt-root qt-full qt-scroll">
         {css}
         <div className="qt-endwrap">
-          <p className="qt-timeup">{result.right === result.total ? t("games.quick.perfect") : t("games.quick.roundDone")}</p>
+          {(() => {
+            // The round's big moment: a sticker once its art is in, the words otherwise.
+            const title = result.right === result.total && result.total > 0 ? t("games.quick.perfect") : t("games.quick.roundDone");
+            const moved = !!journey && result.toJourney > result.fromJourney;
+            const key: MomentArt | null =
+              moved && result.toJourney >= JOURNEY_LEVELS ? "journey_done"
+              : moved && boardOf(result.toJourney) > boardOf(result.fromJourney) ? "board_done"
+              : moved ? "new_book"
+              : result.right === result.total && result.total > 0 ? "perfect"
+              : result.newBest ? "new_best"
+              : result.toLevel > result.fromLevel ? "level_up"
+              : !journey && result.stars > 0 ? "chapter_done"
+              : null;
+            const art = key ? MOMENT_ART[key] : null;
+            return art ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={art} alt={title} className="qt-endsticker" />
+            ) : (
+              <p className="qt-timeup">{title}</p>
+            );
+          })()}
           <div className="qt-stars" aria-label={t("games.quick.stars", { count: result.stars })}>
             {[0, 1, 2].map((i) => (
               <span key={i} className={`qt-star ${i === 1 ? "is-mid" : ""} ${i < result.stars ? "is-on" : ""}`} style={{ animationDelay: `${0.7 + i * 0.38}s` }}>
@@ -1201,7 +1224,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
             <div className="qt-countwrap">
               {r ? (
                 <p className="qt-ref">
-                  {chapterName(r.src)} · {levelLabel(t, r.src.level)}
+                  {r.src.journey ? shownBankBook(t, r.src.book) : `${chapterName(r.src)} · ${levelLabel(t, r.src.level)}`}
                 </p>
               ) : null}
               {count < COUNT_IN.length ? (
@@ -1213,7 +1236,8 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
           ) : (
             <>
               <p className="qt-ref">
-                {chapterName(r!.src)} · {levelLabel(t, r!.src.level)}
+                {/* a book round names each question's own chapter */}
+                {r!.src.journey ? `${chapterName({ book: r!.src.book, chapter: q!.item.chapter })} · ${levelLabel(t, q!.item.level)}` : `${chapterName(r!.src)} · ${levelLabel(t, r!.src.level)}`}
               </p>
               <p key={`q${r?.n}`} className="qt-qtext qt-rein">
                 {q.item.question}
@@ -1650,5 +1674,15 @@ html[data-bb-cover] .qt-chapters button.is-on .qt-chdots i { background: rgba(0,
 @keyframes qt-checkpop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
 html[data-bb-cover] .qt-boardnav, html[data-bb-cover] .qt-journeybar { background: var(--bb-cover-panel-strong); color: var(--bb-cover-reader-text); border: 1px solid var(--bb-cover-frame); }
 html[data-bb-cover] .qt-journey .qt-stopname.is-here { background: var(--bb-cover-warm); color: var(--bb-cover-warm-text); }
+/* power-up stickers: the picture is the card */
+.qt-pc.has-art { gap: 0; padding: 6px 4px; }
+.qt-pc.has-art .qt-pcart { width: 92%; height: 84px; }
+.qt-pc-small.has-art .qt-pcart { height: 70px; }
+.qt-inventory .qt-pc.has-art { padding: 4px 2px; }
+.qt-inventory .qt-pc.has-art .qt-pcart { width: 100%; height: 56px; }
+@media (max-width: 520px) { .qt-inventory .qt-pc.has-art { padding: 3px 0; } .qt-inventory .qt-pc.has-art .qt-pcart { height: 42px; } }
+.qt-endsticker { display: block; width: min(62vw, 230px); height: auto; margin: 4px auto -6px; filter: drop-shadow(0 10px 24px rgba(0,0,0,.35)); animation: qt-rein .6s cubic-bezier(.3,1.5,.5,1); }
+/* short windows: the stage and the power-ups give up room before anything scrolls */
+@media (max-height: 760px) { .qt-moments { min-height: 64px; flex-basis: 80px; } .qt-inventory .qt-pc.has-art .qt-pcart { height: 44px; } .qt-answer { min-height: 48px; padding-top: 8px; padding-bottom: 8px; } .qt-arcade { gap: 8px; } .qt-qtext { margin: 4px 4px 10px; } }
 @media (prefers-reduced-motion: reduce) { .qt-root *, .qt-root { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; } }
 `;

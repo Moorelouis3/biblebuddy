@@ -148,7 +148,9 @@ export const POWER_UPS: Record<PowerUpId, PowerUp> = {
 export const POWER_UP_IDS = Object.keys(POWER_UPS) as PowerUpId[];
 
 /** Icon files that exist (public/games/trivia/powerups/<id>.webp). Add an id when its art lands. */
-export const POWER_UP_ART = new Set<PowerUpId>([]);
+export const POWER_UP_ART = new Set<PowerUpId>(["red_sea", "jericho", "sling", "sun_still", "sundial", "double_portion", "grace"]);
+/** The 160px version, for the buttons in the round. */
+export const powerUpSmall = (id: PowerUpId) => (POWER_UP_ART.has(id) ? `/games/trivia/powerups/${id}-small.webp` : null);
 export const powerUpArt = (id: PowerUpId) => (POWER_UP_ART.has(id) ? `/games/trivia/powerups/${id}.webp` : null);
 
 /** A random power-up, by weight. rand is 0..1. */
