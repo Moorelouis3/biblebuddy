@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-18-explained",
+    title: "2 Chronicles 18 Explained: Micaiah, Ahab, and the Lying Spirit",
+    description:
+      "2 Chronicles 18 explained verse by verse: Jehoshaphat's alliance with Ahab, Micaiah's true prophecy, the lying spirit, and the disguise that could not save a king.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-18-explained",
+    publishedAt: "2026-12-19",
+    readTime: "16 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 18 Explained 📖",
+      content:
+        "A king has 400 prophets telling him what he wants to hear.\nOne man tells him the truth instead.\n\n📌 A unanimous answer is not the same thing as a true one.\n\n📖 Micaiah risks prison to speak God's actual word.\n📖 A lying spirit explains why the 400 all agreed.\n📖 A king's disguise fails against his own prophecy.\n\nNew article on:\n🟢 why God let a **lying spirit** go out\n🟢 how this chapter matches **1 Kings 22**\n🟢 what Jehoshaphat's alliance actually **cost him**\n\nWhat honest voice have you been avoiding lately? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-17-explained",
     title: "2 Chronicles 17 Explained: A King Who Sent Teachers Before He Sent Soldiers",
     description:
