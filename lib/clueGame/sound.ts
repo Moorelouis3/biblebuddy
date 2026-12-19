@@ -289,22 +289,22 @@ export const quickSound = {
   hop(step: number) {
     tone(440 + step * 60, 0, 0.12, { type: "triangle", vol: 0.14, to: 660 + step * 60 });
   },
-  /** One "weather" sound per power-up. */
+  /** One sound per Bible power-up. */
   power(id: string) {
-    if (id === "earthquake") {
-      swish(0, 0.9, 120, 60, 0.5);
-      tone(55, 0, 0.9, { type: "sawtooth", vol: 0.14, to: 40 });
-    } else if (id === "fire") {
-      swish(0, 0.8, 600, 2400, 0.35);
-      swish(0.2, 0.6, 1800, 900, 0.2);
-    } else if (id === "frost" || id === "time_freeze") {
-      [2093, 2637, 3136].forEach((f, i) => tone(f, i * 0.07, 0.4, { type: "sine", vol: 0.08 }));
-      swish(0, 0.5, 5000, 3000, 0.12);
-    } else if (id === "snowstorm") {
-      swish(0, 1.1, 900, 2600, 0.28);
-    } else if (id === "lightning") {
-      swish(0, 0.08, 6000, 2000, 0.5);
-      tone(70, 0.05, 0.7, { type: "sawtooth", vol: 0.16, to: 40 });
+    if (id === "red_sea") {
+      swish(0, 1.1, 300, 1400, 0.4);
+      swish(0.25, 0.9, 1400, 300, 0.3);
+    } else if (id === "jericho") {
+      [523, 659, 784].forEach((f, i) => tone(f, i * 0.12, 0.25, { type: "square", vol: 0.08 }));
+      swish(0.45, 0.8, 120, 60, 0.5);
+      tone(55, 0.45, 0.8, { type: "sawtooth", vol: 0.14, to: 40 });
+    } else if (id === "sling") {
+      swish(0, 0.35, 800, 3000, 0.3);
+      tone(90, 0.35, 0.25, { type: "triangle", vol: 0.2, to: 60 });
+    } else if (id === "sun_still") {
+      [523, 784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.6, { type: "sine", vol: 0.1 }));
+    } else if (id === "sundial") {
+      [1047, 880, 784, 659].forEach((f, i) => tone(f, i * 0.07, 0.15, { type: "triangle", vol: 0.12 }));
     } else {
       [659, 880, 1175].forEach((f, i) => tone(f, i * 0.06, 0.22, { type: "triangle", vol: 0.15 }));
     }

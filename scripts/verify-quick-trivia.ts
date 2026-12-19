@@ -5,8 +5,8 @@
  */
 import type { BankItem } from "../lib/clueGame/engine";
 import {
-  POWER_UP_IDS, ROUND_MS, boardFor, cleanProgress, drawPowerUp, earnsPowerUp, earnsTime, isMilestone, journeyIndex,
-  levelFrom, levelSize, orderPool, poolFor, starsFor, usable, wrongToRemove, xpFor,
+  POWER_UP_IDS, ROUND_MS, cleanProgress, drawPowerUp, earnsPowerUp, earnsTime, isMilestone, journeyIndex,
+  levelFrom, levelSize, addHeld, spendHeld, heldCount, orderPool, poolFor, starsFor, usable, wrongToRemove, xpFor,
 } from "../lib/clueGame/quickStudy";
 
 let failed = 0;
@@ -24,7 +24,6 @@ check("0 XP is level 1", levelFrom(0).level === 1 && levelFrom(0).into === 0);
 check("200 XP is level 2", levelFrom(200).level === 2 && levelFrom(200).into === 0);
 check("449 XP is still level 2", levelFrom(449).level === 2 && levelFrom(449).into === 249);
 check("journey: level 1 Genesis, level 66 Revelation, level 67 Genesis again", journeyIndex(1, 66) === 0 && journeyIndex(66, 66) === 65 && journeyIndex(67, 66) === 0);
-check("board: level 8 starts the second board", boardFor(8).board === 1 && boardFor(8).first === 8 && boardFor(7).board === 0);
 check("milestones at 5, 10, 25, 50, 75, 100, then every 50", [5, 10, 25, 50, 75, 100, 150, 200].every(isMilestone) && ![3, 7, 30, 120].some(isMilestone));
 check("+3s every third answer of a combo", earnsTime(3) && earnsTime(6) && !earnsTime(4) && !earnsTime(0));
 check("a power-up every 5 right answers", earnsPowerUp(5) && earnsPowerUp(10) && !earnsPowerUp(4) && !earnsPowerUp(0));
@@ -33,9 +32,9 @@ check("stars: many right but careless is 2, not 3", starsFor(12, 20) === 1 && st
 check("every draw is a real power-up", Array.from({ length: 50 }, (_, i) => drawPowerUp(i / 50)).every((id) => POWER_UP_IDS.includes(id)));
 check("draw at the edges", POWER_UP_IDS.includes(drawPowerUp(0)) && POWER_UP_IDS.includes(drawPowerUp(1)));
 const waiting = { waiting: true, wrongLeft: 3, frozen: false, doubled: false, shielded: false };
-check("power-ups only work while a question waits", !usable("time_bonus", { ...waiting, waiting: false }));
-check("remove-2 needs at least two wrong answers left", usable("fire", waiting) && !usable("fire", { ...waiting, wrongLeft: 1 }));
-check("no second freeze, Double XP or shield while one is on", !usable("time_freeze", { ...waiting, frozen: true }) && !usable("double_xp", { ...waiting, doubled: true }) && !usable("second_chance", { ...waiting, shielded: true }));
+check("power-ups only work while a question waits", !usable("sundial", { ...waiting, waiting: false }));
+check("remove-2 needs at least two wrong answers left", usable("red_sea", waiting) && !usable("red_sea", { ...waiting, wrongLeft: 1 }));
+check("no second freeze, Double XP or shield while one is on", !usable("sun_still", { ...waiting, frozen: true }) && !usable("double_portion", { ...waiting, doubled: true }) && !usable("grace", { ...waiting, shielded: true }));
 let seed = 1;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 for (let k = 0; k < 20; k += 1) {
@@ -51,7 +50,10 @@ check("pool falls back to every level when too few", poolFor(items, "hard", "all
 check("pool keeps the chapters", poolFor(items, "mixed", [1, 2]).every((q) => q.chapter <= 2));
 const ordered = orderPool(items, ["e0", "e1"], rand);
 check("questions seen lately come last", ordered.slice(-2).every((q) => q.id === "e0" || q.id === "e1") && ordered.length === items.length);
-check("saved progress is cleaned", JSON.stringify(cleanProgress({ xp: -5, powerUps: ["fire", "bogus", "frost"], seen: [1, "a"] })) === JSON.stringify({ xp: 0, best: 0, rounds: 0, powerUps: ["fire", "frost"], seen: ["a"] }));
+check("saved progress is cleaned", JSON.stringify(cleanProgress({ xp: -5, powerUps: { red_sea: 2, bogus: 4, grace: 40 }, seen: [1, "a"] })) === JSON.stringify({ xp: 0, best: 0, rounds: 0, powerUps: { red_sea: 2, grace: 9 }, seen: ["a"] }));
+check("old list-shaped power-ups are dropped", JSON.stringify(cleanProgress({ powerUps: ["fire"] }).powerUps) === "{}");
+check("a power-up is added and spent", (() => { const h = addHeld({}, "sling").held; return h.sling === 1 && spendHeld(h, "sling").sling === 0 && heldCount(h) === 1; })());
+check("a full kind gives another kind", (() => { const r = addHeld({ sling: 9 }, "sling"); return r.got !== "sling" && r.got !== null && r.held.sling === 9; })());
 
 if (failed) {
   console.log(`\n${failed} check(s) FAILED.`);

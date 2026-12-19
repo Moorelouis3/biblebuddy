@@ -12,11 +12,12 @@
  *  - A combo: every right answer in a row raises it, a wrong one resets it.
  *    XP for a right answer is 10 x combo (at most 100), times the question's
  *    level, doubled under Double XP. Every third answer of a combo adds 3s.
- *  - Every 5 right answers earn a power-up (5 slots, kept between rounds).
+ *  - Every 5 right answers earn a power-up. You hold a count of each kind
+ *    (at most 9), kept between rounds, shown as cards like Pflege's.
  *  - Levels need 200 XP, 50 more each level, at most 800.
  *  - Your journey: level 1 is Genesis, level 2 Exodus, and on through the 66
- *    books; after Revelation it starts again at Genesis. The board shows the
- *    books seven at a time.
+ *    books; after Revelation it starts again at Genesis. A level's questions
+ *    come from every chapter of its book.
  *  - 1 to 3 stars at the end of a round.
  *
  * The screens are components/clueGame/QuickTrivia.tsx. Pure functions only,
@@ -33,7 +34,8 @@ export const COMBO_BONUS_MS = 3_000;
 export const FREEZE_MS = 20_000;
 export const TIME_BONUS_MS = 10_000;
 export const EARN_EVERY = 5;
-export const SLOTS = 5;
+/** The most of one power-up you can hold. */
+export const MAX_HELD = 9;
 export const DOUBLE_XP_ANSWERS = 5;
 /** Waits after an answer before the next question. */
 export const NEXT_AFTER_RIGHT_MS = 700;
@@ -63,19 +65,10 @@ export function levelFrom(totalXp: number): { level: number; into: number; size:
 
 /* ---------- the journey through the books ---------- */
 
-export const STOPS_PER_BOARD = 7;
-
 /** The book a level studies: level 1 = the first book, round again after the last. */
 export function journeyIndex(level: number, bookCount: number): number {
   if (bookCount <= 0) return 0;
   return (Math.max(1, level) - 1) % bookCount;
-}
-
-/** The board a level is on and its seven levels. */
-export function boardFor(level: number): { board: number; first: number; stops: number[] } {
-  const board = Math.floor((Math.max(1, level) - 1) / STOPS_PER_BOARD);
-  const first = board * STOPS_PER_BOARD + 1;
-  return { board, first, stops: Array.from({ length: STOPS_PER_BOARD }, (_, i) => first + i) };
 }
 
 /* ---------- combo ---------- */
@@ -99,31 +92,39 @@ export function starsFor(right: number, answered: number): 0 | 1 | 2 | 3 {
 
 /* ---------- power-ups ---------- */
 
-export type PowerUpId = "earthquake" | "fire" | "frost" | "snowstorm" | "lightning" | "time_freeze" | "time_bonus" | "double_xp" | "second_chance";
+/**
+ * Bible power-ups (Louis, 2026-12-19: "come up with a list of power ups that
+ * fit bible buddy cause fire storm seems bad"). Each is a moment from
+ * Scripture that does what it did there. The icons are being drawn
+ * (docs/trivia-powerup-art-prompt.md); until a file is in
+ * public/games/trivia/powerups/, the card shows the emoji.
+ */
+export type PowerUpId = "red_sea" | "jericho" | "sling" | "sun_still" | "sundial" | "double_portion" | "grace";
 
 export type PowerUp = {
   id: PowerUpId;
-  name: string;
   icon: string;
-  /** What it does, one line. */
-  text: string;
   /** Wrong answers it takes away (0: none). */
   removes: number;
   weight: number;
+  /** Where it happens. */
+  ref: string;
 };
 
 export const POWER_UPS: Record<PowerUpId, PowerUp> = {
-  earthquake: { id: "earthquake", name: "Earthquake", icon: "🌋", text: "Shakes 2 wrong answers off the board.", removes: 2, weight: 2 },
-  fire: { id: "fire", name: "Fire", icon: "🔥", text: "Burns 2 wrong answers to ash.", removes: 2, weight: 2 },
-  frost: { id: "frost", name: "Frost", icon: "🧊", text: "Freezes 2 wrong answers and melts them.", removes: 2, weight: 2 },
-  snowstorm: { id: "snowstorm", name: "Snowstorm", icon: "❄️", text: "Buries 2 wrong answers in snow.", removes: 2, weight: 2 },
-  lightning: { id: "lightning", name: "Lightning", icon: "⚡", text: "Strikes 1 wrong answer.", removes: 1, weight: 3 },
-  time_freeze: { id: "time_freeze", name: "Time Freeze", icon: "⏸️", text: "Stops the clock for 20 seconds.", removes: 0, weight: 2 },
-  time_bonus: { id: "time_bonus", name: "+10 Seconds", icon: "⏱️", text: "Adds 10 seconds to the clock.", removes: 0, weight: 3 },
-  double_xp: { id: "double_xp", name: "Double XP", icon: "✨", text: "Your next 5 right answers pay double.", removes: 0, weight: 2 },
-  second_chance: { id: "second_chance", name: "Second Chance", icon: "🛡️", text: "Your next mistake is forgiven: try again.", removes: 0, weight: 2 },
+  red_sea: { id: "red_sea", icon: "🌊", removes: 2, weight: 2, ref: "Exodus 14:21" },
+  jericho: { id: "jericho", icon: "🧱", removes: 2, weight: 2, ref: "Joshua 6:20" },
+  sling: { id: "sling", icon: "🪨", removes: 1, weight: 3, ref: "1 Samuel 17:49" },
+  sun_still: { id: "sun_still", icon: "☀️", removes: 0, weight: 2, ref: "Joshua 10:13" },
+  sundial: { id: "sundial", icon: "⏳", removes: 0, weight: 3, ref: "2 Kings 20:11" },
+  double_portion: { id: "double_portion", icon: "✨", removes: 0, weight: 2, ref: "2 Kings 2:9" },
+  grace: { id: "grace", icon: "🕊️", removes: 0, weight: 2, ref: "Ephesians 2:8" },
 };
 export const POWER_UP_IDS = Object.keys(POWER_UPS) as PowerUpId[];
+
+/** Icon files that exist (public/games/trivia/powerups/<id>.webp). Add an id when its art lands. */
+export const POWER_UP_ART = new Set<PowerUpId>([]);
+export const powerUpArt = (id: PowerUpId) => (POWER_UP_ART.has(id) ? `/games/trivia/powerups/${id}.webp` : null);
 
 /** A random power-up, by weight. rand is 0..1. */
 export function drawPowerUp(rand: number): PowerUpId {
@@ -136,6 +137,18 @@ export function drawPowerUp(rand: number): PowerUpId {
   return POWER_UP_IDS[0];
 }
 
+export type Held = Partial<Record<PowerUpId, number>>;
+export const heldCount = (held: Held) => POWER_UP_IDS.reduce((n, id) => n + (held[id] || 0), 0);
+/** One more of a kind, at most MAX_HELD; a full kind draws another that has room. */
+export function addHeld(held: Held, id: PowerUpId): { held: Held; got: PowerUpId | null } {
+  const pick = (held[id] || 0) < MAX_HELD ? id : POWER_UP_IDS.find((p) => (held[p] || 0) < MAX_HELD);
+  if (!pick) return { held, got: null };
+  return { held: { ...held, [pick]: (held[pick] || 0) + 1 }, got: pick };
+}
+export function spendHeld(held: Held, id: PowerUpId): Held {
+  return { ...held, [id]: Math.max(0, (held[id] || 0) - 1) };
+}
+
 /** Can it be used right now? */
 export function usable(
   id: PowerUpId,
@@ -144,9 +157,9 @@ export function usable(
   if (!q.waiting) return false;
   const p = POWER_UPS[id];
   if (p.removes) return q.wrongLeft > 1; // always leave one wrong answer
-  if (id === "time_freeze") return !q.frozen;
-  if (id === "double_xp") return !q.doubled;
-  if (id === "second_chance") return !q.shielded;
+  if (id === "sun_still") return !q.frozen;
+  if (id === "double_portion") return !q.doubled;
+  if (id === "grace") return !q.shielded;
   return true;
 }
 
@@ -199,12 +212,12 @@ export type QuickProgress = {
   xp: number;
   best: number;
   rounds: number;
-  powerUps: PowerUpId[];
+  powerUps: Held;
   seen: string[];
 };
 
 export const PROGRESS_KEY = "bb:quick-trivia:v1";
-export const EMPTY_PROGRESS: QuickProgress = { xp: 0, best: 0, rounds: 0, powerUps: [], seen: [] };
+export const EMPTY_PROGRESS: QuickProgress = { xp: 0, best: 0, rounds: 0, powerUps: {}, seen: [] };
 
 export function cleanProgress(raw: unknown): QuickProgress {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
@@ -213,7 +226,9 @@ export function cleanProgress(raw: unknown): QuickProgress {
     xp: num(r.xp),
     best: num(r.best),
     rounds: num(r.rounds),
-    powerUps: (Array.isArray(r.powerUps) ? r.powerUps : []).filter((p): p is PowerUpId => POWER_UP_IDS.includes(p as PowerUpId)).slice(0, SLOTS),
+    powerUps: Object.fromEntries(
+      POWER_UP_IDS.map((id) => [id, Math.min(MAX_HELD, num((r.powerUps as Record<string, unknown> | undefined)?.[id]))]).filter(([, n]) => (n as number) > 0),
+    ) as Held,
     seen: (Array.isArray(r.seen) ? r.seen : []).filter((s): s is string => typeof s === "string").slice(-300),
   };
 }
