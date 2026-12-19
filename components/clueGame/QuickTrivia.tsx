@@ -738,6 +738,8 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
         lastPraise.current = praise?.phrase ?? null;
         setLob((n) => (n + 1) % LOB_COUNT);
         pop("lob", "", praise ? 1300 : 900, praise?.src);
+        // A sticker gets its moment before the next question slides in under it (the clock is stopped meanwhile).
+        if (praise) wait = Math.max(wait, 1150);
       }
       const after = levelFrom(progressRef.current.xp + r.xp).level;
       if (after > before) {
@@ -1248,7 +1250,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
                   const leaving = q.leaving?.idx.includes(d) ? `qt-pu-${q.leaving.kind}` : "";
                   const isRight = d === correct;
                   let cls = "";
-                  if (q.state === "right") cls = isRight ? "is-right qt-pop" : `qt-ab-${q.exit}`;
+                  if (q.state === "right") cls = isRight ? "is-right qt-good" : "is-dim";
                   if (q.state === "wrong") cls = isRight ? "is-right" : d === q.picked ? "is-wrong qt-shake" : "is-dim";
                   if (q.shake === d) cls = "is-wrong qt-shake";
                   return (
@@ -1294,22 +1296,25 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
                 )}
               </span>
             ))}
-          {(() => {
-            const c = CENTER_ORDER.map((k) => pops.find((p) => p.kind === k)).find(Boolean);
-            if (!c) return null;
-            const text = c.kind === "lob" ? t(`games.quick.lob.${lob}` as MessageKey) : c.text;
-            return (
-              <span key={c.id} className={`qt-mcenter qt-mcenter-${c.kind}`}>
-                {c.art ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.art} alt={text} className={`qt-sticker ${c.kind === "milestone" || c.kind === "level" ? "is-big" : ""}`} />
-                ) : (
-                  <span className={`qt-popmsg qt-pop-${c.kind}`}>{text}</span>
-                )}
-              </span>
-            );
-          })()}
         </div>
+        {/* The big moments get their own layer over the card, so a sticker can be big without taking room from the answers. */}
+        <div className="qt-overlay" aria-live="polite">
+            {(() => {
+              const c = CENTER_ORDER.map((k) => pops.find((p) => p.kind === k)).find(Boolean);
+              if (!c) return null;
+              const text = c.kind === "lob" ? t(`games.quick.lob.${lob}` as MessageKey) : c.text;
+              return (
+                <span key={c.id} className={`qt-mcenter qt-mcenter-${c.kind}`}>
+                  {c.art ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={c.art} alt={text} className={`qt-sticker ${c.kind === "milestone" || c.kind === "level" ? "is-big" : ""}`} />
+                  ) : (
+                    <span className={`qt-popmsg qt-pop-${c.kind}`}>{text}</span>
+                  )}
+                </span>
+              );
+            })()}
+          </div>
         <LevelBar xp={progress.xp + (r?.xp ?? 0)} />
         <div className="qt-inventory" aria-label={t("games.quick.powerUps")}>
           {POWER_UP_IDS.map((id) => (
@@ -1684,5 +1689,27 @@ html[data-bb-cover] .qt-journey .qt-stopname.is-here { background: var(--bb-cove
 .qt-endsticker { display: block; width: min(62vw, 230px); height: auto; margin: 4px auto -6px; filter: drop-shadow(0 10px 24px rgba(0,0,0,.35)); animation: qt-rein .6s cubic-bezier(.3,1.5,.5,1); }
 /* short windows: the stage and the power-ups give up room before anything scrolls */
 @media (max-height: 760px) { .qt-moments { min-height: 64px; flex-basis: 80px; } .qt-inventory .qt-pc.has-art .qt-pcart { height: 44px; } .qt-answer { min-height: 48px; padding-top: 8px; padding-bottom: 8px; } .qt-arcade { gap: 8px; } .qt-qtext { margin: 4px 4px 10px; } }
+/* big pop-ups (Louis, 2026-12-19: "the pop-ups don't look big enough", especially on the phone) */
+.qt-arcade { position: relative; }
+.qt-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; border-radius: inherit; }
+.qt-overlay .qt-mcenter { position: absolute; inset: auto 0 22% 0; height: clamp(190px, 36vh, 320px); display: flex; align-items: center; justify-content: center; }
+.qt-overlay .qt-sticker { height: 100%; width: auto; max-width: 92%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 22px rgba(0,0,0,.45)); animation: qt-sticker-in 1.3s cubic-bezier(.3,1.4,.5,1) forwards; }
+.qt-overlay .qt-sticker.is-big { animation: qt-sticker-big 1.6s cubic-bezier(.3,1.4,.5,1) forwards; filter: drop-shadow(0 0 26px rgba(251,191,36,.85)); }
+.qt-overlay .qt-pop-lob { font-size: 44px; }
+.qt-overlay .qt-pop-milestone, .qt-overlay .qt-pop-level { font-size: 36px; padding: 16px 28px; }
+.qt-overlay .qt-pop-earned, .qt-overlay .qt-pop-power, .qt-overlay .qt-pop-shield { font-size: 22px; padding: 12px 22px; }
+.qt-overlay .qt-popmsg { position: static; }
+.qt-xpart { height: clamp(64px, 9vh, 90px); }
+.qt-mslot .qt-pop-xp, .qt-mslot .qt-pop-time { font-size: 28px; }
+.qt-mslot .qt-pop-combo { font-size: 30px; }
+.qt-moments { min-height: 70px; flex: 1 1 90px; max-height: 160px; }
+@keyframes qt-sticker-in { 0% { transform: scale(.3) rotate(-6deg); opacity: 0; } 18% { transform: scale(1.08) rotate(2deg); opacity: 1; } 30% { transform: scale(1) rotate(0); } 82% { transform: scale(1); opacity: 1; } 100% { transform: scale(.92) translateY(-12px); opacity: 0; } }
+@keyframes qt-sticker-big { 0% { transform: scale(.2) rotate(-10deg); opacity: 0; } 15% { transform: scale(1.12) rotate(3deg); opacity: 1; } 28% { transform: scale(1) rotate(0); } 85% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.05); opacity: 0; } }
+/* the right answer: stays where it is, turns green with a tick */
+.qt-good { animation: qt-good .5s ease-out; }
+.qt-answer.qt-good::after { content: "✓"; margin-left: 10px; font-weight: 900; }
+.qt-answer.is-dim { opacity: .35; transition: opacity .25s; }
+@keyframes qt-good { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.7); } 100% { box-shadow: 0 0 0 14px rgba(34,197,94,0); } }
+@media (max-height: 760px) { .qt-moments { min-height: 56px; flex-basis: 60px; } .qt-overlay .qt-mcenter { bottom: 18%; height: clamp(170px, 34vh, 260px); } }
 @media (prefers-reduced-motion: reduce) { .qt-root *, .qt-root { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; } }
 `;
