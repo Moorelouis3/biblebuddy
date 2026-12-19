@@ -1057,6 +1057,16 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
           )}
         </div>
 
+        {/* Its own strip for the small moments (combo, praise, +XP, +time, a power-up earned or used), so they never sit on the question. */}
+        <div className="qt-moments" aria-live="polite">
+          {pops
+            .filter((p) => p.kind !== "milestone" && p.kind !== "level")
+            .map((p) => (
+              <span key={p.id} className={`qt-mslot qt-mslot-${p.kind}`}>
+                <span className={`qt-popmsg qt-pop-${p.kind}`}>{p.kind === "lob" ? t(`games.quick.lob.${lob}` as MessageKey) : p.text}</span>
+              </span>
+            ))}
+        </div>
         <LevelBar xp={progress.xp + (r?.xp ?? 0)} />
         <div className="qt-inventory" aria-label={t("games.quick.powerUps")}>
           {POWER_UP_IDS.map((id) => (
@@ -1067,11 +1077,13 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
 
       {/* Moments over the round */}
       <div className="qt-pops" aria-live="polite">
-        {pops.map((p) => (
-          <span key={p.id} className={`qt-popmsg qt-pop-${p.kind}`}>
-            {p.kind === "lob" ? t(`games.quick.lob.${lob}` as MessageKey) : p.text}
-          </span>
-        ))}
+        {pops
+          .filter((p) => p.kind === "milestone" || p.kind === "level")
+          .map((p) => (
+            <span key={p.id} className={`qt-popmsg qt-pop-${p.kind}`}>
+              {p.text}
+            </span>
+          ))}
       </div>
       {stone ? <span className="qt-stone" aria-hidden="true" /> : null}
       {frozen ? <div className="qt-sunglow" aria-hidden="true" /> : null}
@@ -1093,7 +1105,7 @@ html:not([data-bb-cover]) .qt-full, html:not([data-bb-cover]) .qt-sky { backgrou
 .qt-root h1, .qt-root h2, .qt-root p { color: inherit; }
 
 .qt-home { min-height: 100dvh; padding: calc(env(safe-area-inset-top) + 14px) 18px 130px; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-.qt-full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px); background-color: rgba(4, 8, 20, 0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.qt-full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px); background-color: rgba(4, 8, 20, 0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .qt-scroll { overflow-y: auto; }
 .qt-top { display: flex; align-items: center; justify-content: space-between; }
 .qt-icon { width: 44px; height: 44px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: var(--qt-navy); background: rgba(255,255,255,.92); text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
@@ -1159,7 +1171,7 @@ button.qt-pc.is-held:active { transform: translateY(3px); box-shadow: 0 1px 0 #D
 .qt-chapters button.is-on { background: var(--qt-blue); border-color: var(--qt-blue); color: #fff; }
 
 /* the round: one light card, like Pflege's */
-.qt-arcade { width: 100%; max-width: 600px; margin: 0 auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 18px; background: var(--qt-card); border: 3px solid rgba(255,255,255,.85); border-radius: 32px; padding: 18px 20px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.4); overflow-y: auto; }
+.qt-arcade { width: 100%; max-width: 600px; margin: 0 auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; background: var(--qt-card); border: 3px solid rgba(255,255,255,.85); border-radius: 28px; padding: 14px 18px 16px; box-shadow: 0 20px 60px rgba(0,0,0,.4); overflow-y: auto; }
 .qt-hud { display: flex; align-items: center; gap: 10px; }
 .qt-badge { padding: 6px 12px; border-radius: 999px; font-weight: 900; font-size: 16px; border: 2px solid #FCD34D; background: #FFF7E0; color: #EA580C; }
 .qt-combo { box-shadow: 0 0 14px rgba(251,191,36,.55); animation: qt-bump .3s ease-out; }
@@ -1176,26 +1188,41 @@ button.qt-pc.is-held:active { transform: translateY(3px); box-shadow: 0 1px 0 #D
 .qt-clockrow.is-low .qt-clocknum { color: #DC2626; animation: qt-bump 1s ease-in-out infinite; }
 .qt-clockrow.is-frozen .qt-clockfill { background: linear-gradient(90deg, #FBBF24, #F59E0B); animation: qt-glanz 1.4s ease-in-out infinite; }
 .qt-clockrow.is-frozen .qt-clocknum { color: #D97706; }
-.qt-stage { flex: 1 0 auto; display: flex; flex-direction: column; padding-top: 8px; }
+.qt-stage { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
 .qt-arcade > * { flex-shrink: 0; }
 .qt-countwrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 260px; }
 .qt-count { font-size: 130px; font-weight: 900; color: var(--qt-navy); animation: qt-zahl .6s ease-out; }
 .qt-count.is-go { font-size: 88px; color: var(--qt-blue); }
 .qt-ref { text-align: center; font-size: 14px; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; color: var(--qt-muted); }
-.qt-qtext { text-align: center; font-size: 26px; font-weight: 900; line-height: 1.3; margin: 14px 4px 28px; }
-.qt-answers { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.qt-qtext { text-align: center; font-size: clamp(20px, 3.2vh + 8px, 26px); font-weight: 900; line-height: 1.3; margin: 8px 4px 18px; }
+.qt-answers { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .qt-answers.is-grid { grid-template-columns: 1fr 1fr; }
-.qt-answer { min-height: 78px; border-radius: 20px; padding: 14px 16px; font-size: 21px; font-weight: 900; color: var(--qt-navy); background: #fff; border: 2px solid var(--qt-line); box-shadow: 0 5px 0 #D5DEEE; text-align: center; line-height: 1.25; }
+.qt-answer { min-height: 64px; border-radius: 18px; padding: 12px 14px; font-size: clamp(17px, 2vh + 6px, 21px); font-weight: 900; color: var(--qt-navy); background: #fff; border: 2px solid var(--qt-line); box-shadow: 0 5px 0 #D5DEEE; text-align: center; line-height: 1.25; }
 .qt-answer:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #D5DEEE; }
 .qt-answer:disabled { cursor: default; }
 .qt-answer.is-gap { visibility: hidden; }
 .qt-answer.is-right { background: #DCFCE7; color: #14532D; border-color: #22C55E; box-shadow: 0 5px 0 #16A34A; }
 .qt-answer.is-wrong { background: #FEE2E2; color: #7F1D1D; border-color: #EF4444; box-shadow: 0 5px 0 #DC2626; }
 .qt-answer.is-dim { opacity: .35; }
-.qt-wrongbox { margin-top: 18px; text-align: left; background: #FEE2E2; color: #7F1D1D; border-radius: 18px; padding: 14px 16px; font-size: 16px; line-height: 1.45; animation: qt-rein .3s ease-out; }
+.qt-wrongbox { margin-top: 12px; text-align: left; background: #FEE2E2; color: #7F1D1D; border-radius: 18px; padding: 14px 16px; font-size: 16px; line-height: 1.45; animation: qt-rein .3s ease-out; }
 .qt-wrongref { color: #B91C1C; font-size: 13px; margin-top: 6px; }
-.qt-inventory { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(92px, calc((100% - 48px) / 5)); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 8px; margin: 0 -2px; }
-.qt-inventory .qt-pc { scroll-snap-align: start; }
+.qt-inventory { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding: 2px 0 4px; }
+.qt-inventory .qt-pc { min-height: 0; padding: 8px 2px 8px; gap: 4px; border-radius: 14px; }
+.qt-inventory .qt-pcart { font-size: 28px; width: 40px; height: 34px; }
+.qt-inventory .qt-pcname { font-size: 10px; }
+.qt-inventory .qt-pccount { min-width: 20px; height: 20px; font-size: 11px; right: 3px; top: 3px; bottom: auto; }
+@media (max-width: 520px) { .qt-inventory { gap: 5px; } .qt-inventory .qt-pc { padding: 10px 0 9px; } .qt-inventory .qt-pcname { display: none; } .qt-inventory .qt-pcart { font-size: 28px; width: 36px; height: 34px; } .qt-inventory .qt-pccount { min-width: 18px; height: 18px; font-size: 10px; right: 1px; top: 1px; } .qt-answer { min-height: 54px; padding: 10px 12px; } .qt-arcade { padding: 12px 12px 14px; gap: 10px; } .qt-moments { height: 56px; } }
+.qt-moments { position: relative; height: 64px; flex-shrink: 0; pointer-events: none; }
+.qt-mslot { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
+.qt-mslot .qt-popmsg { position: static; }
+.qt-mslot-combo { top: 0; }
+.qt-mslot-lob, .qt-mslot-earned, .qt-mslot-power, .qt-mslot-shield { bottom: 0; }
+.qt-mslot-xp { top: 0; justify-content: flex-end; }
+.qt-mslot-time { top: 0; justify-content: flex-start; }
+.qt-mslot .qt-pop-xp, .qt-mslot .qt-pop-time { font-size: 22px; }
+.qt-mslot .qt-pop-combo { font-size: 24px; }
+.qt-mslot .qt-pop-lob { font-size: 26px; }
+.qt-mslot .qt-pop-earned, .qt-mslot .qt-pop-power, .qt-mslot .qt-pop-shield { font-size: 16px; padding: 8px 16px; }
 
 /* moments */
 .qt-pops { position: fixed; inset: 0; z-index: 70; pointer-events: none; display: flex; align-items: center; justify-content: center; }
