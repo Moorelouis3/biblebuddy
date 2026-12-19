@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-20-explained",
+    title: "2 Chronicles 20 Explained: A Battle Judah Never Had to Fight",
+    description:
+      "2 Chronicles 20 explained verse by verse: Jehoshaphat's prayer, Jahaziel's prophecy, the singers who marched ahead of the army, and the valley of Berachah.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-20-explained",
+    publishedAt: "2026-12-19",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 20 Explained 📖",
+      content:
+        "Three armies are marching on Judah.\nThe king has no battle plan at all.\n\n📌 \"Neither know we what to do\" became the prayer God actually answered.\n\n📖 Jehoshaphat prays in front of the whole nation, not just his commanders.\n📖 Singers march ahead of the army instead of soldiers.\n📖 Three enemy nations destroy each other before Judah ever fights.\n\nNew article on:\n🟢 why the **valley of Berachah** got its name\n🟢 who **Jahaziel** was, and why his family name matters\n🟢 the closing verses that **complicate** the win\n\nWhat do you do when you honestly don't know what to do? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-19-explained",
     title: "2 Chronicles 19 Explained: A Rebuke, Then a Nation of Judges",
     description:
