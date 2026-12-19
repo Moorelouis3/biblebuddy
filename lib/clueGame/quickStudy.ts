@@ -271,3 +271,42 @@ export function cleanProgress(raw: unknown): QuickProgress {
     ),
   };
 }
+
+/* ---------- the journey: 66 levels, one per book ---------- */
+
+/**
+ * The main game (Louis, 2026-12-19): "66 levels for each book ... you move
+ * forward by XP ... you start at Genesis". Level n is the n-th book of the
+ * Bible; a round on it pulls from every chapter of that book. XP is the only
+ * way forward. The board shows 11 boards of 6 stones (he chose 11 x 6).
+ */
+export const JOURNEY_LEVELS = 66;
+export const BOARD_STONES_PER = 6;
+export const BOARD_COUNT = Math.ceil(JOURNEY_LEVELS / BOARD_STONES_PER);
+
+/** Your journey level from total XP, 1..66 (it stops at Revelation). */
+export const journeyLevel = (totalXp: number) => Math.min(JOURNEY_LEVELS, levelFrom(totalXp).level);
+
+/** Which board (1..11) a level sits on, and the levels on a board. */
+export const boardOf = (level: number) => Math.ceil(Math.min(JOURNEY_LEVELS, Math.max(1, level)) / BOARD_STONES_PER);
+export const levelsOnBoard = (board: number) =>
+  Array.from({ length: BOARD_STONES_PER }, (_, k) => (board - 1) * BOARD_STONES_PER + k + 1).filter((l) => l <= JOURNEY_LEVELS);
+
+/**
+ * Where the 6 stones sit on a board, as % x / % y, bottom stone first. Every
+ * board uses this until its painted picture is in and measured
+ * (docs/trivia-art/BOARDS.md).
+ */
+export const DEFAULT_STONES: Array<[number, number]> = [[50, 88], [72, 73], [30, 58], [68, 43], [32, 28], [55, 13]];
+export const BOARD_STONES: Partial<Record<number, Array<[number, number]>>> = {};
+export const stonesFor = (board: number) => BOARD_STONES[board] ?? DEFAULT_STONES;
+
+/** Boards whose picture is in public/games/trivia/boards/board-NN.webp. */
+export const BOARD_ART = new Set<number>([]);
+export const boardArt = (board: number) => (BOARD_ART.has(board) ? `/games/trivia/boards/board-${String(board).padStart(2, "0")}.webp` : null);
+
+/** A book round's questions: Easy and Medium from every chapter, unseen first, run until the clock stops. */
+export const BOOK_ROUND_MAX = 60;
+export function bookRound(items: BankItem[], seen: string[], rand: () => number): BankItem[] {
+  return orderPool(items.filter((q) => q.level === "beginner" || q.level === "medium"), seen, rand).slice(0, BOOK_ROUND_MAX);
+}

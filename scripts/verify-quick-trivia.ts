@@ -6,7 +6,7 @@
 import type { BankItem } from "../lib/clueGame/engine";
 import {
   POWER_UP_IDS, ROUND_MS, cleanProgress, drawPowerUp, earnsPowerUp, earnsTime, isMilestone, chapterAfter, chapterKey, chapterRound, nextChapter,
-  levelFrom, levelSize, addHeld, spendHeld, heldCount, orderPool, starsFor, usable, wrongToRemove, xpFor,
+  levelFrom, levelSize, addHeld, spendHeld, heldCount, orderPool, starsFor, usable, wrongToRemove, xpFor, journeyLevel, boardOf, levelsOnBoard, BOARD_COUNT, JOURNEY_LEVELS, bookRound, stonesFor,
 } from "../lib/clueGame/quickStudy";
 
 let failed = 0;
@@ -66,6 +66,12 @@ check("old list-shaped power-ups are dropped", JSON.stringify(cleanProgress({ po
 check("a power-up is added and spent", (() => { const h = addHeld({}, "sling").held; return h.sling === 1 && spendHeld(h, "sling").sling === 0 && heldCount(h) === 1; })());
 check("a full kind gives another kind", (() => { const r = addHeld({ sling: 9 }, "sling"); return r.got !== "sling" && r.got !== null && r.held.sling === 9; })());
 
+check("the journey is 66 levels on 11 boards of 6", JOURNEY_LEVELS === 66 && BOARD_COUNT === 11 && levelsOnBoard(11).join() === "61,62,63,64,65,66" && levelsOnBoard(1).join() === "1,2,3,4,5,6");
+check("a level's board", boardOf(1) === 1 && boardOf(6) === 1 && boardOf(7) === 2 && boardOf(66) === 11 && boardOf(99) === 11);
+check("everyone starts at Genesis", journeyLevel(0) === 1 && journeyLevel(levelSize(1)) === 2);
+check("the journey stops at Revelation", journeyLevel(10_000_000) === 66);
+check("every board has 6 stones", Array.from({ length: 11 }, (_, i) => stonesFor(i + 1).length).every((n) => n === 6));
+check("a book round is Easy and Medium only, no repeats", (() => { const b = bookRound(items, [], rand); return b.every((q) => q.level !== "hard") && new Set(b.map((q) => q.id)).size === b.length && b.length > 0; })());
 if (failed) {
   console.log(`\n${failed} check(s) FAILED.`);
   process.exit(1);
