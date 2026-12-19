@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-16-explained",
+    title: "2 Chronicles 16 Explained: When Asa Stopped Relying on God",
+    description:
+      "2 Chronicles 16 explained verse by verse: Asa's alliance with Syria, Hanani's rebuke, his imprisonment, and the disease Asa still would not bring to God.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-16-explained",
+    publishedAt: "2026-12-19",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 16 Explained 📖",
+      content:
+        "Asa once won a battle against a million men with one prayer.\nNow a small problem shows up, and he skips the prayer.\n\n📌 A plan can work and still cost you something.\n\n📖 Asa pays Syria instead of asking God for help.\n📖 A seer rebukes him, and Asa throws him in prison.\n📖 A foot disease comes, and Asa still won't pray.\n\nNew article on:\n🟢 what **\"the eyes of the LORD run to and fro\"** really means\n🟢 why Asa's plan being **successful** didn't make it right\n🟢 the pattern that followed him all the way to his **deathbed**\n\nWhat's the one problem you're solving on your own right now? 🙏",
+    },
+  },
+  {
     slug: "why-did-god-choose-noah",
     title: "Why Did God Choose Noah?",
     description:
