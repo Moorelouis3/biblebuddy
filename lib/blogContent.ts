@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-17-explained",
+    title: "2 Chronicles 17 Explained: A King Who Sent Teachers Before He Sent Soldiers",
+    description:
+      "2 Chronicles 17 explained verse by verse: Jehoshaphat's kingdom wide teaching mission, the fear that fell on his neighbors, and the massive army that closes the chapter.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-17-explained",
+    publishedAt: "2026-12-19",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 17 Explained 📖",
+      content:
+        "A new king takes the throne.\nHis first big move isn't an army. It's teachers.\n\n📌 Growth followed the teaching, not the other way around.\n\n📖 Jehoshaphat sends 16 people to teach the law in every city.\n📖 Fear of the LORD stops a war before it starts.\n📖 Gifts arrive from nations Judah never fought.\n\nNew article on:\n🟢 why he sent **teachers before soldiers**\n🟢 how 1 Kings and Chronicles **both describe** the high places\n🟢 what his army numbers actually **add up to**\n\nWhat do you put first in your own house? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-16-explained",
     title: "2 Chronicles 16 Explained: When Asa Stopped Relying on God",
     description:
