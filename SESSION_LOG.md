@@ -14295,3 +14295,11 @@ Not live yet: this post and the blogContent.ts entry, committed and pushed to ma
 Article: Why Did God Choose Noah? | Words: ~3388 | Category: Bible Insights | Status: pass
 Queue remaining: 25
 Not live yet: this post and the blogContent.ts entry, committed and pushed to main untagged per the 2026-10-10 decision - goes live at the next scheduled deploy (08:05 Berlin), not immediately.
+
+## 2026-12-19 (Bug Fixer run)
+Marching orders: work through open bug reports per docs/BUG_FIXER_AGENT.md.
+Today: fetched the open queue (25 open, not paused, nothing stale sitting in needs_louis/awaiting_approval visible to this endpoint). Took the oldest 5, all no-reporter automated telemetry. Four were one connection-drop cluster on the Study Plan page from 26 Nov 8:11pm UTC (article comments, its comment count, blocked popups, and devotional progress all failing within about a second and a half on one visitor's device as their connection dropped while the page loaded everything at once; devotional progress recurred once more on 29 Nov, same cause) - closed the first as not_a_bug and the other three as duplicates of it. The fifth was a separate single drop on the Settings page (profile stats failing to save on one Android phone, 26 Nov 8:39pm UTC) - closed not_a_bug. Checked the actual loading/saving code for all of these; nothing shared or broken ties them together, and the app already reports clearly instead of hanging when a connection is genuinely lost.
+Done: no code change this run - all five were ordinary dropped-connection noise, not app bugs. No reporters on any of the five, so no replies were needed.
+Not live yet: nothing from this run. 11 commits already on main (chapter library notes, one blog post) waiting on the next scheduled deploy, Sat 10:05 Berlin (`npm run pending`).
+Still open: 20 reports left in the queue, including the rest of a second Settings-page connection-drop cluster from the same moment as today's fifth report, plus six "Failed to load chunk" crash reports (stale page after a deploy, the long-established self-healing pattern) and a ten-way connection-drop cluster on the Bible reading page - all for the next run under the 5-bug cap.
+Next: next scheduled run (14:30 UTC) picks up the oldest 5 of the remaining 20, starting with the rest of the Settings-page cluster.
