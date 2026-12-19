@@ -188,3 +188,4 @@
 2026-12-18T09:02:26Z | 10 commits | 2 Chronicles 11-13 Explained chapter library entries (start + explained, verify-live checks), and the OpenAI monthly cap raise ($10 -> $25) for Lil Louis
 2026-12-18T17:02:11Z | 7 commits | 2 Chronicles 14 & 15 Explained chapter library entries (start + explained, verify-live checks), and the Lil Louis answer-language fix (English questions now get English answers)
 2026-12-19T09:02:03Z | 12 commits | 2 Chronicles 16-18 Explained chapter library entries (start + explained, verify-live checks), a blog article (Why Did God Choose Noah?), and a Bug Fixer session log
+2026-12-19T17:02:12Z | 12 commits | Chapter library entries for 2 Chronicles 19 and 20 (start + explained, verify-live checks), Bible Trivia renamed to Quick Study (60-second timed rounds, combos, power-ups, a book-by-book journey map across 11 boards)
