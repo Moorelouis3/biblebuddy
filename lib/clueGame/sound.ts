@@ -240,6 +240,77 @@ export const clueSound = {
   },
 };
 
+/**
+ * The Quick Study round's arcade sounds (components/clueGame/QuickTrivia.tsx),
+ * after Pflege auf Deutsch's (study-buddy src/lib/sfx.js): a count-in, a note
+ * that climbs with the combo, the last-seconds tick, a buzzer, the stars and
+ * one sound per power-up. Same mute switch as every other trivia sound.
+ */
+const C_SCALE = [523, 587, 659, 698, 784, 880, 988, 1047];
+export const quickSound = {
+  count() {
+    tone(660, 0, 0.12, { type: "square", vol: 0.1 });
+  },
+  go() {
+    tone(988, 0, 0.1, { type: "square", vol: 0.12 });
+    tone(1319, 0.08, 0.3, { type: "square", vol: 0.12 });
+  },
+  /** A right answer: the note climbs with the combo, eight steps C5 to C6. */
+  combo(n: number) {
+    const f = C_SCALE[Math.min(C_SCALE.length - 1, Math.max(0, n - 1))];
+    tone(f, 0, 0.09, { type: "square", vol: 0.1 });
+    tone(f * 1.5, 0.07, 0.16, { type: "square", vol: 0.08 });
+    void tapHaptic("success");
+  },
+  wrong() {
+    clueSound.wrong();
+  },
+  tick() {
+    tone(1200, 0, 0.04, { type: "square", vol: 0.06 });
+  },
+  timeUp() {
+    tone(220, 0, 0.6, { type: "sawtooth", vol: 0.14, to: 160 });
+    tone(226, 0, 0.6, { type: "sawtooth", vol: 0.1, to: 166 });
+  },
+  star(i: number) {
+    tone(784 + i * 196, 0, 0.25, { type: "triangle", vol: 0.2 });
+    tone(1568 + i * 392, 0.05, 0.2, { type: "sine", vol: 0.08 });
+  },
+  /** A power-up earned. */
+  earned() {
+    [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.06, 0.2, { type: "triangle", vol: 0.16 }));
+  },
+  milestone() {
+    clueSound.fanfare(true);
+  },
+  levelUp() {
+    [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.09, 0.3, { type: "square", vol: 0.1 }));
+  },
+  hop(step: number) {
+    tone(440 + step * 60, 0, 0.12, { type: "triangle", vol: 0.14, to: 660 + step * 60 });
+  },
+  /** One "weather" sound per power-up. */
+  power(id: string) {
+    if (id === "earthquake") {
+      swish(0, 0.9, 120, 60, 0.5);
+      tone(55, 0, 0.9, { type: "sawtooth", vol: 0.14, to: 40 });
+    } else if (id === "fire") {
+      swish(0, 0.8, 600, 2400, 0.35);
+      swish(0.2, 0.6, 1800, 900, 0.2);
+    } else if (id === "frost" || id === "time_freeze") {
+      [2093, 2637, 3136].forEach((f, i) => tone(f, i * 0.07, 0.4, { type: "sine", vol: 0.08 }));
+      swish(0, 0.5, 5000, 3000, 0.12);
+    } else if (id === "snowstorm") {
+      swish(0, 1.1, 900, 2600, 0.28);
+    } else if (id === "lightning") {
+      swish(0, 0.08, 6000, 2000, 0.5);
+      tone(70, 0.05, 0.7, { type: "sawtooth", vol: 0.16, to: 40 });
+    } else {
+      [659, 880, 1175].forEach((f, i) => tone(f, i * 0.06, 0.22, { type: "triangle", vol: 0.15 }));
+    }
+  },
+};
+
 /* ---------- background music ---------- */
 
 /**
