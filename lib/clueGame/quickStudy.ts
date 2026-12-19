@@ -121,7 +121,7 @@ export function starsFor(right: number, total: number): 0 | 1 | 2 | 3 {
  * Bible power-ups (Louis, 2026-12-19: "come up with a list of power ups that
  * fit bible buddy cause fire storm seems bad"). Each is a moment from
  * Scripture that does what it did there. The icons are being drawn
- * (docs/trivia-powerup-art-prompt.md); until a file is in
+ * (docs/trivia-art/PROMPT.md); until a file is in
  * public/games/trivia/powerups/, the card shows the emoji.
  */
 export type PowerUpId = "red_sea" | "jericho" | "sling" | "sun_still" | "sundial" | "double_portion" | "grace";

@@ -47,6 +47,7 @@ import {
   shuffledChoices, spendHeld, starsFor, usable, wrongToRemove, xpFor, type ChapterLevel, type Held, type PowerUpId, type QuickProgress,
 } from "@/lib/clueGame/quickStudy";
 import { catalogBook, recordChapterTrivia, recordTriviaStarted } from "@/lib/clueGame/recordChapterTrivia";
+import { ALL_TRIVIA_ART, MILESTONE_ART, MOMENT_ART, XP_ART, pickPraise } from "@/lib/clueGame/triviaArt";
 import { clueSound, primeClueSound, quickSound, setMusicOn, setSoundOn, soundOn, startClueMusic } from "@/lib/clueGame/sound";
 import { clueUserId, trackClue } from "@/lib/clueGame/track";
 import { askForReviewAfter, countFinishedTriviaGame } from "@/lib/askForReview";
@@ -108,7 +109,9 @@ type Result = {
   answers: Array<{ id: string; correct: boolean }>;
   roundId: string;
 };
-type Pop = { id: number; kind: "xp" | "combo" | "time" | "lob" | "milestone" | "earned" | "power" | "level" | "shield"; text: string };
+type Pop = { id: number; kind: "xp" | "combo" | "time" | "lob" | "milestone" | "earned" | "power" | "level" | "shield"; text: string; art?: string | null };
+/** Which moment owns the middle of the stage when several land at once. */
+const CENTER_ORDER: Pop["kind"][] = ["milestone", "level", "earned", "power", "shield", "lob"];
 type StudyDay = { day_number: number; day_title: string | null; bible_reading_book: string | null; bible_reading_chapter: number | null };
 
 const EXITS = ["fall", "shrink", "left", "spin", "up", "tip"];
@@ -280,6 +283,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
   const R = useRef<Round | null>(null);
   const [, force] = useReducer((x: number) => x + 1, 0);
   const popId = useRef(0);
+  const lastPraise = useRef<string | null>(null);
 
   const next = nextChapter(books, progress.stars);
   const spot = picked ?? next;
@@ -318,6 +322,14 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
   }, [preset]);
 
   useEffect(() => primeClueSound(), []);
+
+  // The pop-up pictures, loaded before they are needed.
+  useEffect(() => {
+    for (const src of [...ALL_TRIVIA_ART, ...POWER_UP_IDS.map(powerUpArt).filter((x): x is string => !!x)]) {
+      const img = new Image();
+      img.src = src;
+    }
+  }, []);
 
   // The study guides, the first time their tab opens.
   useEffect(() => {
@@ -364,9 +376,9 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
     if (s) setBrowse(s.book);
   };
 
-  const pop = useCallback((kind: Pop["kind"], text: string, ms = 900) => {
+  const pop = useCallback((kind: Pop["kind"], text: string, ms = 900, art?: string | null) => {
     const id = (popId.current += 1);
-    setPops((list) => [...list.filter((p) => p.kind !== kind), { id, kind, text }]);
+    setPops((list) => [...list.filter((p) => p.kind !== kind), { id, kind, text, art }]);
     window.setTimeout(() => setPops((list) => list.filter((p) => p.id !== id)), ms);
   }, []);
 
@@ -568,7 +580,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       r.xp += gain;
       q.state = "right";
       quickSound.combo(r.combo);
-      pop("xp", `+${gain} XP`);
+      pop("xp", `+${gain} XP`, 900, XP_ART[gain]);
       if (r.combo >= 3) pop("combo", `🔥 ${r.combo}× ${t("games.quick.combo")}`, 1000);
       if (earnsTime(r.combo)) {
         r.msLeft += COMBO_BONUS_MS;
@@ -580,22 +592,25 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
         if (got) {
           setHeld(held);
           window.setTimeout(() => quickSound.earned(), 250);
-          pop("earned", `${POWER_UPS[got].icon} ${t(`games.quick.pu.${got}` as MessageKey)}`, 1500);
+          pop("earned", `${POWER_UPS[got].icon} ${t(`games.quick.pu.${got}` as MessageKey)}`, 1500, powerUpArt(got));
           wait += 500;
         }
       }
       if (isMilestone(r.combo)) {
         window.setTimeout(() => quickSound.milestone(), 200);
-        pop("milestone", t("games.quick.inARow", { count: r.combo }), 1600);
+        pop("milestone", t("games.quick.inARow", { count: r.combo }), 1600, MILESTONE_ART[r.combo]);
         wait = Math.max(wait, 1500);
       } else if (r.combo % 2 === 0) {
+        // Praise: a sticker once the art is in (louder as the streak grows, never the same twice running), else a word.
+        const praise = pickPraise(r.combo, lastPraise.current, Math.random);
+        lastPraise.current = praise?.phrase ?? null;
         setLob((n) => (n + 1) % LOB_COUNT);
-        pop("lob", "", 900);
+        pop("lob", "", praise ? 1300 : 900, praise?.src);
       }
       const after = levelFrom(progressRef.current.xp + r.xp).level;
       if (after > before) {
         window.setTimeout(() => quickSound.levelUp(), 300);
-        pop("level", t("games.quick.levelUp", { level: after }), 1600);
+        pop("level", t("games.quick.levelUp", { level: after }), 1600, MOMENT_ART.level_up);
         wait = Math.max(wait, 1500);
       }
       trackClue("clue_game_card", { mode: "quick", card: q.item.id, outcome: "won", points: gain });
@@ -637,7 +652,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
     }
     setHeld(spendHeld(progressRef.current.powerUps, id));
     quickSound.power(id);
-    pop("power", `${POWER_UPS[id].icon} ${t(`games.quick.pu.${id}` as MessageKey)}`, 1100);
+    pop("power", `${POWER_UPS[id].icon} ${t(`games.quick.pu.${id}` as MessageKey)}`, 1100, powerUpArt(id));
     const p = POWER_UPS[id];
     if (p.removes) {
       const idx = wrongToRemove([0, 1, 2, 3], correct, out, p.removes, Math.random);
@@ -1057,15 +1072,37 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
           )}
         </div>
 
-        {/* Its own strip for the small moments (combo, praise, +XP, +time, a power-up earned or used), so they never sit on the question. */}
+        {/* The stage: every moment lands here, under the answers, never on the question. The middle is
+            for the big ones (praise, streaks, level up, power-ups: a picture once its art is in); the
+            corners for +XP, +time and the combo. */}
         <div className="qt-moments" aria-live="polite">
           {pops
-            .filter((p) => p.kind !== "milestone" && p.kind !== "level")
+            .filter((p) => p.kind === "xp" || p.kind === "time" || p.kind === "combo")
             .map((p) => (
               <span key={p.id} className={`qt-mslot qt-mslot-${p.kind}`}>
-                <span className={`qt-popmsg qt-pop-${p.kind}`}>{p.kind === "lob" ? t(`games.quick.lob.${lob}` as MessageKey) : p.text}</span>
+                {p.art ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.art} alt={p.text} className="qt-xpart" />
+                ) : (
+                  <span className={`qt-popmsg qt-pop-${p.kind}`}>{p.text}</span>
+                )}
               </span>
             ))}
+          {(() => {
+            const c = CENTER_ORDER.map((k) => pops.find((p) => p.kind === k)).find(Boolean);
+            if (!c) return null;
+            const text = c.kind === "lob" ? t(`games.quick.lob.${lob}` as MessageKey) : c.text;
+            return (
+              <span key={c.id} className={`qt-mcenter qt-mcenter-${c.kind}`}>
+                {c.art ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={c.art} alt={text} className={`qt-sticker ${c.kind === "milestone" || c.kind === "level" ? "is-big" : ""}`} />
+                ) : (
+                  <span className={`qt-popmsg qt-pop-${c.kind}`}>{text}</span>
+                )}
+              </span>
+            );
+          })()}
         </div>
         <LevelBar xp={progress.xp + (r?.xp ?? 0)} />
         <div className="qt-inventory" aria-label={t("games.quick.powerUps")}>
@@ -1075,16 +1112,6 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
         </div>
       </div>
 
-      {/* Moments over the round */}
-      <div className="qt-pops" aria-live="polite">
-        {pops
-          .filter((p) => p.kind === "milestone" || p.kind === "level")
-          .map((p) => (
-            <span key={p.id} className={`qt-popmsg qt-pop-${p.kind}`}>
-              {p.text}
-            </span>
-          ))}
-      </div>
       {stone ? <span className="qt-stone" aria-hidden="true" /> : null}
       {frozen ? <div className="qt-sunglow" aria-hidden="true" /> : null}
     </div>
@@ -1340,5 +1367,64 @@ button.qt-pc.is-held:active { transform: translateY(3px); box-shadow: 0 1px 0 #D
 .qt-qcount { font-weight: 900; font-size: 16px; color: var(--qt-muted); }
 .qt-bigof { font-size: 32px; color: #94A3B8; }
 .qt-countwrap { flex-direction: column; gap: 10px; }
+/* lighter text (Louis, 2026-12-19: "the text still looks bulky and it takes up space") */
+.qt-qtext { font-size: clamp(18px, 2.2vh + 6px, 22px); font-weight: 800; line-height: 1.3; margin: 6px 4px 14px; }
+.qt-answer { font-size: clamp(15px, 1.5vh + 6px, 18px); font-weight: 800; min-height: 56px; }
+.qt-ref { font-size: 12px; }
+.qt-xp { font-size: 17px; }
+.qt-clocknum { font-size: 17px; }
+.qt-badge { font-size: 14px; padding: 4px 10px; }
+.qt-levelhead { font-size: 12px; margin-bottom: 6px; }
+.qt-levelxp { font-size: 13px; }
+.qt-xpbar, .qt-clock { height: 10px; }
+.qt-title { font-size: 32px; }
+.qt-book { font-size: 24px; }
+.qt-lvbtn { font-size: 18px; }
+.qt-wrongbox { font-size: 14px; padding: 10px 14px; }
+
+/* the stage under the answers: room for the pop-up pictures */
+.qt-moments { position: relative; flex: 1 1 130px; height: auto; min-height: 110px; max-height: 230px; pointer-events: none; }
+.qt-mcenter { position: absolute; inset: 20px 0 0; display: flex; align-items: center; justify-content: center; }
+.qt-mcenter .qt-popmsg { position: static; }
+.qt-sticker { max-height: 100%; max-width: 72%; object-fit: contain; animation: qt-rein .5s cubic-bezier(.3,1.5,.5,1); filter: drop-shadow(0 6px 14px rgba(0,0,0,.25)); }
+.qt-sticker.is-big { max-width: 85%; animation: qt-rein-gross 1.6s ease-out forwards; filter: drop-shadow(0 0 18px rgba(251,191,36,.8)); }
+.qt-xpart { height: 44px; animation: qt-up .9s ease-out forwards; }
+.qt-mslot-combo { top: 0; }
+.qt-mcenter .qt-pop-lob { font-size: 26px; }
+.qt-mcenter .qt-pop-milestone, .qt-mcenter .qt-pop-level { font-size: 26px; padding: 12px 22px; border-radius: 20px; }
+.qt-mcenter .qt-pop-earned, .qt-mcenter .qt-pop-power, .qt-mcenter .qt-pop-shield { font-size: 16px; padding: 8px 16px; }
+
+/* With a Bible Cover on, the round wears the cover, not white
+   (Louis, 2026-12-19: "it needs to fit more of the theme, all the white didn't really fit"). */
+html[data-bb-cover] .qt-root { --qt-card: var(--bb-cover-panel-strong); --qt-navy: var(--bb-cover-reader-text); --qt-line: var(--bb-cover-frame); --qt-muted: color-mix(in srgb, var(--bb-cover-reader-text) 62%, transparent); --qt-blue: var(--bb-cover-warm); }
+html[data-bb-cover] .qt-card, html[data-bb-cover] .qt-arcade, html[data-bb-cover] .qt-sheet { background: var(--bb-cover-panel-strong); border-color: var(--bb-cover-frame-strong); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--bb-cover-reader-text); }
+html[data-bb-cover] .qt-small, html[data-bb-cover] .qt-note, html[data-bb-cover] .qt-link { color: var(--qt-muted); }
+html[data-bb-cover] .qt-x { color: var(--qt-muted); }
+html[data-bb-cover] .qt-answer, html[data-bb-cover] .qt-pc, html[data-bb-cover] .qt-chapters button, html[data-bb-cover] .qt-study, html[data-bb-cover] .qt-day, html[data-bb-cover] .qt-select, html[data-bb-cover] .qt-btn { background: var(--bb-cover-tile); color: var(--bb-cover-reader-text); border-color: var(--bb-cover-frame); box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+html[data-bb-cover] .qt-answer:active:not(:disabled) { box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+html[data-bb-cover] .qt-pc.is-held { border-color: var(--bb-cover-frame-strong); }
+html[data-bb-cover] .qt-chapters button.is-done { background: var(--bb-cover-tile-strong); border-color: var(--bb-cover-frame-strong); }
+html[data-bb-cover] .qt-chapters button.is-on { background: var(--bb-cover-warm); border-color: var(--bb-cover-warm); color: var(--bb-cover-warm-text); }
+html[data-bb-cover] .qt-tabs { background: var(--bb-cover-tile); }
+html[data-bb-cover] .qt-tabs button { color: var(--qt-muted); }
+html[data-bb-cover] .qt-tabs button.is-on { background: var(--bb-cover-warm); color: var(--bb-cover-warm-text); }
+html[data-bb-cover] .qt-maintabs { background: var(--bb-cover-panel-strong); }
+html[data-bb-cover] .qt-xpbar, html[data-bb-cover] .qt-clock { background: rgba(255,255,255,.14); }
+html[data-bb-cover] .qt-clockfill { background: var(--bb-cover-warm); }
+html[data-bb-cover] .qt-lvbtn.is-beginner, html[data-bb-cover] .qt-play, html[data-bb-cover] .qt-cta:not(.qt-gold) { background: var(--bb-cover-warm); color: var(--bb-cover-warm-text); box-shadow: 0 5px 0 rgba(0,0,0,.4); }
+html[data-bb-cover] .qt-lvbtn.is-medium { background: var(--bb-cover-cool); color: var(--bb-cover-warm-text); box-shadow: 0 5px 0 rgba(0,0,0,.4); }
+html[data-bb-cover] .qt-lvbtn .qt-stars-inline { color: rgba(0,0,0,.25); }
+html[data-bb-cover] .qt-pccount { background: var(--bb-cover-warm); color: var(--bb-cover-warm-text); border-color: var(--bb-cover-panel-strong); }
+html[data-bb-cover] .qt-pccount.is-zero { background: rgba(255,255,255,.2); color: var(--bb-cover-reader-text); }
+html[data-bb-cover] .qt-answer.is-right { background: #166534; color: #F0FDF4; border-color: #22C55E; }
+html[data-bb-cover] .qt-answer.is-wrong { background: #7F1D1D; color: #FEF2F2; border-color: #EF4444; }
+html[data-bb-cover] .qt-wrongbox { background: rgba(127,29,29,.55); color: #FEE2E2; }
+html[data-bb-cover] .qt-wrongref { color: #FCA5A5; }
+html[data-bb-cover] .qt-pop-xp, html[data-bb-cover] .qt-pop-lob { color: var(--bb-cover-warm); text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+html[data-bb-cover] .qt-pop-time { text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+html[data-bb-cover] .qt-pop-combo { text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+html[data-bb-cover] .qt-pop-earned { background: var(--bb-cover-tile-strong); color: var(--bb-cover-reader-text); box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+html[data-bb-cover] .qt-endcard .qt-bigright { color: #4ADE80; }
+html[data-bb-cover] .qt-chapters button.is-on .qt-chdots i { background: rgba(0,0,0,.25); }
 @media (prefers-reduced-motion: reduce) { .qt-root *, .qt-root { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; } }
 `;
