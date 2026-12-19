@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-19-explained",
+    title: "2 Chronicles 19 Explained: A Rebuke, Then a Nation of Judges",
+    description:
+      "2 Chronicles 19 explained verse by verse: Jehu's rebuke of Jehoshaphat, the judges he appointed in every city, and the standard he held them to.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-19-explained",
+    publishedAt: "2026-12-19",
+    readTime: "16 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 19 Explained 📖",
+      content:
+        "A king comes home from a battle he almost didn't survive.\nA prophet is already waiting at the gate.\n\n📌 Being spared from disaster isn't the same as being told you were right.\n\n📖 Jehu rebukes Jehoshaphat for allying with Ahab.\n📖 The king goes himself this time, city by city.\n📖 Judges get one standard: no bribes, no favorites.\n\nNew article on:\n🟢 why the **same prophet's family** keeps showing up\n🟢 the law Jehoshaphat's judges were **actually quoting**\n🟢 how a king split **two kinds of justice**\n\nWhere do you need one standard, no matter who's asking? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-18-explained",
     title: "2 Chronicles 18 Explained: Micaiah, Ahab, and the Lying Spirit",
     description:
