@@ -121,10 +121,15 @@ export default function OutreachPage() {
   }, []);
 
   useEffect(() => {
-    // Back from Google with ?code=: finish connecting Gmail, then clean the URL.
+    // Back from Google via /api/outreach/gmail-callback with ?gmail_code=: finish connecting Gmail, then clean the URL.
     const params = new URLSearchParams(window.location.search);
-    const code = params.get("code");
-    if (code && params.get("state") === "gmail") {
+    const code = params.get("gmail_code");
+    const gmailError = params.get("gmail_error");
+    if (gmailError) {
+      window.history.replaceState(null, "", "/admin/outreach");
+      setError(`Gmail was not connected (${gmailError}).`);
+      void load();
+    } else if (code) {
       window.history.replaceState(null, "", "/admin/outreach");
       api("POST", { action: "gmail_connect", code })
         .then((r) => setMsg(`Gmail connected: ${r.email}`))

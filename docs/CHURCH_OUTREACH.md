@@ -36,7 +36,7 @@ Every hour (`/api/cron/church-outreach`, vercel.json):
 - [x] SES identity mybiblebuddy.net verified (third DKIM record added 2026-12-20; it had been FAILED)
 - [x] SES configuration set `biblebuddy-outreach`, bounce + complaint events to the main SNS topic
 - [x] Google Cloud project `bible-buddy-outreach`: Gmail API, consent screen published (Production,
-      so tokens do not die after 7 days), web client with redirects www + localhost /admin/outreach
+      so tokens do not die after 7 days), web client with redirects www + localhost /api/outreach/gmail-callback (not the page: supabase-js eats ?code=)
 - [x] ImprovMX (account moorelouis3@gmail.com): catch-all * and noreply@ forward to
       mybiblebuddyowner@gmail.com (2026-12-20); that covers louis@, hello@, support@
 - [x] Vercel env: OUTREACH_FROM_ADDRESS, OUTREACH_REPLY_TO, SES_OUTREACH_CONFIGURATION_SET, GMAIL_CLIENT_ID

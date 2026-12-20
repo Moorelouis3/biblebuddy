@@ -24,7 +24,7 @@ export function gmailConfigured() {
 
 /** The page Google sends Louis back to. Must be listed on the OAuth client. */
 export function gmailRedirect(origin: string) {
-  return `${origin.replace(/\/$/, "")}/admin/outreach`;
+  return `${origin.replace(/\/$/, "")}/api/outreach/gmail-callback`;
 }
 
 export function gmailConnectUrl(origin: string) {
