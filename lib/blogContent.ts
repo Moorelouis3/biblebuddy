@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-24-explained",
+    title: "2 Chronicles 24 Explained: The King Who Forgot Who Saved Him",
+    description:
+      "2 Chronicles 24 explained verse by verse: Joash's temple repair, Jehoiada's honored death, the stoning of Zechariah, and the king's own downfall.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-24-explained",
+    publishedAt: "2026-12-20",
+    readTime: "16 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 24 Explained 📖",
+      content:
+        "A king rebuilds the temple for decades.\nThen the priest who raised him dies.\n\n📌 One year later that same king kills the priest's own son.\n\n📖 Joash repairs the house of the LORD while Jehoiada lives.\n📖 Jehoiada dies honored, buried among the kings.\n📖 Joash has Zechariah stoned in the temple court.\n\nNew article on:\n🟢 the **chest at the gate** that finally got Judah giving\n🟢 Zechariah's last words, and who he **left** the injustice to\n🟢 why a **small** Syrian army suddenly beat all of Judah's\n\nWhose faith have you been leaning on instead of building your own? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-23-explained",
     title: "2 Chronicles 23 Explained: The Day the Hidden King Was Crowned",
     description:
