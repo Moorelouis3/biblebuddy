@@ -42,6 +42,7 @@ import { SELECTED_BUDDY_STORAGE_KEY, getBuddyAvatar, normalizeBuddyAvatarId, typ
 import { normalizeCustomMemberBadge } from "../lib/userBadges";
 import { BIBLE_COVER_EVENT, isCoverExcludedPath, normalizeBibleCoverId, readBibleCover, setBibleCover } from "../lib/bibleCovers";
 import ProfileCompletionGate, { useProfileGateBlocking } from "./ProfileCompletionGate";
+import { useAccountGate } from "./AccountRequiredModal";
 import { extractLegacyDirectMessageAction } from "../lib/directMessageActions";
 import {
   GROUP_ERA_NOTIFICATION_TYPES,
@@ -589,6 +590,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [isAnonymousGuest, setIsAnonymousGuest] = useState(false);
   const [guestLogoutWarningOpen, setGuestLogoutWarningOpen] = useState(false);
+  // "Save my progress" on the guest log-out warning opens the one account
+  // form right here: name, email + password and a picture, kept on the same
+  // user so nothing is lost (Louis, 2026-12-20).
+  const { ensureFullAccount: saveGuestProgress, accountGateModal: saveProgressModal } = useAccountGate("save your progress");
   const [isEmailConfirmed, setIsEmailConfirmed] = useState(true);
   const [showEmailConfirmationGate, setShowEmailConfirmationGate] = useState(false);
   const [resendConfirmationLoading, setResendConfirmationLoading] = useState(false);
@@ -2774,11 +2779,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   function openGuestAccountPromptFromLogout() {
     setGuestLogoutWarningOpen(false);
-    window.localStorage.setItem("bb:open-guest-account-form", "1");
-    router.push("/dashboard");
-    window.setTimeout(() => {
-      window.dispatchEvent(new CustomEvent("bb:open-guest-account-form"));
-    }, 120);
+    void saveGuestProgress();
   }
 
   // Close dropdowns when clicking outside
@@ -2960,6 +2961,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       ) : (
         <>
 
+      {saveProgressModal}
       {guestLogoutWarningOpen && (
         <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/55 px-4">
           <div className="w-full max-w-md rounded-3xl border border-[#d8e7f2] bg-white p-6 text-center shadow-2xl">

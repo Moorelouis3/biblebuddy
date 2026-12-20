@@ -39,6 +39,7 @@ import BibleCoverPicker from "@/components/BibleCoverPicker";
 import NotificationDiagnostics from "@/components/NotificationDiagnostics";
 import { isNativeApp } from "@/lib/nativeApp";
 import { APP_WELCOME_PATH } from "@/lib/appHome";
+import { useAccountGate } from "@/components/AccountRequiredModal";
 
 type StorePurchaseRow = {
   item_id: string;
@@ -137,6 +138,10 @@ export default function SettingsPage({ embedded = false }: { embedded?: boolean 
   const [deleteAccountError, setDeleteAccountError] = useState<string | null>(null);
   const [accountDeleted, setAccountDeleted] = useState(false);
   const [guestLogoutWarningOpen, setGuestLogoutWarningOpen] = useState(false);
+  // "Save my progress" on the guest log-out warning opens the one account
+  // form right here: name, email + password and a picture, kept on the same
+  // user so nothing is lost (Louis, 2026-12-20).
+  const { ensureFullAccount: saveGuestProgress, accountGateModal: saveProgressModal } = useAccountGate("save your progress");
 
   useEffect(() => {
     async function loadUser() {
@@ -643,6 +648,7 @@ export default function SettingsPage({ embedded = false }: { embedded?: boolean 
   // real measured height, safe area included, published by BottomNav.
   return (
     <div className={`${embedded ? "min-h-0 overflow-visible" : "min-h-dvh"} bg-[var(--bb-background,#0e1218)] pb-[calc(var(--bb-bottom-nav-h,0px)+3rem)] text-[var(--bb-text-primary,#f9fafb)] [overscroll-behavior:contain] [-webkit-overflow-scrolling:touch]`}>
+      {saveProgressModal}
       {guestLogoutWarningOpen ? (
         <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/55 px-4">
           <div className="w-full max-w-md rounded-3xl border border-[#d8e7f2] bg-white p-6 text-center shadow-2xl">
@@ -662,9 +668,7 @@ export default function SettingsPage({ embedded = false }: { embedded?: boolean 
                 type="button"
                 onClick={() => {
                   setGuestLogoutWarningOpen(false);
-                  window.localStorage.setItem("bb:open-guest-account-form", "1");
-                  router.push("/dashboard");
-                  window.setTimeout(() => window.dispatchEvent(new CustomEvent("bb:open-guest-account-form")), 120);
+                  void saveGuestProgress();
                 }}
                 className="w-full rounded-2xl bg-[#7BAFD4] px-5 py-3 text-sm font-black text-[#05111f] shadow-lg transition hover:bg-[#91c2df]"
               >

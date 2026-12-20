@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { checkContent } from "@/lib/contentFilter";
 import { supabase } from "@/lib/supabaseClient";
+import { useAccountGate } from "@/components/AccountRequiredModal";
 
 /**
  * "Share to feed", at the moment somebody has just done the thing.
@@ -36,6 +37,8 @@ type Props = {
 };
 
 export default function ShareToFeed({ defaultText, verseRef, verseText, label, className }: Props) {
+  // Name and picture before anything goes up (church guests skip the arrival gate).
+  const { ensureFullAccount, accountGateModal } = useAccountGate("join the discussion", "misc.accountGate.title.joinDiscussion", { requireEmail: false });
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(defaultText);
   const [busy, setBusy] = useState(false);
@@ -64,6 +67,7 @@ export default function ShareToFeed({ defaultText, verseRef, verseText, label, c
 
   return (
     <div className={`rounded-2xl border border-[#ddd6f3] bg-[#faf8ff] p-3 ${className ?? ""}`}>
+      {accountGateModal}
       <textarea
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -101,6 +105,7 @@ export default function ShareToFeed({ defaultText, verseRef, verseText, label, c
               setError(filtered.reason);
               return;
             }
+            if (!(await ensureFullAccount())) return;
             setBusy(true);
             setError(null);
             try {

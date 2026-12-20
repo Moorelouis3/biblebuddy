@@ -34,6 +34,7 @@ import LoadFailedNotice from "../../components/LoadFailedNotice";
 import { COMMUNITY_GROUP_ID } from "../../lib/communityMilestones";
 import { useT, type Translate } from "../../lib/i18n/useT";
 import type { MessageKey } from "../../lib/i18n/messages/en";
+import { useAccountGate } from "../../components/AccountRequiredModal";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -293,6 +294,8 @@ function PostComposer({ userId, userProfile, onPosted }: {
   userProfile: { display_name: string | null; username: string | null; profile_image_url: string | null } | null;
   onPosted: (post: FeedPost) => void;
 }) {
+  // Name and picture before anything goes up (church guests skip the arrival gate).
+  const { ensureFullAccount, accountGateModal } = useAccountGate("join the discussion", "misc.accountGate.title.joinDiscussion", { requireEmail: false });
   const [expanded, setExpanded] = useState(false);
   const [tab, setTab] = useState<ComposerTab>("thought");
   const [content, setContent] = useState("");
@@ -360,6 +363,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
 
   async function handleSubmit() {
     if (!canPost || submitting) return;
+    if (!(await ensureFullAccount())) return;
     setSubmitting(true);
     setUploadError(null);
 
@@ -543,6 +547,7 @@ function PostComposer({ userId, userProfile, onPosted }: {
 
   return (
     <div className="bb-community-composer bg-white border border-gray-200 rounded-xl shadow-sm mb-6 overflow-hidden">
+      {accountGateModal}
       {/* Tab selector */}
       <div className="flex border-b border-gray-100">
         {COMPOSER_TABS.map((item) => (
@@ -774,6 +779,8 @@ function CommentSection({ postId, postUserId, postTitle, postContent, myId, myPr
   onCountChange: (delta: number) => void;
   highlightCommentId?: string | null;
 }) {
+  // Name and picture before anything goes up (church guests skip the arrival gate).
+  const { ensureFullAccount, accountGateModal } = useAccountGate("join the discussion", "misc.accountGate.title.joinDiscussion", { requireEmail: false });
   const [comments, setComments] = useState<FeedComment[]>([]);
 
   /**
@@ -897,6 +904,7 @@ function CommentSection({ postId, postUserId, postTitle, postContent, myId, myPr
 
   async function submitComment(content: string, parentId: string | null) {
     if (!content.trim() || submitting) return;
+    if (!(await ensureFullAccount())) return;
     // Guideline 1.2: objectionable content is filtered before it is stored.
     const filtered = checkContent(content);
     if (!filtered.ok) {
@@ -1149,6 +1157,7 @@ function CommentSection({ postId, postUserId, postTitle, postContent, myId, myPr
 
   return (
     <div className="mt-3 pt-3 border-t border-gray-100">
+      {accountGateModal}
       {loading ? (
         <p className="text-xs text-gray-400 text-center py-2">{t("feed.comments.loading")}</p>
       ) : (

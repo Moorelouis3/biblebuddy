@@ -12,6 +12,7 @@ import MentionText from "../../../components/MentionText";
 import { BLOCKS_CHANGED_EVENT, unblockUser } from "../../../lib/userBlocks";
 import { useT, type Translate } from "../../../lib/i18n/useT";
 import type { MessageKey } from "../../../lib/i18n/messages/en";
+import { useAccountGate } from "../../../components/AccountRequiredModal";
 
 const AVATAR_COLORS = ["#4a9b6f", "#5b8dd9", "#c97b3e", "#9b6bb5", "#d45f7a", "#3ea8a8"];
 // `value` is what buddy_reports stores (always English); `labelKey` is what the reader sees.
@@ -201,6 +202,8 @@ export default function ConversationPage({
   externalId?: string;
   onExternalClose?: () => void;
 } = {}) {
+  // Name and picture before anything goes up (church guests skip the arrival gate).
+  const { ensureFullAccount, accountGateModal } = useAccountGate("join the discussion", "misc.accountGate.title.joinDiscussion", { requireEmail: false });
   const params = useParams();
   const router = useRouter();
   const t = useT();
@@ -594,6 +597,7 @@ export default function ConversationPage({
     const photoState = photoPreview;
     const content = newMessage.trim();
     if ((!content && !photoState) || !userId || sending || uploadingPhoto || blockState) return;
+    if (!(await ensureFullAccount())) return;
 
     if (content) setNewMessage("");
     if (photoState) {
@@ -908,6 +912,7 @@ export default function ConversationPage({
 
   return (
     <>
+      {accountGateModal}
       <ModalShell isOpen={true} onClose={() => onExternalClose ? onExternalClose() : router.back()} backdropColor="bg-black/45" zIndex="z-[80]">
         <div className="flex h-[calc(100dvh-max(2rem,env(safe-area-inset-top,0px)+env(safe-area-inset-bottom,0px)))] w-screen flex-col overflow-hidden bg-[var(--bb-card,#ffffff)] text-[var(--bb-text-primary,#1f2937)] sm:mx-4 sm:h-[84vh] sm:w-full sm:max-w-xl sm:rounded-[28px] sm:border sm:border-[var(--bb-card-border,#e5e7eb)] sm:shadow-2xl">
           <div className="flex items-center gap-1 border-b border-[var(--bb-card-border,#e5e7eb)] bg-[var(--bb-card,#ffffff)] px-2 py-2">

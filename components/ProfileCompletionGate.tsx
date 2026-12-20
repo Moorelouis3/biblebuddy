@@ -129,7 +129,7 @@ const NAME_ERRORS: Array<[RegExp, string]> = [
 export default function ProfileCompletionGate({ children }: { children: ReactNode }) {
   const t = useT();
   const pathname = usePathname();
-  const exempt = isProfileGateExemptPath(pathname, isPublicPath);
+  const pathExempt = isProfileGateExemptPath(pathname, isPublicPath);
 
   const [session, setSession] = useState<{ userId: string; email: string | null; meta: Record<string, unknown> } | null>(null);
   const [state, setState] = useState<GateState>("pass");
@@ -164,6 +164,14 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
       sub?.subscription?.unsubscribe();
     };
   }, []);
+
+  // A guest who came in from a church email link (/c/<token>) is not asked on
+  // arrival (Louis, 2026-12-20): they try the app first. They are asked for a
+  // name and picture when they comment or post (useAccountGate, requireEmail
+  // false), and to save with an email when they log out. Once they add an
+  // email they are an ordinary member and this gate applies again.
+  const churchGuest = Boolean(session && !session.email && session.meta.guest_entry_source === "church_outreach");
+  const exempt = pathExempt || churchGuest;
 
   const check = useCallback(async (userId: string, email: string | null, meta: Record<string, unknown>) => {
     const seq = ++checkSeq.current;

@@ -33,7 +33,17 @@ const KNOWN_ACTION_TITLES: Record<string, MessageKey> = {
  * a gated action and bail when it returns false - the modal takes over.
  * Render accountGateModal anywhere in the component's tree (it portals).
  */
-export function useAccountGate(actionLabel: string, actionKey?: MessageKey) {
+export function useAccountGate(
+  actionLabel: string,
+  actionKey?: MessageKey,
+  /**
+   * requireEmail: false asks only for a name and a picture (Louis, 2026-12-20:
+   * a guest who came in from a church email comments once those are in; the
+   * email is asked for when they log out, to save their progress).
+   */
+  options?: { requireEmail?: boolean },
+) {
+  const requireEmail = options?.requireEmail !== false;
   const [gate, setGate] = useState<AccountGateState | null>(null);
   const [open, setOpen] = useState(false);
   // Resolves when the modal closes, so the caller can carry straight on with
@@ -49,7 +59,10 @@ export function useAccountGate(actionLabel: string, actionKey?: MessageKey) {
   }, []);
 
   const ensureFullAccount = useCallback(async () => {
-    const state = await checkFullAccount();
+    const full = await checkFullAccount();
+    const state = requireEmail
+      ? full
+      : { ...full, ok: Boolean(full.userId) && !full.missing.name && !full.missing.photo, missing: { ...full.missing, email: false } };
     if (state.ok) return true;
     setGate(state);
     setOpen(true);
@@ -57,7 +70,7 @@ export function useAccountGate(actionLabel: string, actionKey?: MessageKey) {
       pending.current?.(false);
       pending.current = resolve;
     });
-  }, []);
+  }, [requireEmail]);
 
   const accountGateModal = (
     <AccountRequiredModal
@@ -183,7 +196,11 @@ export default function AccountRequiredModal({
       }
 
       const fresh = await checkFullAccount();
-      if (fresh.ok) {
+      if (!gate.missing.email && !fresh.missing.name && !fresh.missing.photo) {
+        // Asked for name and picture only (requireEmail: false): that is done.
+        onCompleted({ ...fresh, ok: true });
+        onClose();
+      } else if (fresh.ok) {
         onCompleted(fresh);
         onClose();
       } else if (fresh.missing.email) {
