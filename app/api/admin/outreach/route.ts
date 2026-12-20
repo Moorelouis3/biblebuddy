@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { importPlan, letterHtml, letterSubject, SITE, STAGES } from "@/lib/outreach/churches";
+import { churchLink, importPlan, letterHtml, letterSubject, STAGES } from "@/lib/outreach/churches";
 import { unsubscribeUrl } from "@/lib/email/unsubscribeLink";
 import { exchangeCode, gmailConfigured, gmailConnectUrl, gmailProfile, accessToken } from "@/lib/outreach/gmail";
 import { loadSettings, outreachSender, runOutreach, sendAnswer, sendLetter, whyNotSending } from "@/lib/outreach/run";
@@ -270,7 +270,7 @@ export async function POST(request: NextRequest) {
         const html = letterHtml({
           churchName: church.name,
           contactName: church.contact_name,
-          link: `${SITE}/`,
+          link: churchLink("0".repeat(24)),
           unsubscribeUrl: unsubscribeUrl(church.email),
           postalAddress: (s.postal_address || "(postal address not filled in)").trim(),
         });

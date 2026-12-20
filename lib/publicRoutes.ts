@@ -76,6 +76,9 @@ const PUBLIC_PREFIXES = [
   // action behind an account of their own.
   "/events",
   "/books",
+  // Church outreach links (2026-12-20): /c/<token> lets a church into the app
+  // as a guest, no sign-up, and the click is counted against that one email.
+  "/c",
   // Bible Clue room invites (2026-11-22): /play/<code> shows who invited you
   // and sends you to sign up, then into the room. The room itself stays
   // behind an account; the invite page only reads roomInvite().

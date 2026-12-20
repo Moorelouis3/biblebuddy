@@ -210,32 +210,81 @@ export function importPlan(text: string, existingEmails: Iterable<string>, batch
 export const SITE = "https://www.mybiblebuddy.net";
 
 /**
- * Version 1 of the letter. A draft for Louis to approve with a test send
- * before auto-send is ever switched on. Plain and personal on purpose: no
- * images, no tracking pixel, one link.
+ * A line of the letter. **bold** marks bold text. `link` is the personal link:
+ * it shows the words Louis wrote and opens /c/<token>, which lets that church
+ * into the app as a guest and counts the click against that one email.
+ */
+export type LetterBlock =
+  | { p: string }
+  | { h: string }
+  | { lines: string[] }
+  | { list: string[] }
+  | { feature: string; body: string }
+  | { link: string }
+  | { rule: true };
+
+/**
+ * The founding partner letter, word for word as Louis approved it on
+ * 2026-12-20 ("Preserve its wording, formatting, tone and signature unless
+ * Louis explicitly authorizes changes"). Never edit the wording here on our
+ * own judgment. The church features it names are PLANNED; the letter says so,
+ * and nothing else we write to churches may present them as available.
  */
 export const CAMPAIGN_V1 = {
-  id: "church-v1",
-  subject: "A free Bible study app for your church",
-  paragraphs: [
-    "My name is Louis Moore. I built Bible Buddy, a free app that helps people read the Bible and actually understand it: every chapter explained in plain words, daily reading plans, study guides for small groups, and Bible trivia.",
-    "Many people in the pews want to read the Bible but stall somewhere around Leviticus, or never know where to start. Bible Buddy walks them through it one chapter at a time, on the phone they already carry.",
-    "It is completely free for your members, and there is nothing for the church to sign up for. If it could help your people, you are welcome to share it with them. And if you would like to run one of our study guides with a small group, just reply to this email and I will help you set it up.",
-  ],
-  button: "Try Bible Buddy free",
-  signoff: ["Grace and peace,", "Louis Moore", "Founder, Bible Buddy"],
+  id: "church-founding-partner-v1",
+  subject: "Helping Your Congregation Grow in Their Understanding of God's Word",
+  blocks: [
+    { p: "Hello," },
+    { p: "My name is **Louis Moore**, and I am a Bible teacher who has been teaching the Bible online for the past three years." },
+    { p: "In 2025, I developed a Bible study platform called **Bible Buddy** with one simple mission: to help more of God's people read, study, and understand His Word." },
+    { p: "Since then, Bible Buddy has grown into a community of:" },
+    { lines: ["🌍 Over 8,000 members", "📖 Hundreds of daily users", "🙏 Nine devotionals", "📚 Published Bible study books and educational resources"] },
+    { p: "Now, we want to take the next step by partnering directly with churches." },
+    { rule: true },
+    { h: "⛪ Supporting Your Church's Ministry" },
+    { p: "One of the greatest challenges churches face is encouraging their congregation to consistently read, study, and understand Scripture beyond Sunday mornings." },
+    { p: "We want to help churches overcome this challenge by providing a dedicated digital learning environment that strengthens biblical understanding, encourages participation, and saves valuable time for pastors and church staff." },
+    { rule: true },
+    { h: "🎁 What Founding Partner Churches Will Receive" },
+    { p: "As a founding partner, your church will receive its own dedicated, private space within Bible Buddy, **free of charge** as part of our founding partner program." },
+    { p: "Our planned church features include:" },
+    { feature: "🏠 **Your Own Church Study Space**", body: "A dedicated digital environment where your congregation can come together to read, study, and understand Scripture." },
+    { feature: "📢 **Church Messages and Updates**", body: "Share weekly Scripture recommendations, encouragement, and study announcements directly with your congregation." },
+    { feature: "📖 **Assigned Bible Studies**", body: "Assign or recommend Bible passages, devotionals, and learning activities to congregation members." },
+    { feature: "👥 **Group Bible Studies**", body: "Create dedicated study groups for different ministries and members within your church." },
+    { feature: "✝️ **Sunday Sermon Companion**", body: "Help members prepare for upcoming sermons and continue studying and reflecting on Scripture afterward." },
+    { feature: "🏆 **Interactive Bible Trivia**", body: "Encourage biblical learning through engaging challenges, trivia games, and group activities." },
+    { rule: true },
+    { h: "🎓 Supplementing Christian Education" },
+    { p: "We also plan to provide structured educational courses that churches can use to supplement their existing teaching and discipleship programs." },
+    { p: "These will include:" },
+    { list: ["Understanding the Old Testament", "Understanding the New Testament", "How to Read and Study the Bible", "How to Pray", "Foundations of the Christian Faith", "Courses for New Believers"] },
+    { p: "Our goal is to make quality Bible education accessible while giving church leaders more time to focus on their ministry." },
+    { rule: true },
+    { h: "🤝 Become a Founding Partner Church" },
+    { p: "We are currently looking for churches willing to join us in developing this initiative." },
+    { p: "As a founding partner, your church will receive **free access to the church partner program** and have the opportunity to help shape its development around the actual needs of your congregation." },
+    { p: "Our mission is not to replace your church's ministry, but to strengthen and support it." },
+    { p: "🌐 **Explore Bible Buddy:**" },
+    { link: "https://mybiblebuddy.net" },
+    { p: "**Would your church be interested in becoming one of our founding partners?**" },
+    { p: "We would love to hear from you." },
+    { lines: ["God bless,"] },
+    { lines: ["**Louis Moore**", "Lead Bible Teacher | Bible Buddy"] },
+  ] as LetterBlock[],
 } as const;
 
 export type LetterOptions = {
   churchName: string | null;
   contactName: string | null;
+  /** The personal link, /c/<token>. */
   link: string;
   unsubscribeUrl: string;
   postalAddress: string;
   test?: boolean;
 };
 
-/** "Pastor John," when we know the pastor, else "Hello to the team at X,". */
+/** "Pastor John," when we know the pastor, else "Hello to the team at X,". Not used by the founding partner letter, which opens "Hello,". */
 export function greeting(churchName: string | null, contactName: string | null): string {
   const first = (contactName || "").trim().split(/\s+/)[0];
   const looksLikeName = first && /^[A-Z][a-z'-]+$/.test(first) && !/^(info|office|admin|church|contact|hello)$/i.test(first);
@@ -245,48 +294,60 @@ export function greeting(churchName: string | null, contactName: string | null):
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const bold = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+const plain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, "$1");
+
+/** The personal link for one email. */
+export function churchLink(token: string) {
+  return `${SITE}/c/${token}`;
+}
 
 export function letterSubject(test = false) {
   return (test ? "[TEST] " : "") + CAMPAIGN_V1.subject;
 }
 
-export function letterHtml(o: LetterOptions): string {
-  const p = (t: string) => `<p style="margin:0 0 16px">${esc(t)}</p>`;
-  const why = o.churchName
-    ? `You are receiving this because ${esc(o.churchName)} lists this address publicly.`
+function footer(o: LetterOptions) {
+  return o.churchName
+    ? `You are receiving this because ${o.churchName} lists this address publicly.`
     : "You are receiving this because this address is listed publicly.";
+}
+
+export function letterHtml(o: LetterOptions): string {
+  const P = "margin:0 0 16px";
+  const body = CAMPAIGN_V1.blocks
+    .map((b) => {
+      if ("p" in b) return `<p style="${P}">${bold(b.p)}</p>`;
+      if ("h" in b) return `<h2 style="margin:0 0 14px;font-size:19px;line-height:1.35;color:#111827">${bold(b.h)}</h2>`;
+      if ("lines" in b) return `<p style="${P}">${b.lines.map(bold).join("<br>")}</p>`;
+      if ("list" in b) return `<ul style="margin:0 0 16px;padding-left:22px">${b.list.map((t) => `<li style="margin:0 0 4px">${bold(t)}</li>`).join("")}</ul>`;
+      if ("feature" in b) return `<p style="${P}">${bold(b.feature)}<br>${bold(b.body)}</p>`;
+      if ("link" in b) return `<p style="${P}"><a href="${esc(o.link)}" style="color:#0056FD;font-weight:bold">${esc(b.link)}</a></p>`;
+      return `<hr style="border:0;border-top:1px solid #e5e7eb;margin:24px 0">`;
+    })
+    .join("\n");
   return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#ffffff">
-<div style="max-width:560px;margin:0 auto;padding:24px 20px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f2937">
+<div style="max-width:600px;margin:0 auto;padding:24px 20px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f2937">
 ${o.test ? `<p style="margin:0 0 16px;padding:8px 12px;background:#fef3c7;border-radius:6px;font-size:13px">TEST: only sent to you.</p>` : ""}
-${p(greeting(o.churchName, o.contactName))}
-${CAMPAIGN_V1.paragraphs.map(p).join("\n")}
-<p style="margin:24px 0"><a href="${esc(o.link)}" style="display:inline-block;background:#0056FD;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:8px">${esc(CAMPAIGN_V1.button)}</a></p>
-<p style="margin:0 0 24px">${CAMPAIGN_V1.signoff.map(esc).join("<br>")}</p>
-<p style="margin:0;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12px;line-height:1.5;color:#6b7280">${why}
+${body}
+<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12px;line-height:1.5;color:#6b7280">${esc(footer(o))}
 Don't want emails from me? <a href="${esc(o.unsubscribeUrl)}" style="color:#6b7280">Unsubscribe</a>.<br>${esc(o.postalAddress).replace(/\n/g, "<br>")}</p>
 </div></body></html>`;
 }
 
 export function letterText(o: LetterOptions): string {
-  const why = o.churchName
-    ? `You are receiving this because ${o.churchName} lists this address publicly.`
-    : "You are receiving this because this address is listed publicly.";
-  return [
-    o.test ? "TEST: only sent to you.\n" : "",
-    greeting(o.churchName, o.contactName),
-    "",
-    ...CAMPAIGN_V1.paragraphs.flatMap((t) => [t, ""]),
-    `${CAMPAIGN_V1.button}: ${o.link}`,
-    "",
-    ...CAMPAIGN_V1.signoff,
-    "",
-    "--",
-    why,
-    `Unsubscribe: ${o.unsubscribeUrl}`,
-    o.postalAddress,
-  ]
-    .join("\n")
-    .trim();
+  const out: string[] = [];
+  if (o.test) out.push("TEST: only sent to you.", "");
+  for (const b of CAMPAIGN_V1.blocks) {
+    if ("p" in b) out.push(plain(b.p), "");
+    else if ("h" in b) out.push(plain(b.h), "");
+    else if ("lines" in b) out.push(...b.lines.map(plain), "");
+    else if ("list" in b) out.push(...b.list.map((t) => `- ${plain(t)}`), "");
+    else if ("feature" in b) out.push(plain(b.feature), plain(b.body), "");
+    else if ("link" in b) out.push(o.link, "");
+    else out.push("---", "");
+  }
+  out.push("--", footer(o), `Unsubscribe: ${o.unsubscribeUrl}`, o.postalAddress);
+  return out.join("\n").trim();
 }
 
 // ------------------------------------------------------------------ replies

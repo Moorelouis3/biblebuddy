@@ -1,7 +1,7 @@
 // Offline checks for lib/outreach/churches.ts. Run: npx tsx scripts/verify-church-outreach.ts
 import assert from "node:assert/strict";
 import {
-  importPlan, keywordSort, letterHtml, letterText, greeting, parseCsv, stageAfterReply, usState,
+  importPlan, keywordSort, letterHtml, letterSubject, letterText, greeting, parseCsv, stageAfterReply, usState,
 } from "../lib/outreach/churches";
 
 let n = 0;
@@ -45,14 +45,19 @@ ok("greeting", () => {
   assert.equal(greeting(null, null), "Hello,");
 });
 
-ok("letter has unsubscribe, postal address, one link, no tracking image", () => {
-  const o = { churchName: "Grace <Church>", contactName: null, link: "https://www.mybiblebuddy.net/", unsubscribeUrl: "https://u/x", postalAddress: "1 Main St\nTown", test: false };
+ok("letter: Louis's wording, personal link, unsubscribe, postal address, no tracking image", () => {
+  const o = { churchName: "Grace <Church>", contactName: null, link: "https://www.mybiblebuddy.net/c/abc", unsubscribeUrl: "https://u/x", postalAddress: "1 Main St\nTown", test: false };
   const html = letterHtml(o);
   assert.match(html, /https:\/\/u\/x/);
   assert.match(html, /1 Main St<br>Town/);
   assert.match(html, /Grace &lt;Church&gt;/);
   assert.doesNotMatch(html, /<img/);
   assert.match(letterText(o), /Unsubscribe: https:\/\/u\/x/);
+  // The personal link, in both versions, and Louis's wording at both ends.
+  assert.match(html, /href="https:\/\/www\.mybiblebuddy\.net\/c\/abc"/);
+  assert.match(letterText(o), /\nhttps:\/\/www\.mybiblebuddy\.net\/c\/abc\n/);
+  assert.match(html, /<p style="margin:0 0 16px">Hello,<\/p>[\s\S]*Lead Bible Teacher \| Bible Buddy/);
+  assert.equal(letterSubject(), "Helping Your Congregation Grow in Their Understanding of God's Word");
 });
 
 ok("reply sorting and stages", () => {

@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendEmail, sesSendingEnabled } from "@/lib/email/sesSender";
 import { unsubscribeUrl } from "@/lib/email/unsubscribeLink";
 import {
-  CAMPAIGN_V1, SITE, REPLY_CATEGORIES, keywordSort, letterHtml, letterSubject, letterText,
+  CAMPAIGN_V1, churchLink, REPLY_CATEGORIES, keywordSort, letterHtml, letterSubject, letterText,
   stageAfterReply, type ReplyCategory,
 } from "./churches";
 import {
@@ -90,7 +90,7 @@ export async function sendLetter(
   const opts = {
     churchName: to.churchName,
     contactName: to.contactName,
-    link: `${SITE}/`,
+    link: churchLink(token),
     unsubscribeUrl: unsub,
     postalAddress: s.postal_address.trim(),
     test,

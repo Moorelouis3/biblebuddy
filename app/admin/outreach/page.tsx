@@ -64,15 +64,17 @@ type Overview = {
 type Row = Church & { send: Send | null; clicked: boolean; suppressed: string | null };
 
 const BLUE = "#0056FD";
+// Louis, 2026-12-20: sent, replied, yes, no, waiting, clicked the link. No
+// opens: every open we have ever recorded was a scanner, not a person.
 const TABS = [
   ["all", "All"],
-  ["today", "Today"],
-  ["sent", "Emailed"],
-  ["replies", "Replies"],
-  ["clicked", "Clicked"],
-  ["yes", "Interested"],
+  ["sent", "Sent"],
+  ["replies", "Replied"],
+  ["yes", "Yes"],
   ["no", "No"],
-  ["queue", "Released, waiting"],
+  ["waiting", "Waiting"],
+  ["clicked", "Clicked link"],
+  ["queue", "Not sent yet"],
   ["held", "Not released"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -186,6 +188,7 @@ export default function OutreachPage() {
       yes: rows.filter((r) => ["interested", "call", "pilot", "partner"].includes(r.status)).length,
       no: rows.filter((r) => ["not_interested", "do_not_contact"].includes(r.status)).length,
       bounced: rows.filter((r) => r.status === "invalid" || r.suppressed === "bounce").length,
+      waiting: rows.filter((r) => r.send && !r.send.replied_at).length,
       queue: rows.filter((r) => r.send_allowed && r.status === "identified").length,
       held: rows.filter((r) => !r.send_allowed && r.status === "identified").length,
     };
@@ -193,13 +196,12 @@ export default function OutreachPage() {
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const dayAgo = Date.now() - 86400000;
     return rows
       .filter((r) => {
         switch (tab) {
-          case "today": return Boolean(r.send && new Date(r.send.sent_at).getTime() > dayAgo);
           case "sent": return Boolean(r.send);
           case "replies": return Boolean(r.send?.replied_at);
+          case "waiting": return Boolean(r.send && !r.send.replied_at);
           case "clicked": return r.clicked;
           case "yes": return ["interested", "call", "pilot", "partner"].includes(r.status);
           case "no": return ["not_interested", "do_not_contact", "invalid"].includes(r.status);
@@ -266,16 +268,14 @@ export default function OutreachPage() {
       {panel === "settings" && <SettingsPanel data={data} busy={busy} act={act} />}
       {panel === "import" && <ImportPanel busy={busy} act={act} />}
 
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {[
-          ["Sent today", `${stats.today} / ${s.per_day}`, "today"],
-          ["Sent total", stats.sent, "sent"],
-          ["Replies", `${stats.replies}${stats.sent ? ` (${Math.round((stats.replies / stats.sent) * 100)}%)` : ""}`, "replies"],
-          ["Clicked", stats.clicked, "clicked"],
-          ["Signed up", stats.signedUp, "clicked"],
-          ["Interested", stats.yes, "yes"],
-          ["No / bounced", `${stats.no} / ${stats.bounced}`, "no"],
-          ["Waiting", `${stats.queue} released · ${stats.held} held`, "queue"],
+          ["Sent", `${stats.sent} · ${stats.today} today`, "sent"],
+          ["Replied", `${stats.replies}${stats.sent ? ` (${Math.round((stats.replies / stats.sent) * 100)}%)` : ""}`, "replies"],
+          ["Yes", stats.yes, "yes"],
+          ["No", `${stats.no}${stats.bounced ? ` · ${stats.bounced} bounced` : ""}`, "no"],
+          ["Waiting", stats.waiting, "waiting"],
+          ["Clicked link", stats.clicked, "clicked"],
         ].map(([title, value, t]) => (
           <button key={String(title)} onClick={() => setTab(t as Tab)} className="rounded-xl border bg-white p-3 text-left shadow-sm hover:border-blue-400">
             <div className="text-xs text-gray-500">{title}</div>
@@ -283,6 +283,7 @@ export default function OutreachPage() {
           </button>
         ))}
       </div>
+      <p className="mt-2 text-xs text-gray-500">{stats.queue} released and not sent yet · {stats.held} not released</p>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {TABS.map(([id, name]) => (
@@ -334,8 +335,8 @@ export default function OutreachPage() {
               <th className="p-2">Status</th>
               <th className="p-2">Emailed</th>
               <th className="p-2">Reply</th>
-              <th className="p-2">Clicked</th>
-              <th className="p-2">Account</th>
+              <th className="p-2">Clicked link</th>
+              <th className="p-2">In the app</th>
             </tr>
           </thead>
           <tbody>
