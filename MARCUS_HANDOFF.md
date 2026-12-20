@@ -1180,3 +1180,24 @@ that salvation is by grace through faith alone (Ephesians 2:8-9, the
 thief on the cross in Luke 23:43), while baptism itself is never treated
 as optional for a believer able to obey. Flagging per the format spec's
 doctrinal-sensitivity rule since this ships unreviewed.
+
+## Bug tracker keeps filling with bot/network noise, not real bugs
+This run cleared all 25 open reports, and a fresh batch of 25 (same Nov
+27-28 window) was already waiting behind it. Of the 25 cleared, 23 were
+not code bugs: 17 were Facebook's link-preview robot hitting old site
+code right after a deploy (the "Failed to load chunk" pattern - the app
+already auto-recovers for real visitors, a one-time bot visit just can't
+benefit from that), and 6 were one phone's internet dropping for an
+instant while a page loaded several things at once. Both patterns have
+now been closed as not-a-bug across many separate runs (see the recurring
+notes above this file and in SESSION_LOG.md). Only 1 of the 25 was an
+actual bug (Plan page's "solo" view had no way back to today when opened
+on its own - fixed this run).
+Worth considering: stop recording a crash report at all when the visitor
+is a known crawler/bot (the user agent already says so, e.g. Facebook's
+previewer), and maybe the same for a plain dropped-connection network
+error that resolves itself. That would stop this agent spending most of
+every run re-diagnosing the same two non-bugs instead of looking at new
+ones. Not doing this myself since it changes what counts as a bug report
+in the first place, which felt like a call for Louis, not something to
+just go change.
