@@ -40,7 +40,7 @@ Every hour (`/api/cron/church-outreach`, vercel.json):
 - [x] ImprovMX (account moorelouis3@gmail.com): catch-all * and noreply@ forward to
       mybiblebuddyowner@gmail.com (2026-12-20); that covers louis@, hello@, support@
 - [x] Vercel env: OUTREACH_FROM_ADDRESS, OUTREACH_REPLY_TO, SES_OUTREACH_CONFIGURATION_SET, GMAIL_CLIENT_ID
-- [ ] Vercel env (Louis, needs his email code): GMAIL_CLIENT_SECRET; SES_FROM_ADDRESS address -> hello@mail.mybiblebuddy.net
+- [x] Vercel env: GMAIL_CLIENT_SECRET; SES_FROM_ADDRESS = Louis at Bible Buddy <hello@mail.mybiblebuddy.net>
 - [ ] Connect Gmail in Settings, signed in as mybiblebuddyowner@gmail.com
 - [ ] Postal address filled in, test sent and answered from the dashboard
 - [ ] Churches imported and released, then auto-send on
