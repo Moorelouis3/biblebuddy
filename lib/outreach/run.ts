@@ -19,7 +19,7 @@ import {
  *   2. The safety brake: three bounces or complaints from outreach in a day
  *      switches auto-send off. Amazon pauses the WHOLE account around 5%
  *      bounces or 0.1% complaints, which would stop the welcome emails too.
- *   3. Then at most ONE new email, to the next released church.
+ *   3. Then up to PER_RUN new emails, to released churches in random order.
  *
  * Nothing sends unless: auto-send is on, the postal address is filled in,
  * SES is configured, and OUTREACH_FROM_ADDRESS is set. There is deliberately
@@ -133,7 +133,10 @@ export async function nextChurch(db: SupabaseClient) {
     .eq("status", "identified")
     .is("excluded_reason", null)
     .not("email", "is", null)
-    .order("created_at", { ascending: true })
+    // Random order, fixed per church (Louis, 2026-12-20): imports are A-Z by
+    // city, so created_at order left late-alphabet churches and later cities
+    // waiting weeks. send_order is random() at insert.
+    .order("send_order", { ascending: true })
     .limit(50);
   if (error) throw new Error(`churches: ${error.message}`);
   if (!candidates?.length) return null;

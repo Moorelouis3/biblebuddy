@@ -291,7 +291,8 @@ export async function POST(request: NextRequest) {
           .select("name, contact_name, email, city, state")
           .eq("status", "identified")
           .not("email", "is", null)
-          .order("created_at", { ascending: true })
+          .eq("send_allowed", true)
+          .order("send_order", { ascending: true })
           .limit(1)
           .maybeSingle();
         const church = c || { name: "Grace Community Church", contact_name: "Pastor Louis", email: "office@example.org", city: null, state: null };
