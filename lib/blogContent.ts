@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-21-explained",
+    title: "2 Chronicles 21 Explained: The King Who Killed His Own Brothers",
+    description:
+      "2 Chronicles 21 explained verse by verse: Jehoram's murder of his brothers, the letter from Elijah, Edom's revolt, and the death no one mourned.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-21-explained",
+    publishedAt: "2026-12-20",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 21 Explained 📖",
+      content:
+        "A new king buries his father.\nHis brothers are dead before the week is out.\n\n📌 A throne secured by murder still was not secure.\n\n📖 Jehoram kills his own brothers to hold the crown.\n📖 Elijah sends a letter naming the sin in advance.\n📖 The disease it predicts arrives exactly as written.\n\nNew article on:\n🟢 the only **letter** Elijah ever wrote\n🟢 why God still kept **David's promise** alive\n🟢 the funeral honor Jehoram's own people **refused him**\n\nWhat promise are you resting on that has nothing to do with you? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-20-explained",
     title: "2 Chronicles 20 Explained: A Battle Judah Never Had to Fight",
     description:
