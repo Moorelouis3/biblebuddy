@@ -256,8 +256,36 @@ export async function POST(request: NextRequest) {
 
       case "preview": {
         // Exactly what the next church will get, built by the same code that sends it.
+        // With send_id: the letter one church was sent, with its own link.
         const s = await loadSettings(db);
         const sender = outreachSender();
+        const sendId = str("send_id");
+        if (sendId) {
+          const { data: sent } = await db
+            .from("outreach_sends")
+            .select("to_email, token, subject, sent_at, church_id")
+            .eq("id", sendId)
+            .maybeSingle();
+          if (!sent) return fail("That email was not found.", 404);
+          const { data: sc } = sent.church_id
+            ? await db.from("outreach_churches").select("name, contact_name, city, state").eq("id", sent.church_id).maybeSingle()
+            : { data: null };
+          return NextResponse.json({
+            from: `${s.sender_name} <${(sender.from.match(/<([^>]+)>/) || [, sender.from])[1]}>`,
+            replyTo: sender.replyTo,
+            to: sent.to_email,
+            church: [sc?.name, sc?.city, sc?.state].filter(Boolean).join(", "),
+            subject: sent.subject || letterSubject(false),
+            sentAt: sent.sent_at,
+            html: letterHtml({
+              churchName: sc?.name || "",
+              contactName: sc?.contact_name || null,
+              link: churchLink(sent.token),
+              unsubscribeUrl: unsubscribeUrl(sent.to_email),
+              postalAddress: (s.postal_address || "").trim(),
+            }),
+          });
+        }
         const { data: c } = await db
           .from("outreach_churches")
           .select("name, contact_name, email, city, state")

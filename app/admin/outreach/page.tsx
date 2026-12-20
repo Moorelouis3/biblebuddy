@@ -111,7 +111,7 @@ export default function OutreachPage() {
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState<string | null>(null);
-  const [panel, setPanel] = useState<"none" | "settings" | "import">("none");
+  const [panel, setPanel] = useState<"none" | "settings" | "import" | "letter">("none");
 
   const load = useCallback(async () => {
     try {
@@ -237,6 +237,9 @@ export default function OutreachPage() {
           <button className="rounded-lg border px-3 py-2 text-sm font-semibold" onClick={() => setPanel(panel === "import" ? "none" : "import")}>
             Import CSV
           </button>
+          <button className="rounded-lg border px-3 py-2 text-sm font-semibold" onClick={() => setPanel(panel === "letter" ? "none" : "letter")}>
+            The letter
+          </button>
           <button className="rounded-lg border px-3 py-2 text-sm font-semibold" onClick={() => setPanel(panel === "settings" ? "none" : "settings")}>
             Settings
           </button>
@@ -260,6 +263,7 @@ export default function OutreachPage() {
 
       {panel === "settings" && <SettingsPanel data={data} busy={busy} act={act} />}
       {panel === "import" && <ImportPanel busy={busy} act={act} />}
+      {panel === "letter" && <div className="mt-4 rounded-xl border bg-white p-4"><LetterView /></div>}
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {[
@@ -393,8 +397,6 @@ function SettingsPanel({ data, busy, act }: { data: Overview; busy: boolean; act
   const [name, setName] = useState(s.sender_name);
   const [perDay, setPerDay] = useState(s.per_day);
   const [test, setTest] = useState(s.test_address || "");
-  const [letter, setLetter] = useState<null | { from: string; replyTo: string; to: string; church: string; subject: string; html: string }>(null);
-  const [letterError, setLetterError] = useState<string | null>(null);
   const ok = (v: boolean) => (v ? "✓" : "✗");
   return (
     <div className="mt-4 grid gap-4 rounded-xl border bg-white p-4 sm:grid-cols-2">
@@ -452,22 +454,8 @@ function SettingsPanel({ data, busy, act }: { data: Overview; busy: boolean; act
           <button disabled={busy} className="rounded-lg border px-3 py-1.5" onClick={() => act({ action: "test_send" }, (r) => `Test sent to ${r.to}.`)}>
             Send me a test
           </button>
-          <button className="rounded-lg border px-3 py-1.5"
-            onClick={() => { setLetterError(null); api("POST", { action: "preview" }).then(setLetter).catch((x) => setLetterError(x.message)); }}>
-            {letter ? "Refresh the letter" : "See the letter"}
-          </button>
         </div>
-        {letterError && <p className="text-red-700">{letterError}</p>}
       </div>
-      {letter && (
-        <div className="space-y-2 text-sm sm:col-span-2">
-          <h2 className="font-bold">The letter, exactly as the next church gets it</h2>
-          <p><b>From:</b> {letter.from} · <b>Replies to:</b> {letter.replyTo}</p>
-          <p><b>To:</b> {letter.to} ({letter.church})</p>
-          <p><b>Subject:</b> {letter.subject}</p>
-          <iframe title="Church letter" srcDoc={letter.html} sandbox="" className="h-[640px] w-full rounded-lg border bg-white" />
-        </div>
-      )}
     </div>
   );
 }
@@ -536,10 +524,39 @@ function ImportPanel({ busy, act }: { busy: boolean; act: Act }) {
   );
 }
 
+type Letter = { from: string; replyTo: string; to: string; church: string; subject: string; html: string; sentAt?: string };
+
+/**
+ * The letter, rendered by the same code that sends it. With no sendId it is
+ * what the next church gets; with one it is the email that church was sent,
+ * with its own link (Louis, 2026-12-20: "I don't see the letter").
+ */
+function LetterView({ sendId }: { sendId?: string }) {
+  const [letter, setLetter] = useState<Letter | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    api("POST", sendId ? { action: "preview", send_id: sendId } : { action: "preview" })
+      .then((r) => setLetter(r as unknown as Letter))
+      .catch((x) => setErr(x instanceof Error ? x.message : String(x)));
+  }, [sendId]);
+  if (err) return <p className="text-sm text-red-700">{err}</p>;
+  if (!letter) return <p className="text-sm text-gray-500">Loading the letter…</p>;
+  return (
+    <div className="space-y-1 text-sm">
+      <p className="font-bold">{sendId ? `The email sent ${letter.sentAt ? when(letter.sentAt) : ""}` : "The letter, exactly as the next church gets it"}</p>
+      <p><b>From:</b> {letter.from} · <b>Replies to:</b> {letter.replyTo}</p>
+      <p><b>To:</b> {letter.to}{letter.church ? ` (${letter.church})` : ""}</p>
+      <p><b>Subject:</b> {letter.subject}</p>
+      <iframe title="Church letter" srcDoc={letter.html} sandbox="" className="mt-2 h-[640px] w-full rounded-lg border bg-white" />
+    </div>
+  );
+}
+
 function Profile({ id, stages, onClose, onChanged }: { id: string; stages: { id: string; label: string }[]; onClose: () => void; onChanged: () => void }) {
   const [p, setP] = useState<{ church: Church; events: { id: number; at: string; kind: string; detail: string }[]; sends: Send[] } | null>(null);
   const [note, setNote] = useState("");
   const [err, setErr] = useState<string | null>(null);
+  const [shownSend, setShownSend] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -598,6 +615,10 @@ function Profile({ id, stages, onClose, onChanged }: { id: string; stages: { id:
             {p.sends.map((s) => (
               <div key={s.id} className="rounded-lg border p-3">
                 <p className="text-xs text-gray-500">Emailed {when(s.sent_at)} to {s.to_email}{s.signed_up_at ? " · created an account" : ""}</p>
+                <button className="mt-1 text-xs font-semibold text-blue-700" onClick={() => setShownSend(shownSend === s.id ? null : s.id)}>
+                  {shownSend === s.id ? "Hide the email" : "See the email we sent"}
+                </button>
+                {shownSend === s.id && <div className="mt-2"><LetterView sendId={s.id} /></div>}
                 {s.replied_at && (
                   <div className="mt-2">
                     <p className="font-semibold">Reply {when(s.replied_at)} · {s.reply_category?.replace(/_/g, " ")}</p>
