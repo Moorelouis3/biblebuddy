@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { importPlan, STAGES } from "@/lib/outreach/churches";
+import { importPlan, letterHtml, letterSubject, SITE, STAGES } from "@/lib/outreach/churches";
+import { unsubscribeUrl } from "@/lib/email/unsubscribeLink";
 import { exchangeCode, gmailConfigured, gmailConnectUrl, gmailProfile, accessToken } from "@/lib/outreach/gmail";
 import { loadSettings, outreachSender, runOutreach, sendAnswer, sendLetter, whyNotSending } from "@/lib/outreach/run";
 
@@ -251,6 +252,36 @@ export async function POST(request: NextRequest) {
         const to = s.test_address || ADMIN_EMAIL;
         const r = await sendLetter(db, s, { email: to, churchId: null, churchName: "Grace Community Church", contactName: "Pastor Louis" }, true);
         return NextResponse.json({ ok: true, to, ...r });
+      }
+
+      case "preview": {
+        // Exactly what the next church will get, built by the same code that sends it.
+        const s = await loadSettings(db);
+        const sender = outreachSender();
+        const { data: c } = await db
+          .from("outreach_churches")
+          .select("name, contact_name, email, city, state")
+          .eq("status", "identified")
+          .not("email", "is", null)
+          .order("created_at", { ascending: true })
+          .limit(1)
+          .maybeSingle();
+        const church = c || { name: "Grace Community Church", contact_name: "Pastor Louis", email: "office@example.org", city: null, state: null };
+        const html = letterHtml({
+          churchName: church.name,
+          contactName: church.contact_name,
+          link: `${SITE}/`,
+          unsubscribeUrl: unsubscribeUrl(church.email),
+          postalAddress: (s.postal_address || "(postal address not filled in)").trim(),
+        });
+        return NextResponse.json({
+          from: `${s.sender_name} <${(sender.from.match(/<([^>]+)>/) || [, sender.from])[1]}>`,
+          replyTo: sender.replyTo,
+          to: church.email,
+          church: [church.name, church.city, church.state].filter(Boolean).join(", "),
+          subject: letterSubject(false),
+          html,
+        });
       }
 
       case "answer": {

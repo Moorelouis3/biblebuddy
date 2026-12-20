@@ -399,6 +399,8 @@ function SettingsPanel({ data, busy, act }: { data: Overview; busy: boolean; act
   const [name, setName] = useState(s.sender_name);
   const [perDay, setPerDay] = useState(s.per_day);
   const [test, setTest] = useState(s.test_address || "");
+  const [letter, setLetter] = useState<null | { from: string; replyTo: string; to: string; church: string; subject: string; html: string }>(null);
+  const [letterError, setLetterError] = useState<string | null>(null);
   const ok = (v: boolean) => (v ? "✓" : "✗");
   return (
     <div className="mt-4 grid gap-4 rounded-xl border bg-white p-4 sm:grid-cols-2">
@@ -456,8 +458,22 @@ function SettingsPanel({ data, busy, act }: { data: Overview; busy: boolean; act
           <button disabled={busy} className="rounded-lg border px-3 py-1.5" onClick={() => act({ action: "test_send" }, (r) => `Test sent to ${r.to}.`)}>
             Send me a test
           </button>
+          <button className="rounded-lg border px-3 py-1.5"
+            onClick={() => { setLetterError(null); api("POST", { action: "preview" }).then(setLetter).catch((x) => setLetterError(x.message)); }}>
+            {letter ? "Refresh the letter" : "See the letter"}
+          </button>
         </div>
+        {letterError && <p className="text-red-700">{letterError}</p>}
       </div>
+      {letter && (
+        <div className="space-y-2 text-sm sm:col-span-2">
+          <h2 className="font-bold">The letter, exactly as the next church gets it</h2>
+          <p><b>From:</b> {letter.from} · <b>Replies to:</b> {letter.replyTo}</p>
+          <p><b>To:</b> {letter.to} ({letter.church})</p>
+          <p><b>Subject:</b> {letter.subject}</p>
+          <iframe title="Church letter" srcDoc={letter.html} sandbox="" className="h-[640px] w-full rounded-lg border bg-white" />
+        </div>
+      )}
     </div>
   );
 }
