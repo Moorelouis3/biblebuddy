@@ -108,6 +108,14 @@ export async function sendEmail(options: {
    * matches email_campaigns.campaign_id would not join to anything.
    */
   campaignId?: string;
+  /**
+   * Church outreach only (lib/outreach). Cold mail goes from its own
+   * subdomain and configuration set so its bounces and complaints never
+   * count against the address the welcome emails come from.
+   */
+  from?: string;
+  replyTo?: string;
+  configurationSet?: string;
 }): Promise<SendResult> {
   if (!sesSendingEnabled()) return { sent: false, reason: "disabled" };
 
@@ -144,14 +152,18 @@ export async function sendEmail(options: {
   try {
     const result = await sesClient().send(
       new SendEmailCommand({
-        FromEmailAddress: process.env.SES_FROM_ADDRESS,
+        FromEmailAddress: options.from || process.env.SES_FROM_ADDRESS,
         Destination: { ToAddresses: [to] },
         // Mail goes out from the verified sending subdomain
         // (mail.mybiblebuddy.net), which has no inbox behind it. Without this
         // every reply to a campaign would bounce into nothing - and people do
         // reply to these, which is half the point of sending them.
-        ReplyToAddresses: process.env.SES_REPLY_TO ? [process.env.SES_REPLY_TO] : undefined,
-        ConfigurationSetName: process.env.SES_CONFIGURATION_SET || undefined,
+        ReplyToAddresses: options.replyTo
+          ? [options.replyTo]
+          : process.env.SES_REPLY_TO
+            ? [process.env.SES_REPLY_TO]
+            : undefined,
+        ConfigurationSetName: options.configurationSet || process.env.SES_CONFIGURATION_SET || undefined,
         EmailTags: options.tags
           ? Object.entries(options.tags).map(([Name, Value]) => ({ Name, Value }))
           : undefined,

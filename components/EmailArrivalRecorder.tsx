@@ -62,6 +62,47 @@ function arrivalSessionId(): string | null {
   }
 }
 
+/**
+ * Church outreach (2026-12-20): a click on an outreach email is remembered
+ * here, and once this browser is signed in it is reported ONCE to
+ * /api/outreach/signup, which counts it only if the account is newer than the
+ * email. One request per click, never a poll.
+ */
+const CHURCH_KEY = "bb:church-arrival";
+
+function rememberChurchClick(campaign: string | null) {
+  if (!campaign || !/^church-[a-f0-9]{24}$/.test(campaign)) return;
+  try {
+    window.localStorage.setItem(CHURCH_KEY, campaign);
+  } catch {
+    // No storage, no sign-up attribution. The click itself still counts.
+  }
+}
+
+async function reportChurchSignup() {
+  let campaign: string | null = null;
+  try {
+    campaign = window.localStorage.getItem(CHURCH_KEY);
+  } catch {
+    return;
+  }
+  if (!campaign) return;
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return;
+  try {
+    window.localStorage.removeItem(CHURCH_KEY);
+  } catch {
+    return;
+  }
+  await fetch(`${window.location.origin}/api/outreach/signup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ campaign }),
+    keepalive: true,
+  });
+}
+
 export default function EmailArrivalRecorder() {
   // Not useSearchParams: that forces every page under this layout into a
   // Suspense boundary to stay statically renderable. The pathname changing is
@@ -72,6 +113,9 @@ export default function EmailArrivalRecorder() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+
+    // Cheap when there is nothing remembered: one localStorage read.
+    void reportChurchSignup().catch(() => {});
 
     let params: URLSearchParams;
     try {
@@ -84,6 +128,7 @@ export default function EmailArrivalRecorder() {
     if ((params.get("utm_source") || "").toLowerCase() !== "email") return;
 
     const campaign = (params.get("utm_campaign") || "").trim().slice(0, 100) || null;
+    rememberChurchClick(campaign);
     const path = window.location.pathname || "/";
     const key = `bb:arrival:${campaign || "none"}:${path}`;
     if (alreadyRecorded(key)) return;

@@ -3834,6 +3834,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                               active={pathname?.startsWith("/admin/bugs")}
                               onSelect={closeProfileMenu}
                             />
+                            <ProfileMenuRow
+                              href="/admin/outreach"
+                              icon="⛪"
+                              label="Church Outreach"
+                              active={pathname?.startsWith("/admin/outreach")}
+                              onSelect={closeProfileMenu}
+                            />
                           </>
                         )}
                         <ProfileMenuRow

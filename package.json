@@ -105,7 +105,8 @@
     "verify:match": "tsx scripts/verify-match.ts",
     "verify:weekly-trivia": "tsx scripts/verify-weekly-trivia.ts",
     "verify:devotional-discussion": "tsx scripts/verify-devotional-discussion.ts",
-    "verify:quick-trivia": "tsx scripts/verify-quick-trivia.ts"
+    "verify:quick-trivia": "tsx scripts/verify-quick-trivia.ts",
+    "verify:church-outreach": "tsx scripts/verify-church-outreach.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1146.0",
