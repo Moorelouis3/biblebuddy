@@ -65,6 +65,13 @@ export function levelFrom(totalXp: number): { level: number; into: number; size:
   return { level, into: left, size: levelSize(level) };
 }
 
+/** Total XP it takes to reach a level (level 1 is 0). */
+export function xpToReach(level: number): number {
+  let total = 0;
+  for (let l = 1; l < level; l += 1) total += levelSize(l);
+  return total;
+}
+
 /* ---------- the journey through the chapters ---------- */
 
 /** The two levels a chapter has a round for. */
@@ -250,10 +257,14 @@ export type QuickProgress = {
   seen: string[];
   /** Best stars per chapter round, keyed by chapterKey. */
   stars: Record<string, number>;
+  /** Longest combo ever, rounds with every answer right, power-ups ever earned (since 2026-12-20; older saves start at 0). */
+  bestCombo: number;
+  perfects: number;
+  earned: number;
 };
 
 export const PROGRESS_KEY = "bb:quick-trivia:v1";
-export const EMPTY_PROGRESS: QuickProgress = { xp: 0, best: 0, rounds: 0, powerUps: {}, seen: [], stars: {} };
+export const EMPTY_PROGRESS: QuickProgress = { xp: 0, best: 0, rounds: 0, powerUps: {}, seen: [], stars: {}, bestCombo: 0, perfects: 0, earned: 0 };
 
 export function cleanProgress(raw: unknown): QuickProgress {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
@@ -271,6 +282,9 @@ export function cleanProgress(raw: unknown): QuickProgress {
         .map(([k, v]) => [k, Math.min(3, num(v))] as const)
         .filter(([k, n]) => /^[a-z0-9-]+:\d+:(beginner|medium)$/.test(k) && n > 0),
     ),
+    bestCombo: num(r.bestCombo),
+    perfects: num(r.perfects),
+    earned: num(r.earned),
   };
 }
 

@@ -11,7 +11,7 @@
  * with Louis and drops the report into it.
  */
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ModalShell } from "./ModalShell";
 import { supabase } from "../lib/supabaseClient";
@@ -59,12 +59,18 @@ function pageLabel(pathname: string): { label: string; labelKey: MessageKey | nu
   return { label: pathname, labelKey: null };
 }
 
-export default function ReportProblemCard() {
+/**
+ * trigger: draw your own button in place of the card (the Bible Trivia lobby,
+ * where the app's card is hidden); category: which category it opens on.
+ */
+export default function ReportProblemCard({ trigger, category: startCategory }: { trigger?: (open: () => void) => ReactNode; category?: string } = {}) {
   const pathname = usePathname() || "/";
   const router = useRouter();
   const t = useT();
   const [isOpen, setIsOpen] = useState(false);
-  const [category, setCategory] = useState(REPORT_CATEGORIES[0].value);
+  const [category, setCategory] = useState(
+    startCategory && REPORT_CATEGORIES.some((c) => c.value === startCategory) ? startCategory : REPORT_CATEGORIES[0].value,
+  );
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,6 +136,7 @@ export default function ReportProblemCard() {
 
   return (
     <>
+      {trigger ? trigger(() => setIsOpen(true)) : (
       <div className="bb-report-problem mx-auto w-full max-w-[960px] px-4 pb-6">
         <button
           type="button"
@@ -163,6 +170,7 @@ export default function ReportProblemCard() {
           </span>
         </button>
       </div>
+      )}
 
       <ModalShell isOpen={isOpen} onClose={close} backdropColor="bg-black/55">
         <div className="mx-4 w-full max-w-lg rounded-[28px] border border-[var(--bb-card-border,#dbe7f4)] bg-white p-5 text-left shadow-2xl">

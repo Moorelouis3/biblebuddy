@@ -31,24 +31,36 @@
  * Multiplayer rooms, challenges, Chapter Trivia and Weekly Bible Trivia keep
  * their own screens. The rules are lib/clueGame/quickStudy.ts.
  *
+ * Since 2026-12-20 it is a game of five screens (Louis: "make Bible Buddy
+ * Trivia feel like a professionally developed standalone mobile game"):
+ * the lobby, the full-screen journey map, the level preview (a sheet), the
+ * round and the results. The lobby, map and sheets are drawn by
+ * TriviaScreens.tsx; this file keeps the game state and the round. Each
+ * screen is a browser history entry, so the phone's back button steps back
+ * one screen (and out of a round). The look is triviaCss.ts: midnight and
+ * gold, the game's own, no longer the Bible Cover.
+ *
  * The cover: the app draws the reader's cover (art and motion) behind every
  * page (components/BibleCoverBackdrop.tsx). The cards sit on top of it; with
  * no cover on, Bible Buddy blue is behind them.
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { BankItem, ClueSelection } from "@/lib/clueGame/engine";
 import { bookItems, booksWithQuestions, chaptersWithQuestions, loadBook } from "@/lib/clueGame/bank";
 import {
   CHAPTER_LEVELS, COMBO_BONUS_MS, COUNT_IN, COUNT_STEP_MS, DOUBLE_XP_ANSWERS, EMPTY_PROGRESS, FREEZE_MS, NEXT_AFTER_RIGHT_MS,
   NEXT_AFTER_WRONG_MS, POWER_UPS, POWER_UP_IDS, PROGRESS_KEY, ROUND_MS, TIME_BONUS_MS, addHeld, chapterAfter, chapterKey,
-  chapterRound, bookRound, boardArt, boardOf, journeyLevel, levelsOnBoard, stonesFor, BOARD_COUNT, JOURNEY_LEVELS, cleanProgress, drawPowerUp, earnsPowerUp, earnsTime, isMilestone, levelFrom, nextChapter, powerUpArt, powerUpSmall,
+  chapterRound, bookRound, boardOf, journeyLevel, JOURNEY_LEVELS, cleanProgress, drawPowerUp, earnsPowerUp, earnsTime, isMilestone, levelFrom, nextChapter, powerUpArt, powerUpSmall,
   shuffledChoices, spendHeld, starsFor, usable, wrongToRemove, xpFor, type ChapterLevel, type Held, type PowerUpId, type QuickProgress,
 } from "@/lib/clueGame/quickStudy";
 import { catalogBook, recordChapterTrivia, recordTriviaStarted } from "@/lib/clueGame/recordChapterTrivia";
 import { ALL_TRIVIA_ART, MILESTONE_ART, MOMENT_ART, XP_ART, pickPraise, type MomentArt } from "@/lib/clueGame/triviaArt";
-import { clueSound, primeClueSound, quickSound, setMusicOn, setSoundOn, soundOn, startClueMusic } from "@/lib/clueGame/sound";
+import { clueSound, primeClueSound, quickSound, startClueMusic } from "@/lib/clueGame/sound";
+import { newlyEarned, achievement, type AchievementId } from "@/lib/clueGame/triviaAchievements";
+import { calmOn, triviaHaptic } from "@/lib/clueGame/triviaSettings";
+import { bookScene } from "@/lib/games/bookScene";
 import { clueUserId, trackClue } from "@/lib/clueGame/track";
 import { askForReviewAfter, countFinishedTriviaGame } from "@/lib/askForReview";
 import { availability, fetchLibraryStudies, type LibraryStudy } from "@/lib/libraryCatalog";
@@ -58,9 +70,15 @@ import type { MessageKey } from "@/lib/i18n/messages/en";
 import { levelLabel, refLabel, shownBankBook } from "./triviaText";
 import ChallengeChoices from "./BuddyChallenge";
 import { CLUE_CSS } from "./ClueParts";
+import {
+  AchievementsSheet, HowSheet, JourneyMap, LevelSheet, Lobby, PowerUpsSheet, SettingsSheet, StatsSheet, achievementName, type SheetKind,
+  Photo,
+} from "./TriviaScreens";
+import { BBT_CSS } from "./triviaCss";
 
 type Phase = "home" | "count" | "play" | "end";
-type Tab = "journey" | "bible" | "studies";
+/** The screens outside a round. Each one past the lobby is a history entry; a round is one more ("play"). */
+type Screen = "lobby" | "map" | "chapters" | "studies";
 type Spot = { book: string; chapter: number };
 /** What a round is: a chapter at a level, and the study day it came from, if any. */
 type Source = Spot & { level: ChapterLevel; study?: string; journey?: number };
@@ -95,6 +113,9 @@ type Round = {
   answers: Array<{ id: string; correct: boolean }>;
   over: boolean;
   timer: number | null;
+  /** Power-ups this round earned, and the questions it got wrong (for the results). */
+  earned: number;
+  missed: BankItem[];
 };
 type Result = {
   src: Source;
@@ -111,8 +132,11 @@ type Result = {
   newBest: boolean;
   answers: Array<{ id: string; correct: boolean }>;
   roundId: string;
+  earned: number;
+  missed: BankItem[];
+  unlocked: AchievementId[];
 };
-type Pop = { id: number; kind: "xp" | "combo" | "time" | "lob" | "milestone" | "earned" | "power" | "level" | "shield"; text: string; art?: string | null };
+type Pop = { id: number; kind: "xp" | "combo" | "time" | "lob" | "milestone" | "earned" | "power" | "level" | "shield"; text: string; art?: string | null; pu?: PowerUpId };
 /** Which moment owns the middle of the stage when several land at once. */
 const CENTER_ORDER: Pop["kind"][] = ["milestone", "level", "earned", "power", "shield", "lob"];
 type StudyDay = { day_number: number; day_title: string | null; bible_reading_book: string | null; bible_reading_chapter: number | null };
@@ -136,7 +160,6 @@ function writeJson(key: string, value: unknown) {
 }
 const newRoundId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-const initials = (name: string) => (name.trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2) || "?").toUpperCase();
 const clock = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -146,63 +169,29 @@ const BOOK_ALIAS: Record<string, string> = { psalm: "psalms", songofsongs: "song
 
 /* ---------- small parts ---------- */
 
-function Photo({ src, name, size }: { src: string | null; name: string; size: number }) {
-  const [broken, setBroken] = useState(false);
-  return (
-    <span className="qt-photo" style={{ width: size, height: size, fontSize: size * 0.38 }}>
-      {src && !broken ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" onError={() => setBroken(true)} />
-      ) : (
-        initials(name)
-      )}
-    </span>
-  );
-}
-
-function SoundButton() {
-  const [on, setOn] = useState(true);
-  useEffect(() => {
-    const id = window.setTimeout(() => setOn(soundOn()), 0);
-    return () => window.clearTimeout(id);
-  }, []);
-  return (
-    <button
-      type="button"
-      className="qt-icon"
-      aria-label={on ? "Sound off" : "Sound on"}
-      onClick={() => {
-        const next = !on;
-        setOn(next);
-        setSoundOn(next);
-        setMusicOn(next);
-      }}
-    >
-      {on ? "🔊" : "🔇"}
-    </button>
-  );
-}
-
-function LevelBar({ xp }: { xp: number }) {
+/** Your level and how far into it, in gold. */
+function LevelBar({ xp, label }: { xp: number; label?: string }) {
   const t = useT();
   const lv = levelFrom(xp);
   return (
     <div className="qt-levelrow">
-      <div className="qt-levelhead">
-        <span>{t("games.quick.levelN", { level: lv.level })}</span>
-        <span className="qt-levelxp">
+      <div className="bbt-docklv">
+        <span>{label ?? t("games.quick.levelN", { level: lv.level })}</span>
+        <span>
           {lv.into} / {lv.size} XP
         </span>
       </div>
-      <div className="qt-xpbar" role="progressbar" aria-valuemin={0} aria-valuemax={lv.size} aria-valuenow={lv.into}>
-        <span style={{ width: `${Math.min(100, (lv.into / lv.size) * 100)}%` }} />
+      <div className="bbt-bar" role="progressbar" aria-valuemin={0} aria-valuemax={lv.size} aria-valuenow={lv.into}>
+        <span key={lv.level} style={{ width: `${Math.min(100, (lv.into / lv.size) * 100)}%` }} />
       </div>
     </div>
   );
 }
 
 /** One power-up card: its picture (or emoji until the art lands), its name, how many you hold. */
-function PowerCard({ id, count, onUse, wobble, size = "big" }: { id: PowerUpId; count: number; onUse?: () => void; wobble?: boolean; size?: "big" | "small" }) {
+function PowerCard({
+  id, count, onUse, wobble, size = "big", slotRef, bump,
+}: { id: PowerUpId; count: number; onUse?: () => void; wobble?: boolean; size?: "big" | "small"; slotRef?: (el: HTMLElement | null) => void; bump?: boolean }) {
   const t = useT();
   // The sticker carries its own title, so with art in the name is only read out, not printed.
   const art = size === "small" ? powerUpSmall(id) : powerUpArt(id);
@@ -221,10 +210,10 @@ function PowerCard({ id, count, onUse, wobble, size = "big" }: { id: PowerUpId; 
       <span className={`qt-pccount ${count ? "" : "is-zero"}`}>{count}</span>
     </>
   );
-  const cls = `qt-pc qt-pc-${size} ${art ? "has-art" : ""} ${count ? "is-held" : "is-empty"} ${wobble ? "qt-wobble" : ""}`;
+  const cls = `qt-pc qt-pc-${size} ${art ? "has-art" : ""} ${count ? "is-held" : "is-empty"} ${wobble ? "qt-wobble" : ""} ${bump ? "bbt-got" : ""}`;
   if (!onUse) return <div className={cls} title={`${name}: ${t(`games.quick.puText.${id}` as MessageKey)}`}>{body}</div>;
   return (
-    <button type="button" className={cls} disabled={!count} aria-label={`${name}, ${count}: ${t(`games.quick.puText.${id}` as MessageKey)}`} onClick={onUse}>
+    <button type="button" ref={slotRef} className={cls} disabled={!count} aria-label={`${name}, ${count}: ${t(`games.quick.puText.${id}` as MessageKey)}`} onClick={onUse}>
       {body}
     </button>
   );
@@ -259,137 +248,27 @@ function LevelButtons({ spot, stars, onPlay, loading, small }: { spot: Spot; sta
 
 /* ---------- the game ---------- */
 
-/**
- * The journey board (Louis, 2026-12-19): 66 levels, one per book, 6 stones a
- * board, 11 boards, Genesis at the bottom of board 1. XP moves you on. Until a
- * board's painting is in (docs/trivia-art/BOARDS.md) it is drawn as a desert.
- */
-function JourneyBoard({
-  books, xp, shown, board, setBoard, me, loading, error, onPlay,
-}: {
-  books: Array<{ id: string }>;
-  xp: number;
-  shown: number;
-  board: number | null;
-  setBoard: (b: number | null) => void;
-  me: { name: string; avatar: string | null };
-  loading: boolean;
-  error: string | null;
-  onPlay: (level: number) => void;
-}) {
-  const t = useT();
-  const here = shown;
-  const b = board ?? boardOf(here);
-  const stones = stonesFor(b);
-  const art = boardArt(b);
-  const levels = levelsOnBoard(b);
-  const pts = stones.map(([x, y]) => `${x},${y}`).join(" ");
-  const book = (l: number) => shownBankBook(t, books[l - 1]?.id ?? "");
-  const lv = levelFrom(xp);
-  const atEnd = journeyLevel(xp) >= JOURNEY_LEVELS;
-  return (
-    <section className="qt-journey">
-      <div className="qt-boardhead">
-        <button type="button" className="qt-boardnav" aria-label={t("games.quick.boardPrev")} disabled={b <= 1} onClick={() => setBoard(b - 1)}>
-          ‹
-        </button>
-        <div className="min-w-0 flex-1 text-center">
-          <p className="qt-label">{t("games.quick.boardN", { board: b, total: BOARD_COUNT })}</p>
-          <p className="qt-boardbooks">
-            {book(levels[0])} – {book(levels[levels.length - 1])}
-          </p>
-        </div>
-        <button type="button" className="qt-boardnav" aria-label={t("games.quick.boardNext")} disabled={b >= BOARD_COUNT} onClick={() => setBoard(b + 1)}>
-          ›
-        </button>
-      </div>
-      <div className="qt-boardwrap">
-        <div key={b} className={`qt-board qt-board-in ${art ? "has-art" : ""}`} style={art ? { backgroundImage: `url(${art})` } : undefined}>
-          {art ? null : (
-            <>
-              <div className="qt-desert" aria-hidden="true">
-                <span className="qt-sun" />
-                <span className="qt-dune d1" />
-                <span className="qt-dune d2" />
-                <span className="qt-dune d3" />
-                <span className="qt-prop" style={{ left: "10%", top: "66%" }}>🌴</span>
-                <span className="qt-prop" style={{ left: "84%", top: "52%" }}>⛺</span>
-                <span className="qt-prop" style={{ left: "8%", top: "36%" }}>🐪</span>
-                <span className="qt-prop" style={{ left: "86%", top: "22%" }}>🌴</span>
-                <span className="qt-prop small" style={{ left: "14%", top: "12%" }}>🐑</span>
-                <span className="qt-prop small" style={{ left: "88%", top: "84%" }}>🏺</span>
-              </div>
-              <svg className="qt-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <polyline points={`50,100 ${pts} 55,0`} />
-              </svg>
-            </>
-          )}
-          {levels.map((L, k) => {
-            const [x, y] = stones[k];
-            const done = L < here;
-            const isHere = L === here;
-            const open = done || isHere;
-            return (
-              <div key={L} className="qt-stop" style={{ left: `${x}%`, top: `${y}%` }}>
-                {isHere ? (
-                  <button type="button" className="qt-token" disabled={loading} aria-label={t("games.quick.playLevel", { level: L, book: book(L) })} onClick={() => onPlay(L)}>
-                    <span className="qt-ring" />
-                    <span className="qt-ring qt-ring2" />
-                    <span className="qt-arrow" aria-hidden="true">
-                      ▼
-                    </span>
-                    <Photo src={me.avatar} name={me.name || t("games.quick.you")} size={56} />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className={`qt-dot ${done ? "is-done" : "is-locked"} ${L === here - 1 ? "qt-check-pop" : ""}`}
-                    disabled={!open || loading}
-                    aria-label={open ? t("games.quick.playLevel", { level: L, book: book(L) }) : t("games.quick.locked", { level: L, book: book(L) })}
-                    onClick={() => onPlay(L)}
-                  >
-                    {done ? "✓" : L}
-                  </button>
-                )}
-                <span className={`qt-stopname ${isHere ? "is-here" : ""}`}>{book(L)}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <div className="qt-boardfoot">
-        <button type="button" className="qt-play" disabled={loading} onClick={() => onPlay(here)}>
-          {loading ? t("games.quick.loading") : `▶ ${t("games.quick.playBook", { book: book(here) })}`}
-        </button>
-        {error ? <p className="qt-error">{error}</p> : null}
-        <div className="qt-journeybar">
-          <div className="qt-levelhead">
-            <span>{t("games.quick.journeyLevel", { level: here, book: book(here) })}</span>
-            <span className="qt-levelxp">{atEnd ? "🏆" : `${lv.into} / ${lv.size} XP`}</span>
-          </div>
-          <div className="qt-xpbar">
-            <div className="qt-xpfill" style={{ width: atEnd ? "100%" : `${Math.round((lv.into / lv.size) * 100)}%` }} />
-          </div>
-          <p className="qt-small mt-2">{atEnd ? t("games.quick.journeyDone") : t("games.quick.journeyNext", { book: book(here + 1) })}</p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSelection | null; onMultiplayer: () => void }) {
   const t = useT();
   const books = useMemo(() => booksWithQuestions().map((b) => ({ ...b, chapters: chaptersWithQuestions(b.id) })), []);
+  const router = useRouter();
   const [phase, setPhase] = useState<Phase>("home");
-  const [tab, setTab] = useState<Tab>("journey");
-  const [boardView, setBoardView] = useState<number | null>(null);
+  const phaseRef = useRef<Phase>("home");
+  phaseRef.current = phase;
+  const [screen, setScreen] = useState<Screen>("lobby");
+  const [sheet, setSheet] = useState<SheetKind | null>(null);
+  const [levelSheet, setLevelSheet] = useState<number | null>(null);
+  const [calm, setCalm] = useState(false);
+  /** A power-up on its way from the middle of the stage to its slot, and the slot that just got one. */
+  const [fly, setFly] = useState<{ id: PowerUpId; key: number; dx: number; dy: number } | null>(null);
+  const [got, setGot] = useState<PowerUpId | null>(null);
+  const slots = useRef<Partial<Record<PowerUpId, HTMLElement | null>>>({});
   const [shownJourney, setShownJourney] = useState<number | null>(null);
   const [progress, setProgress] = useState<QuickProgress>(EMPTY_PROGRESS);
   const progressRef = useRef(progress);
   const [picked, setPicked] = useState<Spot | null>(null);
   const [browse, setBrowse] = useState<string | null>(null);
   const [me, setMe] = useState<{ name: string; avatar: string | null }>({ name: "", avatar: null });
-  const [how, setHow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [count, setCount] = useState(0);
@@ -419,6 +298,62 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
     return BOOK_ALIAS[n] ?? books.find((b) => norm(b.name) === n || norm(b.id) === n)?.id ?? null;
   };
 
+  /* ----- screens and the back button ----- */
+
+  // The entries this game pushed, oldest first ("map", "chapters", "studies", "play").
+  const stack = useRef<string[]>([]);
+  const topEntry = () => stack.current[stack.current.length - 1] ?? null;
+  const pushEntry = (name: string) => {
+    window.history.pushState({ bbt: name }, "");
+    stack.current.push(name);
+  };
+  const goScreen = (s: Screen) => {
+    setSheet(null);
+    setLevelSheet(null);
+    setScreen(s);
+    if (s !== "lobby") pushEntry(s);
+  };
+  /** Back one screen: the history entry if this game made one, else out to the Games tab. */
+  const goBack = () => {
+    if (stack.current.length) window.history.back();
+    else router.push("/bible-study-games");
+  };
+  const quitRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const onPop = () => {
+      // Where the browser is now: one of our entries, or the lobby under them all.
+      const at = (window.history.state as { bbt?: string } | null)?.bbt ?? null;
+      const i = at ? stack.current.lastIndexOf(at) : -1;
+      stack.current = i >= 0 ? stack.current.slice(0, i + 1) : [];
+      const ph = phaseRef.current;
+      const r = R.current;
+      if ((ph === "play" || ph === "count") && r && !r.over) quitRef.current();
+      else if (ph !== "home") setPhase("home");
+      setSheet(null);
+      setLevelSheet(null);
+      const top = stack.current[stack.current.length - 1];
+      setScreen(top === "map" || top === "chapters" || top === "studies" ? top : "lobby");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  /** From the results to a screen: back through history when the screen is under us, else straight there. */
+  const leaveResults = (target: Screen) => {
+    if (target === "lobby" && stack.current.length) {
+      window.history.go(-stack.current.length);
+      return;
+    }
+    if (topEntry() === "play") {
+      const under = stack.current[stack.current.length - 2];
+      if (under === target) {
+        window.history.back();
+        return;
+      }
+    }
+    setPhase("home");
+    goScreen(target);
+  };
+
   // Saved progress, the chapter you picked, and your photo.
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -434,6 +369,9 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
         setPicked(start);
         setBrowse(start.book);
       }
+      // A link into a chapter (?book=&chapters=) opens Chapter Trivia on it.
+      if (fromPreset) goScreen("chapters");
+      setCalm(calmOn());
       setLob(Math.floor(Math.random() * LOB_COUNT));
     }, 0);
     void (async () => {
@@ -443,6 +381,8 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       setMe({ name: (data?.display_name as string) || "", avatar: (data?.profile_image_url as string) || null });
     })();
     return () => window.clearTimeout(id);
+    // goScreen is a plain function of this render; the preset is what this runs on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preset]);
 
   useEffect(() => primeClueSound(), []);
@@ -457,7 +397,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
 
   // The study guides, the first time their tab opens.
   useEffect(() => {
-    if (tab !== "studies" || studies) return;
+    if (screen !== "studies" || studies) return;
     let live = true;
     fetchLibraryStudies()
       .then((list) => live && setStudies(list.filter((s) => !availability(s).comingSoon)))
@@ -465,7 +405,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
     return () => {
       live = false;
     };
-  }, [tab, studies]);
+  }, [screen, studies]);
 
   const openStudy = async (s: LibraryStudy) => {
     setStudy(s);
@@ -478,13 +418,17 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
     setDays((data as StudyDay[] | null) ?? []);
   };
 
-  // Full screen while playing: the app's menu and top bar step aside.
+  // A game from the lobby on: the app's menu, top bar and report card step aside on every screen.
   const full = phase !== "home";
   useLayoutEffect(() => {
-    if (!full) return;
     document.documentElement.classList.add("bb-game-screen");
     return () => document.documentElement.classList.remove("bb-game-screen");
-  }, [full]);
+  }, []);
+  useLayoutEffect(() => {
+    if (!calm) return;
+    document.documentElement.classList.add("bbt-calm");
+    return () => document.documentElement.classList.remove("bbt-calm");
+  }, [calm]);
   useEffect(() => (full ? startClueMusic() : undefined), [full]);
 
   const saveProgress = useCallback((p: QuickProgress) => {
@@ -500,9 +444,9 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
     if (s) setBrowse(s.book);
   };
 
-  const pop = useCallback((kind: Pop["kind"], text: string, ms = 900, art?: string | null) => {
+  const pop = useCallback((kind: Pop["kind"], text: string, ms = 900, art?: string | null, pu?: PowerUpId) => {
     const id = (popId.current += 1);
-    setPops((list) => [...list.filter((p) => p.kind !== kind), { id, kind, text, art }]);
+    setPops((list) => [...list.filter((p) => p.kind !== kind), { id, kind, text, art, pu }]);
     window.setTimeout(() => setPops((list) => list.filter((p) => p.id !== id)), ms);
   }, []);
 
@@ -523,11 +467,15 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       const key = chapterKey(r.src.book, r.src.chapter, r.src.level);
       const prev = progressRef.current;
       const bestStars = book ? stars : Math.max(prev.stars[key] || 0, stars);
+      const perfect = total > 0 && r.right === total && !quit;
       const nextP: QuickProgress = {
         ...prev,
         xp: prev.xp + r.xp,
         best: Math.max(prev.best, r.right),
         rounds: prev.rounds + 1,
+        bestCombo: Math.max(prev.bestCombo, r.bestCombo),
+        perfects: prev.perfects + (perfect ? 1 : 0),
+        earned: prev.earned + r.earned,
         seen: [...prev.seen.filter((id) => !r.answers.some((a) => a.id === id)), ...r.answers.map((a) => a.id)].slice(-300),
         stars: bestStars && !book ? { ...prev.stars, [key]: bestStars } : prev.stars,
       };
@@ -547,6 +495,9 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
         newBest: prev.rounds > 0 && r.right > prev.best,
         answers: r.answers,
         roundId: newRoundId(),
+        earned: r.earned,
+        missed: r.missed,
+        unlocked: newlyEarned(prev, nextP),
       };
       setResult(res);
       setChallenge(false);
@@ -613,7 +564,13 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
     R.current = {
       src, pool, pos: 0, n: 0, q: null, msLeft: ROUND_MS, freezeUntil: 0, last: performance.now(), lastTick: 0,
       combo: 0, bestCombo: 0, right: 0, answered: 0, xp: 0, doubleLeft: 0, shield: false, answers: [], over: false, timer: null,
+      earned: 0, missed: [],
     };
+    setSheet(null);
+    setLevelSheet(null);
+    setFly(null);
+    // A round is a history entry of its own, so the back button leaves it (Play again reuses it).
+    if (topEntry() !== "play") pushEntry("play");
     setPops([]);
     setFrozen(false);
     setCount(0);
@@ -712,6 +669,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       r.xp += gain;
       q.state = "right";
       quickSound.combo(r.combo);
+      triviaHaptic("light");
       pop("xp", `+${gain} XP`, 900, XP_ART[gain]);
       if (r.combo >= 3) pop("combo", `🔥 ${r.combo}× ${t("games.quick.combo")}`, 1000);
       if (earnsTime(r.combo)) {
@@ -720,12 +678,31 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       }
       let wait = NEXT_AFTER_RIGHT_MS;
       if (earnsPowerUp(r.right)) {
-        const { held, got } = addHeld(progressRef.current.powerUps, drawPowerUp(Math.random()));
-        if (got) {
+        const { held, got: won } = addHeld(progressRef.current.powerUps, drawPowerUp(Math.random()));
+        if (won) {
+          // Saved at once (a round that ends now still keeps it); the picture then flies to its slot.
           setHeld(held);
+          r.earned += 1;
           window.setTimeout(() => quickSound.earned(), 250);
-          pop("earned", `${POWER_UPS[got].icon} ${t(`games.quick.pu.${got}` as MessageKey)}`, 1500, powerUpArt(got));
-          wait += 500;
+          triviaHaptic("success");
+          // A streak sticker (5, 10 in a row) lands at the same answer: the power-up card waits for it, the clock stays stopped.
+          const after = isMilestone(r.combo) ? 1350 : 0;
+          window.setTimeout(() => pop("earned", t(`games.quick.pu.${won}` as MessageKey), 1600, powerUpArt(won), won), after);
+          wait = Math.max(wait + 500, after + 1500);
+          if (!calmOn()) {
+            window.setTimeout(() => {
+              const slot = slots.current[won]?.getBoundingClientRect();
+              if (!slot) return;
+              const dx = slot.left + slot.width / 2 - window.innerWidth / 2;
+              const dy = slot.top + slot.height / 2 - window.innerHeight * 0.42;
+              setFly({ id: won, key: Date.now(), dx, dy });
+              window.setTimeout(() => {
+                setFly(null);
+                setGot(won);
+                window.setTimeout(() => setGot(null), 650);
+              }, 760);
+            }, after + 1150);
+          }
         }
       }
       if (isMilestone(r.combo)) {
@@ -752,7 +729,9 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
     } else {
       r.combo = 0;
       q.state = "wrong";
+      r.missed.push(q.item);
       quickSound.wrong();
+      triviaHaptic("medium");
       trackClue("clue_game_card", { mode: "quick", card: q.item.id, outcome: "wrong", points: 0 });
       r.timer = window.setTimeout(nextQuestion, NEXT_AFTER_WRONG_MS);
     }
@@ -811,236 +790,249 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
     force();
   };
 
+  /** The X (or the back button) in a round: with answers it ends and scores, without it just closes. */
   const quit = () => {
     const r = R.current;
-    if ((phase === "play" || phase === "count") && r && !r.over) {
+    const ph = phaseRef.current;
+    if ((ph === "play" || ph === "count") && r && !r.over) {
       if (r.answered > 0) finish(true);
       else {
         r.over = true;
         if (r.timer) window.clearTimeout(r.timer);
-        setPhase("home");
+        if (topEntry() === "play") window.history.back();
+        else setPhase("home");
       }
       return;
     }
     setPhase("home");
   };
+  quitRef.current = quit;
 
   // Back on the board after a round that moved you on: your photo hops a stone at a time.
   const journeyNow = journeyLevel(progress.xp);
   useEffect(() => {
-    if (phase !== "home" || tab !== "journey" || shownJourney === null) return;
+    if (phase !== "home" || screen !== "map" || shownJourney === null) return;
     if (shownJourney >= journeyNow) {
       const id = window.setTimeout(() => setShownJourney(null), 0);
       return () => window.clearTimeout(id);
     }
     const id = window.setTimeout(() => {
       quickSound.hop(shownJourney % 6);
-      setBoardView(null);
       setShownJourney(shownJourney + 1);
     }, 900);
     return () => window.clearTimeout(id);
-  }, [phase, tab, shownJourney, journeyNow]);
+  }, [phase, screen, shownJourney, journeyNow]);
 
   /* ----- drawing ----- */
 
-  const css = <style>{QT_CSS}</style>;
+  const css = <style>{QT_CSS + BBT_CSS}</style>;
   const r = R.current;
   const held = progress.powerUps;
+  const sheets = (
+    <>
+      {sheet === "settings" ? <SettingsSheet onClose={() => setSheet(null)} onCalm={setCalm} /> : null}
+      {sheet === "powerups" ? <PowerUpsSheet held={held} onClose={() => setSheet(null)} /> : null}
+      {sheet === "achievements" ? <AchievementsSheet progress={progress} onClose={() => setSheet(null)} /> : null}
+      {sheet === "stats" ? <StatsSheet progress={progress} onClose={() => setSheet(null)} /> : null}
+      {sheet === "how" ? <HowSheet onClose={() => setSheet(null)} /> : null}
+    </>
+  );
+  const playLevel = (level: number) => {
+    const b = books[level - 1];
+    if (b) void startRound({ book: b.id, chapter: 0, level: "beginner", journey: level });
+  };
 
   if (phase === "home") {
     const shownBook = bookOf(browse ?? spot.book) ?? books[0];
+    const shown = Math.min(shownJourney ?? journeyNow, journeyNow);
+    const pageHead = (title: string) => (
+      <header className="bbt-pagehead">
+        <button type="button" className="bbt-round" aria-label={t("games.quick.back")} onClick={goBack}>
+          ←
+        </button>
+        <h1>{title}</h1>
+        <button type="button" className="bbt-round" aria-label={t("games.bbt.settings")} onClick={() => setSheet("settings")}>
+          ⚙
+        </button>
+      </header>
+    );
     return (
-      <div className="qt-root qt-home">
+      <div className="qt-root">
         {css}
-        <div className="qt-sky" aria-hidden="true" />
-        <div className="qt-top">
-          <Link href="/bible-study-games" className="qt-icon" aria-label={t("games.quick.back")}>
-            ←
-          </Link>
-          <SoundButton />
-        </div>
-        <h1 className="qt-title">{t("games.trivia.title")}</h1>
-        <div className="qt-tabs qt-maintabs" role="tablist">
-          {(["journey", "bible", "studies"] as const).map((k) => (
-            <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "is-on" : ""} onClick={() => setTab(k)}>
-              {k === "journey" ? `🗺️ ${t("games.quick.tabJourney")}` : k === "bible" ? `📖 ${t("games.quick.tabBible")}` : `📚 ${t("games.quick.tabStudies")}`}
-            </button>
-          ))}
-        </div>
-
-        {tab === "journey" ? (
-          <JourneyBoard
+        {screen === "map" ? (
+          <JourneyMap
             books={books}
             xp={progress.xp}
-            shown={Math.min(shownJourney ?? journeyLevel(progress.xp), journeyLevel(progress.xp))}
-            board={boardView}
-            setBoard={setBoardView}
+            shown={shown}
             me={me}
             loading={loading}
-            error={error}
-            onPlay={(level) => {
-              const b = books[level - 1];
-              if (b) void startRound({ book: b.id, chapter: 0, level: "beginner", journey: level });
+            error={levelSheet ? null : error}
+            onBack={goBack}
+            onSettings={() => setSheet("settings")}
+            onOpenLevel={(level) => {
+              setError(null);
+              setLevelSheet(level);
             }}
           />
-        ) : tab === "bible" ? (
-          <>
-            <section className="qt-card qt-hero">
-              <div className="qt-herohead">
-                <Photo src={me.avatar} name={me.name || t("games.quick.you")} size={56} />
-                <div className="min-w-0 flex-1">
-                  <p className="qt-label">{picked ? t("games.quick.chapter") : t("games.quick.nextUp")}</p>
-                  <p className="qt-book">{chapterName(spot)}</p>
-                  <p className="qt-small">{t("games.quick.roundNote")}</p>
+        ) : screen === "chapters" ? (
+          <div className="bbt-screen">
+            {pageHead(t("games.bbt.chapterTitle"))}
+              <section className="qt-card qt-hero">
+                <div className="qt-herohead">
+                  <Photo src={me.avatar} name={me.name || t("games.quick.you")} size={56} />
+                  <div className="min-w-0 flex-1">
+                    <p className="qt-label">{picked ? t("games.quick.chapter") : t("games.quick.nextUp")}</p>
+                    <p className="qt-book">{chapterName(spot)}</p>
+                    <p className="qt-small">{t("games.quick.roundNote")}</p>
+                  </div>
                 </div>
-              </div>
-              <LevelButtons spot={spot} stars={progress.stars} loading={loading} onPlay={(level) => void startRound({ ...spot, level })} />
-              {picked ? (
-                <button type="button" className="qt-link" onClick={() => choose(null)}>
-                  {t("games.quick.backToNext", { chapter: chapterName(next) })}
-                </button>
-              ) : null}
-              {error ? <p className="qt-error">{error}</p> : null}
-              <LevelBar xp={progress.xp} />
-            </section>
-
-            <section className="qt-card">
-              <p className="qt-label">{t("games.quick.chapters")}</p>
-              <select className="qt-select" value={shownBook.id} aria-label={t("games.quick.chapters")} onChange={(e) => setBrowse(e.target.value)}>
-                {books.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {shownBankBook(t, b.id)}
-                  </option>
-                ))}
-              </select>
-              <div className="qt-chapters">
-                {shownBook.chapters.map((c) => {
-                  const e = progress.stars[chapterKey(shownBook.id, c, "beginner")] || 0;
-                  const m = progress.stars[chapterKey(shownBook.id, c, "medium")] || 0;
-                  const on = spot.book === shownBook.id && spot.chapter === c;
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      className={`${on ? "is-on" : ""} ${e ? "is-done" : ""}`}
-                      aria-pressed={on}
-                      aria-label={`${shownBankBook(t, shownBook.id)} ${c}: ${levelLabel(t, "beginner")} ${e}/3, ${levelLabel(t, "medium")} ${m}/3`}
-                      onClick={() => choose({ book: shownBook.id, chapter: c })}
-                    >
-                      <span className="qt-chnum">{c}</span>
-                      <span className="qt-chdots" aria-hidden="true">
-                        <i className={e ? "is-e" : ""} />
-                        <i className={m ? "is-m" : ""} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="qt-small mt-3">
-                <span className="qt-key is-e" /> {levelLabel(t, "beginner")} &nbsp; <span className="qt-key is-m" /> {levelLabel(t, "medium")}
-              </p>
-            </section>
-          </>
-        ) : (
-          <section className="qt-card">
-            {!study ? (
-              <>
-                <p className="qt-label">{t("games.quick.tabStudies")}</p>
-                <p className="qt-small mt-1">{t("games.quick.studiesNote")}</p>
-                {studyError ? (
-                  <p className="qt-error mt-4">{t("games.quick.studiesError")}</p>
-                ) : !studies ? (
-                  <p className="qt-small mt-4">{t("games.quick.loading")}</p>
-                ) : !studies.length ? (
-                  <p className="qt-small mt-4">{t("games.quick.studiesEmpty")}</p>
-                ) : (
-                  <div className="qt-studylist">
-                    {studies.map((s) => (
-                      <button key={s.id} type="button" className="qt-study" onClick={() => void openStudy(s)}>
-                        {s.cover_image ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={s.cover_image} alt="" />
-                        ) : (
-                          <span className="qt-studyicon">📖</span>
-                        )}
-                        <span className="min-w-0 flex-1 text-left">
-                          <span className="qt-studytitle">{s.title}</span>
-                          <span className="qt-small block">{t("games.quick.daysN", { count: s.total_days })}</span>
+                <LevelButtons spot={spot} stars={progress.stars} loading={loading} onPlay={(level) => void startRound({ ...spot, level })} />
+                {picked ? (
+                  <button type="button" className="qt-link" onClick={() => choose(null)}>
+                    {t("games.quick.backToNext", { chapter: chapterName(next) })}
+                  </button>
+                ) : null}
+                {error ? <p className="qt-error">{error}</p> : null}
+                <LevelBar xp={progress.xp} />
+              </section>
+  
+              <section className="qt-card">
+                <p className="qt-label">{t("games.quick.chapters")}</p>
+                <select className="qt-select" value={shownBook.id} aria-label={t("games.quick.chapters")} onChange={(e) => setBrowse(e.target.value)}>
+                  {books.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {shownBankBook(t, b.id)}
+                    </option>
+                  ))}
+                </select>
+                <div className="qt-chapters">
+                  {shownBook.chapters.map((c) => {
+                    const e = progress.stars[chapterKey(shownBook.id, c, "beginner")] || 0;
+                    const m = progress.stars[chapterKey(shownBook.id, c, "medium")] || 0;
+                    const on = spot.book === shownBook.id && spot.chapter === c;
+                    return (
+                      <button
+                        key={c}
+                        type="button"
+                        className={`${on ? "is-on" : ""} ${e ? "is-done" : ""}`}
+                        aria-pressed={on}
+                        aria-label={`${shownBankBook(t, shownBook.id)} ${c}: ${levelLabel(t, "beginner")} ${e}/3, ${levelLabel(t, "medium")} ${m}/3`}
+                        onClick={() => choose({ book: shownBook.id, chapter: c })}
+                      >
+                        <span className="qt-chnum">{c}</span>
+                        <span className="qt-chdots" aria-hidden="true">
+                          <i className={e ? "is-e" : ""} />
+                          <i className={m ? "is-m" : ""} />
                         </span>
-                        <span aria-hidden="true">›</span>
                       </button>
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                <button type="button" className="qt-link qt-backlink" onClick={() => setStudy(null)}>
-                  ← {t("games.quick.allStudies")}
-                </button>
-                <p className="qt-book mt-2">{study.title}</p>
-                {!days ? (
-                  <p className="qt-small mt-4">{t("games.quick.loading")}</p>
-                ) : (
-                  <div className="qt-daylist">
-                    {days.map((d) => {
-                      const book = bankBookFor(d.bible_reading_book);
-                      const ch = Number(d.bible_reading_chapter);
-                      const ok = !!book && chaptersWithQuestions(book).includes(ch);
-                      return (
-                        <div key={d.day_number} className="qt-day">
-                          <div className="min-w-0">
-                            <p className="qt-label">{t("games.quick.dayN", { n: d.day_number })}</p>
-                            <p className="qt-daytitle">{d.day_title || ""}</p>
-                            <p className="qt-small">{ok ? chapterName({ book: book!, chapter: ch }) : t("games.quick.noDayQuiz")}</p>
-                          </div>
-                          {ok ? (
-                            <LevelButtons
-                              small
-                              spot={{ book: book!, chapter: ch }}
-                              stars={progress.stars}
-                              loading={loading}
-                              onPlay={(level) => void startRound({ book: book!, chapter: ch, level, study: `${study.title} · ${t("games.quick.dayN", { n: d.day_number })}` })}
-                            />
-                          ) : null}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-                {error ? <p className="qt-error mt-3">{error}</p> : null}
-              </>
-            )}
-          </section>
-        )}
-
-        <section className="qt-card">
-          <p className="qt-label">{t("games.quick.powerUps")}</p>
-          <div className="qt-pcgrid">
-            {POWER_UP_IDS.map((id) => (
-              <PowerCard key={id} id={id} count={held[id] || 0} size="small" />
-            ))}
+                    );
+                  })}
+                </div>
+                <p className="qt-small mt-3">
+                  <span className="qt-key is-e" /> {levelLabel(t, "beginner")} &nbsp; <span className="qt-key is-m" /> {levelLabel(t, "medium")}
+                </p>
+              </section>
           </div>
-          <p className="qt-small mt-3">{t("games.quick.earnNote")}</p>
-        </section>
-
-        <div className="qt-row">
-          <button type="button" className="qt-btn" onClick={onMultiplayer}>
-            👥 {t("games.trivia.multiplayer")}
-          </button>
-          <button type="button" className="qt-btn" aria-expanded={how} onClick={() => setHow((h) => !h)}>
-            ❓ {t("games.quick.howItWorks")}
-          </button>
-        </div>
-        {how ? (
-          <section className="qt-card qt-how">
-            {(["how1", "how2", "how3", "how4", "how5"] as const).map((k, i) => (
-              <p key={k}>
-                <span aria-hidden="true">{["⏱️", "🔥", "🎁", "📖", "♾️"][i]}</span> {t(`games.quick.${k}` as MessageKey)}
-              </p>
-            ))}
-          </section>
+        ) : screen === "studies" ? (
+          <div className="bbt-screen">
+            {pageHead(t("games.quick.tabStudies"))}
+            <section className="qt-card">
+              {!study ? (
+                <>
+                  <p className="qt-label">{t("games.quick.tabStudies")}</p>
+                  <p className="qt-small mt-1">{t("games.quick.studiesNote")}</p>
+                  {studyError ? (
+                    <p className="qt-error mt-4">{t("games.quick.studiesError")}</p>
+                  ) : !studies ? (
+                    <p className="qt-small mt-4">{t("games.quick.loading")}</p>
+                  ) : !studies.length ? (
+                    <p className="qt-small mt-4">{t("games.quick.studiesEmpty")}</p>
+                  ) : (
+                    <div className="qt-studylist">
+                      {studies.map((s) => (
+                        <button key={s.id} type="button" className="qt-study" onClick={() => void openStudy(s)}>
+                          {s.cover_image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={s.cover_image} alt="" />
+                          ) : (
+                            <span className="qt-studyicon">📖</span>
+                          )}
+                          <span className="min-w-0 flex-1 text-left">
+                            <span className="qt-studytitle">{s.title}</span>
+                            <span className="qt-small block">{t("games.quick.daysN", { count: s.total_days })}</span>
+                          </span>
+                          <span aria-hidden="true">›</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <button type="button" className="qt-link qt-backlink" onClick={() => setStudy(null)}>
+                    ← {t("games.quick.allStudies")}
+                  </button>
+                  <p className="qt-book mt-2">{study.title}</p>
+                  {!days ? (
+                    <p className="qt-small mt-4">{t("games.quick.loading")}</p>
+                  ) : (
+                    <div className="qt-daylist">
+                      {days.map((d) => {
+                        const book = bankBookFor(d.bible_reading_book);
+                        const ch = Number(d.bible_reading_chapter);
+                        const ok = !!book && chaptersWithQuestions(book).includes(ch);
+                        return (
+                          <div key={d.day_number} className="qt-day">
+                            <div className="min-w-0">
+                              <p className="qt-label">{t("games.quick.dayN", { n: d.day_number })}</p>
+                              <p className="qt-daytitle">{d.day_title || ""}</p>
+                              <p className="qt-small">{ok ? chapterName({ book: book!, chapter: ch }) : t("games.quick.noDayQuiz")}</p>
+                            </div>
+                            {ok ? (
+                              <LevelButtons
+                                small
+                                spot={{ book: book!, chapter: ch }}
+                                stars={progress.stars}
+                                loading={loading}
+                                onPlay={(level) => void startRound({ book: book!, chapter: ch, level, study: `${study.title} · ${t("games.quick.dayN", { n: d.day_number })}` })}
+                              />
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {error ? <p className="qt-error mt-3">{error}</p> : null}
+                </>
+              )}
+            </section>
+          </div>
+        ) : (
+          <Lobby
+            me={me}
+            progress={progress}
+            books={books}
+            chapterScene={bookScene(spot.book, spot.chapter).phone}
+            onBack={goBack}
+            onJourney={() => goScreen("map")}
+            onChapters={() => goScreen("chapters")}
+            onStudies={() => goScreen("studies")}
+            onMulti={onMultiplayer}
+            onSheet={setSheet}
+          />
+        )}
+        {levelSheet ? (
+          <LevelSheet
+            level={levelSheet}
+            books={books}
+            xp={progress.xp}
+            loading={loading}
+            error={error}
+            onClose={() => setLevelSheet(null)}
+            onPlay={() => playLevel(levelSheet)}
+          />
         ) : null}
+        {sheets}
       </div>
     );
   }
@@ -1052,31 +1044,45 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
     const after = result.stars > 0 && !result.src.study && !journey ? chapterAfter(books, result.src.book, result.src.chapter) : null;
     const reached = journey && result.toJourney > result.fromJourney ? books[result.toJourney - 1] : null;
     const replay = (level: ChapterLevel) => void startRound({ ...result.src, level });
+    const answered = result.answers.length;
+    const wrong = answered - result.right;
+    const accuracy = answered ? Math.round((result.right / answered) * 100) : 0;
+    const title = result.right === result.total && result.total > 0 ? t("games.quick.perfect") : t("games.quick.roundDone");
+    const moved = !!journey && result.toJourney > result.fromJourney;
+    const momentKey: MomentArt | null =
+      moved && result.toJourney >= JOURNEY_LEVELS ? "journey_done"
+      : moved && boardOf(result.toJourney) > boardOf(result.fromJourney) ? "board_done"
+      : moved ? "new_book"
+      : result.right === result.total && result.total > 0 ? "perfect"
+      : result.newBest ? "new_best"
+      : result.toLevel > result.fromLevel ? "level_up"
+      : !journey && result.stars > 0 ? "chapter_done"
+      : null;
+    const art = momentKey ? MOMENT_ART[momentKey] : null;
+    const lvNow = levelFrom(progress.xp);
+    const hereNow = journeyLevel(progress.xp);
+    const backTo: Screen = journey ? "map" : result.src.study ? "studies" : "chapters";
+    const cells: Array<[string, string | number, string]> = [
+      [t("games.bbt.correct"), result.right, "is-good"],
+      [t("games.bbt.wrong"), wrong, wrong ? "is-bad" : ""],
+      [t("games.bbt.accuracy"), `${accuracy}%`, ""],
+      [t("games.bbt.xpEarned"), `+${result.xp}`, "is-gold"],
+      [t("games.bbt.highCombo"), result.bestCombo, ""],
+      [t("games.bbt.puEarned"), result.earned, result.earned ? "is-gold" : ""],
+    ];
     return (
       <div className="qt-root qt-full qt-scroll">
         {css}
-        <div className="qt-endwrap">
-          {(() => {
-            // The round's big moment: a sticker once its art is in, the words otherwise.
-            const title = result.right === result.total && result.total > 0 ? t("games.quick.perfect") : t("games.quick.roundDone");
-            const moved = !!journey && result.toJourney > result.fromJourney;
-            const key: MomentArt | null =
-              moved && result.toJourney >= JOURNEY_LEVELS ? "journey_done"
-              : moved && boardOf(result.toJourney) > boardOf(result.fromJourney) ? "board_done"
-              : moved ? "new_book"
-              : result.right === result.total && result.total > 0 ? "perfect"
-              : result.newBest ? "new_best"
-              : result.toLevel > result.fromLevel ? "level_up"
-              : !journey && result.stars > 0 ? "chapter_done"
-              : null;
-            const art = key ? MOMENT_ART[key] : null;
-            return art ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={art} alt={title} className="qt-endsticker" />
-            ) : (
-              <p className="qt-timeup">{title}</p>
-            );
-          })()}
+        <div className="bbt-results">
+          {art ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={art} alt={title} className="qt-endsticker" />
+          ) : null}
+          <p className="bbt-restitle">{title}</p>
+          <p className="bbt-ressub">
+            {result.src.study ? `${result.src.study} · ` : ""}
+            {journey ? t("games.quick.journeyLevel", { level: journey, book: shownBankBook(t, result.src.book) }) : `${chapterName(result.src)} · ${levelLabel(t, result.src.level)}`}
+          </p>
           <div className="qt-stars" aria-label={t("games.quick.stars", { count: result.stars })}>
             {[0, 1, 2].map((i) => (
               <span key={i} className={`qt-star ${i === 1 ? "is-mid" : ""} ${i < result.stars ? "is-on" : ""}`} style={{ animationDelay: `${0.7 + i * 0.38}s` }}>
@@ -1084,78 +1090,105 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
               </span>
             ))}
           </div>
-          <section className="qt-card qt-endcard">
-            <p className="qt-label">
-              {result.src.study ? `${result.src.study} · ` : ""}
-              {journey ? t("games.quick.journeyLevel", { level: journey, book: shownBankBook(t, result.src.book) }) : `${chapterName(result.src)} · ${levelLabel(t, result.src.level)}`}
-            </p>
-            <p className="qt-bigright mt-2">
-              {result.right}
-              <span className="qt-bigof">/{result.total}</span>
-            </p>
-            <p className="qt-small">{t("games.quick.rightOf", { right: result.right, total: result.total })}</p>
-            {result.bestStars > result.stars ? (
-              <p className="qt-small mt-1">
-                {t("games.quick.yourBest")} <Stars n={result.bestStars} small />
-              </p>
-            ) : null}
-            <div className="qt-endstats">
-              <span>⭐ +{result.xp} XP</span>
-              <span>🔥 {t("games.quick.bestCombo", { count: result.bestCombo })}</span>
+          <div className="bbt-resgrid">
+            {cells.map(([label, value, tone], i) => (
+              <div key={label} className={`bbt-rescell ${tone}`} style={{ animationDelay: `${0.15 + i * 0.07}s` }}>
+                <b>{value}</b>
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+          {result.unlocked.length ? (
+            <section className="bbt-rescard">
+              <p className="bbt-eyebrow">🏆 {t("games.bbt.unlocked")}</p>
+              <div className="bbt-resach">
+                {result.unlocked.map((id, i) => {
+                  const a = achievement(id);
+                  return (
+                    <div key={id} style={{ animationDelay: `${0.5 + i * 0.15}s` }}>
+                      {a.art ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={a.art} alt="" />
+                      ) : null}
+                      {achievementName(t, a).name}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
+          <section className="bbt-rescard">
+            <div className="bbt-progline">
+              <span>{t("games.quick.journeyLevel", { level: hereNow, book: shownBankBook(t, books[hereNow - 1]?.id ?? "") })}</span>
+              <span>{hereNow >= JOURNEY_LEVELS ? "🏆" : `${lvNow.into} / ${lvNow.size} XP`}</span>
+            </div>
+            <div className="bbt-bar">
+              <span style={{ width: `${hereNow >= JOURNEY_LEVELS ? 100 : Math.round((lvNow.into / lvNow.size) * 100)}%` }} />
             </div>
             {reached ? (
               <p className="qt-newbest">{t("games.quick.reached", { book: shownBankBook(t, reached.id) })}</p>
             ) : result.toLevel > result.fromLevel ? (
               <p className="qt-newbest">{t("games.quick.levelUp", { level: result.toLevel })}</p>
+            ) : hereNow < JOURNEY_LEVELS ? (
+              <p className="bbt-small">{t("games.bbt.toUnlock", { xp: lvNow.size - lvNow.into, book: shownBankBook(t, books[hereNow]?.id ?? "") })}</p>
             ) : null}
-            <div className="mt-5">
-              <LevelBar xp={progress.xp} />
-            </div>
+            {result.bestStars > result.stars ? (
+              <p className="bbt-small">
+                {t("games.quick.yourBest")} <Stars n={result.bestStars} small />
+              </p>
+            ) : null}
           </section>
-          {journey ? (
-            <button
-              type="button"
-              className="qt-cta qt-gold"
-              onClick={() => {
-                setTab("journey");
-                setBoardView(null);
-                setPhase("home");
-              }}
-            >
-              🗺️ {t("games.quick.toBoard")} ▸
-            </button>
-          ) : after ? (
-            <button
-              type="button"
-              className="qt-cta qt-gold"
-              disabled={loading}
-              onClick={() => {
-                choose(after);
-                void startRound({ ...after, level: "beginner" });
-              }}
-            >
-              {t("games.quick.nextChapter", { chapter: chapterName(after) })} ▸
-            </button>
-          ) : (
-            <button type="button" className="qt-cta qt-gold" disabled={loading} onClick={() => replay(result.src.level)}>
-              {t("games.quick.playAgain")} ▸
-            </button>
-          )}
-          <div className="qt-row">
-            {after ? (
-              <button type="button" className="qt-btn" disabled={loading} onClick={() => replay(result.src.level)}>
+          {result.missed.length ? (
+            <section className="bbt-rescard">
+              <p className="bbt-eyebrow">📖 {t("games.bbt.readAgain")}</p>
+              <div className="bbt-missed">
+                {result.missed.slice(0, 3).map((q) => (
+                  <p key={q.id}>
+                    {q.question} <b>{q.answerText}</b> · {refLabel(t, q.ref)}
+                  </p>
+                ))}
+              </div>
+            </section>
+          ) : null}
+          <div className="bbt-btns">
+            {reached && result.toJourney <= JOURNEY_LEVELS ? (
+              <button type="button" className="bbt-btn is-gold" disabled={loading} onClick={() => playLevel(result.toJourney)}>
+                ▶ {t("games.bbt.nextBook", { book: shownBankBook(t, reached.id) })}
+              </button>
+            ) : after ? (
+              <button
+                type="button"
+                className="bbt-btn is-gold"
+                disabled={loading}
+                onClick={() => {
+                  choose(after);
+                  void startRound({ ...after, level: "beginner" });
+                }}
+              >
+                {t("games.quick.nextChapter", { chapter: chapterName(after) })} ▸
+              </button>
+            ) : (
+              <button type="button" className="bbt-btn is-gold" disabled={loading} onClick={() => replay(result.src.level)}>
                 ↻ {t("games.quick.playAgain")}
               </button>
-            ) : null}
-            {journey ? (
-              <button type="button" className="qt-btn" disabled={loading} onClick={() => replay("beginner")}>
-                ↻ {t("games.quick.playAgain")}
+            )}
+            <div className="bbt-btnrow">
+              {reached || after ? (
+                <button type="button" className="bbt-btn" disabled={loading} onClick={() => replay(result.src.level)}>
+                  ↻ {t("games.quick.playAgain")}
+                </button>
+              ) : !journey && result.src.level === "beginner" ? (
+                <button type="button" className="bbt-btn" disabled={loading} onClick={() => replay("medium")}>
+                  ▶ {levelLabel(t, "medium")}
+                </button>
+              ) : null}
+              <button type="button" className="bbt-btn" onClick={() => leaveResults(backTo)}>
+                {journey ? `🗺️ ${t("games.bbt.continueJourney")}` : `← ${t("games.quick.done")}`}
               </button>
-            ) : result.src.level === "beginner" ? (
-              <button type="button" className="qt-btn" disabled={loading} onClick={() => replay("medium")}>
-                ▶ {levelLabel(t, "medium")}
+              <button type="button" className="bbt-btn" onClick={() => leaveResults("lobby")}>
+                🏠 {t("games.bbt.toLobby")}
               </button>
-            ) : null}
+            </div>
           </div>
           {cards.length >= 5 && !journey ? (
             challenge ? (
@@ -1173,14 +1206,11 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
                 />
               </div>
             ) : (
-              <button type="button" className="qt-btn" onClick={() => setChallenge(true)}>
+              <button type="button" className="bbt-btn" onClick={() => setChallenge(true)}>
                 ⚔️ {t("games.quick.challenge")}
               </button>
             )
           ) : null}
-          <button type="button" className="qt-link qt-link-light" onClick={() => setPhase("home")}>
-            {t("games.quick.done")}
-          </button>
         </div>
       </div>
     );
@@ -1305,7 +1335,16 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
               const text = c.kind === "lob" ? t(`games.quick.lob.${lob}` as MessageKey) : c.text;
               return (
                 <span key={c.id} className={`qt-mcenter qt-mcenter-${c.kind}`}>
-                  {c.art ? (
+                  {c.kind === "earned" && c.art && c.pu ? (
+                    <span className="bbt-earncard">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={c.art} alt={text} />
+                      <span className="bbt-gotnote">{t("games.bbt.gotPowerUp")}</span>
+                      <p>
+                        {text}: {t(`games.quick.puText.${c.pu}` as MessageKey)}
+                      </p>
+                    </span>
+                  ) : c.art ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={c.art} alt={text} className={`qt-sticker ${c.kind === "milestone" || c.kind === "level" ? "is-big" : ""}`} />
                   ) : (
@@ -1315,13 +1354,37 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
               );
             })()}
           </div>
-        <LevelBar xp={progress.xp + (r?.xp ?? 0)} />
+      </div>
+      {/* The dock: the live XP bar and the seven power-ups, always at hand above the phone's edge. */}
+      <div className="bbt-dock">
+        <LevelBar
+          xp={progress.xp + (r?.xp ?? 0)}
+          label={t("games.quick.journeyLevel", {
+            level: journeyLevel(progress.xp + (r?.xp ?? 0)),
+            book: shownBankBook(t, books[journeyLevel(progress.xp + (r?.xp ?? 0)) - 1]?.id ?? ""),
+          })}
+        />
         <div className="qt-inventory" aria-label={t("games.quick.powerUps")}>
           {POWER_UP_IDS.map((id) => (
-            <PowerCard key={id} id={id} count={held[id] || 0} wobble={wobble === id} onUse={() => firePowerUp(id)} />
+            <PowerCard
+              key={id}
+              id={id}
+              // While a new one is still flying in, its slot shows the count before it lands.
+              count={Math.max(0, (held[id] || 0) - (fly?.id === id ? 1 : 0))}
+              wobble={wobble === id}
+              bump={got === id}
+              slotRef={(el) => {
+                slots.current[id] = el;
+              }}
+              onUse={() => firePowerUp(id)}
+            />
           ))}
         </div>
       </div>
+      {fly ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={fly.key} src={powerUpArt(fly.id) ?? ""} alt="" className="bbt-fly" style={{ "--fx": `${fly.dx}px`, "--fy": `${fly.dy}px` } as React.CSSProperties} />
+      ) : null}
 
       {stone ? <span className="qt-stone" aria-hidden="true" /> : null}
       {frozen ? <div className="qt-sunglow" aria-hidden="true" /> : null}
@@ -1334,8 +1397,6 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
 const QT_CSS = `
 .qt-root { --qt-navy: #15215E; --qt-blue: #0056FD; --qt-card: #F6F8FC; --qt-line: #E3E9F3; --qt-muted: #8A94A8;
   color: var(--qt-navy); font-weight: 700; -webkit-tap-highlight-color: transparent; }
-/* No cover on: Bible Buddy blue behind everything. With a cover, its art shows through. */
-html:not([data-bb-cover]) .qt-full, html:not([data-bb-cover]) .qt-sky { background: radial-gradient(120% 80% at 50% 0%, #1d4fd8 0%, #0a1f5c 45%, #050b1f 100%); }
 .qt-sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .qt-home > :not(.qt-sky):not(style):not(.qt-sheetwrap) { position: relative; z-index: 1; }
 /* The site's buttons fade their colours in; here a right or wrong answer must show at once. */
@@ -1605,38 +1666,6 @@ button.qt-pc.is-held:active { transform: translateY(3px); box-shadow: 0 1px 0 #D
 .qt-mcenter .qt-pop-milestone, .qt-mcenter .qt-pop-level { font-size: 26px; padding: 12px 22px; border-radius: 20px; }
 .qt-mcenter .qt-pop-earned, .qt-mcenter .qt-pop-power, .qt-mcenter .qt-pop-shield { font-size: 16px; padding: 8px 16px; }
 
-/* With a Bible Cover on, the round wears the cover, not white
-   (Louis, 2026-12-19: "it needs to fit more of the theme, all the white didn't really fit"). */
-html[data-bb-cover] .qt-root { --qt-card: var(--bb-cover-panel-strong); --qt-navy: var(--bb-cover-reader-text); --qt-line: var(--bb-cover-frame); --qt-muted: color-mix(in srgb, var(--bb-cover-reader-text) 62%, transparent); --qt-blue: var(--bb-cover-warm); }
-html[data-bb-cover] .qt-card, html[data-bb-cover] .qt-arcade, html[data-bb-cover] .qt-sheet { background: var(--bb-cover-panel-strong); border-color: var(--bb-cover-frame-strong); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--bb-cover-reader-text); }
-html[data-bb-cover] .qt-small, html[data-bb-cover] .qt-note, html[data-bb-cover] .qt-link { color: var(--qt-muted); }
-html[data-bb-cover] .qt-x { color: var(--qt-muted); }
-html[data-bb-cover] .qt-answer, html[data-bb-cover] .qt-pc, html[data-bb-cover] .qt-chapters button, html[data-bb-cover] .qt-study, html[data-bb-cover] .qt-day, html[data-bb-cover] .qt-select, html[data-bb-cover] .qt-btn { background: var(--bb-cover-tile); color: var(--bb-cover-reader-text); border-color: var(--bb-cover-frame); box-shadow: 0 4px 0 rgba(0,0,0,.35); }
-html[data-bb-cover] .qt-answer:active:not(:disabled) { box-shadow: 0 1px 0 rgba(0,0,0,.35); }
-html[data-bb-cover] .qt-pc.is-held { border-color: var(--bb-cover-frame-strong); }
-html[data-bb-cover] .qt-chapters button.is-done { background: var(--bb-cover-tile-strong); border-color: var(--bb-cover-frame-strong); }
-html[data-bb-cover] .qt-chapters button.is-on { background: var(--bb-cover-warm); border-color: var(--bb-cover-warm); color: var(--bb-cover-warm-text); }
-html[data-bb-cover] .qt-tabs { background: var(--bb-cover-tile); }
-html[data-bb-cover] .qt-tabs button { color: var(--qt-muted); }
-html[data-bb-cover] .qt-tabs button.is-on { background: var(--bb-cover-warm); color: var(--bb-cover-warm-text); }
-html[data-bb-cover] .qt-maintabs { background: var(--bb-cover-panel-strong); }
-html[data-bb-cover] .qt-xpbar, html[data-bb-cover] .qt-clock { background: rgba(255,255,255,.14); }
-html[data-bb-cover] .qt-clockfill { background: var(--bb-cover-warm); }
-html[data-bb-cover] .qt-lvbtn.is-beginner, html[data-bb-cover] .qt-play, html[data-bb-cover] .qt-cta:not(.qt-gold) { background: var(--bb-cover-warm); color: var(--bb-cover-warm-text); box-shadow: 0 5px 0 rgba(0,0,0,.4); }
-html[data-bb-cover] .qt-lvbtn.is-medium { background: var(--bb-cover-cool); color: var(--bb-cover-warm-text); box-shadow: 0 5px 0 rgba(0,0,0,.4); }
-html[data-bb-cover] .qt-lvbtn .qt-stars-inline { color: rgba(0,0,0,.25); }
-html[data-bb-cover] .qt-pccount { background: var(--bb-cover-warm); color: var(--bb-cover-warm-text); border-color: var(--bb-cover-panel-strong); }
-html[data-bb-cover] .qt-pccount.is-zero { background: rgba(255,255,255,.2); color: var(--bb-cover-reader-text); }
-html[data-bb-cover] .qt-answer.is-right { background: #166534; color: #F0FDF4; border-color: #22C55E; }
-html[data-bb-cover] .qt-answer.is-wrong { background: #7F1D1D; color: #FEF2F2; border-color: #EF4444; }
-html[data-bb-cover] .qt-wrongbox { background: rgba(127,29,29,.55); color: #FEE2E2; }
-html[data-bb-cover] .qt-wrongref { color: #FCA5A5; }
-html[data-bb-cover] .qt-pop-xp, html[data-bb-cover] .qt-pop-lob { color: var(--bb-cover-warm); text-shadow: 0 2px 8px rgba(0,0,0,.6); }
-html[data-bb-cover] .qt-pop-time { text-shadow: 0 2px 8px rgba(0,0,0,.6); }
-html[data-bb-cover] .qt-pop-combo { text-shadow: 0 2px 8px rgba(0,0,0,.6); }
-html[data-bb-cover] .qt-pop-earned { background: var(--bb-cover-tile-strong); color: var(--bb-cover-reader-text); box-shadow: 0 6px 18px rgba(0,0,0,.4); }
-html[data-bb-cover] .qt-endcard .qt-bigright { color: #4ADE80; }
-html[data-bb-cover] .qt-chapters button.is-on .qt-chdots i { background: rgba(0,0,0,.25); }
 /* the journey board */
 .qt-journey { display: flex; flex-direction: column; gap: 12px; }
 .qt-boardhead { display: flex; align-items: center; gap: 10px; }
@@ -1677,8 +1706,6 @@ html[data-bb-cover] .qt-chapters button.is-on .qt-chdots i { background: rgba(0,
 @keyframes qt-point { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 6px); } }
 @keyframes qt-board-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes qt-checkpop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
-html[data-bb-cover] .qt-boardnav, html[data-bb-cover] .qt-journeybar { background: var(--bb-cover-panel-strong); color: var(--bb-cover-reader-text); border: 1px solid var(--bb-cover-frame); }
-html[data-bb-cover] .qt-journey .qt-stopname.is-here { background: var(--bb-cover-warm); color: var(--bb-cover-warm-text); }
 /* power-up stickers: the picture is the card */
 .qt-pc.has-art { gap: 0; padding: 6px 4px; }
 .qt-pc.has-art .qt-pcart { width: 92%; height: 84px; }
