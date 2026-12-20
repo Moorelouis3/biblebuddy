@@ -41,7 +41,7 @@ Every hour (`/api/cron/church-outreach`, vercel.json):
       mybiblebuddyowner@gmail.com (2026-12-20); that covers louis@, hello@, support@
 - [x] Vercel env: OUTREACH_FROM_ADDRESS, OUTREACH_REPLY_TO, SES_OUTREACH_CONFIGURATION_SET, GMAIL_CLIENT_ID
 - [x] Vercel env: GMAIL_CLIENT_SECRET; SES_FROM_ADDRESS = Louis at Bible Buddy <hello@mail.mybiblebuddy.net>
-- [ ] Connect Gmail in Settings, signed in as mybiblebuddyowner@gmail.com
+- [ ] Connect Gmail in Settings, signed in as the OUTREACH_GMAIL_ACCOUNT inbox (the callback finishes it on the server and refuses any other account)
 - [ ] Postal address filled in, test sent and answered from the dashboard
 - [ ] Churches imported and released, then auto-send on
 (hello.mybiblebuddy.net is also verified in SES but unused.)

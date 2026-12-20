@@ -123,23 +123,16 @@ export default function OutreachPage() {
   }, []);
 
   useEffect(() => {
-    // Back from Google via /api/outreach/gmail-callback with ?gmail_code=: finish connecting Gmail, then clean the URL.
+    // Back from Google via /api/outreach/gmail-callback, which has already
+    // finished the connection on the server. This only reports the outcome.
     const params = new URLSearchParams(window.location.search);
-    const code = params.get("gmail_code");
+    const connected = params.get("gmail") === "connected";
     const gmailError = params.get("gmail_error");
-    if (gmailError) {
-      window.history.replaceState(null, "", "/admin/outreach");
-      setError(`Gmail was not connected (${gmailError}).`);
-      void load();
-    } else if (code) {
-      window.history.replaceState(null, "", "/admin/outreach");
-      api("POST", { action: "gmail_connect", code })
-        .then((r) => setMsg(`Gmail connected: ${r.email}`))
-        .catch((x) => setError(x.message))
-        .finally(load);
-    } else {
-      void load();
-    }
+    if (connected || gmailError) window.history.replaceState(null, "", "/admin/outreach");
+    void load().then(() => {
+      if (connected) setMsg("Gmail connected.");
+      if (gmailError) setError(gmailError === "wrong_account" ? "Gmail was not connected: sign in as the outreach inbox account." : `Gmail was not connected (${gmailError}).`);
+    });
   }, [load]);
 
   const act = async (body: Record<string, unknown>, done?: (r: Record<string, unknown>) => string) => {

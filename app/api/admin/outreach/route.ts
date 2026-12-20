@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { churchLink, importPlan, letterHtml, letterSubject, STAGES } from "@/lib/outreach/churches";
 import { unsubscribeUrl } from "@/lib/email/unsubscribeLink";
-import { exchangeCode, gmailConfigured, gmailConnectUrl, gmailProfile, accessToken } from "@/lib/outreach/gmail";
+import { gmailConfigured, gmailConnectUrl } from "@/lib/outreach/gmail";
 import { loadSettings, outreachSender, runOutreach, sendAnswer, sendLetter, whyNotSending } from "@/lib/outreach/run";
 
 // Louis's church outreach dashboard (/admin/outreach). Everything the page
@@ -297,20 +297,6 @@ export async function POST(request: NextRequest) {
       case "gmail_url": {
         if (!gmailConfigured()) return fail("GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET are not set.", 400);
         return NextResponse.json({ url: gmailConnectUrl(request.nextUrl.origin) });
-      }
-
-      case "gmail_connect": {
-        const code = str("code");
-        if (!code) return fail("No code from Google.", 400);
-        const tokens = await exchangeCode(code, request.nextUrl.origin);
-        if (!tokens.refresh_token) return fail("Google sent no refresh token. Remove the app's access in your Google account and connect again.", 400);
-        const at = tokens.access_token || (await accessToken(tokens.refresh_token));
-        const profile = await gmailProfile(at);
-        const { error } = await db
-          .from("outreach_gmail")
-          .upsert({ id: 1, email: profile.emailAddress, refresh_token: tokens.refresh_token, connected_at: new Date().toISOString() });
-        if (error) throw error;
-        return NextResponse.json({ ok: true, email: profile.emailAddress });
       }
 
       default:
