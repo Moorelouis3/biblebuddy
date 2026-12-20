@@ -16,8 +16,12 @@ Every hour (`/api/cron/church-outreach`, vercel.json):
 ## Decisions (Louis, 2026-12-20)
 - US churches only. Import refuses anything else; a database check refuses to
   release a non-US church.
-- Own sender: `OUTREACH_FROM_ADDRESS` on the `hello.mybiblebuddy.net` subdomain with
-  its own SES configuration set, never the welcome-email address. No fallback.
+- Outreach sends from louis@mybiblebuddy.net (SES identity mybiblebuddy.net, default
+  configuration set biblebuddy-outreach). Welcome emails stay on mail.mybiblebuddy.net
+  as hello@mail.mybiblebuddy.net, so cold-mail complaints never touch their domain.
+  No fallback between the two.
+- Every reply for Bible Buddy goes to mybiblebuddyowner@gmail.com (ImprovMX), never
+  Louis's personal Gmail.
 - Replies are read from Gmail: a separate outreach Gmail, not Louis's personal one.
 - Louis answers from the church's page in the dashboard. The answer goes out through
   SES from the outreach address, threaded under their message, never from Gmail.
@@ -29,15 +33,18 @@ Every hour (`/api/cron/church-outreach`, vercel.json):
   it only if the account is newer than the email.
 
 ## Nothing sends until all of these are true
-- [x] SES domain identity `hello.mybiblebuddy.net` created, DKIM records added at GoDaddy (2026-12-20)
+- [x] SES identity mybiblebuddy.net verified (third DKIM record added 2026-12-20; it had been FAILED)
 - [x] SES configuration set `biblebuddy-outreach`, bounce + complaint events to the main SNS topic
-- [ ] ImprovMX alias `hello@mybiblebuddy.net` forwarding to the outreach Gmail
-- [ ] Vercel env: `OUTREACH_FROM_ADDRESS`, `OUTREACH_REPLY_TO`, `SES_OUTREACH_CONFIGURATION_SET`,
-      `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`
-- [ ] Google OAuth client (web), redirect `https://www.mybiblebuddy.net/admin/outreach`,
-      scopes gmail.readonly + gmail.compose, app in Production (a Testing app's tokens die after 7 days)
-- [ ] Gmail connected in Settings, postal address filled in, test sent and read
+- [x] Google Cloud project `bible-buddy-outreach`: Gmail API, consent screen published (Production,
+      so tokens do not die after 7 days), web client with redirects www + localhost /admin/outreach
+- [ ] ImprovMX: louis@, hello@, support@ (all aliases) forward to mybiblebuddyowner@gmail.com
+- [ ] Vercel env: OUTREACH_FROM_ADDRESS="Louis Moore <louis@mybiblebuddy.net>",
+      OUTREACH_REPLY_TO=louis@mybiblebuddy.net, SES_OUTREACH_CONFIGURATION_SET=biblebuddy-outreach,
+      GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET; SES_FROM_ADDRESS address -> hello@mail.mybiblebuddy.net
+- [ ] Connect Gmail in Settings, signed in as mybiblebuddyowner@gmail.com
+- [ ] Postal address filled in, test sent and answered from the dashboard
 - [ ] Churches imported and released, then auto-send on
+(hello.mybiblebuddy.net is also verified in SES but unused.)
 
 Tables: `supabase/migrations/20261220_church_outreach.sql` (run 2026-12-20).
 Checks: `npm run verify:church-outreach`.
