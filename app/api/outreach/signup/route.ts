@@ -13,6 +13,8 @@ import { createClient } from "@supabase/supabase-js";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const SCANNER_WINDOW_MS = 2 * 60 * 1000;
+
 export async function POST(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -39,6 +41,13 @@ export async function POST(request: NextRequest) {
   if (!send) return NextResponse.json({ ok: true, counted: false });
   if (send.signed_up_at) return NextResponse.json({ ok: true, counted: false });
   if (new Date(user.created_at) < new Date(send.sent_at)) return NextResponse.json({ ok: true, counted: false });
+  // Church mail filters (Microsoft Safe Links, Barracuda and the like) open
+  // every link in a real browser seconds after delivery, and that makes a
+  // guest. On 2026-12-20 two churches "joined" 26 seconds after their email.
+  // Nobody reads, clicks and lands that fast, so it is not counted.
+  if (new Date(user.created_at).getTime() - new Date(send.sent_at).getTime() < SCANNER_WINDOW_MS) {
+    return NextResponse.json({ ok: true, counted: false, reason: "scanner" });
+  }
 
   await db
     .from("outreach_sends")

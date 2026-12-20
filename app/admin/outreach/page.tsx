@@ -102,6 +102,41 @@ async function api(method: "GET" | "POST", body?: unknown, query = "") {
   return j;
 }
 
+type PillTone = "neutral" | "muted" | "accent" | "green" | "red" | "amber";
+const PILL_STYLE: Record<PillTone, { background: string; color: string }> = {
+  neutral: { background: "var(--bb-surface-soft, #f4f8ff)", color: "var(--bb-text-secondary, #4b5563)" },
+  muted: { background: "transparent", color: "var(--bb-text-muted, #9ca3af)" },
+  accent: { background: "var(--bb-accent-soft, rgba(0,86,253,0.12))", color: "var(--bb-accent, #0056FD)" },
+  green: { background: "rgba(16,185,129,0.16)", color: "#10b981" },
+  red: { background: "rgba(239,68,68,0.16)", color: "#ef4444" },
+  amber: { background: "rgba(245,158,11,0.18)", color: "#f59e0b" },
+};
+
+function Pill({ tone, title, children }: { tone: PillTone; title?: string; children: React.ReactNode }) {
+  return (
+    <span
+      title={title}
+      className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold${tone === "muted" ? " border" : ""}`}
+      style={{ ...PILL_STYLE[tone], ...(tone === "muted" ? { borderColor: "var(--bb-card-border, #dbe7f4)" } : {}) }}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** One status pill instead of "Not written yet" plus "released". */
+function churchStatus(
+  r: { status: string; send_allowed: boolean; suppressed: string | null },
+  label: (id: string) => string,
+): { text: string; tone: PillTone } {
+  if (r.suppressed) return { text: r.suppressed === "bounce" ? "Bounced" : r.suppressed === "complaint" ? "Marked as spam" : r.suppressed, tone: "red" };
+  if (r.status === "identified") return r.send_allowed ? { text: "In line", tone: "neutral" } : { text: "Held", tone: "muted" };
+  if (r.status === "contacted") return { text: "Emailed", tone: "accent" };
+  if (r.status === "not_interested" || r.status === "invalid") return { text: label(r.status), tone: "red" };
+  if (r.status === "replied") return { text: label(r.status), tone: "amber" };
+  return { text: label(r.status), tone: "green" };
+}
+
 export default function OutreachPage() {
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -205,6 +240,10 @@ export default function OutreachPage() {
       })
       .filter((r) => !q || [r.name, r.email, r.city, r.state, r.contact_name, r.denomination].some((v) => (v || "").toLowerCase().includes(q)))
       .sort((a, b) => {
+        // Replies first, then emailed, then the rest; newest first within each.
+        // (A fresh import is newer than any send, and used to bury them.)
+        const rank = (r: Row) => (r.send?.replied_at ? 0 : r.send ? 1 : 2);
+        if (rank(a) !== rank(b)) return rank(a) - rank(b);
         const ta = a.send?.replied_at || a.send?.sent_at || a.created_at;
         const tb = b.send?.replied_at || b.send?.sent_at || b.created_at;
         return tb.localeCompare(ta);
@@ -303,7 +342,7 @@ export default function OutreachPage() {
       </div>
 
       {picked.size > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-gray-50 p-2 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border p-2 text-sm" style={{ background: "var(--bb-surface-soft, #f4f8ff)", borderColor: "var(--bb-card-border, #dbe7f4)" }}>
           <span>{picked.size} picked</span>
           <button disabled={busy} className="rounded-md px-3 py-1 font-semibold text-white" style={{ background: BLUE }}
             onClick={() => act({ action: "release", ids: [...picked] }, (r) => `${r.released} released for sending.`).then(() => setPicked(new Set()))}>
@@ -316,72 +355,67 @@ export default function OutreachPage() {
         </div>
       )}
 
-      <div className="mt-3 overflow-x-auto rounded-xl border bg-white">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-xs text-gray-500">
-            <tr>
-              <th className="p-2">
+      {/* The church list as theme-coloured cards with pills (Louis, 2026-12-20:
+          "very bad and hard to read"). Colours come from the active Bible cover. */}
+      <div className="mt-3 flex items-center gap-3 px-1 text-xs" style={{ color: "var(--bb-text-muted, #6b7280)" }}>
+        <input
+          type="checkbox"
+          aria-label="Pick all shown"
+          checked={shown.length > 0 && shown.every((r) => picked.has(r.id))}
+          onChange={(e) => setPicked(e.target.checked ? new Set(shown.map((r) => r.id)) : new Set())}
+        />
+        <span>{shown.length > 500 ? `Showing 500 of ${shown.length}. Search to narrow it down.` : `${shown.length} ${shown.length === 1 ? "church" : "churches"}`}</span>
+      </div>
+      <div className="mt-2 space-y-2">
+        {shown.slice(0, 500).map((r) => {
+          const status = churchStatus(r, label);
+          const reply = r.send?.reply_category ? r.send.reply_category.replace(/_/g, " ") : null;
+          return (
+            <div
+              key={r.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => setOpen(r.id)}
+              onKeyDown={(e) => { if (e.key === "Enter") setOpen(r.id); }}
+              className="flex cursor-pointer flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 transition hover:-translate-y-0.5 hover:shadow-md"
+              style={{ background: "var(--bb-card, #ffffff)", borderColor: "var(--bb-card-border, #dbe7f4)" }}
+            >
+              <span onClick={(e) => e.stopPropagation()}>
                 <input
                   type="checkbox"
-                  checked={shown.length > 0 && shown.every((r) => picked.has(r.id))}
-                  onChange={(e) => setPicked(e.target.checked ? new Set(shown.map((r) => r.id)) : new Set())}
+                  aria-label={`Pick ${r.name}`}
+                  checked={picked.has(r.id)}
+                  onChange={(e) => {
+                    const next = new Set(picked);
+                    if (e.target.checked) next.add(r.id);
+                    else next.delete(r.id);
+                    setPicked(next);
+                  }}
                 />
-              </th>
-              <th className="p-2">Church</th>
-              <th className="p-2">Place</th>
-              <th className="p-2">Status</th>
-              <th className="p-2">Emailed</th>
-              <th className="p-2">Reply</th>
-              <th className="p-2">Clicked link</th>
-              <th className="p-2">In the app</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.slice(0, 500).map((r) => (
-              <tr key={r.id} className="cursor-pointer border-t hover:bg-blue-50/40" onClick={() => setOpen(r.id)}>
-                <td className="p-2" onClick={(e) => e.stopPropagation()}>
-                  <input
-                    type="checkbox"
-                    checked={picked.has(r.id)}
-                    onChange={(e) => {
-                      const next = new Set(picked);
-                      if (e.target.checked) next.add(r.id);
-                      else next.delete(r.id);
-                      setPicked(next);
-                    }}
-                  />
-                </td>
-                <td className="p-2">
-                  <div className="font-semibold text-gray-900">
-                    {r.send?.reply_unread && <span className="mr-1 inline-block h-2 w-2 rounded-full bg-blue-500" />}
-                    {r.name}
-                  </div>
-                  <div className="text-xs text-gray-500">{r.email}</div>
-                </td>
-                <td className="p-2 text-gray-600">{[r.city, r.state].filter(Boolean).join(", ")}</td>
-                <td className="p-2">
-                  <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs">{label(r.status)}</span>
-                  {r.status === "identified" && (
-                    <span className={`ml-1 text-xs ${r.send_allowed ? "text-green-700" : "text-gray-400"}`}>{r.send_allowed ? "released" : "held"}</span>
-                  )}
-                  {r.suppressed && <span className="ml-1 text-xs text-red-600">{r.suppressed}</span>}
-                </td>
-                <td className="p-2 text-gray-600">{r.send ? <>{when(r.send.sent_at)}<div className="text-xs text-gray-400">{ago(r.send.sent_at)}</div></> : ""}</td>
-                <td className="p-2 text-gray-600">{r.send?.reply_category ? r.send.reply_category.replace(/_/g, " ") : ""}</td>
-                <td className="p-2">{r.clicked ? "✓" : ""}</td>
-                <td className="p-2">{r.send?.signed_up_at ? "✓" : ""}</td>
-              </tr>
-            ))}
-            {shown.length === 0 && (
-              <tr>
-                <td colSpan={8} className="p-6 text-center text-gray-500">
-                  {data.churches.length ? "Nothing here." : "No churches yet. Import a CSV to start."}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-        {shown.length > 500 && <p className="p-2 text-xs text-gray-500">Showing 500 of {shown.length}. Search to narrow it down.</p>}
+              </span>
+              <div className="min-w-[14rem] flex-1">
+                <div className="flex items-center gap-2 font-bold" style={{ color: "var(--bb-text-primary, #111827)" }}>
+                  {r.send?.reply_unread && <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: "var(--bb-accent, #0056FD)" }} title="Unread reply" />}
+                  <span className="truncate">{r.name}</span>
+                </div>
+                <div className="truncate text-xs" style={{ color: "var(--bb-text-muted, #6b7280)" }}>{r.email}</div>
+              </div>
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
+                {(r.city || r.state) && <Pill tone="neutral">📍 {[r.city, r.state].filter(Boolean).join(", ")}</Pill>}
+                <Pill tone={status.tone}>{status.text}</Pill>
+                {r.send && <Pill tone="neutral" title={ago(r.send.sent_at)}>✉️ {when(r.send.sent_at)}</Pill>}
+                {reply && <Pill tone={/not|\bno\b|unsub|stop/i.test(reply) ? "red" : /yes|interest/i.test(reply) ? "green" : "accent"}>💬 {reply}</Pill>}
+                {r.clicked && <Pill tone="accent">🔗 Clicked link</Pill>}
+                {r.send?.signed_up_at && <Pill tone="green">✓ In the app</Pill>}
+              </div>
+            </div>
+          );
+        })}
+        {shown.length === 0 && (
+          <div className="rounded-2xl border p-6 text-center text-sm" style={{ background: "var(--bb-card, #ffffff)", borderColor: "var(--bb-card-border, #dbe7f4)", color: "var(--bb-text-muted, #6b7280)" }}>
+            {data.churches.length ? "Nothing here." : "No churches yet. Import a CSV to start."}
+          </div>
+        )}
       </div>
 
       {open && <Profile id={open} stages={data.stages} onClose={() => setOpen(null)} onChanged={load} />}
