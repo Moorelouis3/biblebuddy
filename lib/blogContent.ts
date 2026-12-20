@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-22-explained",
+    title: "2 Chronicles 22 Explained: The One Child Who Saved David's Line",
+    description:
+      "2 Chronicles 22 explained verse by verse: Ahaziah's one year reign, Jehu's purge, Athaliah's massacre, and the child hidden to save David's line.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-22-explained",
+    publishedAt: "2026-12-20",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 22 Explained 📖",
+      content:
+        "A king reigns one year, then is murdered.\nHis own mother kills her grandchildren to take his throne.\n\n📌 One hidden child is all that saves David's promised line.\n\n📖 Ahaziah is swept up in Jehu's purge of Ahab's house.\n📖 Athaliah wipes out the royal family to rule herself.\n📖 One baby survives, hidden six years in the temple.\n\nNew article on:\n🟢 why Jesus' own **genealogy** skips this part of the family\n🟢 the **copying error** behind a strange age in verse 2\n🟢 the aunt who **saved** the whole royal line\n\nWhat promise in your life survived a season that should have ended it? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-21-explained",
     title: "2 Chronicles 21 Explained: The King Who Killed His Own Brothers",
     description:
