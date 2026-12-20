@@ -40,6 +40,7 @@ import BibleStudyDetailPage from "../app/devotionals/[id]/page";
 import type { ChecklistData, TaskState } from "./LouisDailyTasksModal";
 import type { DailyRecommendation } from "../lib/dailyRecommendation";
 import { supabase } from "../lib/supabaseClient";
+import { isChurchGuestUser } from "../lib/churchGuest";
 import { ACTION_TYPE, type ActionType } from "../lib/actionTypes";
 import { consumeCreditAction, isCreditActionCanceled } from "../lib/creditClient";
 import { CORE_STUDY_IS_FREE } from "@/lib/accessPolicy";
@@ -3377,7 +3378,10 @@ export default function DashboardJourneyExperience({
     const devotionalDayThreeComplete = Boolean(currentDevotionalTask?.devotionalDayNumber === 3 && allDone);
 
     if (bibleYearDayThreeComplete || devotionalDayThreeComplete) {
-      setProtectJourneyPromptOpen(true);
+      // Not for church-link guests: no popups in the demo (lib/churchGuest.ts).
+      void supabase.auth.getSession().then(({ data }) => {
+        if (!isChurchGuestUser(data.session?.user)) setProtectJourneyPromptOpen(true);
+      });
     }
   }, [
     allDone,

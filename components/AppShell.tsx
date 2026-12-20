@@ -43,6 +43,7 @@ import { normalizeCustomMemberBadge } from "../lib/userBadges";
 import { BIBLE_COVER_EVENT, isCoverExcludedPath, normalizeBibleCoverId, readBibleCover, setBibleCover } from "../lib/bibleCovers";
 import ProfileCompletionGate, { useProfileGateBlocking } from "./ProfileCompletionGate";
 import { useAccountGate } from "./AccountRequiredModal";
+import { isChurchGuestUser } from "../lib/churchGuest";
 import { extractLegacyDirectMessageAction } from "../lib/directMessageActions";
 import {
   GROUP_ERA_NOTIFICATION_TYPES,
@@ -1355,6 +1356,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   async function checkDailyRecommendation(currentUserId: string) {
+    // No popups for church-link guests (lib/churchGuest.ts).
+    if (isChurchGuestUser((await supabase.auth.getSession()).data.session?.user)) return;
     try {
       const today = new Date().toISOString().slice(0, 10);
 

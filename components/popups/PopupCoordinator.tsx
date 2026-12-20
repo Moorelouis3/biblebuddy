@@ -59,6 +59,7 @@ import { joinCommunityEvent } from "../../lib/communityEventJoin";
 import { getCommunityEvent, isCommunityEventDayUnlocked } from "../../lib/communityEvents";
 import { isAndroid, isIOS, isStandalone } from "../../lib/installEnvironment";
 import { isNativeApp } from "../../lib/nativeApp";
+import { isChurchGuestUser } from "../../lib/churchGuest";
 import { openStoreListingForReview } from "../../lib/appReviewPrompt";
 import { OPEN_REVIEW_FORM_EVENT } from "../../lib/reviewForm";
 import { inSection, liveCatalog, type PopupDefinition, type PopupDevice } from "../../lib/popups/catalog";
@@ -288,6 +289,8 @@ async function load(userId: string, catalog: PopupDefinition[]): Promise<Loaded 
   ]);
   const accountCreatedAt = sessionData.session?.user.created_at;
   if (historyError || !accountCreatedAt) return null;
+  // Church-link guests see the app as a demo, with no popups (lib/churchGuest.ts).
+  if (isChurchGuestUser(sessionData.session?.user)) return null;
 
   const history: Record<string, PopupHistory> = {};
   let lastAutomaticAt: string | null = null;

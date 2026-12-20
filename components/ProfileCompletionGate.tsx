@@ -40,6 +40,7 @@ import { usePathname } from "next/navigation";
 import { useT } from "../lib/i18n/useT";
 import { supabase } from "../lib/supabaseClient";
 import { isPublicPath } from "../lib/publicRoutes";
+import { isChurchGuestUser } from "../lib/churchGuest";
 import {
   PROFILE_COMPLETION_COPY,
   evaluateProfile,
@@ -170,7 +171,7 @@ export default function ProfileCompletionGate({ children }: { children: ReactNod
   // name and picture when they comment or post (useAccountGate, requireEmail
   // false), and to save with an email when they log out. Once they add an
   // email they are an ordinary member and this gate applies again.
-  const churchGuest = Boolean(session && !session.email && session.meta.guest_entry_source === "church_outreach");
+  const churchGuest = isChurchGuestUser(session ? { email: session.email, user_metadata: session.meta } : null);
   const exempt = pathExempt || churchGuest;
 
   const check = useCallback(async (userId: string, email: string | null, meta: Record<string, unknown>) => {
