@@ -37,10 +37,10 @@ Every hour (`/api/cron/church-outreach`, vercel.json):
 - [x] SES configuration set `biblebuddy-outreach`, bounce + complaint events to the main SNS topic
 - [x] Google Cloud project `bible-buddy-outreach`: Gmail API, consent screen published (Production,
       so tokens do not die after 7 days), web client with redirects www + localhost /admin/outreach
-- [ ] ImprovMX: louis@, hello@, support@ (all aliases) forward to mybiblebuddyowner@gmail.com
-- [ ] Vercel env: OUTREACH_FROM_ADDRESS="Louis Moore <louis@mybiblebuddy.net>",
-      OUTREACH_REPLY_TO=louis@mybiblebuddy.net, SES_OUTREACH_CONFIGURATION_SET=biblebuddy-outreach,
-      GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET; SES_FROM_ADDRESS address -> hello@mail.mybiblebuddy.net
+- [x] ImprovMX (account moorelouis3@gmail.com): catch-all * and noreply@ forward to
+      mybiblebuddyowner@gmail.com (2026-12-20); that covers louis@, hello@, support@
+- [x] Vercel env: OUTREACH_FROM_ADDRESS, OUTREACH_REPLY_TO, SES_OUTREACH_CONFIGURATION_SET, GMAIL_CLIENT_ID
+- [ ] Vercel env (Louis, needs his email code): GMAIL_CLIENT_SECRET; SES_FROM_ADDRESS address -> hello@mail.mybiblebuddy.net
 - [ ] Connect Gmail in Settings, signed in as mybiblebuddyowner@gmail.com
 - [ ] Postal address filled in, test sent and answered from the dashboard
 - [ ] Churches imported and released, then auto-send on
