@@ -190,3 +190,4 @@
 2026-12-19T09:02:03Z | 12 commits | 2 Chronicles 16-18 Explained chapter library entries (start + explained, verify-live checks), a blog article (Why Did God Choose Noah?), and a Bug Fixer session log
 2026-12-19T17:02:12Z | 12 commits | Chapter library entries for 2 Chronicles 19 and 20 (start + explained, verify-live checks), Bible Trivia renamed to Quick Study (60-second timed rounds, combos, power-ups, a book-by-book journey map across 11 boards)
 2026-12-20T09:02:03Z | 12 commits | Bible Trivia sticker art (73 designs) and bigger pop-up stickers, an on-demand Bible Trivia deploy, and 2 Chronicles 21-23 Explained chapter library entries
+2026-12-20T17:02:30Z | 24 commits | Church outreach (US churches, Gmail send/reply, founding partner letter, guest demo links, pacing up to 72/day, random send order, dashboard letter/reply views), 2 Chronicles 24-25 Explained chapter library entries, and a Plan page catch-up navigation bug fix
