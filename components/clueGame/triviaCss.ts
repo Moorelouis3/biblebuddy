@@ -246,6 +246,9 @@ html.bb-native.bb-game-screen body::before { display: none !important; }
 .qt-root .qt-answer.is-right { background: linear-gradient(180deg, #4ADE80, #16A34A); color: #fff; border-color: #BBF7D0; box-shadow: 0 5px 0 #14532D, 0 0 24px rgba(74,222,128,.55); }
 .qt-root .qt-answer.is-wrong { background: linear-gradient(180deg, #F87171, #B91C1C); color: #fff; border-color: #FECACA; box-shadow: 0 5px 0 #7F1D1D; }
 .qt-root .qt-answer.is-dim { opacity: .3; }
+/* after an answer the wrong ones, red, leave in this question's way (--exit), one after another (--d) */
+.qt-root .qt-answer.bbt-out { pointer-events: none; animation: var(--exit) .5s ease-in var(--d) forwards; }
+.qt-root .qt-answer.bbt-out.is-picked { animation: qt-shake .4s ease-in-out, var(--exit) .5s ease-in var(--d) forwards; }
 .qt-root .qt-wrongbox { background: rgba(60,12,18,.85); color: #FEE2E2; border: 1.5px solid rgba(248,113,113,.5); }
 .qt-root .qt-wrongref { color: #FCA5A5; }
 .qt-root .qt-pop-xp, .qt-root .qt-pop-lob { color: var(--g2); text-shadow: 0 2px 10px rgba(0,0,0,.7); }
@@ -257,6 +260,14 @@ html.bb-native.bb-game-screen body::before { display: none !important; }
 .qt-root.qt-flash-good::after { box-shadow: inset 0 0 90px rgba(74,222,128,.55); }
 .qt-root.qt-flash-bad::after { box-shadow: inset 0 0 90px rgba(239,68,68,.55); }
 @keyframes bbt-flash { from { opacity: 1; } to { opacity: 0; } }
+
+/* the stage under the answers: the answers sit up top, every pop-up lands in the room left below them */
+.qt-root .qt-stage { flex: 0 0 auto; justify-content: flex-start; }
+.qt-root .qt-moments { position: relative; flex: 1 1 auto; min-height: 120px; max-height: none; }
+.qt-root .qt-moments .qt-overlay { position: absolute; inset: 34px 0 14px; z-index: 2; overflow: visible; }
+.qt-root .qt-overlay .qt-mcenter { position: absolute; inset: 0; height: auto; display: flex; align-items: center; justify-content: center; }
+.qt-root .qt-overlay .qt-sticker { height: 100%; max-height: 100%; width: auto; max-width: 92%; }
+.qt-root .bbt-earncard { height: 100%; max-height: 100%; }
 
 /* the dock: the XP bar and the power-ups, fixed at the bottom of the round */
 .bbt-dock { flex-shrink: 0; width: 100%; max-width: 640px; margin: 0 auto; padding: 10px 10px 4px; border-radius: 22px 22px 18px 18px;

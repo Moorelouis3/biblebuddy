@@ -40,7 +40,8 @@ export const EARN_EVERY = 5;
 export const MAX_HELD = 9;
 export const DOUBLE_XP_ANSWERS = 5;
 /** Waits after an answer before the next question. */
-export const NEXT_AFTER_RIGHT_MS = 700;
+/** Long enough for the wrong answers to fall away first (the clock is stopped meanwhile). */
+export const NEXT_AFTER_RIGHT_MS = 950;
 export const NEXT_AFTER_WRONG_MS = 2600;
 /** A question you missed comes back this many questions later. */
 export const RETRY_AFTER = 4;

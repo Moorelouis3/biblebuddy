@@ -1279,16 +1279,23 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
                   if (q.gone.includes(d)) return <span key={d} className="qt-answer is-gap" aria-hidden="true" />;
                   const leaving = q.leaving?.idx.includes(d) ? `qt-pu-${q.leaving.kind}` : "";
                   const isRight = d === correct;
+                  // After an answer, like Pflege: the right one turns green, every wrong one red, and the
+                  // wrong ones leave one after another, in this question's own way (q.exit). A wrong pick shakes first.
+                  const out = q.state !== "waiting" && !isRight;
+                  const outIndex = q.order.slice(0, d).filter((_, k) => k !== correct && !q.gone.includes(k)).length;
                   let cls = "";
-                  if (q.state === "right") cls = isRight ? "is-right qt-good" : "is-dim";
-                  if (q.state === "wrong") cls = isRight ? "is-right" : d === q.picked ? "is-wrong qt-shake" : "is-dim";
+                  if (q.state === "right") cls = isRight ? "is-right qt-good" : "is-wrong bbt-out";
+                  if (q.state === "wrong") cls = isRight ? "is-right" : `is-wrong bbt-out ${d === q.picked ? "is-picked" : ""}`;
                   if (q.shake === d) cls = "is-wrong qt-shake";
+                  const outStyle = out
+                    ? ({ "--exit": `qt-ab-${q.exit}`, "--d": `${(q.state === "right" ? 0.2 : d === q.picked ? 0.6 : 0.45) + outIndex * 0.08}s` } as React.CSSProperties)
+                    : undefined;
                   return (
                     <button
                       key={d}
                       type="button"
                       className={`qt-answer ${cls} ${leaving} ${q.state === "waiting" && !leaving && q.shake !== d ? `qt-idle-${(r?.n ?? 0) % 4}` : ""}`}
-                      style={{ animationDelay: q.state === "waiting" && !leaving ? `${d * 0.12}s` : undefined }}
+                      style={outStyle ?? { animationDelay: q.state === "waiting" && !leaving ? `${d * 0.12}s` : undefined }}
                       disabled={q.state !== "waiting" || !!leaving}
                       onClick={() => pick(d)}
                     >
@@ -1326,9 +1333,9 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
                 )}
               </span>
             ))}
-        </div>
-        {/* The big moments get their own layer over the card, so a sticker can be big without taking room from the answers. */}
-        <div className="qt-overlay" aria-live="polite">
+          {/* The big moments fill this space under the answers and never cover them
+              (Louis, 2026-12-20: "it should be room in the space under the 4 answers for the pop ups"). */}
+          <div className="qt-overlay">
             {(() => {
               const c = CENTER_ORDER.map((k) => pops.find((p) => p.kind === k)).find(Boolean);
               if (!c) return null;
@@ -1354,6 +1361,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
               );
             })()}
           </div>
+        </div>
       </div>
       {/* The dock: the live XP bar and the seven power-ups, always at hand above the phone's edge. */}
       <div className="bbt-dock">
