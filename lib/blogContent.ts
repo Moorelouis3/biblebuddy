@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-23-explained",
+    title: "2 Chronicles 23 Explained: The Day the Hidden King Was Crowned",
+    description:
+      "2 Chronicles 23 explained verse by verse: Jehoiada's secret plan, Joash's coronation, Athaliah's treason cry, and the temple of Baal torn down.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-23-explained",
+    publishedAt: "2026-12-20",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 23 Explained 📖",
+      content:
+        "A boy has been hidden in the temple for six years.\nToday a priest finally crowns him.\n\n📌 Jehoiada arms the Levites before anyone else even knows.\n\n📖 Joash is crowned with a scroll of the law in his hands.\n📖 Athaliah calls her own downfall treason.\n📖 The temple of Baal comes down the same day.\n\nNew article on:\n🟢 why she can not be killed **inside** the temple\n🟢 the crown ceremony that **echoes** Solomon's own\n🟢 the covenant renewed **right after** the coronation\n\nWhat promise in your life is still waiting for its moment to stop hiding? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-22-explained",
     title: "2 Chronicles 22 Explained: The One Child Who Saved David's Line",
     description:
