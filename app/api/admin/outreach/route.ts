@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
           patch.auto_send = body.auto_send;
           if (body.auto_send) patch.paused_reason = null;
         }
-        if (typeof body.per_day === "number") patch.per_day = Math.max(0, Math.min(48, Math.round(body.per_day)));
+        if (typeof body.per_day === "number") patch.per_day = Math.max(0, Math.min(72, Math.round(body.per_day)));
         if (typeof body.sender_name === "string") patch.sender_name = str("sender_name") || "Louis Moore";
         if (typeof body.postal_address === "string") patch.postal_address = str("postal_address") || null;
         if (typeof body.test_address === "string") patch.test_address = str("test_address").toLowerCase() || null;

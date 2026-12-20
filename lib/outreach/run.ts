@@ -26,7 +26,9 @@ import {
  * no fallback to the welcome-email address.
  */
 
-export const PER_RUN = 1;
+// Louis, 2026-12-20: two an hour to start (48 a day); the SES account already
+// sends thousands a week, so no warm-up. The daily limit (Settings, up to 72) is the real cap.
+export const PER_RUN = 2;
 const BOUNCE_BRAKE = 3;
 
 export type Settings = {
@@ -384,7 +386,7 @@ export async function runOutreach(db: SupabaseClient): Promise<RunReport> {
     s = { ...s, auto_send: false, paused_reason: reason };
   }
 
-  // 3. One new email.
+  // 3. Up to PER_RUN new emails, never past the daily limit.
   report.notSending = whyNotSending(s);
   if (!report.notSending) {
     const since = new Date(Date.now() - 86400000).toISOString();
@@ -396,7 +398,7 @@ export async function runOutreach(db: SupabaseClient): Promise<RunReport> {
     if ((count || 0) >= s.per_day) {
       report.notSending = `Daily limit reached (${s.per_day}).`;
     } else {
-      for (let i = 0; i < PER_RUN; i++) {
+      for (let i = 0; i < Math.min(PER_RUN, s.per_day - (count || 0)); i++) {
         const church = await nextChurch(db).catch((x) => {
           report.errors.push(x instanceof Error ? x.message : String(x));
           return null;
