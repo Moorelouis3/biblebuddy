@@ -15,8 +15,8 @@ import { ensureGuestSession } from "@/lib/guestSession";
  *   root layout, keepalive) counts the click against that one email and
  *   remembers it for the sign-up check. The dashboard matches it by token.
  * - Getting in: a guest session, the same one the landing page used to make.
- *   Anonymous sign-ins are off for everyone else since 2026-10-06; no other
- *   page creates guests, so in practice only these links do.
+ *   Guests are off for everyone else since 2026-10-06 (GUESTS_ENABLED in
+ *   lib/guestSession.ts); churchLink: true is the one way past that switch.
  * - Public in lib/publicRoutes.ts ("/c"). Nothing is read from the database
  *   here, so a made-up token gets a guest and an uncounted click, nothing more.
  */
@@ -36,7 +36,7 @@ export default function ChurchLinkPage() {
       // Private mode: the click is still counted, only the sign-up link is lost.
     }
     let cancelled = false;
-    ensureGuestSession({ source: "church_outreach" })
+    ensureGuestSession({ source: "church_outreach", churchLink: true })
       .then((r) => {
         if (cancelled) return;
         if (r.ok) window.location.replace("/dashboard");

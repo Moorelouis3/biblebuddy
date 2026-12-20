@@ -215,10 +215,14 @@ async function createGuest(source: string): Promise<GuestSessionResult> {
  *
  * Existing guests are deliberately untouched - they keep their accounts and
  * their progress. This only stops NEW ones being created.
+ *
+ * One exception, on purpose (Louis, 2026-12-20): a church outreach link,
+ * /c/<token>, passes churchLink: true and gets a guest, so a church can try
+ * the full app without signing up. No other caller passes it.
  */
 const GUESTS_ENABLED = false;
 
-export async function ensureGuestSession(options?: { source?: string }): Promise<GuestSessionResult> {
+export async function ensureGuestSession(options?: { source?: string; churchLink?: boolean }): Promise<GuestSessionResult> {
   const source = options?.source || "deep_link";
 
   // Somebody who is already signed in is already a session, and this function
@@ -234,7 +238,7 @@ export async function ensureGuestSession(options?: { source?: string }): Promise
     // Fall through: no session we can see, carry on as before.
   }
 
-  if (!GUESTS_ENABLED) {
+  if (!GUESTS_ENABLED && !options?.churchLink) {
     return { ok: false, reason: "disabled", message: "Guest accounts are turned off - sign up instead." };
   }
 
