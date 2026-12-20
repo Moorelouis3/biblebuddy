@@ -10,6 +10,7 @@ import { ModalShell } from "./ModalShell";
 import BibleReadingModal from "./BibleReadingModal";
 import DevotionalDayCompletionModal from "./DevotionalDayCompletionModal";
 import { BIBLE_YEAR_PAPERBACK_URL } from "../lib/bibleYearBook";
+import { BIBLE_YEAR_PLAN_HREF } from "../lib/bibleYearProgress";
 import { BIBLE_YEAR_SHELF_COVER } from "../lib/libraryCatalog";
 import DashboardDailyTaskCallout, { DatabaseTermTakeover, type BibleDatabaseTerm } from "./DashboardDailyTaskCallout";
 import ChapterNotesMarkdown from "./ChapterNotesMarkdown";
@@ -17045,6 +17046,19 @@ Before we understand redemption, we need to understand what God made humanity fo
               ? "max-w-xl gap-4 px-2 sm:px-4"
               : "max-w-xl gap-4"
           }`}>
+            {/* Solo view hides the journey map because the home screen behind
+                it already has one. But a reader can also land here with no
+                home screen behind it (a bookmark, a shared link, a reopened
+                tab) and then has no way to get to today or back to a missed
+                day (Rachel Moore, 2026-11-27). This link always works. */}
+            {soloStudyView ? (
+              <Link
+                href={BIBLE_YEAR_PLAN_HREF}
+                className="mx-auto mb-1 block w-fit text-[13px] font-bold text-[var(--bb-accent,#2f7fe8)] underline-offset-2 hover:underline"
+              >
+                &larr; See all days &amp; catch up
+              </Link>
+            ) : null}
             {shouldShowBibleBuddy3ModeGate ? (
               renderBibleBuddy3ModeGate()
             ) : bibleYearSeriesActive ? (
