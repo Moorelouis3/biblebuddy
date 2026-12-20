@@ -26,9 +26,9 @@ import {
  * no fallback to the welcome-email address.
  */
 
-// Louis, 2026-12-20: two an hour to start (48 a day); the SES account already
-// sends thousands a week, so no warm-up. The daily limit (Settings, up to 72) is the real cap.
-export const PER_RUN = 2;
+// Louis, 2026-12-20: three an hour, 72 a day; the SES account already sends
+// thousands a week, so no warm-up. The daily limit in Settings is the real cap.
+export const PER_RUN = 3;
 const BOUNCE_BRAKE = 3;
 
 export type Settings = {

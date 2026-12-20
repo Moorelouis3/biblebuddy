@@ -230,7 +230,7 @@ export default function OutreachPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Church outreach</h1>
           <p className="text-sm text-gray-500">
-            US churches, two emails an hour. {s.last_run_at ? `Last run ${ago(s.last_run_at)}.` : "Never run yet."}
+            US churches, three emails an hour. {s.last_run_at ? `Last run ${ago(s.last_run_at)}.` : "Never run yet."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -252,7 +252,7 @@ export default function OutreachPage() {
       </div>
 
       <div className={`mt-4 rounded-xl p-3 text-sm ${data.setup.notSending ? "bg-amber-50 text-amber-900" : "bg-green-50 text-green-900"}`}>
-        {data.setup.notSending ? <><b>Not sending:</b> {data.setup.notSending}</> : <><b>Sending</b> two emails an hour, up to {s.per_day} a day.</>}
+        {data.setup.notSending ? <><b>Not sending:</b> {data.setup.notSending}</> : <><b>Sending</b> three emails an hour, up to {s.per_day} a day.</>}
         {!data.gmail.connected && <span className="ml-2">· Gmail not connected, so replies are not read.</span>}
       </div>
       {msg && <p className="mt-3 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">{msg}</p>}
@@ -434,7 +434,7 @@ function SettingsPanel({ data, busy, act }: { data: Overview; busy: boolean; act
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={s.auto_send} disabled={busy}
             onChange={(e) => act({ action: "settings", auto_send: e.target.checked }, () => (e.target.checked ? "Auto-send is on." : "Auto-send is off."))} />
-          <b>Auto-send</b> (two emails an hour)
+          <b>Auto-send</b> (three emails an hour)
         </label>
         {s.paused_reason && <p className="text-red-700">Paused: {s.paused_reason}</p>}
         <label className="block">Sender name<input className="mt-1 w-full rounded-lg border px-2 py-1" value={name} onChange={(e) => setName(e.target.value)} /></label>
