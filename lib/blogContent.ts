@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-25-explained",
+    title: "2 Chronicles 25 Explained: The King Who Bowed to a Defeated God",
+    description:
+      "2 Chronicles 25 explained verse by verse: Amaziah's divided heart, his victory over Edom, and the gods he brought home afterward to worship.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-25-explained",
+    publishedAt: "2026-12-20",
+    readTime: "17 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 25 Explained 📖",
+      content:
+        "A king wins the biggest battle of his reign.\nThen he bows down to the gods that just lost it.\n\n📌 Amaziah gets real obedience and real rebellion right on the same afternoon.\n\n📖 He shows mercy to his father's killers' children.\n📖 He sends home a hired army at great cost.\n📖 He brings Edom's defeated gods home to worship.\n\nNew article on:\n🟢 the **hundred talents** he paid, then lost anyway\n🟢 the **parable** of the thistle and the cedar\n🟢 why God ties his **defeat** back to an earlier choice\n\nWhat is the one room you have kept shut off even while obeying God everywhere else? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-24-explained",
     title: "2 Chronicles 24 Explained: The King Who Forgot Who Saved Him",
     description:
