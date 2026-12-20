@@ -116,6 +116,8 @@ export async function sendEmail(options: {
   from?: string;
   replyTo?: string;
   configurationSet?: string;
+  /** Message-ID being answered, so the answer lands in the same thread. */
+  inReplyTo?: string;
 }): Promise<SendResult> {
   if (!sesSendingEnabled()) return { sent: false, reason: "disabled" };
 
@@ -135,6 +137,9 @@ export async function sendEmail(options: {
         { Name: "List-Unsubscribe-Post", Value: "List-Unsubscribe=One-Click" },
       ]
     : [];
+  if (options.inReplyTo) {
+    headers.push({ Name: "In-Reply-To", Value: options.inReplyTo }, { Name: "References", Value: options.inReplyTo });
+  }
 
   // A visible unsubscribe link, not just the header. Gmail and Yahoo both
   // want one in the body from bulk senders, and a reader who cannot find it

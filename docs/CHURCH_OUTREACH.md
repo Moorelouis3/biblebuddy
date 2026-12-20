@@ -18,7 +18,9 @@ Every hour (`/api/cron/church-outreach`, vercel.json):
   release a non-US church.
 - Own sender: `OUTREACH_FROM_ADDRESS` on the `hello.mybiblebuddy.net` subdomain with
   its own SES configuration set, never the welcome-email address. No fallback.
-- Replies are read from Gmail.
+- Replies are read from Gmail: a separate outreach Gmail, not Louis's personal one.
+- Louis answers from the church's page in the dashboard. The answer goes out through
+  SES from the outreach address, threaded under their message, never from Gmail.
 
 ## Reused, not rebuilt
 - Block list: `email_suppressions` (unsubscribe link, SES bounce/complaint webhook).
@@ -27,9 +29,9 @@ Every hour (`/api/cron/church-outreach`, vercel.json):
   it only if the account is newer than the email.
 
 ## Nothing sends until all of these are true
-- [ ] SES domain identity `hello.mybiblebuddy.net` verified (DKIM records at GoDaddy)
-- [ ] SES configuration set for outreach, events to the same SNS topic as the main one
-- [ ] ImprovMX alias `hello@mybiblebuddy.net` forwarding to Louis's Gmail
+- [x] SES domain identity `hello.mybiblebuddy.net` created, DKIM records added at GoDaddy (2026-12-20)
+- [x] SES configuration set `biblebuddy-outreach`, bounce + complaint events to the main SNS topic
+- [ ] ImprovMX alias `hello@mybiblebuddy.net` forwarding to the outreach Gmail
 - [ ] Vercel env: `OUTREACH_FROM_ADDRESS`, `OUTREACH_REPLY_TO`, `SES_OUTREACH_CONFIGURATION_SET`,
       `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`
 - [ ] Google OAuth client (web), redirect `https://www.mybiblebuddy.net/admin/outreach`,

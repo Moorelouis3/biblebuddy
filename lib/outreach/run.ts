@@ -147,6 +147,56 @@ export async function nextChurch(db: SupabaseClient) {
   return candidates.find((c) => !blocked.has(String(c.email).toLowerCase()) && !sentChurch.has(c.id)) || null;
 }
 
+/**
+ * Louis answers a reply from the dashboard (Louis, 2026-12-20: "I don't like
+ * that we can't send replies like in Pflege"). It goes out through SES from
+ * the outreach address, threaded under the church's message, so the church
+ * never sees his personal Gmail. Their next reply comes back to the
+ * Reply-To and is read like any other.
+ */
+export async function sendAnswer(db: SupabaseClient, s: Settings, sendId: string, text: string) {
+  const sender = outreachSender();
+  if (!sender.from || !sender.replyTo) throw new Error("OUTREACH_FROM_ADDRESS and OUTREACH_REPLY_TO must be set.");
+  const { data: row, error } = await db.from("outreach_sends").select("*").eq("id", sendId).maybeSingle();
+  if (error || !row) throw new Error("That email is gone.");
+  const to = row.reply_from ? addressOf(row.reply_from) : row.to_email;
+  // Thread it: the Message-ID of their reply, read from Gmail.
+  let inReplyTo = "";
+  let subject = row.subject.replace(/^\[TEST\] /, "");
+  if (row.reply_gmail_id) {
+    const { data: g } = await db.from("outreach_gmail").select("refresh_token").eq("id", 1).maybeSingle();
+    if (g?.refresh_token) {
+      try {
+        const m = await getMessage(await accessToken(g.refresh_token), row.reply_gmail_id);
+        inReplyTo = header(m, "Message-ID");
+        subject = header(m, "Subject") || subject;
+      } catch {
+        // Unthreaded is fine; the answer still goes.
+      }
+    }
+  }
+  if (!/^re:/i.test(subject)) subject = `Re: ${subject}`;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f2937">${text
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>")}</div>`;
+  const result = await sendEmail({
+    to,
+    subject,
+    html,
+    text,
+    // A personal answer to someone who wrote to us, not marketing.
+    transactional: true,
+    tags: { campaign: "church-outreach-answer" },
+    from: `${s.sender_name} <${addressOf(sender.from)}>`,
+    replyTo: sender.replyTo,
+    configurationSet: sender.configurationSet,
+    inReplyTo: inReplyTo || undefined,
+  });
+  if (!result.sent) throw new Error(`Not sent: ${result.reason}${"detail" in result && result.detail ? ` (${result.detail})` : ""}`);
+  await db.from("outreach_sends").update({ reply_unread: false, draft_text: null }).eq("id", sendId);
+  await event(db, row.church_id, "answered", text);
+  return { to };
+}
+
 // ------------------------------------------------------------------ replies
 
 const FREEMAIL = /@(gmail|yahoo|hotmail|outlook|aol|icloud|me|live|msn|comcast|att|verizon|sbcglobal|bellsouth|protonmail)\./i;
@@ -263,7 +313,7 @@ async function readReplies(db: SupabaseClient, at: string, report: RunReport) {
       report.replies++;
 
       if (church && !send.is_test) {
-        await event(db, church.id, "reply", `${category}: ${text.slice(0, 400)}`);
+        await event(db, church.id, "reply", `${category}: ${text}`);
         const next = stageAfterReply(church.status, category);
         if (next && next !== church.status) {
           await db

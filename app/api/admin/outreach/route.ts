@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { importPlan, STAGES } from "@/lib/outreach/churches";
 import { exchangeCode, gmailConfigured, gmailConnectUrl, gmailProfile, accessToken } from "@/lib/outreach/gmail";
-import { loadSettings, outreachSender, runOutreach, sendLetter, whyNotSending } from "@/lib/outreach/run";
+import { loadSettings, outreachSender, runOutreach, sendAnswer, sendLetter, whyNotSending } from "@/lib/outreach/run";
 
 // Louis's church outreach dashboard (/admin/outreach). Everything the page
 // shows and every button it has. Louis only; service key behind that check.
@@ -251,6 +251,13 @@ export async function POST(request: NextRequest) {
         const to = s.test_address || ADMIN_EMAIL;
         const r = await sendLetter(db, s, { email: to, churchId: null, churchName: "Grace Community Church", contactName: "Pastor Louis" }, true);
         return NextResponse.json({ ok: true, to, ...r });
+      }
+
+      case "answer": {
+        const text = str("text");
+        if (!text) return fail("Write something first.", 400);
+        const r = await sendAnswer(db, await loadSettings(db), str("send_id"), text);
+        return NextResponse.json({ ok: true, ...r });
       }
 
       case "run_now":

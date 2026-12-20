@@ -588,12 +588,7 @@ function Profile({ id, stages, onClose, onChanged }: { id: string; stages: { id:
                     <p className="font-semibold">Reply {when(s.replied_at)} · {s.reply_category?.replace(/_/g, " ")}</p>
                     <p className="text-xs text-gray-500">{s.reply_from}</p>
                     <p className="mt-1 whitespace-pre-wrap">{s.reply_excerpt}</p>
-                    {s.draft_text && (
-                      <div className="mt-2 rounded bg-blue-50 p-2">
-                        <p className="text-xs font-semibold text-blue-900">Draft answer, waiting in Gmail:</p>
-                        <p className="whitespace-pre-wrap">{s.draft_text}</p>
-                      </div>
-                    )}
+                    <AnswerBox send={s} onSent={async () => { await load(); onChanged(); }} />
                   </div>
                 )}
               </div>
@@ -608,13 +603,55 @@ function Profile({ id, stages, onClose, onChanged }: { id: string; stages: { id:
               <h3 className="font-bold">Timeline</h3>
               <ul className="mt-1 space-y-1">
                 {p.events.map((e) => (
-                  <li key={e.id} className="text-gray-700"><span className="text-xs text-gray-400">{when(e.at)} · {e.kind}</span><br />{e.detail}</li>
+                  <li key={e.id} className="text-gray-700"><span className="text-xs text-gray-400">{when(e.at)} · {e.kind === "answered" ? "you replied" : e.kind}</span><br />{e.detail}</li>
                 ))}
                 {p.events.length === 0 && <li className="text-gray-400">Nothing yet.</li>}
               </ul>
             </div>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Write back to a church from here (Louis, 2026-12-20). It goes out through
+ * Amazon from the outreach address, in the same thread, never from Gmail.
+ */
+function AnswerBox({ send, onSent }: { send: Send; onSent: () => Promise<void> }) {
+  const [text, setText] = useState(send.draft_text || "");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | string>("idle");
+  return (
+    <div className="mt-3">
+      <textarea
+        className="w-full rounded-lg border p-2"
+        rows={5}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Write back…"
+      />
+      <div className="mt-1 flex items-center gap-2">
+        <button
+          disabled={!text.trim() || state === "sending"}
+          className="rounded-lg px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+          style={{ background: BLUE }}
+          onClick={async () => {
+            setState("sending");
+            try {
+              await api("POST", { action: "answer", send_id: send.id, text });
+              setText("");
+              setState("sent");
+              await onSent();
+            } catch (x) {
+              setState(x instanceof Error ? x.message : String(x));
+            }
+          }}
+        >
+          {state === "sending" ? "Sending…" : "Send reply"}
+        </button>
+        {state === "sent" && <span className="text-green-700">Sent.</span>}
+        {!["idle", "sending", "sent"].includes(state) && <span className="text-red-700">{state}</span>}
       </div>
     </div>
   );
