@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-28-explained",
+    title: "2 Chronicles 28 Explained: The King Who Shut the Temple Doors",
+    description:
+      "2 Chronicles 28 explained verse by verse: Ahaz's idolatry, the defeat that followed, the prophet who stopped a massacre, and the temple he locked.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-28-explained",
+    publishedAt: "2026-12-21",
+    readTime: "16 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 28 Explained 📖",
+      content:
+        "A king looks at the temple God chose, and locks its doors himself.\nThis is the worst reign this family of kings has seen yet.\n\n📌 Ahaz is the first king in this stretch with no good years at all.\n\n📖 He burns his own children as offerings.\n📖 Israel's own army kills 120,000 of Judah in one day.\n📖 He pays Assyria everything and gets nothing back.\n\nNew article on:\n🟢 the **prophet** from Israel who stops a massacre\n🟢 why calling in **Assyria** made everything worse\n🟢 the **burial** that remembers exactly who he was\n\nWhat have you kept leaning on that keeps costing you more while helping you less? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-27-explained",
     title: "2 Chronicles 27 Explained: The Good King Nobody Remembers",
     description:
