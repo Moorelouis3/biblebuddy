@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-30-explained",
+    title: "2 Chronicles 30 Explained: Hezekiah Invites a Broken Nation to Passover",
+    description:
+      "2 Chronicles 30 explained verse by verse: Hezekiah's letters to Ephraim and Manasseh, the mocked and the humbled, and the Passover an unclean crowd was healed to keep.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-30-explained",
+    publishedAt: "2026-12-21",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 30 Explained 📖",
+      content:
+        "A king writes letters to a nation that split apart two centuries earlier.\nSome of them mock the messengers.\n\n📌 Hezekiah invites Ephraim and Manasseh, not just his own kingdom, back to Passover in Jerusalem.\n\n📖 The feast gets moved a whole month, using a provision Moses already gave.\n📖 An unclean crowd eats the Passover anyway, and the king prays for them.\n📖 Seven days of celebration turns into fourteen.\n\nNew article on:\n🟢 the **letters** sent north across a broken border\n🟢 why God **healed** a people who broke the letter of the law\n🟢 the **joy** Jerusalem had not seen since Solomon\n\nWho is the one person you have been afraid to invite back? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-29-explained",
     title: "2 Chronicles 29 Explained: Hezekiah Reopens the Temple Doors",
     description:
