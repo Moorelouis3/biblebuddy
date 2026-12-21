@@ -204,24 +204,31 @@ export function isPageUnloading(): boolean {
 }
 
 /**
- * How long after the app leaves the foreground a failed request is still
+ * How long after the app returns to the foreground a failed request is still
  * blamed on that, rather than on the app itself.
  *
  * iOS suspends a WKWebView's network as soon as the app is backgrounded -
  * no navigation, no `pagehide`, just every in-flight request rejecting with
- * the same generic `TypeError: Load failed`. The rejection usually lands
- * right as the reader switches back, a moment after `visibilitychange`
- * already fired, so the window has to outlast that gap.
+ * the same generic `TypeError: Load failed`. The rejection does not land
+ * while the app is still backgrounded (nothing runs then); it lands a moment
+ * after the reader switches back and `visibilitychange` fires again. So the
+ * grace window has to start counting from the return to foreground, not from
+ * whenever the app happened to go hidden - a reader backgrounded for a minute
+ * was still outside a window measured from that first instant, which is
+ * exactly backwards: the longer they were away, the less this caught.
  */
 const BACKGROUND_GRACE_MS = 5000;
 
 let lastHiddenAt: number | null = null;
+let lastForegroundedAt: number | null = null;
 
 try {
   if (typeof document !== "undefined") {
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
         lastHiddenAt = Date.now();
+      } else if (lastHiddenAt !== null) {
+        lastForegroundedAt = Date.now();
       }
     });
   }
@@ -229,14 +236,14 @@ try {
   // Monitoring must never make the thing it monitors worse.
 }
 
-/** Is the app backgrounded right now, or was it in the last few seconds? */
+/** Is the app backgrounded right now, or did it just come back from being so? */
 export function wasRecentlyBackgrounded(): boolean {
   try {
     if (typeof document !== "undefined" && document.visibilityState === "hidden") return true;
   } catch {
     // fall through to the timestamp check below
   }
-  return lastHiddenAt !== null && Date.now() - lastHiddenAt < BACKGROUND_GRACE_MS;
+  return lastForegroundedAt !== null && Date.now() - lastForegroundedAt < BACKGROUND_GRACE_MS;
 }
 
 /**
