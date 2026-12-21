@@ -558,7 +558,7 @@ function ImportPanel({ busy, act }: { busy: boolean; act: Act }) {
   );
 }
 
-type Letter = { from: string; replyTo: string; to: string; church: string; subject: string; html: string; sentAt?: string };
+type Letter = { from: string; replyTo: string; to: string; church: string; subject: string; html: string; sentAt?: string; version?: string; hold?: string | null };
 
 /**
  * The letter, rendered by the same code that sends it. With no sendId it is
@@ -578,6 +578,8 @@ function LetterView({ sendId }: { sendId?: string }) {
   return (
     <div className="space-y-1 text-sm">
       <p className="font-bold">{sendId ? `The email sent ${letter.sentAt ? when(letter.sentAt) : ""}` : "The letter, exactly as the next church gets it"}</p>
+      {letter.hold && <p className="rounded-lg border border-amber-300 bg-amber-50 p-2 font-semibold text-amber-900">Not sending yet. {letter.hold}</p>}
+      {letter.version && <p><b>Letter:</b> {letter.version}</p>}
       <p><b>From:</b> {letter.from} · <b>Replies to:</b> {letter.replyTo}</p>
       <p><b>To:</b> {letter.to}{letter.church ? ` (${letter.church})` : ""}</p>
       <p><b>Subject:</b> {letter.subject}</p>

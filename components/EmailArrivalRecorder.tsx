@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
+import { asksNotToBeTracked } from "@/lib/churchGuest";
 
 /**
  * Counts a visit that came from an email link. Renders nothing.
@@ -128,6 +129,7 @@ export default function EmailArrivalRecorder() {
     if ((params.get("utm_source") || "").toLowerCase() !== "email") return;
 
     const campaign = (params.get("utm_campaign") || "").trim().slice(0, 100) || null;
+    if (campaign?.startsWith("church-") && asksNotToBeTracked()) return;
     rememberChurchClick(campaign);
     const path = window.location.pathname || "/";
     const key = `bb:arrival:${campaign || "none"}:${path}`;

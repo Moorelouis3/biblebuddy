@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { asksNotToBeTracked } from "@/lib/churchGuest";
 import { ensureGuestSession } from "@/lib/guestSession";
 
 /**
@@ -10,6 +11,8 @@ import { ensureGuestSession } from "@/lib/guestSession";
  * Louis, 2026-12-20: the link should "allow them to come into the app without
  * having to sign up", and every link is tracked to the church it was sent to.
  *
+ * - Letter V2 links are /c/<token>/<cta|address|footer>, this same page; the
+ *   last part only says which link was used, never where it goes.
  * - Tracking is not done here. The email adds utm_source=email and
  *   utm_campaign=church-<token> to this link, and EmailArrivalRecorder (in the
  *   root layout, keepalive) counts the click against that one email and
@@ -31,7 +34,7 @@ export default function ChurchLinkPage() {
       return;
     }
     try {
-      window.localStorage.setItem("bb:church-arrival", `church-${token}`);
+      if (!asksNotToBeTracked()) window.localStorage.setItem("bb:church-arrival", `church-${token}`);
     } catch {
       // Private mode: the click is still counted, only the sign-up link is lost.
     }

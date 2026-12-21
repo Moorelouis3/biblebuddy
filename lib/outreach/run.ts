@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendEmail, sesSendingEnabled } from "@/lib/email/sesSender";
 import { unsubscribeUrl } from "@/lib/email/unsubscribeLink";
 import {
-  CAMPAIGN_V1, churchLink, REPLY_CATEGORIES, keywordSort, letterHtml, letterSubject, letterText,
+  CURRENT_LETTER, churchLink, REPLY_CATEGORIES, keywordSort, letterHtml, letterSubject, letterText,
   stageAfterReply, type ReplyCategory,
 } from "./churches";
 import {
@@ -66,6 +66,7 @@ export function whyNotSending(s: Settings): string | null {
   if (!sesSendingEnabled()) return "Amazon SES is not configured.";
   if (!sender.from) return "OUTREACH_FROM_ADDRESS is not set.";
   if (!sender.replyTo) return "OUTREACH_REPLY_TO is not set.";
+  if (CURRENT_LETTER.hold) return CURRENT_LETTER.hold;
   return null;
 }
 
@@ -86,6 +87,8 @@ export async function sendLetter(
   const sender = outreachSender();
   if (!sender.from || !sender.replyTo) throw new Error("OUTREACH_FROM_ADDRESS and OUTREACH_REPLY_TO must be set.");
   if (!s.postal_address?.trim()) throw new Error("Fill in the postal address first.");
+  // Second lock, beside whyNotSending: a letter on hold can only go to Louis as a test.
+  if (!test && CURRENT_LETTER.hold) throw new Error(CURRENT_LETTER.hold);
   const token = randomBytes(12).toString("hex");
   const campaignId = `church-${token}`;
   const unsub = unsubscribeUrl(to.email);
@@ -115,7 +118,7 @@ export async function sendLetter(
     church_id: to.churchId,
     to_email: to.email.toLowerCase(),
     subject,
-    template: CAMPAIGN_V1.id,
+    template: CURRENT_LETTER.id,
     token,
     ses_message_id: result.messageId,
     is_test: test,
@@ -425,7 +428,7 @@ export async function runOutreach(db: SupabaseClient): Promise<RunReport> {
               updated_at: new Date().toISOString(),
             })
             .eq("id", church.id);
-          await event(db, church.id, "sent", `Letter ${CAMPAIGN_V1.id} to ${church.email}`);
+          await event(db, church.id, "sent", `Letter ${CURRENT_LETTER.id} to ${church.email}`);
           report.sent++;
         } catch (x) {
           const msg = x instanceof Error ? x.message : String(x);

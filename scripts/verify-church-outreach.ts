@@ -1,7 +1,9 @@
 // Offline checks for lib/outreach/churches.ts. Run: npx tsx scripts/verify-church-outreach.ts
 import assert from "node:assert/strict";
+import { tagHtmlLinks, tagTextLinks } from "../lib/email/linkTagging";
+import { sendLetter, whyNotSending, type Settings } from "../lib/outreach/run";
 import {
-  importPlan, keywordSort, letterHtml, letterSubject, letterText, greeting, parseCsv, stageAfterReply, usState,
+  CAMPAIGN_V1, CAMPAIGN_V2, countClicks, CURRENT_LETTER, churchLink, letterFor, importPlan, keywordSort, letterHtml, letterSubject, letterText, greeting, parseCsv, stageAfterReply, usState,
 } from "../lib/outreach/churches";
 
 let n = 0;
@@ -45,8 +47,8 @@ ok("greeting", () => {
   assert.equal(greeting(null, null), "Hello,");
 });
 
-ok("letter: Louis's wording, personal link, unsubscribe, postal address, no tracking image", () => {
-  const o = { churchName: "Grace <Church>", contactName: null, link: "https://www.mybiblebuddy.net/c/abc", unsubscribeUrl: "https://u/x", postalAddress: "1 Main St\nTown", test: false };
+ok("letter V1, kept for past sends: Louis's wording, personal link, unsubscribe, postal address, no tracking image", () => {
+  const o = { churchName: "Grace <Church>", contactName: null, link: "https://www.mybiblebuddy.net/c/abc", unsubscribeUrl: "https://u/x", postalAddress: "1 Main St\nTown", test: false, letter: CAMPAIGN_V1 };
   const html = letterHtml(o);
   assert.match(html, /https:\/\/u\/x/);
   assert.match(html, /1 Main St<br>Town/);
@@ -57,7 +59,59 @@ ok("letter: Louis's wording, personal link, unsubscribe, postal address, no trac
   assert.match(html, /href="https:\/\/www\.mybiblebuddy\.net\/c\/abc"/);
   assert.match(letterText(o), /\nhttps:\/\/www\.mybiblebuddy\.net\/c\/abc\n/);
   assert.match(html, /<p style="margin:0 0 16px">Hello,<\/p>[\s\S]*Lead Bible Teacher \| Bible Buddy/);
-  assert.equal(letterSubject(), "Helping Your Congregation Grow in Their Understanding of God's Word");
+  assert.equal(letterSubject(false, CAMPAIGN_V1), "Helping Your Congregation Grow in Their Understanding of God's Word");
+  assert.doesNotMatch(html, /unique to it/);
+});
+
+// Two made-up churches, through the same steps sendEmail takes.
+const mail = (token: string, name: string) => {
+  const o = {
+    churchName: name, contactName: null, link: churchLink(token), postalAddress: "1 Main St",
+    unsubscribeUrl: `https://www.mybiblebuddy.net/api/email/unsubscribe?e=${token.slice(0, 4)}`,
+  };
+  const campaign = `church-${token}`;
+  return { html: tagHtmlLinks(letterHtml(o), campaign), text: tagTextLinks(letterText(o), campaign) };
+};
+const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+const A = "a".repeat(24);
+const B = "b".repeat(24);
+
+ok("V2 is the current letter and V1 sends still show V1", () => {
+  assert.equal(CURRENT_LETTER.id, "church-founder-letter-v2");
+  assert.equal(letterSubject(), "A Free Bible Study Resource for Your Congregation");
+  assert.equal(letterFor("church-founding-partner-v1"), CAMPAIGN_V1);
+  assert.equal(letterFor(CAMPAIGN_V2.id), CAMPAIGN_V2);
+});
+
+ok("V2: every content link carries its own church, in HTML and plain text", () => {
+  for (const [mine, other] of [[A, B], [B, A]]) {
+    const m = mail(mine, "Test Church");
+    const content = hrefs(m.html).filter((h) => !h.includes("/api/email/unsubscribe"));
+    assert.deepEqual(content, ["cta", "address", "footer"].map(
+      (id) => `https://www.mybiblebuddy.net/c/${mine}/${id}?utm_source=email&utm_campaign=church-${mine}`,
+    ));
+    const textLinks = (m.text.match(/https?:\/\/\S+/g) || []).filter((h) => !h.includes("unsubscribe"));
+    assert.deepEqual(textLinks, ["cta", "footer"].map(
+      (id) => `https://www.mybiblebuddy.net/c/${mine}/${id}?utm_source=email&utm_campaign=church-${mine}`,
+    ));
+    assert.ok(!m.html.includes(other) && !m.text.includes(other), "one church's email names another's link");
+    assert.doesNotMatch(content.join(), /@|Test/, "no address or name in a link");
+  }
+});
+
+ok("V2: unsubscribe is present and never tracked; no tracking image", () => {
+  const m = mail(A, "Test Church");
+  const u = hrefs(m.html).filter((h) => h.includes("unsubscribe"));
+  assert.equal(u.length, 1);
+  assert.doesNotMatch(u[0], /utm_/);
+  assert.match(m.text, /Unsubscribe: https:\/\/www\.mybiblebuddy\.net\/api\/email\/unsubscribe\?e=aaaa\n/);
+  assert.doesNotMatch(m.html, /<img/);
+});
+
+ok("clicks: V1 and V2 links count, repeats do not, churches stay apart", () => {
+  const row = (t: string, s: string, at: string) => ({ campaign_id: `church-${t}`, session_id: s, created_at: at });
+  const c = countClicks([row(A, "s1", "3"), row(A, "s1", "2"), row(A, "s2", "4"), row(B, "s1", "5")]);
+  assert.deepEqual(c, { [A]: { sessions: 2, first: "2" }, [B]: { sessions: 1, first: "5" } });
 });
 
 ok("reply sorting and stages", () => {
@@ -73,4 +127,23 @@ ok("reply sorting and stages", () => {
   assert.equal(stageAfterReply("contacted", "question"), "replied");
 });
 
-console.log(`\n${n} checks passed`);
+async function lock() {
+  Object.assign(process.env, {
+    OUTREACH_FROM_ADDRESS: "a@example.org", OUTREACH_REPLY_TO: "b@example.org", SES_SENDING_ENABLED: "true",
+    AWS_SES_ACCESS_KEY_ID: "x", AWS_SES_SECRET_ACCESS_KEY: "x", SES_FROM_ADDRESS: "a@example.org",
+  });
+  const s: Settings = { auto_send: true, per_day: 72, sender_name: "L", postal_address: "1 Main St", test_address: null, paused_reason: null };
+  // The database is a trap: a letter on hold must be refused before anything is touched.
+  const db = new Proxy({}, { get() { throw new Error("touched the database"); } }) as Parameters<typeof sendLetter>[0];
+  if (CURRENT_LETTER.hold) {
+    assert.equal(whyNotSending(s), CURRENT_LETTER.hold);
+    await assert.rejects(
+      sendLetter(db, s, { email: "x@example.org", churchId: "1", churchName: "X", contactName: null }, false),
+      (e: Error) => e.message === CURRENT_LETTER.hold,
+    );
+  } else assert.equal(whyNotSending(s), null);
+  n++;
+  console.log(`ok ${n} - a letter on hold cannot reach a church, even with auto-send on`);
+}
+
+lock().then(() => console.log(`\n${n} checks passed`), (e) => { console.error(e); process.exit(1); });

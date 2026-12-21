@@ -26,6 +26,16 @@ Every hour (`/api/cron/church-outreach`, vercel.json):
 - Louis answers from the church's page in the dashboard. The answer goes out through
   SES from the outreach address, threaded under their message, never from Gmail.
 
+## The letter (V2, Louis, 2026-12-21)
+- `CAMPAIGN_V2` in lib/outreach/churches.ts replaces V1. V1 stays only so past sends are shown as sent
+  (`outreach_sends.template` says which one a church got).
+- **On hold** until Louis settles one sentence: 8,000 accounts (not nearly 10,000), first account December 2025
+  (not two years). While `hold` is set no church can be written to, even with auto-send on; tests to Louis work.
+- Links are `/c/<token>/<cta|address|footer>`: token = church + send, last part = which link, kept in
+  `email_arrivals.page_path`. All open the app; nothing in the link chooses a destination.
+- A browser that sends Global Privacy Control or Do Not Track gets in and is not counted.
+- There is no /church/<slug> page or church registration link yet. The letter offers to make one.
+
 ## Reused, not rebuilt
 - Block list: `email_suppressions` (unsubscribe link, SES bounce/complaint webhook).
 - Clicks: `email_arrivals`, campaign `church-<token>` per email.

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { churchLink, importPlan, letterHtml, letterSubject, STAGES } from "@/lib/outreach/churches";
+import { churchLink, countClicks, CURRENT_LETTER, importPlan, letterFor, letterHtml, letterSubject, STAGES } from "@/lib/outreach/churches";
 import { unsubscribeUrl } from "@/lib/email/unsubscribeLink";
 import { gmailConfigured, gmailConnectUrl } from "@/lib/outreach/gmail";
 import { loadSettings, outreachSender, runOutreach, sendAnswer, sendLetter, whyNotSending } from "@/lib/outreach/run";
@@ -80,18 +80,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Clicks: distinct browsers per send, and when the first one came.
-    const clicks: Record<string, { sessions: number; first: string }> = {};
-    const seen = new Set<string>();
-    for (const r of arrivals as { campaign_id: string; session_id: string | null; created_at: string }[]) {
-      const token = r.campaign_id.slice("church-".length);
-      const key = `${token}:${r.session_id || r.created_at}`;
-      const c = (clicks[token] ||= { sessions: 0, first: r.created_at });
-      if (!seen.has(key)) {
-        seen.add(key);
-        c.sessions++;
-      }
-      if (r.created_at < c.first) c.first = r.created_at;
-    }
+    const clicks = countClicks(arrivals as { campaign_id: string; session_id: string | null; created_at: string }[]);
 
     const sender = outreachSender();
     return NextResponse.json({
@@ -263,7 +252,7 @@ export async function POST(request: NextRequest) {
         if (sendId) {
           const { data: sent } = await db
             .from("outreach_sends")
-            .select("to_email, token, subject, sent_at, church_id")
+            .select("to_email, token, subject, sent_at, church_id, template")
             .eq("id", sendId)
             .maybeSingle();
           if (!sent) return fail("That email was not found.", 404);
@@ -277,7 +266,9 @@ export async function POST(request: NextRequest) {
             church: [sc?.name, sc?.city, sc?.state].filter(Boolean).join(", "),
             subject: sent.subject || letterSubject(false),
             sentAt: sent.sent_at,
+            version: letterFor(sent.template).version,
             html: letterHtml({
+              letter: letterFor(sent.template),
               churchName: sc?.name || "",
               contactName: sc?.contact_name || null,
               link: churchLink(sent.token),
@@ -309,6 +300,8 @@ export async function POST(request: NextRequest) {
           to: church.email,
           church: [church.name, church.city, church.state].filter(Boolean).join(", "),
           subject: letterSubject(false),
+          version: CURRENT_LETTER.version,
+          hold: CURRENT_LETTER.hold,
           html,
         });
       }

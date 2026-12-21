@@ -221,17 +221,36 @@ export type LetterBlock =
   | { list: string[] }
   | { feature: string; body: string }
   | { link: string }
+  /** The button (V2). Opens the personal link as "cta". */
+  | { cta: string }
+  /** A shown address (V2), with the link id its click is counted under. */
+  | { address: string; id: "address" | "footer"; before?: string }
   | { rule: true };
 
+export type Letter = {
+  /** Stored on every send (outreach_sends.template), so a sent letter is always shown as it was. */
+  id: string;
+  version: string;
+  subject: string;
+  blocks: LetterBlock[];
+  /** Set while this letter must not go to a church. Tests to Louis still work. */
+  hold: string | null;
+};
+
 /**
+ * V1, RETIRED 2026-12-21: replaced by CAMPAIGN_V2. Kept so the letters already
+ * sent are still shown as they were sent. Never send it again, never edit it.
+ *
  * The founding partner letter, word for word as Louis approved it on
  * 2026-12-20 ("Preserve its wording, formatting, tone and signature unless
  * Louis explicitly authorizes changes"). Never edit the wording here on our
  * own judgment. The church features it names are PLANNED; the letter says so,
  * and nothing else we write to churches may present them as available.
  */
-export const CAMPAIGN_V1 = {
+export const CAMPAIGN_V1: Letter = {
   id: "church-founding-partner-v1",
+  version: "V1",
+  hold: "V1 is retired.",
   subject: "Helping Your Congregation Grow in Their Understanding of God's Word",
   blocks: [
     { p: "Hello," },
@@ -271,8 +290,67 @@ export const CAMPAIGN_V1 = {
     { p: "We would love to hear from you." },
     { lines: ["God bless,"] },
     { lines: ["**Louis Moore**", "Lead Bible Teacher | Bible Buddy"] },
-  ] as LetterBlock[],
-} as const;
+  ],
+};
+
+/**
+ * V2, the founder letter: word for word as Louis approved it on 2026-12-21
+ * (Notion, "Outreach Email, Official V2"). The same rule holds: never edit the
+ * wording on our own judgment.
+ *
+ * ON HOLD. Louis asked for the user count to be checked before it goes live,
+ * and two facts did not check out on 2026-12-21: there are 8,000 accounts
+ * (6,074 with an email, 1,926 guests), not nearly 10,000, and the first
+ * account is from December 2025, not two years ago. Once Louis has settled
+ * that sentence, change it here and set hold to null.
+ */
+export const CAMPAIGN_V2: Letter = {
+  id: "church-founder-letter-v2",
+  version: "V2",
+  hold: "Letter V2 is waiting for Louis: the user count and \"two years\" need correcting first.",
+  subject: "A Free Bible Study Resource for Your Congregation",
+  blocks: [
+    { p: "Hello," },
+    { p: "Thank you for taking a moment to read my email." },
+    { p: "My name is **Louis Moore**, and I'm the founder of Bible Buddy." },
+    { p: "When I first started reading the Bible, one of my greatest challenges wasn't finding the motivation to read it. It was understanding what I was reading." },
+    { p: "I often found myself searching through different websites, commentaries, videos and books just to understand a single passage of Scripture. Sometimes, it felt overwhelming." },
+    { p: "I began to wonder how many other Christians experienced the same difficulties and how many people had given up reading the Bible simply because they struggled to understand it." },
+    { p: "That's why I created **Bible Buddy**." },
+    { p: "Over the past two years, Bible Buddy has grown into a community of nearly 10,000 users. Now, I would love to take the next step by working directly with churches to help more people grow in their understanding of God's Word." },
+    { rule: true },
+    { h: "🎁 My Offer" },
+    { p: "Bible Buddy is a free Bible study platform designed to help Christians read, study and understand Scripture at their own pace." },
+    { feature: "📖 **Understanding Scripture**", body: "Bible study resources that help readers explore passages, biblical events and important teachings." },
+    { feature: "🙏 **Building a Daily Relationship with God**", body: "Devotionals and learning resources that encourage members to spend more time in God's Word throughout the week." },
+    { feature: "📚 **Growing in Biblical Knowledge**", body: "Bible study books and educational resources for both new believers and experienced Christians who want to deepen their understanding." },
+    { p: "My goal is not to replace the teaching that takes place within your church, but to provide an additional resource that supports your ministry beyond Sunday mornings." },
+    { rule: true },
+    { h: "⛪ Supporting Your Congregation" },
+    { p: "If you find Bible Buddy helpful, I would also love to work with your church to create a dedicated church page with its own registration link." },
+    { p: "This could give your members a simple place to get started with Bible Buddy and provide opportunities for us to develop additional Bible study resources around the needs of your congregation." },
+    { p: "Your church could share this link through its website, weekly newsletter, church bulletin or existing communication groups." },
+    { rule: true },
+    { h: "🙏 My Request" },
+    { p: "**Would you be interested in giving your congregation the opportunity to use Bible Buddy as a free resource for studying God's Word?**" },
+    { p: "I would encourage you to explore it yourself first and see whether it is something that could benefit your church members." },
+    { cta: "📱 Explore Bible Buddy for Free" },
+    { address: "https://mybiblebuddy.net", id: "address" },
+    { p: "If you find it helpful, I would love to hear from you and learn how Bible Buddy could better support your congregation." },
+    { p: "I would simply love your help in building something that encourages more of God's people to read, study and understand His Word." },
+    { lines: ["God bless,"] },
+    { lines: ["**Louis Moore**", "Founder & Bible Teacher | Bible Buddy"] },
+    { address: "mybiblebuddy.net", id: "footer", before: "🌐 " },
+  ],
+};
+
+/** The letter new churches get. */
+export const CURRENT_LETTER: Letter = CAMPAIGN_V2;
+
+/** The letter a past send used, from outreach_sends.template. */
+export function letterFor(template: string | null | undefined): Letter {
+  return template === CAMPAIGN_V2.id ? CAMPAIGN_V2 : CAMPAIGN_V1;
+}
 
 export type LetterOptions = {
   churchName: string | null;
@@ -282,6 +360,8 @@ export type LetterOptions = {
   unsubscribeUrl: string;
   postalAddress: string;
   test?: boolean;
+  /** Defaults to the current letter. Pass letterFor(template) for a past send. */
+  letter?: Letter;
 };
 
 /** "Pastor John," when we know the pastor, else "Hello to the team at X,". Not used by the founding partner letter, which opens "Hello,". */
@@ -302,19 +382,47 @@ export function churchLink(token: string) {
   return `${SITE}/c/${token}`;
 }
 
-export function letterSubject(test = false) {
-  return (test ? "[TEST] " : "") + CAMPAIGN_V1.subject;
+/**
+ * Which link in the letter was used. The id is the last part of the path,
+ * /c/<token>/<id>, so email_arrivals.page_path records it with no new column.
+ * It never chooses where the link goes: every one opens the app.
+ */
+const linkTo = (o: LetterOptions, id: "cta" | "address" | "footer") => `${o.link}/${id}`;
+
+export function letterSubject(test = false, letter: Letter = CURRENT_LETTER) {
+  return (test ? "[TEST] " : "") + letter.subject;
 }
 
 function footer(o: LetterOptions) {
-  return o.churchName
+  const why = o.churchName
     ? `You are receiving this because ${o.churchName} lists this address publicly.`
     : "You are receiving this because this address is listed publicly.";
+  // V1 went out without the second sentence, so it is not shown on V1 letters.
+  return (o.letter || CURRENT_LETTER).id === CAMPAIGN_V1.id
+    ? why
+    : `${why} The Bible Buddy links in this email are unique to it, so I can see if they were opened.`;
+}
+
+/** Clicks per email token: distinct browsers, and when the first one came. */
+export function countClicks(arrivals: { campaign_id: string; session_id: string | null; created_at: string }[]) {
+  const clicks: Record<string, { sessions: number; first: string }> = {};
+  const seen = new Set<string>();
+  for (const r of arrivals) {
+    const token = r.campaign_id.slice("church-".length);
+    const key = `${token}:${r.session_id || r.created_at}`;
+    const c = (clicks[token] ||= { sessions: 0, first: r.created_at });
+    if (!seen.has(key)) {
+      seen.add(key);
+      c.sessions++;
+    }
+    if (r.created_at < c.first) c.first = r.created_at;
+  }
+  return clicks;
 }
 
 export function letterHtml(o: LetterOptions): string {
   const P = "margin:0 0 16px";
-  const body = CAMPAIGN_V1.blocks
+  const body = (o.letter || CURRENT_LETTER).blocks
     .map((b) => {
       if ("p" in b) return `<p style="${P}">${bold(b.p)}</p>`;
       if ("h" in b) return `<h2 style="margin:0 0 14px;font-size:19px;line-height:1.35;color:#111827">${bold(b.h)}</h2>`;
@@ -322,6 +430,8 @@ export function letterHtml(o: LetterOptions): string {
       if ("list" in b) return `<ul style="margin:0 0 16px;padding-left:22px">${b.list.map((t) => `<li style="margin:0 0 4px">${bold(t)}</li>`).join("")}</ul>`;
       if ("feature" in b) return `<p style="${P}">${bold(b.feature)}<br>${bold(b.body)}</p>`;
       if ("link" in b) return `<p style="${P}"><a href="${esc(o.link)}" style="color:#0056FD;font-weight:bold">${esc(b.link)}</a></p>`;
+      if ("cta" in b) return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:8px auto 12px"><tr><td align="center" bgcolor="#0056FD" style="border-radius:10px"><a href="${esc(linkTo(o, "cta"))}" style="display:inline-block;padding:15px 26px;font-size:16px;line-height:1.3;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">${esc(b.cta)}</a></td></tr></table>`;
+      if ("address" in b) return `<p style="${P}${b.id === "address" ? ";text-align:center" : ""}">${esc(b.before || "")}<a href="${esc(linkTo(o, b.id))}" style="color:#0056FD">${esc(b.address)}</a></p>`;
       return `<hr style="border:0;border-top:1px solid #e5e7eb;margin:24px 0">`;
     })
     .join("\n");
@@ -337,13 +447,19 @@ Don't want emails from me? <a href="${esc(o.unsubscribeUrl)}" style="color:#6b72
 export function letterText(o: LetterOptions): string {
   const out: string[] = [];
   if (o.test) out.push("TEST: only sent to you.", "");
-  for (const b of CAMPAIGN_V1.blocks) {
+  for (const b of (o.letter || CURRENT_LETTER).blocks) {
     if ("p" in b) out.push(plain(b.p), "");
     else if ("h" in b) out.push(plain(b.h), "");
     else if ("lines" in b) out.push(...b.lines.map(plain), "");
     else if ("list" in b) out.push(...b.list.map((t) => `- ${plain(t)}`), "");
     else if ("feature" in b) out.push(plain(b.feature), plain(b.body), "");
     else if ("link" in b) out.push(o.link, "");
+    else if ("cta" in b) out.push(`${b.cta}:`, linkTo(o, "cta"), "");
+    // The button's own line already carries a link, so the address under it is
+    // not repeated in plain text; the footer one is.
+    else if ("address" in b) {
+      if (b.id === "footer") out.push(`${b.before || ""}${linkTo(o, b.id)}`, "");
+    }
     else out.push("---", "");
   }
   out.push("--", footer(o), `Unsubscribe: ${o.unsubscribeUrl}`, o.postalAddress);

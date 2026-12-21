@@ -120,7 +120,7 @@ function main() {
   );
   check(
     "the recorder marks the arrival BEFORE the request, so a slow network cannot double-send",
-    recorder.indexOf("markRecorded(key)") < recorder.indexOf("await fetch("),
+    recorder.indexOf("markRecorded(key)") < recorder.indexOf("/api/email/arrival`"),
   );
   check(
     "the fetch is absolute, which is what CapacitorHttp needs to not hang forever",

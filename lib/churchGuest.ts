@@ -7,6 +7,13 @@
  *
  * Once they add an email they are an ordinary member again.
  */
+/** This browser asks not to be tracked. Church links then open the app and count nothing. */
+export function asksNotToBeTracked(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const n = navigator as Navigator & { globalPrivacyControl?: boolean };
+  return n.globalPrivacyControl === true || n.doNotTrack === "1";
+}
+
 type MaybeUser = { email?: string | null; user_metadata?: Record<string, unknown> | null } | null | undefined;
 
 export function isChurchGuestUser(user: MaybeUser): boolean {
