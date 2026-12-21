@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-27-explained",
+    title: "2 Chronicles 27 Explained: The Good King Nobody Remembers",
+    description:
+      "2 Chronicles 27 explained verse by verse: Jotham's quiet reign, why he stayed out of the temple, and the corruption that kept growing anyway.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-27-explained",
+    publishedAt: "2026-12-21",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 27 Explained 📖",
+      content:
+        "A king watches his father get struck with leprosy inside the temple.\nThen he spends sixteen years never walking through that door.\n\n📌 Jotham is the quiet king who actually learned the lesson.\n\n📖 He builds gates, walls, and towers across Judah.\n📖 Ammon pays him silver and grain for three straight years.\n📖 He stays out of the one room that destroyed his father.\n\nNew article on:\n🟢 why the text still calls the **people** corrupt anyway\n🟢 the one verse that explains his whole **reign**\n🟢 why three **prophets** open their books naming this king\n\nWhat mistake have you actually avoided because you watched someone else make it? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-26-explained",
     title: "2 Chronicles 26 Explained: The King Who Grew Too Strong",
     description:
