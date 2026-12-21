@@ -4,7 +4,7 @@
   "startedAt": "2026-09-17",
   "paused": false,
   "pausedReason": "Unpaused 2026-09-20 by Louis: chapter articles match what people actually search and pin, so this is the production priority again. Next: Genesis 14.",
-  "updatedAt": "2026-12-21T02:33:56.787Z",
+  "updatedAt": "2026-12-21T02:43:56.094Z",
   "nextChapter": "2 Chronicles 27",
   "chapters": {
     "genesis-1-explained": {
@@ -2963,8 +2963,9 @@
     },
     "2-chronicles-26-explained": {
       "attempts": 1,
-      "status": "generating",
-      "startedAt": "2026-12-21T02:33:56.787Z"
+      "status": "committed",
+      "startedAt": "2026-12-21T02:33:56.787Z",
+      "committedAt": "2026-12-21T02:43:56.094Z"
     }
   },
   "priorityBooks": [

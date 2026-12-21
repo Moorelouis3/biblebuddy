@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-26-explained",
+    title: "2 Chronicles 26 Explained: The King Who Grew Too Strong",
+    description:
+      "2 Chronicles 26 explained verse by verse: Uzziah's long reign, the pride that followed his success, and the leprosy that ended it.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-26-explained",
+    publishedAt: "2026-12-21",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 26 Explained 📖",
+      content:
+        "A king reigns fifty two years and gets almost everything right.\nThen he walks into a room he was never allowed to enter.\n\n📌 Uzziah's strength was real, and God's own help built it.\n\n📖 He tears down enemy walls and builds new cities.\n📖 He invents siege engines no one else in Judah has.\n📖 He tries to burn incense, a priest's job alone.\n\nNew article on:\n🟢 the **eighty priests** who stood in his way\n🟢 why the **leprosy** appears the instant he gets angry\n🟢 how this king connects straight to **Isaiah**\n\nWhat is the longest you have gone without a real setback, and do you still remember where the strength came from? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-25-explained",
     title: "2 Chronicles 25 Explained: The King Who Bowed to a Defeated God",
     description:
