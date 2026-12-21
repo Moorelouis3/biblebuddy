@@ -14319,3 +14319,7 @@ Done: fixed the grace-period bug in the crash-checker (lib/supabaseFailureReport
 Not live yet: run `npm run pending` - 15 commits waiting, including today's fix, next deploy Mon 10:05 Berlin.
 Still open: 25 reports still in the queue (confirmed deeper than 25 total - the same 5 I closed were immediately replaced by 5 more from the same Nov 27-28 window). Next up: more "Load failed" reports that the fix just pushed should already explain, plus a cluster of "Failed to load chunk" crash reports that match the known Facebook-crawler pattern already covered by the bot filter shipped 3 Dec.
 Next: next scheduled run (14:30 UTC) picks up the oldest 5 of the remaining queue, starting with the reports the app-switch fix should now account for.
+
+## 2026-12-21T22:00:00Z (blog writer run)
+Article: Are There Dinosaurs in the Bible? | Words: ~3,071 | Category: Bible Insights | Status: pass
+Queue remaining: 24

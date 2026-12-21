@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "are-there-dinosaurs-in-the-bible",
+    title: "Are There Dinosaurs in the Bible?",
+    description:
+      "Are there dinosaurs in the Bible? What Behemoth, Leviathan and the KJV's dragons really describe, and the two honest Christian views on them.",
+    category: "Bible Insights",
+    categorySlug: "bible-insights",
+    canonicalPath: "/blog/are-there-dinosaurs-in-the-bible",
+    publishedAt: "2026-12-21",
+    readTime: "15 min read",
+    image: "/are-there-dinosaurs-in-the-bible-banner.png",
+    groupPost: {
+      title: "Are There Dinosaurs in the Bible? 📖",
+      content:
+        "Your kid just asked a question you weren't ready for.\nAre there dinosaurs in the Bible?\n\n📌 The word isn't there, but giant creatures are.\n\n📖 Behemoth has a tail that moves like a cedar.\n📖 Leviathan breathes smoke and fire in Job 41.\n📖 The King James Bible even uses the word dragons.\n\nNew article on:\n🟢 why the word **dinosaur** came centuries after the KJV\n🟢 what **Behemoth** and **leviathan** actually describe\n🟢 the two honest **Christian views** on dinosaurs\n\nWhat question has your kid asked that stumped you? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-30-explained",
     title: "2 Chronicles 30 Explained: Hezekiah Invites a Broken Nation to Passover",
     description:
