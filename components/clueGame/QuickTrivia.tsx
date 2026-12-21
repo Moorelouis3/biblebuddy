@@ -28,8 +28,12 @@
  * A finished chapter round counts exactly like chapter trivia elsewhere
  * (lib/clueGame/recordChapterTrivia.ts), so it marks a study day's trivia.
  *
- * Multiplayer rooms, challenges, Chapter Trivia and Weekly Bible Trivia keep
- * their own screens. The rules are lib/clueGame/quickStudy.ts.
+ * This round is the only one there is (Louis, 2026-12-21: "any triva game has
+ * to use my new triva mode"): Weekly Bible Trivia and buddy challenges
+ * (ClueChallenge.tsx) and the trivia after a chapter or a study day
+ * (ChapterTrivia.tsx) hand it a fixed round with `embed`; live rooms draw the
+ * same look from the server's game (LiveRound.tsx). The rules are
+ * lib/clueGame/quickStudy.ts.
  *
  * Since 2026-12-20 it is a game of five screens (Louis: "make Bible Buddy
  * Trivia feel like a professionally developed standalone mobile game"):
@@ -47,7 +51,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { BankItem, ClueSelection } from "@/lib/clueGame/engine";
+import { speedPoints, streakMultiplier, type BankItem, type ClueSelection } from "@/lib/clueGame/engine";
+import { LEVEL_PICKER, LEVEL_POINTS, type ClueLevel } from "@/lib/clueGame/types";
 import { bookItems, booksWithQuestions, chaptersWithQuestions, loadBook } from "@/lib/clueGame/bank";
 import {
   CHAPTER_LEVELS, COMBO_BONUS_MS, COUNT_IN, COUNT_STEP_MS, DOUBLE_XP_ANSWERS, EMPTY_PROGRESS, FREEZE_MS, NEXT_AFTER_RIGHT_MS,
@@ -56,7 +61,7 @@ import {
   shuffledChoices, spendHeld, starsFor, usable, wrongToRemove, xpFor, type ChapterLevel, type Held, type PowerUpId, type QuickProgress,
 } from "@/lib/clueGame/quickStudy";
 import { catalogBook, recordChapterTrivia, recordTriviaStarted } from "@/lib/clueGame/recordChapterTrivia";
-import { ALL_TRIVIA_ART, MILESTONE_ART, MOMENT_ART, XP_ART, pickPraise, type MomentArt } from "@/lib/clueGame/triviaArt";
+import { MILESTONE_ART, MOMENT_ART, WRONG_ART, XP_ART, pickPraise, preloadTriviaArt, type MomentArt } from "@/lib/clueGame/triviaArt";
 import { clueSound, primeClueSound, quickSound, startClueMusic } from "@/lib/clueGame/sound";
 import { newlyEarned, achievement, type AchievementId } from "@/lib/clueGame/triviaAchievements";
 import { calmOn, triviaHaptic } from "@/lib/clueGame/triviaSettings";
@@ -81,7 +86,34 @@ type Phase = "home" | "count" | "play" | "end";
 type Screen = "lobby" | "map" | "chapters" | "studies";
 type Spot = { book: string; chapter: number };
 /** What a round is: a chapter at a level, and the study day it came from, if any. */
-type Source = Spot & { level: ChapterLevel; study?: string; journey?: number };
+type Source = Spot & { level: ClueLevel; study?: string; journey?: number };
+/** What a fixed round hands back when it ends. */
+export type RoundEnd = { right: number; total: number; score: number; answers: Array<{ id: string; correct: boolean }> };
+/** A round another screen asks for: it starts at once, and there is no lobby or map around it. */
+export type EmbedRound = {
+  kind: "chapter" | "challenge";
+  /** Its name, on the count-in and the results. */
+  label: string;
+  src: Source;
+  /** The questions (their books are loaded already). */
+  pick: (seen: string[]) => BankItem[];
+  /** The whole clock. */
+  roundMs: number;
+  /** Speed points, the leaderboard's score: how long a question pays more than its base. Left out: right answers minus wrong ones. */
+  speedMs?: number;
+  /** Keep an unfinished round under this key, so a reload or leaving picks it up where it was. */
+  saveKey?: string;
+  onEnd: (r: RoundEnd) => void;
+  /** Left before the end. */
+  onExit: () => void;
+  doneLabel: string;
+  onDone: () => void;
+  canReplay?: boolean;
+};
+type SavedRound = {
+  ids: string[]; pos: number; spent: number; msLeft: number; right: number; answered: number; score: number; xp: number; combo: number; bestCombo: number;
+  answers: Array<{ id: string; correct: boolean }>; missed: string[]; earned: number;
+};
 type Leaving = { idx: number[]; kind: PowerUpId };
 type Question = {
   item: BankItem;
@@ -92,6 +124,8 @@ type Question = {
   shake: number | null;
   state: "waiting" | "right" | "wrong";
   exit: string;
+  /** Clock time this question has used (speed points). */
+  spent: number;
 };
 type Round = {
   src: Source;
@@ -113,6 +147,10 @@ type Round = {
   answers: Array<{ id: string; correct: boolean }>;
   over: boolean;
   timer: number | null;
+  /** The whole clock, the challenge score, and the clock time already used on a question that was picked up again. */
+  totalMs: number;
+  score: number;
+  spent: number;
   /** Power-ups this round earned, and the questions it got wrong (for the results). */
   earned: number;
   missed: BankItem[];
@@ -135,6 +173,7 @@ type Result = {
   earned: number;
   missed: BankItem[];
   unlocked: AchievementId[];
+  score: number;
 };
 type Pop = { id: number; kind: "xp" | "combo" | "time" | "lob" | "milestone" | "earned" | "power" | "level" | "shield"; text: string; art?: string | null; pu?: PowerUpId };
 /** Which moment owns the middle of the stage when several land at once. */
@@ -248,7 +287,9 @@ function LevelButtons({ spot, stars, onPlay, loading, small }: { spot: Spot; sta
 
 /* ---------- the game ---------- */
 
-export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSelection | null; onMultiplayer: () => void }) {
+export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?: ClueSelection | null; onMultiplayer?: () => void; embed?: EmbedRound }) {
+  const embedRef = useRef(embed);
+  embedRef.current = embed;
   const t = useT();
   const books = useMemo(() => booksWithQuestions().map((b) => ({ ...b, chapters: chaptersWithQuestions(b.id) })), []);
   const router = useRouter();
@@ -260,7 +301,8 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
   const [levelSheet, setLevelSheet] = useState<number | null>(null);
   const [calm, setCalm] = useState(false);
   /** A power-up on its way from the middle of the stage to its slot, and the slot that just got one. */
-  const [fly, setFly] = useState<{ id: PowerUpId; key: number; dx: number; dy: number } | null>(null);
+  const [fly, setFly] = useState<{ id: PowerUpId; key: number; x: number; y: number; size: number; dx: number; dy: number } | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [got, setGot] = useState<PowerUpId | null>(null);
   const slots = useRef<Partial<Record<PowerUpId, HTMLElement | null>>>({});
   const [shownJourney, setShownJourney] = useState<number | null>(null);
@@ -321,6 +363,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
   const quitRef = useRef<() => void>(() => {});
   useEffect(() => {
     const onPop = () => {
+      if (embedRef.current) return;
       // Where the browser is now: one of our entries, or the lobby under them all.
       const at = (window.history.state as { bbt?: string } | null)?.bbt ?? null;
       const i = at ? stack.current.lastIndexOf(at) : -1;
@@ -389,10 +432,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
 
   // The pop-up pictures, loaded before they are needed.
   useEffect(() => {
-    for (const src of [...ALL_TRIVIA_ART, ...POWER_UP_IDS.map(powerUpArt).filter((x): x is string => !!x)]) {
-      const img = new Image();
-      img.src = src;
-    }
+    preloadTriviaArt(POWER_UP_IDS.map(powerUpArt).filter((x): x is string => !!x));
   }, []);
 
   // The study guides, the first time their tab opens.
@@ -460,13 +500,21 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       r.over = true;
       if (r.timer) window.clearTimeout(r.timer);
       quickSound.timeUp();
+      const em = embedRef.current;
+      if (em?.saveKey) {
+        try {
+          window.localStorage.removeItem(em.saveKey);
+        } catch {}
+      }
+      // A challenge's questions come from anywhere, so it has no chapter stars to keep.
+      const noStars = em?.kind === "challenge";
       // A book round runs on the clock, so it is scored on what was answered; a chapter round on its 10.
       const book = !!r.src.journey;
       const total = book ? r.answered : r.pool.length;
       const stars = starsFor(r.right, total);
       const key = chapterKey(r.src.book, r.src.chapter, r.src.level);
       const prev = progressRef.current;
-      const bestStars = book ? stars : Math.max(prev.stars[key] || 0, stars);
+      const bestStars = book || noStars ? stars : Math.max(prev.stars[key] || 0, stars);
       const perfect = total > 0 && r.right === total && !quit;
       const nextP: QuickProgress = {
         ...prev,
@@ -477,7 +525,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
         perfects: prev.perfects + (perfect ? 1 : 0),
         earned: prev.earned + r.earned,
         seen: [...prev.seen.filter((id) => !r.answers.some((a) => a.id === id)), ...r.answers.map((a) => a.id)].slice(-300),
-        stars: bestStars && !book ? { ...prev.stars, [key]: bestStars } : prev.stars,
+        stars: bestStars && !book && !noStars ? { ...prev.stars, [key]: bestStars } : prev.stars,
       };
       saveProgress(nextP);
       const res: Result = {
@@ -498,6 +546,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
         earned: r.earned,
         missed: r.missed,
         unlocked: newlyEarned(prev, nextP),
+        score: em && !em.speedMs ? Math.max(0, r.right - (r.answered - r.right)) : r.score,
       };
       setResult(res);
       setChallenge(false);
@@ -507,7 +556,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       if (res.toLevel > res.fromLevel) window.setTimeout(() => quickSound.levelUp(), 1900);
       if (book) setShownJourney(res.fromJourney);
       trackClue("clue_game_finished", {
-        mode: book ? "journey" : "quick",
+        mode: em ? em.kind : book ? "journey" : "quick",
         decks: [book ? r.src.book : `${r.src.book}:${r.src.chapter}`],
         score: r.xp,
         won: r.right,
@@ -518,13 +567,27 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       });
       // Counted like chapter trivia anywhere else, unless they walked away from it.
       const cat = catalogBook(r.src.book);
-      if (!book && !quit && cat && r.answers.length) {
+      if (em) em.onEnd({ right: r.right, total, score: res.score, answers: r.answers });
+      else if (!book && !quit && cat && r.answers.length) {
         void recordChapterTrivia({ bookName: cat.title, bookKey: cat.key, chapter: r.src.chapter, right: r.right, total, answers: r.answers }).catch(() => null);
       }
       askForReviewAfter("trivia_chapter_completed", countFinishedTriviaGame());
     },
     [saveProgress],
   );
+
+  /** Keep an unfinished fixed round (a challenge) so it can be picked up again. */
+  const keep = useCallback(() => {
+    const key = embedRef.current?.saveKey;
+    const r = R.current;
+    if (!key || !r || r.over) return;
+    const waiting = r.q?.state === "waiting";
+    const saved: SavedRound = {
+      ids: r.pool.map((q) => q.id), pos: waiting ? r.pos - 1 : r.pos, spent: waiting ? r.q!.spent : 0, msLeft: r.msLeft, right: r.right, answered: r.answered,
+      score: r.score, xp: r.xp, combo: r.combo, bestCombo: r.bestCombo, answers: r.answers, missed: r.missed.map((q) => q.id), earned: r.earned,
+    };
+    writeJson(key, saved);
+  }, []);
 
   const nextQuestion = useCallback(() => {
     const r = R.current;
@@ -543,7 +606,9 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       shake: null,
       state: "waiting",
       exit: EXITS[Math.floor(Math.random() * EXITS.length)],
+      spent: r.spent,
     };
+    r.spent = 0;
     r.last = performance.now();
     force();
   }, [finish]);
@@ -561,23 +626,52 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       setError(t("games.quick.noQuestions"));
       return;
     }
+    begin(src, pool, ROUND_MS);
+  };
+
+  const begin = (src: Source, pool: BankItem[], totalMs: number) => {
+    const em = embedRef.current;
     R.current = {
-      src, pool, pos: 0, n: 0, q: null, msLeft: ROUND_MS, freezeUntil: 0, last: performance.now(), lastTick: 0,
+      src, pool, pos: 0, n: 0, q: null, msLeft: totalMs, freezeUntil: 0, last: performance.now(), lastTick: 0,
       combo: 0, bestCombo: 0, right: 0, answered: 0, xp: 0, doubleLeft: 0, shield: false, answers: [], over: false, timer: null,
-      earned: 0, missed: [],
+      earned: 0, missed: [], totalMs, score: 0, spent: 0,
     };
+    // A challenge left half way goes on from the question it was on.
+    const saved = em?.saveKey ? readJson<SavedRound | null>(em.saveKey, null) : null;
+    if (saved && Array.isArray(saved.ids) && saved.ids.join() === pool.map((q) => q.id).join() && saved.msLeft > 0 && saved.pos < pool.length) {
+      const { ids: _ids, missed, ...rest } = saved;
+      void _ids;
+      Object.assign(R.current, rest, { n: saved.pos, missed: pool.filter((q) => (missed || []).includes(q.id)) });
+    }
     setSheet(null);
     setLevelSheet(null);
     setFly(null);
     // A round is a history entry of its own, so the back button leaves it (Play again reuses it).
-    if (topEntry() !== "play") pushEntry("play");
+    if (!em && topEntry() !== "play") pushEntry("play");
     setPops([]);
     setFrozen(false);
     setCount(0);
     setPhase("count");
-    trackClue("clue_game_started", { mode: src.journey ? "journey" : "quick", decks: [src.journey ? src.book : `${src.book}:${src.chapter}`], cards: pool.length, level: src.level });
-    recordTriviaStarted();
+    trackClue("clue_game_started", { mode: em ? em.kind : src.journey ? "journey" : "quick", decks: [src.journey ? src.book : `${src.book}:${src.chapter}`], cards: pool.length, level: src.level });
+    // The screen that opened a chapter round has already recorded that.
+    if (!em) recordTriviaStarted();
   };
+  /** Start (or play again) the round another screen asked for. */
+  const startEmbed = () => {
+    const em = embedRef.current;
+    if (!em) return;
+    const pool = em.pick(progressRef.current.seen);
+    if (pool.length) begin(em.src, pool, em.roundMs);
+    else setError(t("games.quick.noQuestions"));
+  };
+  useEffect(() => {
+    if (!embedRef.current) return;
+    // After the saved progress is read (that runs on a 0 ms timer too, queued first).
+    const id = window.setTimeout(startEmbed, 10);
+    return () => window.clearTimeout(id);
+    // Once, when it opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // The count-in: 3, 2, 1, GO!
   useEffect(() => {
@@ -612,11 +706,13 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
         return;
       }
       r.msLeft -= dt;
+      r.q.spent += dt;
       const sec = Math.ceil(r.msLeft / 1000);
       if (sec <= 5 && sec > 0 && sec !== r.lastTick) {
         r.lastTick = sec;
         quickSound.tick();
       }
+      if (Math.floor((r.msLeft + dt) / 1000) !== Math.floor(r.msLeft / 1000)) keep();
       if (r.msLeft <= 0) {
         r.msLeft = 0;
         finish();
@@ -624,7 +720,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       force();
     }, 100);
     return () => window.clearInterval(id);
-  }, [phase, finish]);
+  }, [phase, finish, keep]);
 
   useEffect(
     () => () => {
@@ -670,7 +766,13 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       q.state = "right";
       quickSound.combo(r.combo);
       triviaHaptic("light");
-      pop("xp", `+${gain} XP`, 900, XP_ART[gain]);
+      const speedMs = embed?.speedMs;
+      if (speedMs) {
+        // The leaderboard's points, as the challenges have always counted them: faster pays more, a streak multiplies.
+        const pts = Math.round((speedPoints(speedMs - q.spent, speedMs) * streakMultiplier(r.combo) * (LEVEL_PICKER ? LEVEL_POINTS[q.item.level] ?? 1 : 1)) / 10) * 10;
+        r.score += pts;
+        pop("xp", `+${pts.toLocaleString(t.locale)}`, 1000);
+      } else pop("xp", `+${gain} XP`, 900, XP_ART[gain]);
       if (r.combo >= 3) pop("combo", `🔥 ${r.combo}× ${t("games.quick.combo")}`, 1000);
       if (earnsTime(r.combo)) {
         r.msLeft += COMBO_BONUS_MS;
@@ -692,10 +794,12 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
           if (!calmOn()) {
             window.setTimeout(() => {
               const slot = slots.current[won]?.getBoundingClientRect();
-              if (!slot) return;
-              const dx = slot.left + slot.width / 2 - window.innerWidth / 2;
-              const dy = slot.top + slot.height / 2 - window.innerHeight * 0.42;
-              setFly({ id: won, key: Date.now(), dx, dy });
+              const stage = stageRef.current?.getBoundingClientRect();
+              if (!slot || !stage) return;
+              // It leaves from the middle of the space under the answers, where its card was showing.
+              const x = stage.left + stage.width / 2;
+              const y = stage.top + stage.height * 0.42;
+              setFly({ id: won, key: Date.now(), x, y, size: Math.min(240, Math.max(120, stage.height * 0.65)), dx: slot.left + slot.width / 2 - x, dy: slot.top + slot.height / 2 - y });
               window.setTimeout(() => {
                 setFly(null);
                 setGot(won);
@@ -724,7 +828,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
         pop("level", t("games.quick.levelUp", { level: after }), 1600, MOMENT_ART.level_up);
         wait = Math.max(wait, 1500);
       }
-      trackClue("clue_game_card", { mode: "quick", card: q.item.id, outcome: "won", points: gain });
+      trackClue("clue_game_card", { mode: embed?.kind ?? "quick", card: q.item.id, outcome: "won", points: gain });
       r.timer = window.setTimeout(nextQuestion, wait);
     } else {
       r.combo = 0;
@@ -732,9 +836,10 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       r.missed.push(q.item);
       quickSound.wrong();
       triviaHaptic("medium");
-      trackClue("clue_game_card", { mode: "quick", card: q.item.id, outcome: "wrong", points: 0 });
+      trackClue("clue_game_card", { mode: embed?.kind ?? "quick", card: q.item.id, outcome: "wrong", points: 0 });
       r.timer = window.setTimeout(nextQuestion, NEXT_AFTER_WRONG_MS);
     }
+    keep();
     force();
   };
 
@@ -794,6 +899,16 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
   const quit = () => {
     const r = R.current;
     const ph = phaseRef.current;
+    if (embed) {
+      // Left early: a challenge is kept for later, a chapter round is dropped.
+      keep();
+      if (r) {
+        r.over = true;
+        if (r.timer) window.clearTimeout(r.timer);
+      }
+      embed.onExit();
+      return;
+    }
     if ((ph === "play" || ph === "count") && r && !r.over) {
       if (r.answered > 0) finish(true);
       else {
@@ -841,6 +956,22 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
     const b = books[level - 1];
     if (b) void startRound({ book: b.id, chapter: 0, level: "beginner", journey: level });
   };
+
+  if (phase === "home" && embed) {
+    return (
+      <div className="qt-root qt-full">
+        {css}
+        {error ? (
+          <div className="m-auto text-center">
+            <p className="bbt-error">{error}</p>
+            <button type="button" className="bbt-btn mt-4" onClick={embed.onExit}>
+              {t("games.quick.back")}
+            </button>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 
   if (phase === "home") {
     const shownBook = bookOf(browse ?? spot.book) ?? books[0];
@@ -1017,7 +1148,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
             onJourney={() => goScreen("map")}
             onChapters={() => goScreen("chapters")}
             onStudies={() => goScreen("studies")}
-            onMulti={onMultiplayer}
+            onMulti={() => onMultiplayer?.()}
             onSheet={setSheet}
           />
         )}
@@ -1041,9 +1172,9 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
     const cards = result.answers.slice(0, 10);
     const won = cards.filter((c) => c.correct).length;
     const journey = result.src.journey;
-    const after = result.stars > 0 && !result.src.study && !journey ? chapterAfter(books, result.src.book, result.src.chapter) : null;
+    const after = !embed && result.stars > 0 && !result.src.study && !journey ? chapterAfter(books, result.src.book, result.src.chapter) : null;
     const reached = journey && result.toJourney > result.fromJourney ? books[result.toJourney - 1] : null;
-    const replay = (level: ChapterLevel) => void startRound({ ...result.src, level });
+    const replay = (level: ClueLevel) => void startRound({ ...result.src, level });
     const answered = result.answers.length;
     const wrong = answered - result.right;
     const accuracy = answered ? Math.round((result.right / answered) * 100) : 0;
@@ -1056,7 +1187,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       : result.right === result.total && result.total > 0 ? "perfect"
       : result.newBest ? "new_best"
       : result.toLevel > result.fromLevel ? "level_up"
-      : !journey && result.stars > 0 ? "chapter_done"
+      : !journey && result.stars > 0 && embed?.kind !== "challenge" ? "chapter_done"
       : null;
     const art = momentKey ? MOMENT_ART[momentKey] : null;
     const lvNow = levelFrom(progress.xp);
@@ -1081,7 +1212,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
           <p className="bbt-restitle">{title}</p>
           <p className="bbt-ressub">
             {result.src.study ? `${result.src.study} · ` : ""}
-            {journey ? t("games.quick.journeyLevel", { level: journey, book: shownBankBook(t, result.src.book) }) : `${chapterName(result.src)} · ${levelLabel(t, result.src.level)}`}
+            {embed ? embed.label : journey ? t("games.quick.journeyLevel", { level: journey, book: shownBankBook(t, result.src.book) }) : `${chapterName(result.src)} · ${levelLabel(t, result.src.level)}`}
           </p>
           <div className="qt-stars" aria-label={t("games.quick.stars", { count: result.stars })}>
             {[0, 1, 2].map((i) => (
@@ -1090,6 +1221,11 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
               </span>
             ))}
           </div>
+          {embed?.kind === "challenge" ? (
+            <p className="bbt-score">
+              ⭐ <b>{result.score.toLocaleString(t.locale)}</b>
+            </p>
+          ) : null}
           <div className="bbt-resgrid">
             {cells.map(([label, value, tone], i) => (
               <div key={label} className={`bbt-rescell ${tone}`} style={{ animationDelay: `${0.15 + i * 0.07}s` }}>
@@ -1150,7 +1286,19 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
               </div>
             </section>
           ) : null}
-          <div className="bbt-btns">
+          {embed ? (
+            <div className="bbt-btns">
+              <button type="button" className="bbt-btn is-gold" onClick={embed.onDone}>
+                {embed.doneLabel}
+              </button>
+              {embed.canReplay ? (
+                <button type="button" className="bbt-btn" onClick={startEmbed}>
+                  ↻ {t("games.quick.playAgain")}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+          <div className="bbt-btns" style={embed ? { display: "none" } : undefined}>
             {reached && result.toJourney <= JOURNEY_LEVELS ? (
               <button type="button" className="bbt-btn is-gold" disabled={loading} onClick={() => playLevel(result.toJourney)}>
                 ▶ {t("games.bbt.nextBook", { book: shownBankBook(t, reached.id) })}
@@ -1190,7 +1338,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
               </button>
             </div>
           </div>
-          {cards.length >= 5 && !journey ? (
+          {cards.length >= 5 && !journey && embed?.kind !== "challenge" ? (
             challenge ? (
               <div className="bb-clue-panel bb-clue-parchment qt-challenge">
                 <style>{CLUE_CSS}</style>
@@ -1221,7 +1369,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
   const ms = r?.msLeft ?? ROUND_MS;
   const secs = Math.max(0, Math.ceil(ms / 1000));
   const correct = q ? q.order.indexOf(q.item.answer) : -1;
-  const short = q ? q.order.every((i) => q.item.choices[i].length <= 18) : true;
+  const short = q ? q.order.every((i) => q.item.choices[i].length <= 44) : true;
   return (
     <div className={`qt-root qt-full ${q?.state === "right" ? "qt-flash-good" : q?.state === "wrong" ? "qt-flash-bad" : ""}`}>
       {css}
@@ -1239,24 +1387,24 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
           <span className={`qt-badge qt-combo ${r && r.combo >= 5 ? "is-hot" : ""}`} key={`c${r?.combo ?? 0}`}>
             ⚡ {r?.combo ?? 0}
           </span>
-          <span className="qt-xp">{progress.xp + (r?.xp ?? 0)} XP</span>
+          <span className="qt-xp">{embed?.speedMs ? `⭐ ${(r?.score ?? 0).toLocaleString(t.locale)}` : `${progress.xp + (r?.xp ?? 0)} XP`}</span>
         </div>
         <div className={`qt-clockrow ${secs <= 10 && !frozen ? "is-low" : ""} ${frozen ? "is-frozen" : ""}`}>
           <span className="qt-clockicon" aria-hidden="true">
             {frozen ? "☀️" : "⏱"}
           </span>
           <div className="qt-clock">
-            <span className="qt-clockfill" style={{ width: `${Math.min(100, (ms / ROUND_MS) * 100)}%` }} />
+            <span className="qt-clockfill" style={{ width: `${Math.min(100, (ms / (r?.totalMs ?? ROUND_MS)) * 100)}%` }} />
           </div>
           <span className="qt-clocknum">{clock(ms)}</span>
         </div>
 
-        <div className="qt-stage">
+        <div className={`qt-stage ${phase === "play" && short ? "is-roomy" : ""}`}>
           {phase === "count" || !q ? (
             <div className="qt-countwrap">
               {r ? (
                 <p className="qt-ref">
-                  {r.src.journey ? shownBankBook(t, r.src.book) : `${chapterName(r.src)} · ${levelLabel(t, r.src.level)}`}
+                  {embed ? embed.label : r.src.journey ? shownBankBook(t, r.src.book) : `${chapterName(r.src)} · ${levelLabel(t, r.src.level)}`}
                 </p>
               ) : null}
               {count < COUNT_IN.length ? (
@@ -1269,7 +1417,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
             <>
               <p className="qt-ref">
                 {/* a book round names each question's own chapter */}
-                {r!.src.journey ? `${chapterName({ book: r!.src.book, chapter: q!.item.chapter })} · ${levelLabel(t, q!.item.level)}` : `${chapterName(r!.src)} · ${levelLabel(t, r!.src.level)}`}
+                {r!.src.journey || embed ? `${chapterName({ book: q!.item.book, chapter: q!.item.chapter })} · ${levelLabel(t, q!.item.level)}` : `${chapterName(r!.src)} · ${levelLabel(t, r!.src.level)}`}
               </p>
               <p key={`q${r?.n}`} className="qt-qtext qt-rein">
                 {q.item.question}
@@ -1306,8 +1454,8 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
               </div>
               {q.state === "wrong" ? (
                 <button type="button" className="qt-wrongbox" onClick={skipWait}>
-                  <span className="font-black">{t("games.quick.rightWas", { answer: q.item.answerText })}</span>
-                  {q.item.explanation ? <span className="mt-1 block">{q.item.explanation}</span> : null}
+                  {/* The answer itself is the green one above: the box says why, and leaves room for the picture. */}
+                  {q.item.explanation ? <span className="block">{q.item.explanation}</span> : <span className="font-black">{t("games.quick.rightWas", { answer: q.item.answerText })}</span>}
                   <span className="qt-wrongref block">
                     {refLabel(t, q.item.ref)} · {t("games.quick.tapNext")}
                   </span>
@@ -1320,7 +1468,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
         {/* The stage: every moment lands here, under the answers, never on the question. The middle is
             for the big ones (praise, streaks, level up, power-ups: a picture once its art is in); the
             corners for +XP, +time and the combo. */}
-        <div className="qt-moments" aria-live="polite">
+        <div className={`qt-moments ${q?.state === "wrong" ? "is-wrong" : ""}`} aria-live="polite" ref={stageRef}>
           {pops
             .filter((p) => p.kind === "xp" || p.kind === "time" || p.kind === "combo")
             .map((p) => (
@@ -1338,6 +1486,15 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
           <div className="qt-overlay">
             {(() => {
               const c = CENTER_ORDER.map((k) => pops.find((p) => p.kind === k)).find(Boolean);
+              if (!c && q?.state === "wrong") {
+                const art = WRONG_ART.length ? WRONG_ART[(r?.n ?? 0) % WRONG_ART.length] : null;
+                return (
+                  <span className="qt-mcenter">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {art ? <img src={art} alt={t("games.quick.notThisTime")} className="bbt-wrongart" /> : <span className="bbt-nottime">{t("games.quick.notThisTime")}</span>}
+                  </span>
+                );
+              }
               if (!c) return null;
               const text = c.kind === "lob" ? t(`games.quick.lob.${lob}` as MessageKey) : c.text;
               return (
@@ -1391,7 +1548,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
       </div>
       {fly ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={fly.key} src={powerUpArt(fly.id) ?? ""} alt="" className="bbt-fly" style={{ "--fx": `${fly.dx}px`, "--fy": `${fly.dy}px` } as React.CSSProperties} />
+        <img key={fly.key} src={powerUpArt(fly.id) ?? ""} alt="" className="bbt-fly" style={{ left: fly.x, top: fly.y, width: fly.size, height: fly.size, "--fx": `${fly.dx}px`, "--fy": `${fly.dy}px` } as React.CSSProperties} />
       ) : null}
 
       {stone ? <span className="qt-stone" aria-hidden="true" /> : null}
@@ -1402,7 +1559,7 @@ export default function QuickTrivia({ preset, onMultiplayer }: { preset?: ClueSe
 
 /* ---------- the look ---------- */
 
-const QT_CSS = `
+export const QT_CSS = `
 .qt-root { --qt-navy: #15215E; --qt-blue: #0056FD; --qt-card: #F6F8FC; --qt-line: #E3E9F3; --qt-muted: #8A94A8;
   color: var(--qt-navy); font-weight: 700; -webkit-tap-highlight-color: transparent; }
 .qt-sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; }

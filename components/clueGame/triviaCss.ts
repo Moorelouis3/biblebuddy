@@ -91,7 +91,11 @@ html.bb-native.bb-game-screen body::before { display: none !important; }
 .bbt-mapcol { width: min(100vw, 600px); margin: 0 auto; box-shadow: 0 0 80px rgba(0,0,0,.6); }
 .bbt-world { position: relative; width: 100%; aspect-ratio: 9 / 16; overflow: hidden; background-size: cover; background-position: center;
   background-color: var(--s2); background-image: linear-gradient(180deg, var(--s1) 0%, var(--s2) 42%, var(--s3) 100%); }
-.bbt-world.has-art { background-color: #2a2140; }
+/* a painting fades at its foot into the top of the one below, so two worlds never meet on a line */
+.bbt-world.has-art { background: none; overflow: visible; margin-bottom: -14%; }
+.bbt-world.has-art:last-child { margin-bottom: 0; }
+.bbt-art { position: absolute; inset: 0; background-size: cover; background-position: center; -webkit-mask-image: linear-gradient(180deg, #000 92.5%, transparent 99.5%); mask-image: linear-gradient(180deg, #000 92.5%, transparent 99.5%); }
+.bbt-world.has-art:last-child .bbt-art { -webkit-mask-image: none; mask-image: none; }
 /* worlds blend into the one above instead of meeting on a line */
 .bbt-world:not(.has-art)::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9%; z-index: 1; pointer-events: none; background: linear-gradient(180deg, var(--above), transparent); }
 .bbt-scene { position: absolute; inset: 0; pointer-events: none; }
@@ -263,11 +267,31 @@ html.bb-native.bb-game-screen body::before { display: none !important; }
 
 /* the stage under the answers: the answers sit up top, every pop-up lands in the room left below them */
 .qt-root .qt-stage { flex: 0 0 auto; justify-content: flex-start; }
-.qt-root .qt-moments { position: relative; flex: 1 1 auto; min-height: 120px; max-height: none; }
-.qt-root .qt-moments .qt-overlay { position: absolute; inset: 34px 0 14px; z-index: 2; overflow: visible; }
+.qt-root .qt-moments { position: relative; flex: 1 1 auto; min-height: 150px; max-height: none; }
+.qt-root .qt-moments .qt-overlay { position: absolute; inset: 8px 0 8px; z-index: 2; overflow: visible; }
+.qt-root .qt-moments .qt-mslot { z-index: 3; padding: 0 4px; top: 44px; }
 .qt-root .qt-overlay .qt-mcenter { position: absolute; inset: 0; height: auto; display: flex; align-items: center; justify-content: center; }
 .qt-root .qt-overlay .qt-sticker { height: 100%; max-height: 100%; width: auto; max-width: 92%; }
 .qt-root .bbt-earncard { height: 100%; max-height: 100%; }
+/* Louis, 2026-12-21: "the question text and buttons can be smaller to make the power ups and encouragements bigger" */
+.qt-root .qt-ref { font-size: 11px; }
+.qt-root .qt-stage .qt-qtext { font-size: clamp(16px, 1.1vh + 8px, 19px); line-height: 1.25; margin: 4px 4px 10px; }
+.qt-root .qt-answers { gap: 9px; }
+.qt-root .qt-answers .qt-answer { min-height: 44px; padding: 7px 10px; font-size: clamp(14px, .8vh + 8px, 16px); line-height: 1.2; border-radius: 14px; box-shadow: 0 4px 0 #9C7426, 0 6px 14px rgba(0,0,0,.3); }
+.qt-root .qt-answers .qt-answer.is-right { box-shadow: 0 4px 0 #14532D, 0 0 24px rgba(74,222,128,.55); }
+.qt-root .qt-answers .qt-answer.is-wrong { box-shadow: 0 4px 0 #7F1D1D; }
+.qt-root .qt-answers .qt-answer.is-mine { border-color: #0056FD; box-shadow: 0 4px 0 #0040BE, 0 0 20px rgba(80,140,255,.6); }
+/* short answers (two by two) leave room to breathe: spread out instead of packed at the top */
+.qt-root .qt-stage.is-roomy { padding-top: 1.6vh; }
+.qt-root .qt-stage.is-roomy .qt-qtext { font-size: clamp(16px, 2.3vh, 22px); margin: 1vh 4px 2.2vh; }
+.qt-root .qt-stage.is-roomy .qt-answers { gap: clamp(9px, 1.6vh, 15px); }
+.qt-root .qt-stage.is-roomy .qt-answer { min-height: clamp(44px, 7.6vh, 68px); font-size: clamp(14px, 2vh, 19px); }
+.bbt-nottime { font-size: clamp(30px, 5.4vh, 50px); font-weight: 900; line-height: 1.05; text-align: center; color: #FCA5A5 !important; text-shadow: 0 3px 0 #5B1420, 0 8px 22px rgba(0,0,0,.5); animation: qt-rein .4s ease-out; }
+.qt-root .qt-moments.is-wrong { min-height: 90px; }
+.qt-root .qt-wrongbox { margin-top: 10px; padding: 9px 13px; font-size: 13.5px; line-height: 1.35; }
+.qt-root .qt-wrongref { margin-top: 3px; font-size: 12px; }
+.bbt-wrongart { height: 100%; max-width: 92%; object-fit: contain; animation: qt-rein .4s ease-out; filter: drop-shadow(0 10px 22px rgba(0,0,0,.45)); }
+.qt-root .qt-moments .qt-popmsg.qt-pop-lob { font-size: 52px; }
 
 /* the dock: the XP bar and the power-ups, fixed at the bottom of the round */
 .bbt-dock { flex-shrink: 0; width: 100%; max-width: 640px; margin: 0 auto; padding: 10px 10px 4px; border-radius: 22px 22px 18px 18px;
@@ -277,7 +301,13 @@ html.bb-native.bb-game-screen body::before { display: none !important; }
 .bbt-dock .bbt-bar { height: 10px; }
 .bbt-dock .bbt-bar.is-bump span { animation: qt-schimmer 2.6s linear infinite, bbt-bump .5s ease-out; }
 @keyframes bbt-bump { 0% { filter: brightness(1.6); } 100% { filter: brightness(1); } }
-.bbt-dock .qt-inventory { margin-top: 10px; gap: 6px; }
+.bbt-dock .qt-inventory { margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.qt-root .bbt-dock .qt-inventory .qt-pc.has-art { flex: 1 1 0; min-width: 0; padding: 4px 2px; }
+.qt-root .bbt-dock .qt-inventory .qt-pc.has-art .qt-pcart { width: 100%; height: 78px; }
+.qt-root .bbt-dock .qt-inventory .qt-pccount { min-width: 24px; height: 24px; font-size: 13px; right: 2px; top: 2px; }
+/* on a phone seven in a row are too small to read: four over three */
+@media (max-width: 520px) and (min-height: 700px) { .qt-root .bbt-dock .qt-inventory .qt-pc.has-art { flex: 0 0 calc(25% - 6px); } .qt-root .bbt-dock .qt-inventory .qt-pc.has-art .qt-pcart { height: 62px; } }
+@media (max-height: 699px) { .qt-root .bbt-dock .qt-inventory .qt-pc.has-art .qt-pcart { height: 46px; } }
 .qt-root .bbt-dock .qt-pc { background: rgba(255,255,255,.05); border: 1.5px solid rgba(232,182,74,.22); box-shadow: 0 3px 0 rgba(0,0,0,.45); border-radius: 16px; min-height: 0; }
 .qt-root .bbt-dock .qt-pc.is-held { border-color: rgba(232,182,74,.8); background: radial-gradient(circle at 50% 30%, rgba(232,182,74,.22), rgba(255,255,255,.04) 70%); }
 .qt-root .bbt-dock .qt-pc.is-empty .qt-pcart { filter: grayscale(1) brightness(.7); opacity: .4; }
@@ -285,15 +315,45 @@ html.bb-native.bb-game-screen body::before { display: none !important; }
 .qt-root .qt-pccount.is-zero { background: #3A3B58; color: var(--mute); }
 .qt-pc.bbt-got { animation: bbt-got .6s cubic-bezier(.3,1.6,.5,1); }
 @keyframes bbt-got { 0% { transform: scale(1); } 40% { transform: scale(1.25); box-shadow: 0 0 24px rgba(255,214,120,.9); } 100% { transform: scale(1); } }
-.bbt-fly { position: fixed; z-index: 75; width: 120px; height: 120px; left: 50%; top: 42%; margin: -60px 0 0 -60px; pointer-events: none; object-fit: contain;
+.bbt-fly { position: fixed; z-index: 75; translate: -50% -50%; max-width: none; pointer-events: none; object-fit: contain;
   filter: drop-shadow(0 0 20px rgba(255,214,120,.85)); animation: bbt-fly .75s cubic-bezier(.5,0,.75,.4) forwards; }
-@keyframes bbt-fly { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--fx), var(--fy)) scale(.3); opacity: .9; } }
+@keyframes bbt-fly { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--fx), var(--fy)) scale(.28); opacity: .9; } }
 .bbt-gotnote { display: block; font-size: 12px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--g2); text-align: center; margin-top: 4px; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
 .bbt-earncard { display: flex; flex-direction: column; align-items: center; height: 100%; }
 .bbt-earncard img { flex: 1; min-height: 0; width: auto; max-width: 92%; object-fit: contain; filter: drop-shadow(0 0 26px rgba(255,214,120,.8)); animation: qt-sticker-big 1.6s cubic-bezier(.3,1.4,.5,1) forwards; }
 .bbt-earncard p { font-weight: 900; color: #FFF6DF; text-shadow: 0 2px 8px rgba(0,0,0,.9); font-size: 15px; max-width: 30ch; text-align: center; animation: qt-rein .4s ease-out; }
 
+/* ---------- a live room: the players in the dock ---------- */
+.bbt-livedock { display: flex; justify-content: center; gap: 8px; padding: 12px 10px 10px; }
+.bbt-liveplayer { flex: 1 1 0; min-width: 0; max-width: 130px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; font-weight: 900; color: var(--g2); }
+.bbt-liveplayer b { margin-top: 5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.bbt-liveplayer em { font-style: normal; font-size: 11.5px; font-weight: 800; color: var(--mute); white-space: nowrap; }
+.bbt-liveplayer.is-locked em { color: var(--g2); }
+.bbt-liveplayer.is-right em { color: #86EFAC; font-size: 15px; }
+.bbt-liveplayer.is-wrong em { color: #FCA5A5; font-size: 15px; }
+.qt-root .bbt-livestage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+.bbt-livepraise { flex: 1 1 0; min-height: 0; max-width: 92%; object-fit: contain; animation: qt-rein .5s cubic-bezier(.3,1.5,.5,1); filter: drop-shadow(0 10px 22px rgba(0,0,0,.45)); }
+.bbt-liveoutcome { font-size: 22px; font-weight: 900; color: #FFF6DF !important; }
+.qt-root .bbt-livestage .bbt-small { margin-top: 0; }
+.bbt-livelink { pointer-events: auto; padding: 6px 12px; font-weight: 800; color: var(--g2); text-decoration: underline; }
+
+/* ---------- painted boards: the number, tick or photo sits on the painted stone ---------- */
+.has-art .bbt-stop { display: block; }
+.has-art .bbt-node { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 50%; }
+.has-art .bbt-node.is-locked { background: none; border: 0; box-shadow: none; color: rgba(92,62,20,.75); font-size: 24px; }
+.has-art .bbt-node.is-done { background: radial-gradient(ellipse at 45% 35%, #FFF2C2, #EDC15A 60%, #C08A2A); border: 0; box-shadow: none; transform: scale(.88); font-size: 28px; }
+.has-art .bbt-node.is-here { width: 80%; height: auto; aspect-ratio: 1; margin: 0 auto; display: flex; }
+.has-art .bbt-node.is-here .qt-photo { width: 100% !important; height: 100% !important; }
+.has-art .bbt-nodename { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px; background: rgba(20,14,30,.84); }
+
+.has-art .is-here + .bbt-nodename { background: linear-gradient(180deg, #FBE09A, #E3A93B); }
+.has-art .bbt-worldtag { bottom: .7%; padding: 4px 12px 5px; font-size: 14px; }
+.has-art .bbt-worldtag span { display: none; }
+.bbt-progline span:last-child { white-space: nowrap; }
+
 /* ---------- Screen 5: results ---------- */
+.bbt-score { text-align: center; font-size: 22px; font-weight: 900; color: var(--g2) !important; margin: -4px 0; }
+.bbt-score b { font-size: 44px; line-height: 1; color: #FFF6DF; }
 .bbt-results { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 560px; margin: auto; padding: 8px 0 24px; }
 .bbt-restitle { text-align: center; font-family: Georgia, serif; font-size: 36px; font-weight: 900; color: var(--g2); text-shadow: 0 2px 0 #5A3A0C, 0 0 30px rgba(232,182,74,.45); }
 .bbt-ressub { text-align: center; font-size: 14px; font-weight: 800; color: var(--mute); margin-top: -8px; letter-spacing: .06em; text-transform: uppercase; }
@@ -344,4 +404,48 @@ html.bb-native.bb-game-screen body::before { display: none !important; }
 /* reduced motion, by the phone or by the game's own switch */
 .bbt-calm *, .bbt-calm *::before, .bbt-calm *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 @media (prefers-reduced-motion: reduce) { .qt-root *, .qt-root *::before, .qt-root *::after { animation-iteration-count: 1 !important; } }
+`;
+
+/**
+ * The new look for the trivia screens that are not a round: a challenge's
+ * page and leaderboard, the multiplayer lobby, setup, results, invites
+ * (Louis, 2026-12-21: every trivia game uses the new mode). It comes last in
+ * CLUE_CSS (ClueParts.tsx) and turns the old library and parchment into
+ * midnight and gold. !important only where the old sheet or an inline colour
+ * has to give way.
+ */
+export const CLUE_SKIN = `
+.bb-clue-room .bb-clue-btn-big { white-space: normal; line-height: 1.15; padding-top: 8px; padding-bottom: 8px; }
+.bb-clue-room { --g2:#F7D98C; color:#F7EBD0; background:#0A0E22; }
+.bb-clue-room::before { background:
+  radial-gradient(120% 60% at 50% -8%, rgba(232,182,74,.20), transparent 60%), radial-gradient(90% 50% at 50% 112%, rgba(150,80,30,.30), transparent 62%),
+  linear-gradient(180deg, #0C1128 0%, #130F26 55%, #070918 100%) !important; }
+.bb-clue-parchment { padding:20px 18px; border:1.5px solid rgba(232,182,74,.35); border-image:none; border-radius:26px; background:linear-gradient(180deg, #1D1F3E, #121330); filter:none; box-shadow:0 16px 40px rgba(0,0,0,.45); }
+html .bb-clue-parchment, html .bb-clue-parchment :is(p,li,h2,h3,b,label), html[data-bb-cover] .bb-clue-parchment, html[data-bb-cover] .bb-clue-parchment :is(p,li,h2,h3,span:not(.bb-clue-pts):not(.bb-clue-note-tag):not(.bb-clue-pointsbadge):not(.bb-clue-logo-pill)) { color:#F7EBD0 !important; }
+html .bb-clue-parchment .bb-clue-title, html .bb-clue-parchment .bb-clue-code, html .bb-clue-parchment .bb-clue-setup-step, html .bb-clue-parchment .bb-clue-vs-side em { color:#F7D98C !important; }
+.bb-clue-parchment :is([style*="255, 255, 255"], [style*="255,255,255"]) { background:rgba(255,255,255,.06) !important; }
+.bb-clue-parchment [style*="246, 231, 193"], .bb-clue-parchment [style*="#f6e7c1"] { background:rgba(232,182,74,.20) !important; box-shadow:inset 0 0 0 1.5px rgba(232,182,74,.55); }
+.bb-clue-parchment [style*="228, 242, 223"], .bb-clue-parchment [style*="233, 241, 220"] { background:rgba(74,222,128,.16) !important; color:#BBF7D0 !important; }
+.bb-clue-parchment .bb-clue-vs-mid { color:#E8B64A; text-shadow:0 2px 0 #5A3A0C; }
+.bb-clue-btn { border:1.5px solid rgba(232,182,74,.35); border-image:none; border-radius:18px; color:#F7EBD0; font-family:inherit; background:rgba(255,255,255,.06); filter:none; box-shadow:0 4px 0 rgba(0,0,0,.45); }
+.bb-clue-btn.bb-clue-btn-green { border:1.5px solid #FFF1C4; border-image:none; color:#2B1B05 !important; text-shadow:none; background:linear-gradient(180deg, #FBE09A, #E3A93B); box-shadow:0 5px 0 #8F6420, 0 10px 24px rgba(232,182,74,.3); }
+.bb-clue-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.45); }
+.bb-clue-link { color:#F7D98C !important; }
+.bb-clue-ref { background:rgba(232,182,74,.16); color:#F7D98C !important; }
+.bb-clue-logo-pill, .bb-clue-logo-badge, .bb-clue-note-tag { background:rgba(232,182,74,.16) !important; color:#F7D98C !important; box-shadow:0 0 0 1.5px rgba(232,182,74,.5); }
+.bb-clue-banner { background:none; filter:none; aspect-ratio:auto; padding:6px 0 4px; }
+.bb-clue-banner h1 { color:#F7D98C; }
+.bb-clue-pointsbadge { background:rgba(232,182,74,.14) !important; border-radius:18px; color:#F7D98C !important; }
+.bb-clue-input, .bb-clue-parchment input { background:rgba(255,255,255,.07) !important; color:#F7EBD0 !important; box-shadow:inset 0 0 0 1.5px rgba(232,182,74,.4) !important; }
+.bb-clue-input option { background:#1A1B3A; color:#F7EBD0; }
+.bb-clue-tabs { background:rgba(255,255,255,.06); box-shadow:0 0 0 1.5px rgba(232,182,74,.35); }
+.bb-clue-tabs button { color:#B9AE95; }
+.bb-clue-tabs button.is-on, .bb-clue-chapters button.is-on { background:linear-gradient(180deg, #FBE09A, #E3A93B); color:#2B1B05 !important; }
+.bb-clue-chapters button:not(.is-on) { background:rgba(255,255,255,.06); color:#F7EBD0 !important; box-shadow:inset 0 0 0 1.5px rgba(232,182,74,.3); }
+.bb-clue-setup-summary, .bb-clue-note { background:rgba(255,255,255,.05); border-color:rgba(232,182,74,.35); box-shadow:inset 0 0 0 1.5px rgba(232,182,74,.25); }
+.bb-clue-sheet, html[data-bb-cover] .bb-clue-sheet { background:linear-gradient(180deg, #1D1F3E, #121330); }
+html .bb-clue-sheet, html .bb-clue-sheet :is(p,h3), html[data-bb-cover] .bb-clue-sheet, html[data-bb-cover] .bb-clue-sheet :is(p,h3) { color:#F7EBD0 !important; }
+.bb-clue-x { background:rgba(255,255,255,.10); color:#F7EBD0; }
+.bb-clue-review { border-color:rgba(232,182,74,.3); }
+.bb-clue-stars span:not(.is-on) { color:rgba(255,255,255,.18) !important; }
 `;

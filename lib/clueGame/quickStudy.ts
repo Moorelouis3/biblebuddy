@@ -81,7 +81,7 @@ export type ChapterLevel = (typeof CHAPTER_LEVELS)[number];
 /** Questions in a chapter round. */
 export const CHAPTER_ROUND = 10;
 
-export const chapterKey = (book: string, chapter: number, level: ChapterLevel) => `${book}:${chapter}:${level}`;
+export const chapterKey = (book: string, chapter: number, level: ClueLevel) => `${book}:${chapter}:${level}`;
 
 /** The first chapter, in Bible order, whose Easy round has no star yet (Genesis 1 again when all have). */
 export function nextChapter(
@@ -215,11 +215,11 @@ export function wrongToRemove(display: number[], correct: number, gone: number[]
  * ones seen lately last. A short chapter with fewer is topped up from its
  * other levels (Easy from Medium first, Medium from Easy).
  */
-export function chapterRound(items: BankItem[], chapter: number, level: ChapterLevel, seen: string[], rand: () => number): BankItem[] {
+export function chapterRound(items: BankItem[], chapter: number, level: ClueLevel, seen: string[], rand: () => number): BankItem[] {
   const inChapter = items.filter((q) => q.chapter === chapter);
   const atLevel = orderPool(inChapter.filter((q) => q.level === level), seen, rand);
   if (atLevel.length >= CHAPTER_ROUND) return atLevel.slice(0, CHAPTER_ROUND);
-  const order: ClueLevel[] = level === "beginner" ? ["medium", "hard"] : ["beginner", "hard"];
+  const order: ClueLevel[] = level === "beginner" ? ["medium", "hard"] : level === "hard" ? ["medium", "beginner"] : ["beginner", "hard"];
   const extra = order.flatMap((l) => orderPool(inChapter.filter((q) => q.level === l), seen, rand));
   return [...atLevel, ...extra].slice(0, CHAPTER_ROUND);
 }
@@ -315,11 +315,26 @@ export const levelsOnBoard = (board: number) =>
  * (docs/trivia-art/BOARDS.md).
  */
 export const DEFAULT_STONES: Array<[number, number]> = [[50, 88], [72, 73], [30, 58], [68, 43], [32, 28], [55, 13]];
-export const BOARD_STONES: Partial<Record<number, Array<[number, number]>>> = {};
+/** Measured off each painting (Louis's 11 boards, 2026-12-20): the middle of every painted stone. */
+export const BOARD_STONES: Partial<Record<number, Array<[number, number]>>> = {
+  1: [[49.9, 85.7], [69, 66.4], [29, 53.5], [67.1, 42.9], [34.1, 28.1], [55.3, 12.7]],
+  2: [[49.8, 85.7], [69, 66.4], [28.9, 53.5], [67, 42.9], [34.1, 28.1], [55.3, 12.7]],
+  3: [[49.8, 85.7], [68.9, 66.4], [28.9, 53.5], [67, 42.9], [34.1, 28.1], [55.3, 12.7]],
+  4: [[49.7, 85.7], [68.9, 66.4], [28.8, 53.3], [67, 42.9], [34.1, 28], [55.2, 12.7]],
+  5: [[49.6, 85.6], [68.8, 66.3], [28.6, 53.3], [66.8, 42.9], [33.9, 28], [54.9, 12.7]],
+  6: [[49.7, 85.7], [68.9, 66.4], [28.8, 53.4], [67, 42.9], [34, 28], [55.1, 12.7]],
+  7: [[49.8, 85.7], [69, 66.4], [28.9, 53.5], [67, 42.9], [34.1, 28], [55.2, 12.6]],
+  8: [[49.8, 85.7], [68.9, 66.4], [28.9, 53.5], [67.1, 42.9], [34, 28], [55.2, 12.6]],
+  9: [[49.5, 85.6], [68.7, 66.3], [28.7, 53.3], [66.6, 42.8], [33.8, 28], [54.8, 12.7]],
+  10: [[49.6, 85.7], [68.8, 66.4], [28.8, 53.5], [67.1, 42.9], [34, 28], [54.9, 12.7]],
+  11: [[49.7, 85.6], [68.9, 66.4], [28.9, 53.4], [67.1, 42.9], [34.1, 28], [55.2, 12.7]],
+};
+/** How wide the painted stones are, as % of the board, bottom stone first (they shrink into the distance). */
+export const PAINTED_STONE_W = [21.7, 20.6, 19.3, 18.6, 17.2, 16.1];
 export const stonesFor = (board: number) => BOARD_STONES[board] ?? DEFAULT_STONES;
 
 /** Boards whose picture is in public/games/trivia/boards/board-NN.webp. */
-export const BOARD_ART = new Set<number>([]);
+export const BOARD_ART = new Set<number>([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 export const boardArt = (board: number) => (BOARD_ART.has(board) ? `/games/trivia/boards/board-${String(board).padStart(2, "0")}.webp` : null);
 
 /** A book round's questions: Easy and Medium from every chapter, unseen first, run until the clock stops. */

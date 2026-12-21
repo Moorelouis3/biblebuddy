@@ -18,6 +18,7 @@ import type { MessageKey } from "@/lib/i18n/messages/en";
 import {
   JOURNEY_LEVELS, POWER_UPS, POWER_UP_IDS, boardOf, journeyLevel, levelFrom, powerUpArt, xpToReach, type QuickProgress,
 } from "@/lib/clueGame/quickStudy";
+import { PAINTED_STONE_W } from "@/lib/clueGame/quickStudy";
 import { WORLDS, WORLD_COUNT, worldArt, worldFor, worldLevels, worldStones } from "@/lib/clueGame/triviaWorlds";
 import { ACHIEVEMENTS, earnedAchievements, type Achievement } from "@/lib/clueGame/triviaAchievements";
 import { musicOn, setMusicOn, setSoundOn, soundOn, syncClueMusic } from "@/lib/clueGame/sound";
@@ -291,12 +292,13 @@ export function JourneyMap({
                 className={`bbt-world fx-${wd.effect} ${art ? "has-art" : ""}`}
                 style={
                   {
-                    "--above": above, "--s1": wd.sky[0], "--s2": wd.sky[1], "--s3": wd.sky[2], "--h1": wd.hills[0], "--h2": wd.hills[1], "--path": wd.path,
-                    backgroundImage: art ? `url(${art})` : undefined,
+                    "--above": above, "--s1": wd.sky[0], "--s2": wd.sky[1], "--s3": wd.sky[2], "--h1": wd.hills[0], "--h2": wd.hills[1], "--path": wd.path, zIndex: wd.board,
                   } as CSSProperties
                 }
               >
-                {art ? null : (
+                {art ? (
+                  <div className="bbt-art" style={{ backgroundImage: `url(${art})` }} aria-hidden="true" />
+                ) : (
                   <>
                     <div className="bbt-scene" aria-hidden="true">
                       <span className="bbt-hill h1" />
@@ -320,7 +322,7 @@ export function JourneyMap({
                   const isHere = L === here;
                   const state = isHere ? "is-here" : done ? "is-done" : "is-locked";
                   return (
-                    <div key={L} className="bbt-stop" style={{ left: `${x}%`, top: `${y}%` }} data-level={L}>
+                    <div key={L} className="bbt-stop" style={{ left: `${x}%`, top: `${y}%`, width: art ? `${PAINTED_STONE_W[k]}%` : undefined }} data-level={L}>
                       <button
                         type="button"
                         className={`bbt-node ${state} ${L === here - 1 ? "qt-check-pop" : ""}`}

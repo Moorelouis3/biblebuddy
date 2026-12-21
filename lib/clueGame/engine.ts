@@ -74,7 +74,7 @@ export type ClueSettings = {
 
 export const DEFAULT_CLUE_SETTINGS: ClueSettings = {
   answerSeconds: 10,
-  revealSeconds: 7,
+  revealSeconds: 5,
   roundSize: 10,
   pointsRight: 1,
   pointsWrong: -1,
@@ -483,7 +483,8 @@ export function reduceClueMatch(match: ClueMatch, action: ClueAction, bank: Clue
       }
       // Quick play: one player has answered, so the reveal comes at once.
       if (m.settings.quick && m.players.length === 1) return close(m, action.now, bank);
-      // Rooms: regular questions stay open the full time, even when everyone has answered.
+      // Rooms: nobody waits out the clock once everyone has answered (Louis, 2026-12-21).
+      if (!r.tiebreak && m.players.every((p) => answers[p.id])) return close(m, action.now, bank);
       return m;
     }
   }
@@ -518,7 +519,7 @@ export type PublicQuestion = {
   chapter: number;
   /** The four choices in display order (A-D). */
   choices: string[];
-  /** Present only once revealed. */
+  /** Present once revealed, or for you once you have answered. */
   correct?: number;
   explanation?: string;
   ref?: ClueRef;
@@ -589,7 +590,8 @@ function questionFor(item: BankItem, order: ClueRound["order"], revealed: boolea
 }
 
 /**
- * The match as one player may see it. Before a question closes: no answer,
+ * The match as one player may see it. Before a question closes: no answer
+ * until you have given yours (2026-12-21: then you see right or wrong at once),
  * no reveal art, and nobody else's choice (only that they have locked one).
  * The server sends only this; the full match never leaves it.
  */
@@ -601,7 +603,7 @@ export function publicView(match: ClueMatch, bank: ClueBank, now: number, viewer
     const revealed = r.revealedAt !== null;
     round = {
       card: revealed ? revealCard(item) : { id: `hidden-${match.dealt}-${match.done.length}`, category: item.category, mystery: item.mystery },
-      quiz: questionFor(item, r.order, revealed),
+      quiz: questionFor(item, r.order, revealed || (!!viewerId && !!r.answers[viewerId])),
       openAt: r.openAt,
       closesAt: r.closesAt,
       revealedAt: r.revealedAt,

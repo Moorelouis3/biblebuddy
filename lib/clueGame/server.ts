@@ -15,6 +15,7 @@
  * Feed; the post is updated with the attempt count and the leader.
  */
 
+import { after } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { logWeeklyXp, weeklyPostText, type WeeklyInfo } from "./weekly";
 import { CLUE_BANK, MIN_ROUND, bookItems, cleanSelection, selectionFromKeys, selectionLabel, selectionStatus, selectionToKeys } from "./bank";
@@ -32,11 +33,13 @@ export function clueAdmin(): SupabaseClient {
 }
 
 /** The signed-in Bible Buddy user behind a request (Bearer access token). */
-export async function clueUserFrom(request: Request, admin = clueAdmin()): Promise<ClueUser | null> {
+export async function clueUserFrom(request: Request, admin = clueAdmin(), opts: { idOnly?: boolean } = {}): Promise<ClueUser | null> {
   const token = request.headers.get("authorization")?.replace(/^Bearer /i, "") || "";
   if (!token) return null;
   const { data, error } = await admin.auth.getUser(token);
   if (error || !data.user) return null;
+  // Playing a move needs only who you are; the name and photo were saved when you joined.
+  if (opts.idOnly) return { id: data.user.id, name: "", avatar: null };
   const { data: profile } = await admin
     .from("profile_stats")
     .select("display_name, username, profile_image_url")
@@ -93,6 +96,15 @@ async function ping(code: string) {
     });
   } catch {
     // Clients also poll slowly while a room is open; a lost ping only delays.
+  }
+}
+
+/** Tell the other phones after this answer has gone back, so nobody waits for the ping. */
+function pingLater(code: string) {
+  try {
+    after(() => ping(code));
+  } catch {
+    void ping(code); // not inside a request
   }
 }
 
@@ -166,15 +178,14 @@ async function mutate(
   change: (room: RoomRow, players: PlayerRow[], now: number) => Partial<RoomRow> | null | { error: string },
 ) {
   for (let attempt = 0; attempt < 6; attempt += 1) {
-    const room = await loadRoom(admin, code);
+    const [room, players] = await Promise.all([loadRoom(admin, code), loadPlayers(admin, code)]);
     if (!room) return { error: "This room has closed or the code is wrong." };
-    const players = await loadPlayers(admin, code);
     const patch = change(room, players, Date.now());
-    if (!patch) return { ok: true as const };
+    if (!patch) return { ok: true as const, room, players };
     if ("error" in patch) return patch;
     if (await saveRoom(admin, room, patch)) {
-      await ping(code);
-      return { ok: true as const };
+      pingLater(code);
+      return { ok: true as const, room: { ...room, ...patch, version: room.version + 1 } as RoomRow, players };
     }
   }
   return { error: "The table was busy. Try again." };
@@ -236,18 +247,23 @@ export function actInRoom(admin: SupabaseClient, code: string, user: ClueUser, a
 /** Bring the clock up to now (deal, next clue, reveal) and return what this player may see. */
 export async function viewRoom(admin: SupabaseClient, rawCode: string, user: ClueUser) {
   const code = normalizeCode(rawCode);
-  await mutate(admin, code, (room, _players, now) => {
+  const res = await mutate(admin, code, (room, _players, now) => {
     if (!room.state || room.status !== "playing" || !isCurrent(room.state)) return null;
     const next = reduceClueMatch(room.state, { type: "tick", now }, CLUE_BANK);
     if (next === room.state) return null;
     return { state: next, status: next.phase === "over" ? "over" : "playing" };
   });
-  const room = await loadRoom(admin, code);
-  if (!room) return { error: "This room has closed or the code is wrong." };
-  const players = await loadPlayers(admin, code);
+  if (!("ok" in res)) return { error: res.error ?? "The table was busy. Try again.", needsJoin: false };
+  return roomView(code, user, res.room, res.players);
+}
+
+/** What this player may see of a room already loaded. */
+export function roomView(code: string, user: ClueUser, room: RoomRow, players: PlayerRow[]) {
   if (!players.some((p) => p.user_id === user.id)) return { error: "Join this room first.", needsJoin: true };
   return {
     code,
+    /** Goes up with every change, so a slow older reply never replaces a newer one. */
+    version: room.version,
     hostId: room.host_id,
     status: room.status,
     deckIds: room.deck_ids,

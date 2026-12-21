@@ -18,6 +18,7 @@ import { ref as parseRef } from "@/lib/clueGame/ref";
 import { useT } from "@/lib/i18n/useT";
 import type { MessageKey } from "@/lib/i18n/messages/en";
 import { refLabel, shownBook } from "./triviaText";
+import { CLUE_SKIN } from "./triviaCss";
 import { CLUE_MUSIC_TRACKS, clueSound, musicOn, musicTrack, musicVolume, primeClueSound, setMusicOn, setMusicTrack, setMusicVolume, setSoundOn, soundOn } from "@/lib/clueGame/sound";
 
 export const CATEGORY_LABEL: Record<ClueCategory, string> = { person: "Person", place: "Place", keyword: "Thing" }; // on a card a keyword reads "Thing" (Louis, 2026-11-22)
@@ -962,4 +963,4 @@ html:is(.bb-in-game, .bb-game-screen) :is(.bb-bottom-pill, .bb-safe-top-header, 
 @media (prefers-reduced-motion: reduce) {
   .bb-clue-card-inner, .bb-clue-deal, .bb-clue-fadein, .bb-clue-pop, .bb-clue-seatplate, .bb-clue-avatarwrap, .bb-clue-shuffle-card, .bb-clue-intro-fly, .bb-clue-flipin, .bb-clue-flipcover, .bb-clue-award, .bb-clue-flash, .bb-clue-timerpill { animation:none !important; transition:none !important; }
 }
-`;
+${CLUE_SKIN}`;

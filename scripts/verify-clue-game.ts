@@ -197,15 +197,16 @@ function start2(seed = 5) {
 const rightIdx = (m: ClueMatch) => m.round!.order.indexOf(CLUE_BANK.get(m.round!.cardId)!.answer as 0);
 const wrongIdx = (m: ClueMatch) => (rightIdx(m) + 1) % 4;
 
-ok("a question stays open the full 10 seconds even when both have answered", () => {
+ok("a question closes as soon as both have answered, and stays open while one has not", () => {
   let m = start2();
   const t0 = m.round!.openAt;
   m = reduceClueMatch(m, { type: "answer", now: t0 + 500, playerId: "a", choice: rightIdx(m) }, CLUE_BANK);
+  const waiting = reduceClueMatch(m, { type: "tick", now: t0 + A - 1 }, CLUE_BANK);
+  assert.equal(waiting.phase, "question", "b still has time");
+  assert.equal(reduceClueMatch(m, { type: "tick", now: t0 + A }, CLUE_BANK).phase, "reveal", "the clock closes it");
   m = reduceClueMatch(m, { type: "answer", now: t0 + 700, playerId: "b", choice: wrongIdx(m) }, CLUE_BANK);
-  m = reduceClueMatch(m, { type: "tick", now: t0 + A - 1 }, CLUE_BANK);
-  assert.equal(m.phase, "question");
-  m = reduceClueMatch(m, { type: "tick", now: t0 + A }, CLUE_BANK);
-  assert.equal(m.phase, "reveal");
+  assert.equal(m.phase, "reveal", "nobody waits once both have answered");
+  assert.equal(m.round!.revealedAt, t0 + 700);
 });
 
 ok("one answer per player per question; a second tap or a late answer changes nothing", () => {
@@ -240,7 +241,7 @@ ok("two-player 10-question match: only the fastest right answer scores, wrong is
     m = reduceClueMatch(m, { type: "tick", now: t0 + A }, CLUE_BANK);
     assert.equal(m.round!.points.a, plan === 0 ? 1 : plan === 1 ? -1 : 0);
     assert.equal(m.round!.points.b, plan === 0 ? 0 : 1, "only the first right answer scores");
-    m = reduceClueMatch(m, { type: "tick", now: t0 + A + R }, CLUE_BANK);
+    m = reduceClueMatch(m, { type: "tick", now: m.round!.revealedAt! + R }, CLUE_BANK);
   }
   assert.equal(m.phase, "over");
   assert.deepEqual(m.scores, expected);
@@ -314,6 +315,9 @@ ok("what a player sees: no answer, explanation or other players' choices until t
   assert.equal(forA.round!.mine, null);
   assert.equal(publicView(m, CLUE_BANK, t0 + 600, "b").round!.mine, 2, "reconnecting restores your own locked answer");
   assert.equal(forA.round!.card.answer, undefined);
+  const forB = publicView(m, CLUE_BANK, t0 + 600, "b");
+  assert.equal(forB.round!.quiz.correct, rightIdx(m), "b has answered, so b sees the answer at once");
+  assert.equal(forB.round!.answers, undefined, "but not what anyone else chose");
   m = reduceClueMatch(m, { type: "tick", now: t0 + A }, CLUE_BANK);
   const after = publicView(m, CLUE_BANK, t0 + A, "a");
   assert.equal(after.round!.quiz.correct, rightIdx(m));

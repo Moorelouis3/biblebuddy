@@ -60,7 +60,7 @@ check("a short level is topped up from the chapter's other levels", (() => { con
 check("a round never has the same question twice", new Set(chapterRound(ch, 3, "medium", [], rand).map((q) => q.id)).size === 10);
 const ordered = orderPool(items, ["e0", "e1"], rand);
 check("questions seen lately come last", ordered.slice(-2).every((q) => q.id === "e0" || q.id === "e1") && ordered.length === items.length);
-check("saved progress is cleaned", JSON.stringify(cleanProgress({ xp: -5, powerUps: { red_sea: 2, bogus: 4, grace: 40 }, seen: [1, "a"] })) === JSON.stringify({ xp: 0, best: 0, rounds: 0, powerUps: { red_sea: 2, grace: 9 }, seen: ["a"], stars: {} }));
+check("saved progress is cleaned", JSON.stringify(cleanProgress({ xp: -5, powerUps: { red_sea: 2, bogus: 4, grace: 40 }, seen: [1, "a"] })) === JSON.stringify({ xp: 0, best: 0, rounds: 0, powerUps: { red_sea: 2, grace: 9 }, seen: ["a"], stars: {}, bestCombo: 0, perfects: 0, earned: 0 }));
 check("chapter stars are kept and cleaned", JSON.stringify(cleanProgress({ stars: { "genesis:3:beginner": 2, "genesis:3:medium": 9, "bad key": 1, "exodus:1:hard": 2 } }).stars) === '{"genesis:3:beginner":2,"genesis:3:medium":3}');
 check("old list-shaped power-ups are dropped", JSON.stringify(cleanProgress({ powerUps: ["fire"] }).powerUps) === "{}");
 check("a power-up is added and spent", (() => { const h = addHeld({}, "sling").held; return h.sling === 1 && spendHeld(h, "sling").sling === 0 && heldCount(h) === 1; })());

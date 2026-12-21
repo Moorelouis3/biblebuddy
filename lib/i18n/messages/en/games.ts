@@ -17,7 +17,7 @@ export const gamesEn = {
   "games.trivia.level.mixed": "Random",
   "games.trivia.allChaptersOf": "{book} · All chapters",
 
-  // Bible Trivia: the game board (components/clueGame/ClueTable.tsx)
+  // Bible Trivia: the game board (components/clueGame/LiveRound.tsx)
   "games.trivia.table.secondsLeft": "{seconds} seconds left",
   "games.trivia.table.you": "You",
   "games.trivia.table.aPlayer": "A player",
@@ -66,8 +66,9 @@ export const gamesEn = {
   "games.trivia.table.hintGetReady": "Get ready…",
   "games.trivia.table.hintPaused": "Paused",
   "games.trivia.table.hintWatchingTb": "Watching the tiebreaker…",
+  "games.trivia.table.rightNow": "Right!",
+  "games.trivia.table.waitOthers": "Waiting for the others…",
   "games.trivia.table.hintLockedWaiting": "Locked in. Waiting…",
-  "games.trivia.table.hintLockedShows": "Locked in. The answer shows when time is up.",
   "games.trivia.table.hintOneTry": "One try. First right answer wins!",
   "games.trivia.table.hintFaster": "Faster answers score more!",
   "games.trivia.table.hintPickOne": "Pick one, or let it run out for 0.",
@@ -277,7 +278,7 @@ export const gamesEn = {
   "games.trivia.player.yes": "Yes",
   "games.trivia.player.no": "No",
   "games.trivia.player.louisNo": "No problem.\n\nIf you want to come back to Scrambled later, I will be here.",
-  "games.trivia.player.intro": "How well do you know this chapter? Up to 10 questions, 10 seconds each.",
+  "games.trivia.player.intro": "How well do you know this chapter? 10 questions, one minute on the clock.",
   "games.trivia.player.perfectLevel": "Perfect! {right}/{total}. Play again or try a harder level.",
   "games.trivia.player.perfectAgain": "Perfect! {right}/{total}. Play again for new questions.",
   "games.trivia.player.gotLevel": "You got {right} of {total} right. Play again or try a harder level.",
@@ -491,6 +492,7 @@ export const gamesEn = {
   "games.quick.inARow": "{count} in a row!",
   "games.quick.levelUp": "Level {level}!",
   "games.quick.forgiven": "🛡️ Second chance!",
+  "games.quick.notThisTime": "Not this time",
   "games.quick.rightWas": "The answer: {answer}",
   "games.quick.tapNext": "Tap to go on",
   "games.quick.endRound": "End the round",

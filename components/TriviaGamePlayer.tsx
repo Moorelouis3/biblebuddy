@@ -5,6 +5,7 @@
  * reader, as a study-guide day's task, on the dashboard and in Bible in One
  * Year.
  *
+ * Since 2026-12-21 the round is the game's new one (QuickTrivia.tsx).
  * Since 2026-11-23 this plays the new Bible Trivia game (the Bible Clue game,
  * renamed; components/clueGame/ChapterTrivia.tsx) on that chapter's
  * questions, full screen, Easy, Medium or Hard. The old five-question quiz is
@@ -157,13 +158,13 @@ export default function TriviaGamePlayer({ bookName, bookSlug, chapter, onClose,
   const playable = levels.filter((_, i) => okAt(i));
 
   return (
-    <div className={compact ? "px-1 py-2" : "px-4 py-6"}>
+    <div className={compact ? "px-1 py-2" : "flex min-h-[62dvh] flex-col justify-center px-4 py-6"}>
       <div
-        className="mx-auto max-w-xl overflow-hidden rounded-2xl border border-[#d9a843] text-center shadow-[0_10px_24px_-12px_rgba(60,30,5,0.55)]"
-        style={{ background: "linear-gradient(180deg, #2a170b, #3b2412)" }}
+        className="mx-auto w-full max-w-xl overflow-hidden rounded-2xl border border-[#d9a843] text-center shadow-[0_10px_24px_-12px_rgba(60,30,5,0.55)]"
+        style={{ background: "linear-gradient(180deg, #1D1F3E, #121330)" }}
       >
         <div className="px-5 pb-5 pt-4">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-[#1d5a37] px-3 py-1 text-[11px] font-black uppercase tracking-wide text-[#fff3cf]">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-[#2c2b4e] px-3 py-1 text-[11px] font-black uppercase tracking-wide text-[#fff3cf]">
             <span aria-hidden>❓</span> {t("games.trivia.title")}
           </p>
           <h2 className="mt-2 font-serif text-[24px] font-black leading-tight" style={{ color: "#fff1c9" }}>
@@ -198,7 +199,7 @@ export default function TriviaGamePlayer({ bookName, bookSlug, chapter, onClose,
                     disabled={!ok}
                     onClick={() => start(lv)}
                     className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full text-[17px] font-black transition active:scale-[0.98] disabled:opacity-45"
-                    style={{ color: "#fff7dd", background: ok ? "linear-gradient(180deg, #34a35a, #1d6a34)" : "#5a4630", boxShadow: "inset 0 0 0 2px #f6d36b" }}
+                    style={{ color: ok ? "#2B1B05" : "#B9AE95", background: ok ? "linear-gradient(180deg, #FBE09A, #E3A93B)" : "#2c2b4e", boxShadow: ok ? "0 4px 0 #8F6420" : "none" }}
                   >
                     {!LEVEL_PICKER ? (last || doneBefore ? t("games.trivia.player.playAgain") : t("games.trivia.player.play")) : ok ? `▶ ${levelLabel(t, lv)}` : t("games.trivia.player.comingSoon", { level: levelLabel(t, lv) })}
                   </button>

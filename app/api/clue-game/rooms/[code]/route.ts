@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { actInRoom, clueAdmin, clueUserFrom, joinRoom, normalizeCode, startRoom, viewRoom } from "@/lib/clueGame/server";
+import { actInRoom, clueAdmin, clueUserFrom, joinRoom, normalizeCode, roomView, startRoom, viewRoom } from "@/lib/clueGame/server";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,7 @@ type Ctx = { params: Promise<{ code: string }> };
 export async function GET(request: Request, { params }: Ctx) {
   const { code } = await params;
   const admin = clueAdmin();
-  const user = await clueUserFrom(request, admin);
+  const user = await clueUserFrom(request, admin, { idOnly: true });
   if (!user) return NextResponse.json({ error: "Sign in to play." }, { status: 401 });
   const view = await viewRoom(admin, code, user);
   if ("error" in view) return NextResponse.json(view, { status: view.needsJoin ? 403 : 404 });
@@ -21,11 +21,11 @@ export async function POST(request: Request, { params }: Ctx) {
   const { code: raw } = await params;
   const code = normalizeCode(raw);
   const admin = clueAdmin();
-  const user = await clueUserFrom(request, admin);
-  if (!user) return NextResponse.json({ error: "Sign in to play." }, { status: 401 });
   const body = await request.json().catch(() => ({}));
   const op = String(body.op || "");
-  let result: { ok?: boolean; error?: string; reason?: string };
+  const user = await clueUserFrom(request, admin, { idOnly: op !== "join" });
+  if (!user) return NextResponse.json({ error: "Sign in to play." }, { status: 401 });
+  let result: { ok?: boolean; error?: string; reason?: string } | Awaited<ReturnType<typeof actInRoom>>;
   if (op === "join") {
     const joined = await joinRoom(admin, code, user);
     result = joined.ok ? { ok: true } : { error: joined.reason };
@@ -36,7 +36,8 @@ export async function POST(request: Request, { params }: Ctx) {
   } else {
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   }
-  if (result.error) return NextResponse.json({ error: result.error }, { status: 400 });
-  const view = await viewRoom(admin, code, user);
+  if ("error" in result && result.error) return NextResponse.json({ error: result.error }, { status: 400 });
+  // The move already read the room: answer from that instead of reading it again.
+  const view = "room" in result ? roomView(code, user, result.room, result.players) : await viewRoom(admin, code, user);
   return NextResponse.json(view, { headers: { "Cache-Control": "no-store" } });
 }

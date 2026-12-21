@@ -70,6 +70,10 @@ export const PRAISE: Praise[] = [
   { id: "champion", phrase: "champion", tier: 3, src: P + "praise/champion.webp" },
 ];
 
+/** Wrong-answer stickers (Louis, 2026-12-21: "so much room to add a wrong praise image there"). Kind, never mocking.
+ *  Until his four pictures exist the same words show as text. Add a file here and it is live. */
+export const WRONG_ART: string[] = [];
+
 /** Streak milestones (5, 10, 25, 50, 75, 100 in a row). */
 export const MILESTONE_ART: Partial<Record<number, string>> = {
   5: P + "milestone-005.webp",
@@ -110,9 +114,26 @@ export const MOMENT_ART: Partial<Record<MomentArt, string>> = {
 export const praiseTier = (combo: number): 1 | 2 | 3 => (combo >= 15 ? 3 : combo >= 6 ? 2 : 1);
 
 /** A praise sticker for this streak, never the same phrase twice running; null when there is no art yet. */
+const loaded = new Set<string>();
+const asked = new Set<string>();
+/** Load the pop-up pictures before they are needed: `first` (the power-ups on screen), then everything else. */
+export function preloadTriviaArt(first: string[] = []) {
+  for (const src of [...first, ...ALL_TRIVIA_ART]) {
+    if (asked.has(src)) continue;
+    asked.add(src);
+    const img = new Image();
+    img.onload = () => loaded.add(src);
+    img.onerror = () => asked.delete(src);
+    img.src = src;
+  }
+}
+
 export function pickPraise(combo: number, lastPhrase: string | null, rand: () => number): Praise | null {
   const tier = praiseTier(combo);
-  const fits = PRAISE.filter((p) => p.tier <= tier);
+  const all = PRAISE.filter((p) => p.tier <= tier);
+  // One whose picture is already here, so a slow phone never shows an empty space.
+  const here = all.filter((p) => loaded.has(p.src));
+  const fits = here.length ? here : all;
   const list = fits.filter((p) => p.phrase !== lastPhrase);
   const from = list.length ? list : fits;
   return from.length ? from[Math.floor(rand() * from.length)] : null;
@@ -121,6 +142,7 @@ export function pickPraise(combo: number, lastPhrase: string | null, rand: () =>
 /** Everything worth loading before a round, so a celebration never waits for a download. */
 export const ALL_TRIVIA_ART = [
   ...PRAISE.map((p) => p.src),
+  ...WRONG_ART,
   ...Object.values(MILESTONE_ART),
   ...Object.values(XP_ART),
   ...Object.values(MOMENT_ART),

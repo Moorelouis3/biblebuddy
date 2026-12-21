@@ -4,20 +4,23 @@
  * A Feed challenge: the exact solo round someone finished (same 10
  * questions, same order, same timing), its leaderboard, and Play Challenge. The first
  * finished attempt per person is ranked; later ones are practice. An
- * unfinished attempt survives a reload (useLocalMatch persistKey).
+ * unfinished attempt survives a reload (the round's saveKey).
+ *
+ * Since 2026-12-21 the round is the game's own (QuickTrivia.tsx with a fixed
+ * round), for Weekly Bible Trivia too. The leaderboard's points are worked out
+ * exactly as before, so scores from before and after compare.
  */
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { bookItems, loadBook } from "@/lib/clueGame/bank";
-import { createMatch, SOLO_SETTINGS, WEEKLY_SETTINGS, soloSetup, type ClueSelection, type PublicCard } from "@/lib/clueGame/engine";
-import type { ClueRef } from "@/lib/clueGame/types";
+import { DEFAULT_CLUE_SETTINGS, WEEKLY_SETTINGS, type BankItem, type ClueSelection } from "@/lib/clueGame/engine";
+import { ROUND_MS } from "@/lib/clueGame/quickStudy";
 import { clueApi, clueUserId, trackClue } from "@/lib/clueGame/track";
 import { supabase } from "@/lib/supabaseClient";
-import ClueTable from "./ClueTable";
+import QuickTrivia, { type RoundEnd } from "./QuickTrivia";
 import ChallengeChoices from "./BuddyChallenge";
-import { Avatar, ClueHeader, ClueRoomFrame, ScriptureSheet, StudyCard } from "./ClueParts";
-import { introMs, useLocalMatch } from "./useLocalMatch";
+import { Avatar, ClueHeader, ClueRoomFrame } from "./ClueParts";
 import { useT, type Translate } from "@/lib/i18n/useT";
 import type { MessageKey } from "@/lib/i18n/messages/en";
 import { selectionText, weeklyText } from "./triviaText";
@@ -69,55 +72,34 @@ function Board({ c }: { c: Challenge }) {
   );
 }
 
-function ChallengeRound({ c, from, onDone }: { c: Challenge; from: string | null; onDone: (c: Challenge, ranked: boolean, post: string | null) => void }) {
+const saveKeyFor = (id: string) => `bb:trivia-round:${id}`;
+
+function ChallengeRound({ c, onEnd, onLeave }: { c: Challenge; onEnd: (r: RoundEnd) => void; onLeave: () => void }) {
   const t = useT();
-  const { match, view, now, act } = useLocalMatch(
-    () => createMatch({ items: bookItems(c.selection.book), selection: c.selection, ...soloSetup("me", "You"), ...(c.speed ? { settings: c.weekly ? WEEKLY_SETTINGS : SOLO_SETTINGS } : {}), seed: 1, cardIds: c.cardIds }),
-    { persistKey: `bb:clue-challenge:${c.id}`, mode: "challenge", deckIds: c.deckIds },
-  );
-  const [study, setStudy] = useState<PublicCard | null>(null);
-  const [scripture, setScripture] = useState<ClueRef | null>(null);
-  useEffect(() => {
-    if (match.phase === "ready") {
-      act({ type: "deal", now: Date.now() + introMs() });
-      trackClue("clue_game_challenge_started", { challenge: c.id });
-    }
-  }, [match.phase, act, c.id]);
-  useEffect(() => {
-    if (match.phase !== "over") return;
-    void (async () => {
-      const res = await clueApi<{ ranked: boolean; challenge: Challenge; chainPost?: string | null }>(`/api/clue-game/challenges/${c.id}`, {
-        method: "POST",
-        body: { score: match.scores.me ?? 0, won: match.done.filter((d) => !d.tiebreak && (d.points.me ?? 0) > 0).length, from },
-      });
-      trackClue("clue_game_challenge_finished", { challenge: c.id, score: match.scores.me ?? 0, ranked: res.data.ranked });
-      onDone(res.ok ? res.data.challenge : c, !!res.data.ranked, res.data.chainPost ?? null);
-    })();
-    // Submit once, when the round ends.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [match.phase]);
+  useEffect(() => trackClue("clue_game_challenge_started", { challenge: c.id }), [c.id]);
+  // The same time in all as when each question had its own clock: 15 seconds a question on the Weekly, 10 on a challenge.
+  const each = (c.weekly ? WEEKLY_SETTINGS.answerSeconds! : DEFAULT_CLUE_SETTINGS.answerSeconds) * 1000;
+  const items = () => {
+    const all = new Map((c.books?.length ? c.books : [c.selection.book]).flatMap((b) => bookItems(b)).map((q) => [q.id, q]));
+    return c.cardIds.map((id) => all.get(id)).filter((q): q is BankItem => !!q);
+  };
   return (
-    <>
-      <ClueTable
-        view={view}
-        players={[{ id: "me", name: t("games.trivia.table.you") }]}
-        youId="me"
-        now={now}
-        cardBack="/games/clue/genesis/art/card-back.webp"
-        deckIds={c.deckIds}
-        roundLabel={challengeName(t, c)}
-        onAnswer={(choice) => act({ type: "answer", playerId: "me", choice })}
-        onNext={c.speed ? () => act({ type: "next" }) : undefined}
-        onLifeline={c.speed ? (kind) => act({ type: kind, playerId: "me" }) : undefined}
-        onStudy={(card) => {
-          setStudy(card);
-          trackClue("clue_game_study_opened", { mode: "challenge", card: card.id });
-        }}
-      />
-      {study ? <StudyCard card={study} onClose={() => setStudy(null)} onOpenRef={setScripture} /> : null}
-      {scripture ? <ScriptureSheet target={scripture} onClose={() => setScripture(null)} /> : null}
-      {match.phase === "over" ? <p className="mt-6 text-center font-bold" style={{ color: "#fff1c9" }}>{t("games.trivia.challenge.saving")}</p> : null}
-    </>
+    <QuickTrivia
+      embed={{
+        kind: "challenge",
+        label: challengeName(t, c),
+        src: { book: c.selection.book, chapter: 0, level: c.selection.level === "mixed" ? "medium" : c.selection.level },
+        pick: items,
+        // Challenges made from a chapter round (no speed points) had that round's 60 seconds.
+        roundMs: c.speed ? each * c.cardIds.length : ROUND_MS,
+        speedMs: c.speed ? each : undefined,
+        saveKey: saveKeyFor(c.id),
+        onEnd,
+        onExit: onLeave,
+        doneLabel: t("games.trivia.buddy.leaderboard"),
+        onDone: onLeave,
+      }}
+    />
   );
 }
 
@@ -135,8 +117,7 @@ export default function ClueChallenge({ id }: { id: string }) {
       setFrom(new URLSearchParams(window.location.search).get("from"));
     } catch {}
   }, []);
-  const [review, setReview] = useState<PublicCard | null>(null);
-  const [scripture, setScripture] = useState<ClueRef | null>(null);
+  const [saving, setSaving] = useState(false);
   const [me, setMe] = useState<string | null>(null);
 
   // Your photo for the "vs" intro.
@@ -161,16 +142,31 @@ export default function ClueChallenge({ id }: { id: string }) {
         trackClue("clue_game_challenge_opened", { challenge: id });
         // An unfinished attempt goes straight back to the table.
         try {
-          if (!res.data.outdated && window.localStorage.getItem(`bb:clue-challenge:${id}`)) setPlaying(true);
+          if (!res.data.outdated && window.localStorage.getItem(saveKeyFor(id))) setPlaying(true);
         } catch {}
       } else setError(res.data.error || "games.trivia.challenge.notFound");
     })();
   }, [id]);
 
+  /** The round is over: send the score at once, while the results are on screen. */
+  const submit = async (r: RoundEnd) => {
+    setSaving(true);
+    const res = await clueApi<{ ranked: boolean; challenge: Challenge; chainPost?: string | null }>(`/api/clue-game/challenges/${id}`, {
+      method: "POST",
+      body: { score: r.score, won: r.right, from },
+    });
+    trackClue("clue_game_challenge_finished", { challenge: id, score: r.score, ranked: res.data.ranked });
+    if (res.ok) setC(res.data.challenge);
+    setFinished({ ranked: !!res.data.ranked, posted: !!res.data.chainPost });
+    setSaving(false);
+  };
+
+  if (playing && c) return <ChallengeRound c={c} onEnd={(r) => void submit(r)} onLeave={() => setPlaying(false)} />;
+
   return (
     <ClueRoomFrame>
       <div className="pb-28">
-        <ClueHeader backHref="/bible-study-games/clue" subtitle={playing ? undefined : (c ? challengeName(t, c) : "") || "Genesis"} badge={playing ? undefined : c?.weekly ? t("games.trivia.challenge.badgeWeekly") : t("games.trivia.challenge.badge")} hideLogo={playing} />
+        <ClueHeader backHref="/bible-study-games/clue" subtitle={(c ? challengeName(t, c) : "") || "Genesis"} badge={c?.weekly ? t("games.trivia.challenge.badgeWeekly") : t("games.trivia.challenge.badge")} />
         {error ? (
           <div className="bb-clue-panel bb-clue-parchment text-center">
             <p className="bb-clue-serif text-xl font-bold">{error.startsWith("games.") ? t(error as MessageKey) : error}</p>
@@ -178,16 +174,8 @@ export default function ClueChallenge({ id }: { id: string }) {
           </div>
         ) : !c ? (
           <p className="mt-10 text-center font-bold" style={{ color: "#fff1c9" }}>{t("games.trivia.challenge.loading")}</p>
-        ) : playing ? (
-          <ChallengeRound
-            c={c}
-            from={from}
-            onDone={(next, ranked, post) => {
-              setC(next);
-              setFinished({ ranked, posted: !!post });
-              setPlaying(false);
-            }}
-          />
+        ) : saving ? (
+          <p className="mt-10 text-center font-bold" style={{ color: "#fff1c9" }}>{t("games.trivia.challenge.saving")}</p>
         ) : (
           <div className="bb-clue-panel bb-clue-parchment text-center">
             {/* You vs the challenger (Louis, 2026-11-22: "a challenge vs little intro"). */}
@@ -259,8 +247,6 @@ export default function ClueChallenge({ id }: { id: string }) {
           </div>
         )}
       </div>
-      {review ? <StudyCard card={review} onClose={() => setReview(null)} onOpenRef={setScripture} /> : null}
-      {scripture ? <ScriptureSheet target={scripture} onClose={() => setScripture(null)} /> : null}
     </ClueRoomFrame>
   );
 }

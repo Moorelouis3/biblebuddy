@@ -15,6 +15,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { PublicCard, PublicMatch } from "@/lib/clueGame/engine";
 import type { ClueRef } from "@/lib/clueGame/types";
 import { clueApi, trackClue } from "@/lib/clueGame/track";
@@ -24,7 +25,7 @@ import { selectionFromKeys } from "@/lib/clueGame/bank";
 import { selectionText, shownBook } from "./triviaText";
 import InviteSheet from "./InviteSheet";
 import { supabase } from "@/lib/supabaseClient";
-import ClueTable from "./ClueTable";
+import LiveRound from "./LiveRound";
 import ClueResults, { ReviewList } from "./ClueResults";
 import { Avatar, ClueHeader, ClueRoomFrame, ScriptureSheet, StudyCard } from "./ClueParts";
 
@@ -37,11 +38,13 @@ type RoomView = {
   you: string;
   players: Array<{ id: string; name: string; avatar: string | null }>;
   match: PublicMatch | null;
+  version?: number;
   error?: string;
 };
 
 export default function ClueRoom({ code }: { code: string }) {
   const t = useT();
+  const router = useRouter();
   const [room, setRoom] = useState<RoomView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [offset, setOffset] = useState(0);
@@ -56,7 +59,7 @@ export default function ClueRoom({ code }: { code: string }) {
 
   const apply = useCallback((data: RoomView, sentAt: number) => {
     if (data.match?.serverNow) setOffset(data.match.serverNow - (sentAt + Date.now()) / 2);
-    setRoom(data);
+    setRoom((was) => (was && (was.version ?? 0) > (data.version ?? 0) ? was : data));
   }, []);
 
   const refresh = useCallback(async () => {
@@ -199,14 +202,13 @@ export default function ClueRoom({ code }: { code: string }) {
             )}
           </div>
         ) : (
-          <ClueTable
+          <LiveRound
             view={m}
             players={room.players}
             youId={room.you}
             now={now}
-            cardBack="/games/clue/genesis/art/card-back.webp"
             roundLabel={deckName.split(" · ")[0]}
-            deckIds={room.deckIds}
+            onLeave={() => router.push("/bible-study-games/clue")}
             onAnswer={(choice) => void send("answer", choice)}
             onStudy={openStudy}
             isHost={isHost}
