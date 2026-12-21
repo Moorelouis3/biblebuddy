@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-29-explained",
+    title: "2 Chronicles 29 Explained: Hezekiah Reopens the Temple Doors",
+    description:
+      "2 Chronicles 29 explained verse by verse: Hezekiah reopens the temple his father locked, the sixteen day cleansing, and the sin offering for all Israel.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-29-explained",
+    publishedAt: "2026-12-21",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 29 Explained 📖",
+      content:
+        "A new king inherits a locked temple and a dead altar.\nHe does not wait to fix it.\n\n📌 Hezekiah's first recorded act as king is reopening the door his father shut.\n\n📖 It takes sixteen days to clean out what years of neglect left behind.\n📖 The Levites show up more ready than the priests do.\n📖 One sacrifice is offered for all Israel, not just Judah.\n\nNew article on:\n🟢 the **sixteen day** cleansing of the temple\n🟢 why the **sin offering** covers the whole nation\n🟢 the **worship** that breaks out once the work is done\n\nWhat have you been leaving shut because fixing it felt too big to start? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-28-explained",
     title: "2 Chronicles 28 Explained: The King Who Shut the Temple Doors",
     description:
