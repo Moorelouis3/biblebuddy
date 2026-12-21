@@ -1,7 +1,7 @@
 // Offline checks for lib/outreach/churches.ts. Run: npx tsx scripts/verify-church-outreach.ts
 import assert from "node:assert/strict";
 import { tagHtmlLinks, tagTextLinks } from "../lib/email/linkTagging";
-import { sendLetter, whyNotSending, type Settings } from "../lib/outreach/run";
+import { runOutreach, sendLetter, whyNotSending, type Settings } from "../lib/outreach/run";
 import {
   CAMPAIGN_V1, CAMPAIGN_V2, countClicks, CURRENT_LETTER, churchLink, letterFor, importPlan, keywordSort, letterHtml, letterSubject, letterText, greeting, parseCsv, stageAfterReply, usState,
 } from "../lib/outreach/churches";
@@ -143,7 +143,41 @@ async function lock() {
     );
   } else assert.equal(whyNotSending(s), null);
   n++;
-  console.log(`ok ${n} - a letter on hold cannot reach a church, even with auto-send on`);
+  console.log(`ok ${n} - ${CURRENT_LETTER.hold ? "a letter on hold cannot reach a church" : "the current letter is cleared to send"}`);
+
+  // The brake, on a fake database with no churches in it: nothing can be sent.
+  const run = async (settings: Partial<Settings>, reasons: string[]) => {
+    const row: Record<string, unknown> = { ...s, ...settings };
+    const fake = {
+      from(table: string) {
+        let reason: string | null = null;
+        const q: Record<string, unknown> = {};
+        const result = () => {
+          if (table === "outreach_settings") return { data: row, error: null };
+          if (table === "email_suppressions") {
+            return { data: reasons.map((r, i) => ({ r, email: `${i}@x.org` })).filter((x) => !reason || x.r === reason), error: null };
+          }
+          if (table === "outreach_sends") return { data: reasons.map((_, i) => ({ to_email: `${i}@x.org` })), error: null, count: 0 };
+          return { data: table === "outreach_gmail" ? null : [], error: null };
+        };
+        for (const k of ["select", "in", "gte", "is", "not", "order", "limit", "maybeSingle", "insert"]) q[k] = () => q;
+        q.eq = (col: string, v: string) => { if (col === "reason") reason = v; return q; };
+        q.update = (patch: object) => { Object.assign(row, patch); return q; };
+        q.then = (done: (v: unknown) => unknown) => Promise.resolve(result()).then(done);
+        return q;
+      },
+    } as unknown as Parameters<typeof runOutreach>[0];
+    await runOutreach(fake);
+    return row.auto_send;
+  };
+  const old = "3 bounces or spam complaints in 24 hours. Check the list before switching back on.";
+  assert.equal(await run({}, ["bounce", "bounce", "bounce", "bounce"]), true, "bounces never pause");
+  assert.equal(await run({}, ["complaint", "complaint", "complaint"]), false, "complaints pause");
+  assert.equal(await run({ auto_send: false, paused_reason: old }, ["bounce", "bounce", "bounce"]), true, "the old bounce pause lifts");
+  assert.equal(await run({ auto_send: false, paused_reason: null }, []), false, "switched off by hand stays off");
+  assert.equal(await run({ auto_send: false, paused_reason: "3 spam complaints in 24 hours. Check." }, []), false, "a complaint pause stays");
+  n++;
+  console.log(`ok ${n} - bounces do not pause sending, spam complaints do`);
 }
 
 lock().then(() => console.log(`\n${n} checks passed`), (e) => { console.error(e); process.exit(1); });

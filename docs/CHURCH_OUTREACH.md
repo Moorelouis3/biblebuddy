@@ -10,7 +10,7 @@ Every hour (`/api/cron/church-outreach`, vercel.json):
    church by sender address (or same church domain), sorts them, moves the stage.
    AI sorting + a draft answer in Gmail only with `OUTREACH_AI_REPLIES=1`
    (OpenAI is Lil Louis only by default); otherwise keyword sorting.
-2. Brake: 3 bounces/complaints on outreach addresses in 24 h switches auto-send off.
+2. Brake: 3 spam complaints in 24 h switch auto-send off. Bounces do not (Louis, 2026-12-21).
 3. Sends at most ONE letter to the next released church, up to `per_day` (24).
 
 ## Decisions (Louis, 2026-12-20)
@@ -29,9 +29,8 @@ Every hour (`/api/cron/church-outreach`, vercel.json):
 ## The letter (V2, Louis, 2026-12-21)
 - `CAMPAIGN_V2` in lib/outreach/churches.ts replaces V1. V1 stays only so past sends are shown as sent
   (`outreach_sends.template` says which one a church got).
-- **On hold** until Louis settles one sentence: 8,000 accounts (not nearly 10,000), first account December 2025
-  (not two years). While `hold` is set no church can be written to, even with auto-send on; tests to Louis work.
-- Links are `/c/<token>/<cta|address|footer>`: token = church + send, last part = which link, kept in
+- Louis was shown the count (8,000 accounts, 2026-12-21) and kept "nearly 10,000 users" as written.
+- Setting `hold` on a letter stops it reaching any church, even with auto-send on; tests to Louis work.
   `email_arrivals.page_path`. All open the app; nothing in the link chooses a destination.
 - A browser that sends Global Privacy Control or Do Not Track gets in and is not counted.
 - There is no /church/<slug> page or church registration link yet. The letter offers to make one.

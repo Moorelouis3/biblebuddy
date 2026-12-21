@@ -298,16 +298,13 @@ export const CAMPAIGN_V1: Letter = {
  * (Notion, "Outreach Email, Official V2"). The same rule holds: never edit the
  * wording on our own judgment.
  *
- * ON HOLD. Louis asked for the user count to be checked before it goes live,
- * and two facts did not check out on 2026-12-21: there are 8,000 accounts
- * (6,074 with an email, 1,926 guests), not nearly 10,000, and the first
- * account is from December 2025, not two years ago. Once Louis has settled
- * that sentence, change it here and set hold to null.
+ * The user count was checked on 2026-12-21: 8,000 accounts. Louis was shown
+ * that and kept "nearly 10,000 users" as written.
  */
 export const CAMPAIGN_V2: Letter = {
   id: "church-founder-letter-v2",
   version: "V2",
-  hold: "Letter V2 is waiting for Louis: the user count and \"two years\" need correcting first.",
+  hold: null,
   subject: "A Free Bible Study Resource for Your Congregation",
   blocks: [
     { p: "Hello," },

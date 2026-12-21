@@ -16,9 +16,11 @@ import {
  *
  *   1. Replies first, so a church that said no or unsubscribe is never
  *      written to again in the same run.
- *   2. The safety brake: three bounces or complaints from outreach in a day
- *      switches auto-send off. Amazon pauses the WHOLE account around 5%
- *      bounces or 0.1% complaints, which would stop the welcome emails too.
+ *   2. The safety brake: three SPAM COMPLAINTS from outreach in a day switch
+ *      auto-send off. Bounces do not (Louis, 2026-12-21: "don't pause my
+ *      emails, some emails are old"); a bounced address is suppressed and
+ *      never written to again. Amazon reviews the WHOLE account around 5%
+ *      bounces, so the share is worth watching.
  *   3. Then up to PER_RUN new emails, to released churches in random order.
  *
  * Nothing sends unless: auto-send is on, the postal address is filled in,
@@ -29,7 +31,9 @@ import {
 // Louis, 2026-12-20: three an hour, 72 a day; the SES account already sends
 // thousands a week, so no warm-up. The daily limit in Settings is the real cap.
 export const PER_RUN = 3;
-const BOUNCE_BRAKE = 3;
+const COMPLAINT_BRAKE = 3;
+/** How the old brake, which also counted bounces, worded its pause. */
+const OLD_BOUNCE_PAUSE = /^\d+ bounces or spam complaints in 24 hours/;
 
 export type Settings = {
   auto_send: boolean;
@@ -351,13 +355,13 @@ export async function loadSettings(db: SupabaseClient): Promise<Settings> {
   return data as Settings;
 }
 
-/** Bounces and complaints on outreach addresses in the last 24 hours. */
-async function recentBadOutcomes(db: SupabaseClient) {
+/** Spam complaints from outreach addresses in the last 24 hours. */
+async function recentComplaints(db: SupabaseClient) {
   const since = new Date(Date.now() - 86400000).toISOString();
   const { data: bad } = await db
     .from("email_suppressions")
     .select("email")
-    .in("reason", ["bounce", "complaint"])
+    .eq("reason", "complaint")
     .gte("created_at", since)
     .limit(1000);
   const emails = (bad || []).map((r) => r.email);
@@ -384,9 +388,15 @@ export async function runOutreach(db: SupabaseClient): Promise<RunReport> {
   }
 
   // 2. The brake.
-  const bad = await recentBadOutcomes(db);
-  if (bad >= BOUNCE_BRAKE && s.auto_send) {
-    const reason = `${bad} bounces or spam complaints in 24 hours. Check the list before switching back on.`;
+  const bad = await recentComplaints(db);
+  // A pause left by the old bounce rule is lifted. Switching off by hand, or
+  // for complaints, is never undone here.
+  if (!s.auto_send && bad < COMPLAINT_BRAKE && OLD_BOUNCE_PAUSE.test(s.paused_reason || "")) {
+    const { error } = await db.from("outreach_settings").update({ auto_send: true, paused_reason: null }).eq("id", 1);
+    if (!error) s = { ...s, auto_send: true, paused_reason: null };
+  }
+  if (bad >= COMPLAINT_BRAKE && s.auto_send) {
+    const reason = `${bad} spam complaints in 24 hours. Check the list before switching back on.`;
     await db.from("outreach_settings").update({ auto_send: false, paused_reason: reason }).eq("id", 1);
     report.paused = reason;
     s = { ...s, auto_send: false, paused_reason: reason };
