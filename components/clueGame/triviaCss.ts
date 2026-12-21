@@ -228,7 +228,7 @@ html.bb-native.bb-game-screen body::before { display: none !important; }
 .qt-root .qt-label { color: var(--g2); }
 .qt-root .qt-x { color: var(--ink); background: rgba(255,255,255,.06); border-radius: 99px; border: 1px solid var(--line); }
 .qt-root .qt-photo { background: #3A2C5E; box-shadow: 0 0 0 3px var(--g); border-color: #FFF4D2; }
-.qt-root .qt-arcade { background: transparent; border: 0; box-shadow: none; padding: 6px 6px 8px; max-width: 640px; }
+.qt-root .qt-arcade { overflow-x: hidden; scrollbar-width: none; background: transparent; border: 0; box-shadow: none; padding: 6px 6px 8px; max-width: 640px; }
 .qt-root .qt-qcount { color: var(--mute); }
 .qt-root .qt-xp { color: var(--g2); }
 .qt-root .qt-badge { background: rgba(232,182,74,.14); border-color: rgba(232,182,74,.6); color: var(--g2); }
@@ -287,9 +287,9 @@ html.bb-native.bb-game-screen body::before { display: none !important; }
 .qt-root .qt-stage.is-roomy .qt-answers { gap: clamp(9px, 1.6vh, 15px); }
 .qt-root .qt-stage.is-roomy .qt-answer { min-height: clamp(44px, 7.6vh, 68px); font-size: clamp(14px, 2vh, 19px); }
 .bbt-nottime { font-size: clamp(30px, 5.4vh, 50px); font-weight: 900; line-height: 1.05; text-align: center; color: #FCA5A5 !important; text-shadow: 0 3px 0 #5B1420, 0 8px 22px rgba(0,0,0,.5); animation: qt-rein .4s ease-out; }
-.qt-root .qt-moments.is-wrong { min-height: 90px; }
-.qt-root .qt-wrongbox { margin-top: 10px; padding: 9px 13px; font-size: 13.5px; line-height: 1.35; }
-.qt-root .qt-wrongref { margin-top: 3px; font-size: 12px; }
+.bbt-dock { position: relative; }
+.bbt-why { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px 20px; border-radius: inherit; text-align: center; font-size: clamp(15px, 2.2vh, 19px); font-weight: 800; line-height: 1.35; color: var(--ink); background: linear-gradient(180deg, #2A1530, #1A1230); animation: qt-rein .3s ease-out; }
+.bbt-why em { font-style: normal; font-size: 13.5px; color: var(--g2); }
 .bbt-wrongart { height: 100%; max-width: 92%; object-fit: contain; animation: qt-rein .4s ease-out; filter: drop-shadow(0 10px 22px rgba(0,0,0,.45)); }
 .qt-root .qt-moments .qt-popmsg.qt-pop-lob { font-size: 52px; }
 
@@ -324,7 +324,7 @@ html.bb-native.bb-game-screen body::before { display: none !important; }
 .bbt-earncard p { font-weight: 900; color: #FFF6DF; text-shadow: 0 2px 8px rgba(0,0,0,.9); font-size: 15px; max-width: 30ch; text-align: center; animation: qt-rein .4s ease-out; }
 
 /* ---------- a live room: the players in the dock ---------- */
-.bbt-livedock { display: flex; justify-content: center; gap: 8px; padding: 12px 10px 10px; }
+.bbt-livedock { display: flex; justify-content: center; gap: 8px; padding: 9px 10px 7px; }
 .bbt-liveplayer { flex: 1 1 0; min-width: 0; max-width: 130px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; font-weight: 900; color: var(--g2); }
 .bbt-liveplayer b { margin-top: 5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
 .bbt-liveplayer em { font-style: normal; font-size: 11.5px; font-weight: 800; color: var(--mute); white-space: nowrap; }
@@ -332,8 +332,16 @@ html.bb-native.bb-game-screen body::before { display: none !important; }
 .bbt-liveplayer.is-right em { color: #86EFAC; font-size: 15px; }
 .bbt-liveplayer.is-wrong em { color: #FCA5A5; font-size: 15px; }
 .qt-root .bbt-livestage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
-.bbt-livepraise { flex: 1 1 0; min-height: 0; max-width: 92%; object-fit: contain; animation: qt-rein .5s cubic-bezier(.3,1.5,.5,1); filter: drop-shadow(0 10px 22px rgba(0,0,0,.45)); }
-.bbt-liveoutcome { font-size: 22px; font-weight: 900; color: #FFF6DF !important; }
+.qt-root .qt-moments:has(.bbt-livepraise) { min-height: 210px; }
+.bbt-livepraise { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; animation: qt-rein .5s cubic-bezier(.3,1.5,.5,1); filter: drop-shadow(0 10px 22px rgba(0,0,0,.45)); }
+.bbt-livewhy { font-size: 13px; line-height: 1.3; color: var(--mute) !important; }
+.bbt-livewhy b { color: var(--g2); white-space: nowrap; }
+.bbt-liverow { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.bbt-livedock .bbt-liveplayer > div { min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; }
+.bbt-livedock.is-few .bbt-liveplayer { max-width: 220px; flex-direction: row; justify-content: center; gap: 12px; }
+.bbt-livedock.is-few .bbt-liveplayer > div { align-items: flex-start; }
+.bbt-livedock.is-few .bbt-liveplayer b { margin-top: 0; }
+.bbt-liveoutcome { font-size: 19px; line-height: 1.2; font-weight: 900; color: #FFF6DF !important; }
 .qt-root .bbt-livestage .bbt-small { margin-top: 0; }
 .bbt-livelink { pointer-events: auto; padding: 6px 12px; font-weight: 800; color: var(--g2); text-decoration: underline; }
 

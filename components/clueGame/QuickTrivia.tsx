@@ -61,7 +61,7 @@ import {
   shuffledChoices, spendHeld, starsFor, usable, wrongToRemove, xpFor, type ChapterLevel, type Held, type PowerUpId, type QuickProgress,
 } from "@/lib/clueGame/quickStudy";
 import { catalogBook, recordChapterTrivia, recordTriviaStarted } from "@/lib/clueGame/recordChapterTrivia";
-import { MILESTONE_ART, MOMENT_ART, WRONG_ART, XP_ART, pickPraise, preloadTriviaArt, type MomentArt } from "@/lib/clueGame/triviaArt";
+import { MILESTONE_ART, MOMENT_ART, XP_ART, pickPraise, pickWrong, preloadTriviaArt, type MomentArt } from "@/lib/clueGame/triviaArt";
 import { clueSound, primeClueSound, quickSound, startClueMusic } from "@/lib/clueGame/sound";
 import { newlyEarned, achievement, type AchievementId } from "@/lib/clueGame/triviaAchievements";
 import { calmOn, triviaHaptic } from "@/lib/clueGame/triviaSettings";
@@ -124,6 +124,8 @@ type Question = {
   shake: number | null;
   state: "waiting" | "right" | "wrong";
   exit: string;
+  /** The sticker this wrong answer got. */
+  wrongArt?: string | null;
   /** Clock time this question has used (speed points). */
   spent: number;
 };
@@ -833,6 +835,7 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
     } else {
       r.combo = 0;
       q.state = "wrong";
+      q.wrongArt = pickWrong(Math.random);
       r.missed.push(q.item);
       quickSound.wrong();
       triviaHaptic("medium");
@@ -1452,15 +1455,6 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
                   );
                 })}
               </div>
-              {q.state === "wrong" ? (
-                <button type="button" className="qt-wrongbox" onClick={skipWait}>
-                  {/* The answer itself is the green one above: the box says why, and leaves room for the picture. */}
-                  {q.item.explanation ? <span className="block">{q.item.explanation}</span> : <span className="font-black">{t("games.quick.rightWas", { answer: q.item.answerText })}</span>}
-                  <span className="qt-wrongref block">
-                    {refLabel(t, q.item.ref)} · {t("games.quick.tapNext")}
-                  </span>
-                </button>
-              ) : null}
             </>
           )}
         </div>
@@ -1468,7 +1462,7 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
         {/* The stage: every moment lands here, under the answers, never on the question. The middle is
             for the big ones (praise, streaks, level up, power-ups: a picture once its art is in); the
             corners for +XP, +time and the combo. */}
-        <div className={`qt-moments ${q?.state === "wrong" ? "is-wrong" : ""}`} aria-live="polite" ref={stageRef}>
+        <div className="qt-moments" aria-live="polite" ref={stageRef}>
           {pops
             .filter((p) => p.kind === "xp" || p.kind === "time" || p.kind === "combo")
             .map((p) => (
@@ -1487,7 +1481,7 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
             {(() => {
               const c = CENTER_ORDER.map((k) => pops.find((p) => p.kind === k)).find(Boolean);
               if (!c && q?.state === "wrong") {
-                const art = WRONG_ART.length ? WRONG_ART[(r?.n ?? 0) % WRONG_ART.length] : null;
+                const art = q.wrongArt;
                 return (
                   <span className="qt-mcenter">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1522,6 +1516,15 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
       </div>
       {/* The dock: the live XP bar and the seven power-ups, always at hand above the phone's edge. */}
       <div className="bbt-dock">
+        {/* After a wrong answer the power-ups have nothing to do: the why goes here, and the picture gets all the room above. */}
+        {phase === "play" && q?.state === "wrong" ? (
+          <button type="button" className="bbt-why" onClick={skipWait}>
+            {q.item.explanation ? <span>{q.item.explanation}</span> : <span>{t("games.quick.rightWas", { answer: q.item.answerText })}</span>}
+            <em>
+              {refLabel(t, q.item.ref)} · {t("games.quick.tapNext")}
+            </em>
+          </button>
+        ) : null}
         <LevelBar
           xp={progress.xp + (r?.xp ?? 0)}
           label={t("games.quick.journeyLevel", {

@@ -71,8 +71,10 @@ export const PRAISE: Praise[] = [
 ];
 
 /** Wrong-answer stickers (Louis, 2026-12-21: "so much room to add a wrong praise image there"). Kind, never mocking.
- *  Until his four pictures exist the same words show as text. Add a file here and it is live. */
-export const WRONG_ART: string[] = [];
+ *  His six, cut from one sheet the same day. An empty list shows "Not this time" as text. */
+export const WRONG_ART: string[] = ["not-quite", "missed-the-mark", "not-this-time", "try-again", "incorrect", "back-to-the-word"].map((n) => `${P}wrong/${n}.webp`);
+/** When the time ran out without an answer. */
+export const MISSED_ART = `${P}wrong/not-this-time.webp`;
 
 /** Streak milestones (5, 10, 25, 50, 75, 100 in a row). */
 export const MILESTONE_ART: Partial<Record<number, string>> = {
@@ -128,6 +130,17 @@ export function preloadTriviaArt(first: string[] = []) {
   }
 }
 
+/** A wrong-answer sticker that is already here, not the last one again; null (then the words show) while none is. */
+let lastWrong = "";
+export function pickWrong(rand: () => number, only?: string): string | null {
+  const here = (only ? [only] : WRONG_ART).filter((s) => loaded.has(s));
+  const fresh = here.filter((s) => s !== lastWrong);
+  const list = fresh.length ? fresh : here;
+  if (!list.length) return null;
+  lastWrong = list[Math.floor(rand() * list.length)];
+  return lastWrong;
+}
+
 export function pickPraise(combo: number, lastPhrase: string | null, rand: () => number): Praise | null {
   const tier = praiseTier(combo);
   const all = PRAISE.filter((p) => p.tier <= tier);
@@ -141,8 +154,9 @@ export function pickPraise(combo: number, lastPhrase: string | null, rand: () =>
 
 /** Everything worth loading before a round, so a celebration never waits for a download. */
 export const ALL_TRIVIA_ART = [
-  ...PRAISE.map((p) => p.src),
+  // The first answer can be wrong, so these six come first.
   ...WRONG_ART,
+  ...PRAISE.map((p) => p.src),
   ...Object.values(MILESTONE_ART),
   ...Object.values(XP_ART),
   ...Object.values(MOMENT_ART),

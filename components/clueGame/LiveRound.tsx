@@ -17,7 +17,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { PublicCard, PublicMatch } from "@/lib/clueGame/engine";
 import { clueSound, quickSound, startClueMusic } from "@/lib/clueGame/sound";
-import { WRONG_ART, pickPraise, preloadTriviaArt } from "@/lib/clueGame/triviaArt";
+import { MISSED_ART, pickPraise, pickWrong, preloadTriviaArt } from "@/lib/clueGame/triviaArt";
 import { calmOn, triviaHaptic } from "@/lib/clueGame/triviaSettings";
 import { useT } from "@/lib/i18n/useT";
 import { refLabel, shownBook } from "./triviaText";
@@ -66,7 +66,8 @@ export default function LiveRound({
 
   // My choice, shown at once (the server confirms it on the next view).
   const [picked, setPicked] = useState<{ key: string; choice: number } | null>(null);
-  const mine = round?.mine ?? (picked && picked.key === roundKey ? picked.choice : null);
+  // Once the question has closed only the server's word counts: a tap that came in too late is no answer.
+  const mine = round?.mine ?? (!revealed && picked && picked.key === roundKey ? picked.choice : null);
   const canAnswer = view.phase === "question" && !!round && !paused && !inIntro && msLeft > 0 && mine === null && (!tiebreak || inTiebreak);
   // Known once the question closes, or as soon as I have answered it.
   const correct = quiz?.correct ?? null;
@@ -103,8 +104,13 @@ export default function LiveRound({
       if (mine !== null) {
         quickSound.wrong();
         triviaHaptic("medium");
-        setPraise(WRONG_ART.length ? { key: roundKey, src: WRONG_ART[Math.floor(Math.random() * WRONG_ART.length)] } : null);
-      } else clueSound.missed();
+        const src = pickWrong(Math.random);
+        setPraise(src ? { key: roundKey, src } : null);
+      } else {
+        clueSound.missed();
+        const src = !round.tiebreak || inTiebreak ? pickWrong(Math.random, MISSED_ART) : null;
+        setPraise(src ? { key: roundKey, src } : null);
+      }
     }
     // Once, when I see the answer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -243,12 +249,6 @@ export default function LiveRound({
                   );
                 })}
               </div>
-              {known && !gotIt ? (
-                <div className="qt-wrongbox">
-                  {quiz.explanation}
-                  {quiz.ref ? <span className="qt-wrongref block">{refLabel(t, quiz.ref)}</span> : null}
-                </div>
-              ) : null}
             </div>
             <div className="qt-moments" aria-live="polite">
               <div className="qt-overlay bbt-livestage">
@@ -258,26 +258,35 @@ export default function LiveRound({
                 ) : null}
                 {!showPraise && known && !gotIt && mine !== null ? <p className="bbt-nottime">{t("games.quick.notThisTime")}</p> : null}
                 {outcome ? <p className="bbt-liveoutcome">{outcome}</p> : null}
-                {hint ? <p className="bbt-small">{hint}</p> : null}
-                {revealed && round?.card ? (
-                  <button type="button" className="bbt-livelink" onClick={() => onStudy({ ...round.card, quiz })}>
-                    {t("games.trivia.table.readIt")}
-                  </button>
+                {known && !gotIt && quiz.explanation ? (
+                  <p className="bbt-livewhy">
+                    {quiz.explanation} {quiz.ref ? <b>{refLabel(t, quiz.ref)}</b> : null}
+                  </p>
                 ) : null}
+                <div className="bbt-liverow">
+                  {hint ? <p className="bbt-small">{hint}</p> : null}
+                  {revealed && round?.card ? (
+                    <button type="button" className="bbt-livelink" onClick={() => onStudy({ ...round.card, quiz })}>
+                      {t("games.trivia.table.readIt")}
+                    </button>
+                  ) : null}
+                </div>
               </div>
             </div>
           </>
         )}
       </div>
-      <div className="bbt-dock bbt-livedock">
+      <div className={`bbt-dock bbt-livedock ${players.length <= 2 ? "is-few" : ""}`}>
         {players.map((p) => {
           const [text, kind] = status(p.id);
           return (
             <div key={p.id} className={`bbt-liveplayer ${kind}`}>
-              <Photo src={p.avatar ?? null} name={p.name} size={54} />
+              <Photo src={p.avatar ?? null} name={p.name} size={42} />
+              <div>
               <b>{p.id === youId ? t("games.trivia.table.you") : p.name.split(/\s+/)[0]}</b>
               <span>⭐ {(view.scores[p.id] ?? 0).toLocaleString(t.locale)}</span>
               <em>{text || "\u00a0"}</em>
+              </div>
             </div>
           );
         })}
