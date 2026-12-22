@@ -431,6 +431,18 @@ html.bb-native.bb-game-screen body::before { display: none !important; }
 .qt-root .qt-xpart { height: clamp(72px, 11vh, 118px); }
 @media (max-height: 640px) { .qt-root .qt-moments { min-height: 120px; } }
 
+/* ---------- every book open (Louis, 2026-12-22) ---------- */
+.bbt-node.is-open { background: radial-gradient(circle at 35% 30%, #FFFFFF, #EEF2F8 60%, #CBD5E3); border: 3px solid #fff; box-shadow: 0 5px 0 #8C98AB, 0 8px 18px rgba(0,0,0,.3); color: var(--acc); font-size: 24px; }
+.has-art .bbt-node.is-open { background: none; border: 0; box-shadow: none; color: rgba(92,62,20,.85); font-size: 24px; }
+.bbt-nodename .bbt-nodepct { font-style: normal; color: var(--acc); }
+.qt-root .bbt-sheetchapters { max-height: 216px; overflow-y: auto; margin-top: 12px; padding: 2px; }
+.qt-root .bbt-sheetchapters button { position: relative; }
+.qt-root .bbt-sheetchapters .bbt-chtick { position: absolute; top: 2px; right: 4px; font-size: 11px; font-weight: 900; color: #15803D; }
+.bbt-chplay { display: flex; gap: 8px; align-items: stretch; margin-top: 12px; }
+.bbt-chplay .bbt-bigplay { flex: 1; margin: 0; min-width: 0; font-size: 17px; }
+.bbt-chplay .bbt-medium { flex: 0 0 auto; margin: 0; padding: 0 16px; background: #7C3AED; color: #fff; border-color: #7C3AED; }
+.bbt-mixlink { display: block; margin: 10px auto 4px; font-size: 13.5px; }
+
 /* reduced motion, by the phone or by the game's own switch */
 .bbt-calm *, .bbt-calm *::before, .bbt-calm *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 @media (prefers-reduced-motion: reduce) { .qt-root *, .qt-root *::before, .qt-root *::after { animation-iteration-count: 1 !important; } }

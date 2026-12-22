@@ -56,7 +56,7 @@ import { LEVEL_PICKER, LEVEL_POINTS, type ClueLevel } from "@/lib/clueGame/types
 import { bookItems, booksWithQuestions, chaptersWithQuestions, loadBook } from "@/lib/clueGame/bank";
 import {
   CHAPTER_LEVELS, COMBO_BONUS_MS, COUNT_IN, COUNT_STEP_MS, DOUBLE_XP_ANSWERS, EMPTY_PROGRESS, FREEZE_MS, NEXT_AFTER_RIGHT_MS,
-  NEXT_AFTER_WRONG_MS, POWER_UPS, POWER_UP_IDS, PROGRESS_KEY, ROUND_MS, TIME_BONUS_MS, addHeld, inventoryOrder, chapterAfter, chapterKey,
+  NEXT_AFTER_WRONG_MS, POWER_UPS, POWER_UP_IDS, PROGRESS_KEY, ROUND_MS, TIME_BONUS_MS, addHeld, inventoryOrder, chapterAfter, chapterDone, doneKey, finishedChapter, hereLevel, bookProgress, chapterKey,
   chapterRound, bookRound, boardOf, journeyLevel, JOURNEY_LEVELS, cleanProgress, drawPowerUp, earnsPowerUp, earnsTime, isMilestone, levelFrom, nextChapter, powerUpArt, powerUpSmall,
   shuffledChoices, spendHeld, starsFor, usable, wrongToRemove, xpFor, type ChapterLevel, type Held, type PowerUpId, type QuickProgress,
 } from "@/lib/clueGame/quickStudy";
@@ -86,7 +86,8 @@ type Phase = "home" | "count" | "play" | "end";
 type Screen = "lobby" | "map" | "chapters" | "studies";
 type Spot = { book: string; chapter: number };
 /** What a round is: a chapter at a level, and the study day it came from, if any. */
-type Source = Spot & { level: ClueLevel; study?: string; journey?: number };
+/** map: started from a book on the journey map, so the results go back there. */
+type Source = Spot & { level: ClueLevel; study?: string; journey?: number; map?: boolean };
 /** What a fixed round hands back when it ends. */
 export type RoundEnd = { right: number; total: number; score: number; answers: Array<{ id: string; correct: boolean }> };
 /** A round another screen asks for: it starts at once, and there is no lobby or map around it. */
@@ -159,6 +160,8 @@ type Round = {
 };
 type Result = {
   src: Source;
+  /** This round finished a chapter that was not done before. */
+  newlyDone: boolean;
   right: number;
   total: number;
   xp: number;
@@ -524,6 +527,10 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
       const prev = progressRef.current;
       const bestStars = book || noStars ? stars : Math.max(prev.stars[key] || 0, stars);
       const perfect = total > 0 && r.right === total && !quit;
+      // Answering all of a chapter's questions marks it done, whatever the score (Louis, 2026-12-22).
+      const finished = !book && !noStars && finishedChapter(r.answered, r.pool.length, quit);
+      const newlyDone = finished && !chapterDone(prev, r.src.book, r.src.chapter);
+      const dk = doneKey(r.src.book, r.src.chapter);
       const nextP: QuickProgress = {
         ...prev,
         xp: prev.xp + r.xp,
@@ -534,10 +541,13 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
         earned: prev.earned + r.earned,
         seen: [...prev.seen.filter((id) => !r.answers.some((a) => a.id === id)), ...r.answers.map((a) => a.id)].slice(-300),
         stars: bestStars && !book && !noStars ? { ...prev.stars, [key]: bestStars } : prev.stars,
+        done: finished && !prev.done.includes(dk) ? [...prev.done, dk] : prev.done,
+        lastBook: noStars ? prev.lastBook : r.src.book,
       };
       saveProgress(nextP);
       const res: Result = {
         src: r.src,
+        newlyDone,
         right: r.right,
         total,
         xp: r.xp,
@@ -562,7 +572,6 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
       setPhase("end");
       for (let i = 0; i < stars; i += 1) window.setTimeout(() => quickSound.star(i), 700 + i * 380);
       if (res.toLevel > res.fromLevel) window.setTimeout(() => quickSound.levelUp(), 1900);
-      if (book) setShownJourney(res.fromJourney);
       trackClue("clue_game_finished", {
         mode: em ? em.kind : book ? "journey" : "quick",
         decks: [book ? r.src.book : `${r.src.book}:${r.src.chapter}`],
@@ -940,7 +949,7 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
   quitRef.current = quit;
 
   // Back on the board after a round that moved you on: your photo hops a stone at a time.
-  const journeyNow = journeyLevel(progress.xp);
+  const journeyNow = hereLevel(progress, books);
   useEffect(() => {
     if (phase !== "home" || screen !== "map" || shownJourney === null) return;
     if (shownJourney >= journeyNow) {
@@ -1039,6 +1048,7 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
           <JourneyMap
             books={books}
             xp={progress.xp}
+            progress={progress}
             shown={shown}
             me={me}
             loading={loading}
@@ -1199,13 +1209,19 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
         )}
         {levelSheet ? (
           <LevelSheet
+            key={levelSheet}
             level={levelSheet}
             books={books}
-            xp={progress.xp}
+            progress={progress}
+            here={journeyNow}
             loading={loading}
             error={error}
             onClose={() => setLevelSheet(null)}
-            onPlay={() => playLevel(levelSheet)}
+            onPlayChapter={(chapter, level) => {
+              const b = books[levelSheet - 1];
+              if (b) void startRound({ book: b.id, chapter, level, map: true });
+            }}
+            onPlayMix={() => playLevel(levelSheet)}
           />
         ) : null}
         {sheets}
@@ -1217,27 +1233,23 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
     const cards = result.answers.slice(0, 10);
     const won = cards.filter((c) => c.correct).length;
     const journey = result.src.journey;
-    const after = !embed && result.stars > 0 && !result.src.study && !journey ? chapterAfter(books, result.src.book, result.src.chapter) : null;
-    const reached = journey && result.toJourney > result.fromJourney ? books[result.toJourney - 1] : null;
+    const after = !embed && (result.stars > 0 || result.newlyDone) && !result.src.study && !journey ? chapterAfter(books, result.src.book, result.src.chapter) : null;
     const replay = (level: ClueLevel) => void startRound({ ...result.src, level });
     const answered = result.answers.length;
     const wrong = answered - result.right;
     const accuracy = answered ? Math.round((result.right / answered) * 100) : 0;
     const title = result.right === result.total && result.total > 0 ? t("games.quick.perfect") : t("games.quick.roundDone");
-    const moved = !!journey && result.toJourney > result.fromJourney;
     const momentKey: MomentArt | null =
-      moved && result.toJourney >= JOURNEY_LEVELS ? "journey_done"
-      : moved && boardOf(result.toJourney) > boardOf(result.fromJourney) ? "board_done"
-      : moved ? "new_book"
-      : result.right === result.total && result.total > 0 ? "perfect"
+      result.right === result.total && result.total > 0 ? "perfect"
       : result.newBest ? "new_best"
       : result.toLevel > result.fromLevel ? "level_up"
-      : !journey && result.stars > 0 && embed?.kind !== "challenge" ? "chapter_done"
+      : !journey && (result.stars > 0 || result.newlyDone) && embed?.kind !== "challenge" ? "chapter_done"
       : null;
     const art = momentKey ? MOMENT_ART[momentKey] : null;
     const lvNow = levelFrom(progress.xp);
-    const hereNow = journeyLevel(progress.xp);
-    const backTo: Screen = journey ? "map" : result.src.study ? "studies" : "chapters";
+    const playedBook = bookOf(result.src.book);
+    const bookNow = playedBook ? bookProgress(progress, playedBook) : { done: 0, total: 0 };
+    const backTo: Screen = journey || result.src.map ? "map" : result.src.study ? "studies" : "chapters";
     const cells: Array<[string, string | number, string]> = [
       [t("games.bbt.correct"), result.right, "is-good"],
       [t("games.bbt.wrong"), wrong, wrong ? "is-bad" : ""],
@@ -1300,18 +1312,18 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
           ) : null}
           <section className="bbt-rescard">
             <div className="bbt-progline">
-              <span>{t("games.quick.journeyLevel", { level: hereNow, book: shownBankBook(t, books[hereNow - 1]?.id ?? "") })}</span>
-              <span>{hereNow >= JOURNEY_LEVELS ? "🏆" : `${lvNow.into} / ${lvNow.size} XP`}</span>
+              <span>{shownBankBook(t, result.src.book)}</span>
+              <span>{t("games.bbt.chaptersOf", { done: bookNow.done, total: bookNow.total })}</span>
             </div>
             <div className="bbt-bar">
-              <span style={{ width: `${hereNow >= JOURNEY_LEVELS ? 100 : Math.round((lvNow.into / lvNow.size) * 100)}%` }} />
+              <span style={{ width: `${bookNow.total ? Math.round((bookNow.done / bookNow.total) * 100) : 0}%` }} />
             </div>
-            {reached ? (
-              <p className="qt-newbest">{t("games.quick.reached", { book: shownBankBook(t, reached.id) })}</p>
+            {result.newlyDone ? (
+              <p className="qt-newbest">✓ {t("games.bbt.chapterMarked", { chapter: chapterName(result.src) })}</p>
             ) : result.toLevel > result.fromLevel ? (
               <p className="qt-newbest">{t("games.quick.levelUp", { level: result.toLevel })}</p>
-            ) : hereNow < JOURNEY_LEVELS ? (
-              <p className="bbt-small">{t("games.bbt.toUnlock", { xp: lvNow.size - lvNow.into, book: shownBankBook(t, books[hereNow]?.id ?? "") })}</p>
+            ) : !journey && !embed && !chapterDone(progress, result.src.book, result.src.chapter) ? (
+              <p className="bbt-small">{t("games.bbt.notFinished")}</p>
             ) : null}
             {result.bestStars > result.stars ? (
               <p className="bbt-small">
@@ -1344,18 +1356,14 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
             </div>
           ) : null}
           <div className="bbt-btns" style={embed ? { display: "none" } : undefined}>
-            {reached && result.toJourney <= JOURNEY_LEVELS ? (
-              <button type="button" className="bbt-btn is-gold" disabled={loading} onClick={() => playLevel(result.toJourney)}>
-                ▶ {t("games.bbt.nextBook", { book: shownBankBook(t, reached.id) })}
-              </button>
-            ) : after ? (
+            {after ? (
               <button
                 type="button"
                 className="bbt-btn is-gold"
                 disabled={loading}
                 onClick={() => {
                   choose(after);
-                  void startRound({ ...after, level: "beginner" });
+                  void startRound({ ...after, level: "beginner", map: result.src.map });
                 }}
               >
                 {t("games.quick.nextChapter", { chapter: chapterName(after) })} ▸
@@ -1366,7 +1374,7 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
               </button>
             )}
             <div className="bbt-btnrow">
-              {reached || after ? (
+              {after ? (
                 <button type="button" className="bbt-btn" disabled={loading} onClick={() => replay(result.src.level)}>
                   ↻ {t("games.quick.playAgain")}
                 </button>
@@ -1570,8 +1578,8 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
         <LevelBar
           xp={progress.xp + (r?.xp ?? 0)}
           label={t("games.quick.journeyLevel", {
-            level: journeyLevel(progress.xp + (r?.xp ?? 0)),
-            book: shownBankBook(t, books[journeyLevel(progress.xp + (r?.xp ?? 0)) - 1]?.id ?? ""),
+            level: levelFrom(progress.xp + (r?.xp ?? 0)).level,
+            book: shownBankBook(t, r?.src.book ?? ""),
           })}
         />
         {/* One row you swipe (Louis, 2026-12-22): what you hold first, the newest at the front, the greyed ones after. */}

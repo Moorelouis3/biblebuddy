@@ -16,8 +16,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { useT } from "@/lib/i18n/useT";
 import type { MessageKey } from "@/lib/i18n/messages/en";
 import {
-  JOURNEY_LEVELS, POWER_UPS, POWER_UP_IDS, boardOf, journeyLevel, levelFrom, powerUpArt, xpToReach, type QuickProgress,
+  POWER_UPS, POWER_UP_IDS, bibleProgress, bookComplete, bookProgress, boardOf, chapterDone, firstOpenChapter, hereLevel, levelFrom, powerUpArt, type QuickProgress,
 } from "@/lib/clueGame/quickStudy";
+import type { ClueLevel } from "@/lib/clueGame/types";
 import { PAINTED_STONE_W } from "@/lib/clueGame/quickStudy";
 import { WORLDS, WORLD_COUNT, worldArt, worldFor, worldLevels, worldStones } from "@/lib/clueGame/triviaWorlds";
 import { ACHIEVEMENTS, earnedAchievements, type Achievement } from "@/lib/clueGame/triviaAchievements";
@@ -48,13 +49,6 @@ export function Photo({ src, name, size }: { src: string | null; name: string; s
   );
 }
 
-/** How far through the 66 books, 0..100 (the level you are on counts by its XP). */
-export function journeyPct(xp: number): number {
-  const lv = levelFrom(xp);
-  if (journeyLevel(xp) >= JOURNEY_LEVELS) return 100;
-  return Math.min(100, Math.round(((lv.level - 1 + lv.into / lv.size) / JOURNEY_LEVELS) * 100));
-}
-
 function Bar({ value, max, label }: { value: number; max: number; label?: string }) {
   return (
     <div className="bbt-bar" role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-label={label}>
@@ -81,12 +75,14 @@ export function Lobby({
 }) {
   const t = useT();
   const lv = levelFrom(progress.xp);
-  const here = journeyLevel(progress.xp);
+  const here = hereLevel(progress, books);
   const book = books[here - 1];
   const bookName = shownBankBook(t, book?.id ?? "");
   const world = worldFor(boardOf(here));
   const badges = earnedAchievements(progress).length;
-  const pct = journeyPct(progress.xp);
+  const bible = bibleProgress(progress, books);
+  const pct = bible.pct;
+  const bp = book ? bookProgress(progress, book) : { done: 0, total: 0 };
   return (
     <div className="bbt-screen bbt-lobby">
       <header className="bbt-top">
@@ -104,14 +100,14 @@ export function Lobby({
           <Photo src={me.avatar} name={me.name || t("games.quick.you")} size={60} />
           <div className="min-w-0 flex-1">
             <p className="bbt-playername">{me.name || t("games.quick.you")}</p>
-            <p className="bbt-playerlevel">{t("games.quick.journeyLevel", { level: here, book: bookName })}</p>
+            <p className="bbt-playerlevel">{t("games.quick.journeyLevel", { level: lv.level, book: bookName })}</p>
           </div>
           <span className="bbt-xppill">⭐ {progress.xp.toLocaleString()} XP</span>
         </div>
         <div className="bbt-progline">
           <span>{t("games.bbt.journeyPct", { pct })}</span>
           <span>
-            {here}/{JOURNEY_LEVELS}
+            {bible.done}/{bible.total}
           </span>
         </div>
         <Bar value={pct} max={100} />
@@ -142,7 +138,7 @@ export function Lobby({
         <span className="bbt-herocta">
           ▶ {t("games.bbt.continue", { book: bookName })}
           <span className="bbt-herolv">
-            {lv.into}/{lv.size} XP
+            {bp.done}/{bp.total}
           </span>
         </span>
       </button>
@@ -216,10 +212,11 @@ function curve(points: Array<[number, number]>): string {
 }
 
 export function JourneyMap({
-  books, xp, shown, me, loading, error, onBack, onOpenLevel, onSettings,
+  books, xp, progress, shown, me, loading, error, onBack, onOpenLevel, onSettings,
 }: {
   books: Book[];
   xp: number;
+  progress: QuickProgress;
   /** The level the photo stands on (behind the real one while it hops forward after a round). */
   shown: number;
   me: Me;
@@ -235,8 +232,12 @@ export function JourneyMap({
   const [world, setWorld] = useState(boardOf(here));
   const [picker, setPicker] = useState(false);
   const book = (l: number) => shownBankBook(t, books[l - 1]?.id ?? "");
-  const lv = levelFrom(xp);
-  const atEnd = journeyLevel(xp) >= JOURNEY_LEVELS;
+  const pctOf = (l: number) => {
+    const b = books[l - 1];
+    const p = b ? bookProgress(progress, b) : { done: 0, total: 0 };
+    return { ...p, complete: p.total > 0 && p.done >= p.total };
+  };
+  const hp = pctOf(here);
   const top = (el: Element, sc: HTMLElement) => el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
 
   const scrollToLevel = (level: number, smooth: boolean) => {
@@ -318,16 +319,18 @@ export function JourneyMap({
                 </p>
                 {levels.map((L, k) => {
                   const [x, y] = stones[k];
-                  const done = L < here;
+                  // Every book is open (Louis, 2026-12-22); a gold stone is a book with every chapter done.
+                  const p = pctOf(L);
+                  const done = p.complete;
                   const isHere = L === here;
-                  const state = isHere ? "is-here" : done ? "is-done" : "is-locked";
+                  const state = isHere ? "is-here" : done ? "is-done" : "is-open";
                   return (
                     <div key={L} className="bbt-stop" style={{ left: `${x}%`, top: `${y}%`, width: art ? `${PAINTED_STONE_W[k]}%` : undefined }} data-level={L}>
                       <button
                         type="button"
-                        className={`bbt-node ${state} ${L === here - 1 ? "qt-check-pop" : ""}`}
+                        className={`bbt-node ${state}`}
                         disabled={loading}
-                        aria-label={done || isHere ? t("games.quick.playLevel", { level: L, book: book(L) }) : t("games.quick.locked", { level: L, book: book(L) })}
+                        aria-label={`${book(L)}: ${t("games.bbt.chaptersOf", { done: p.done, total: p.total })}`}
                         onClick={() => onOpenLevel(L)}
                       >
                         {isHere ? (
@@ -346,8 +349,8 @@ export function JourneyMap({
                         )}
                       </button>
                       <span className="bbt-nodename">
-                        {done || isHere ? "" : "🔒 "}
                         {book(L)}
+                        {!done && p.done ? <em className="bbt-nodepct"> {Math.floor((p.done / p.total) * 100)}%</em> : null}
                       </span>
                     </div>
                   );
@@ -378,11 +381,10 @@ export function JourneyMap({
         <div className="bbt-picker" role="dialog" aria-label={t("games.bbt.worlds")}>
           {WORLDS.map((wd) => {
             const levels = worldLevels(wd.board);
-            const cur = journeyLevel(xp);
-            const state = levels[levels.length - 1] < cur ? "is-done" : levels[0] <= cur ? "is-here" : "is-locked";
+            const state = levels.every((l) => pctOf(l).complete) ? "is-done" : levels.includes(here) ? "is-here" : "";
             return (
               <button key={wd.board} type="button" className={`bbt-pick ${state} ${wd.board === world ? "is-on" : ""}`} onClick={() => goWorld(wd.board)}>
-                <span className="bbt-picknum">{state === "is-done" ? "✓" : state === "is-locked" ? "🔒" : wd.board}</span>
+                <span className="bbt-picknum">{state === "is-done" ? "✓" : wd.board}</span>
                 <span className="min-w-0 flex-1 text-left">
                   <span className="bbt-pickname">{t(wd.nameKey)}</span>
                   <span className="bbt-pickbooks">
@@ -398,12 +400,12 @@ export function JourneyMap({
       <footer className="bbt-mapfoot">
         <div className="bbt-footcard">
           <div className="bbt-progline">
-            <span>{t("games.quick.journeyLevel", { level: journeyLevel(xp), book: book(journeyLevel(xp)) })}</span>
-            <span>{atEnd ? "🏆" : `${lv.into} / ${lv.size} XP`}</span>
+            <span>{book(here)}</span>
+            <span>{hp.complete ? "🏆" : t("games.bbt.chaptersOf", { done: hp.done, total: hp.total })}</span>
           </div>
-          <Bar value={atEnd ? 1 : lv.into} max={atEnd ? 1 : lv.size} />
+          <Bar value={hp.done} max={Math.max(1, hp.total)} />
         </div>
-        <button type="button" className="bbt-playbtn" disabled={loading} onClick={() => onOpenLevel(journeyLevel(xp))}>
+        <button type="button" className="bbt-playbtn" disabled={loading} onClick={() => onOpenLevel(here)}>
           ▶ {t("games.bbt.play")}
         </button>
         {error ? <p className="bbt-error">{error}</p> : null}
@@ -635,63 +637,82 @@ export function HowSheet({ onClose }: { onClose: () => void }) {
 /* ---------- Screen 3: the level preview ---------- */
 
 export function LevelSheet({
-  level, books, xp, loading, error, onPlay, onClose,
+  level, books, progress, here, loading, error, onPlayChapter, onPlayMix, onClose,
 }: {
   level: number;
   books: Book[];
-  xp: number;
+  progress: QuickProgress;
+  /** Where your photo stands, for the "You are here" tag. */
+  here: number;
   loading: boolean;
   error: string | null;
-  onPlay: () => void;
+  onPlayChapter: (chapter: number, level: ClueLevel) => void;
+  onPlayMix: () => void;
   onClose: () => void;
 }) {
   const t = useT();
-  const cur = journeyLevel(xp);
   const b = books[level - 1];
   const name = shownBankBook(t, b?.id ?? "");
-  const nextName = level < JOURNEY_LEVELS ? shownBankBook(t, books[level]?.id ?? "") : "";
-  const lv = levelFrom(xp);
-  const state = level < cur ? "done" : level === cur ? "here" : "locked";
+  const bp = b ? bookProgress(progress, b) : { done: 0, total: 0 };
+  const complete = !!b && bookComplete(progress, b);
+  // Opens on the first chapter you have not done yet.
+  const [pick, setPick] = useState(() => (b ? firstOpenChapter(progress, b) : 1));
+  const state = complete ? "done" : level === here ? "here" : null;
   const world = worldFor(boardOf(level));
   return (
     <Sheet onClose={onClose}>
       <div className="bbt-levelart" style={{ "--scene": `url(${bookScene(b?.id ?? "genesis").phone})` } as CSSProperties}>
-        <span className={`bbt-status is-${state}`}>
-          {state === "done" ? `✓ ${t("games.bbt.statusDone")}` : state === "here" ? `● ${t("games.bbt.statusHere")}` : `🔒 ${t("games.bbt.statusLocked")}`}
-        </span>
+        {state ? (
+          <span className={`bbt-status is-${state}`}>{state === "done" ? `✓ ${t("games.bbt.statusDone")}` : `● ${t("games.bbt.statusHere")}`}</span>
+        ) : null}
         <p className="bbt-eyebrow">
-          {t("games.quick.levelN", { level })} · {t(world.nameKey)}
+          {t("games.bbt.bookN", { n: level })} · {t(world.nameKey)}
         </p>
         <p className="bbt-levelname">{name}</p>
       </div>
       <div className="bbt-levelbody">
-        {state === "here" ? (
-          <>
-            <div className="bbt-progline">
-              <span>{t("games.quick.levelN", { level })}</span>
-              <span>
-                {lv.into} / {lv.size} XP
-              </span>
-            </div>
-            <Bar value={lv.into} max={lv.size} />
-            <p className="bbt-note">
-              {level >= JOURNEY_LEVELS ? t("games.bbt.lastBook") : t("games.bbt.toUnlock", { xp: lv.size - lv.into, book: nextName })}
-            </p>
-          </>
-        ) : state === "done" ? (
-          <p className="bbt-note">{t("games.bbt.doneNote")}</p>
-        ) : (
-          <p className="bbt-note">{t("games.bbt.lockedNote", { xp: (xpToReach(level) - xp).toLocaleString(), book: name })}</p>
-        )}
-        <p className="bbt-small">
-          ⏱ {t("games.bbt.roundInfo", { book: name })}
-        </p>
+        <div className="bbt-progline">
+          <span>{t("games.bbt.chaptersOf", { done: bp.done, total: bp.total })}</span>
+          <span>{bp.total ? Math.floor((bp.done / bp.total) * 100) : 0}%</span>
+        </div>
+        <Bar value={bp.done} max={Math.max(1, bp.total)} />
+        <p className="bbt-note">{t("games.bbt.doneHow")}</p>
+        <div className="qt-chapters bbt-sheetchapters">
+          {(b?.chapters ?? []).map((c) => {
+            const d = chapterDone(progress, b!.id, c);
+            return (
+              <button
+                key={c}
+                type="button"
+                className={`${pick === c ? "is-on" : ""} ${d ? "is-done" : ""}`}
+                aria-pressed={pick === c}
+                aria-label={`${name} ${c}${d ? ` · ${t("games.bbt.statusDone")}` : ""}`}
+                onClick={() => setPick(c)}
+              >
+                <span className="qt-chnum">{c}</span>
+                {d ? (
+                  <span className="bbt-chtick" aria-hidden="true">
+                    ✓
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+        <div className="bbt-chplay">
+          <button type="button" className="bbt-bigplay" disabled={loading || !b} onClick={() => onPlayChapter(pick, "beginner")}>
+            {loading ? t("games.quick.loading") : `▶ ${name} ${pick} · ${t("games.trivia.level.beginner")}`}
+          </button>
+          <button type="button" className="bbt-btn bbt-medium" disabled={loading || !b} onClick={() => onPlayChapter(pick, "medium")}>
+            {t("games.trivia.level.medium")}
+          </button>
+        </div>
+        <button type="button" className="qt-link bbt-mixlink" disabled={loading || !b} onClick={onPlayMix}>
+          ⏱ {t("games.bbt.mixRound", { book: name })}
+        </button>
         <div className="bbt-list is-tight">
           <SoundToggles />
         </div>
-        <button type="button" className="bbt-bigplay" disabled={state === "locked" || loading} onClick={onPlay}>
-          {loading ? t("games.quick.loading") : state === "locked" ? `🔒 ${t("games.bbt.locked")}` : `▶ ${t("games.bbt.play")}`}
-        </button>
         {error ? <p className="bbt-error">{error}</p> : null}
       </div>
     </Sheet>

@@ -277,10 +277,14 @@ export type QuickProgress = {
   bestCombo: number;
   perfects: number;
   earned: number;
+  /** Chapters whose 10 questions were finished, as "book:chapter" (since 2026-12-22). */
+  done: string[];
+  /** The book of the last round, where your photo stands on the map. */
+  lastBook: string;
 };
 
 export const PROGRESS_KEY = "bb:quick-trivia:v1";
-export const EMPTY_PROGRESS: QuickProgress = { xp: 0, best: 0, rounds: 0, powerUps: {}, seen: [], stars: {}, bestCombo: 0, perfects: 0, earned: 0 };
+export const EMPTY_PROGRESS: QuickProgress = { xp: 0, best: 0, rounds: 0, powerUps: {}, seen: [], stars: {}, bestCombo: 0, perfects: 0, earned: 0, done: [], lastBook: "" };
 
 export function cleanProgress(raw: unknown): QuickProgress {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
@@ -301,7 +305,64 @@ export function cleanProgress(raw: unknown): QuickProgress {
     bestCombo: num(r.bestCombo),
     perfects: num(r.perfects),
     earned: num(r.earned),
+    done: [...new Set((Array.isArray(r.done) ? r.done : []).filter((s): s is string => typeof s === "string" && /^[a-z0-9-]+:\d+$/.test(s)))],
+    lastBook: typeof r.lastBook === "string" && /^[a-z0-9-]+$/.test(r.lastBook) ? r.lastBook : "",
   };
+}
+
+/* ---------- chapters done (Louis, 2026-12-22) ----------
+   "every book should be unlocked already on the map ... for every chapter, you
+   have to finish ... the questions ... and that marks it as being done." Every
+   book is open; a chapter is done once its 10 questions are finished, whatever
+   the score. A chapter with a star from before this counts too. XP and levels
+   stay as the score and no longer open books. */
+
+export const doneKey = (book: string, chapter: number) => `${book}:${chapter}`;
+
+/** A chapter round counts as finished when every one of its questions was answered (not quit, not out of time). */
+export const finishedChapter = (answered: number, questions: number, quit: boolean) => !quit && questions > 0 && answered >= questions;
+
+export function chapterDone(p: Pick<QuickProgress, "done" | "stars">, book: string, chapter: number): boolean {
+  return (p.done ?? []).includes(doneKey(book, chapter)) || !!p.stars[chapterKey(book, chapter, "beginner")] || !!p.stars[chapterKey(book, chapter, "medium")];
+}
+
+export function bookProgress(p: Pick<QuickProgress, "done" | "stars">, book: { id: string; chapters: number[] }): { done: number; total: number } {
+  return { done: book.chapters.filter((c) => chapterDone(p, book.id, c)).length, total: book.chapters.length };
+}
+
+export const bookComplete = (p: Pick<QuickProgress, "done" | "stars">, book: { id: string; chapters: number[] }) => {
+  const b = bookProgress(p, book);
+  return b.total > 0 && b.done >= b.total;
+};
+
+/** Chapters done across the whole Bible, and the share of it, 0..100. */
+export function bibleProgress(p: Pick<QuickProgress, "done" | "stars">, books: Array<{ id: string; chapters: number[] }>): { done: number; total: number; pct: number } {
+  let done = 0;
+  let total = 0;
+  for (const b of books) {
+    const x = bookProgress(p, b);
+    done += x.done;
+    total += x.total;
+  }
+  return { done, total, pct: total ? Math.min(100, Math.floor((done / total) * 100)) : 0 };
+}
+
+/** Where your photo stands (1..66): the last book you played, until it is finished; then the next unfinished one. */
+export function hereLevel(p: Pick<QuickProgress, "done" | "stars" | "lastBook">, books: Array<{ id: string; chapters: number[] }>): number {
+  if (!books.length) return 1;
+  const last = books.findIndex((b) => b.id === p.lastBook);
+  if (last >= 0 && !bookComplete(p, books[last])) return last + 1;
+  const from = Math.max(0, last);
+  for (let k = 0; k < books.length; k += 1) {
+    const i = (from + k) % books.length;
+    if (!bookComplete(p, books[i])) return i + 1;
+  }
+  return Math.max(1, last + 1);
+}
+
+/** The first chapter of a book not done yet (its first when all are). */
+export function firstOpenChapter(p: Pick<QuickProgress, "done" | "stars">, book: { id: string; chapters: number[] }): number {
+  return book.chapters.find((c) => !chapterDone(p, book.id, c)) ?? book.chapters[0] ?? 1;
 }
 
 /* ---------- the journey: 66 levels, one per book ---------- */

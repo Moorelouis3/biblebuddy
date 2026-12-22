@@ -6,7 +6,7 @@
 import type { BankItem } from "../lib/clueGame/engine";
 import {
   POWER_UP_IDS, ROUND_MS, cleanProgress, drawPowerUp, earnsPowerUp, earnsTime, isMilestone, chapterAfter, chapterKey, chapterRound, nextChapter,
-  levelFrom, levelSize, addHeld, spendHeld, heldCount, orderPool, starsFor, usable, wrongToRemove, xpFor, journeyLevel, boardOf, levelsOnBoard, BOARD_COUNT, JOURNEY_LEVELS, bookRound, stonesFor, DOCK_ORDER, inventoryOrder,
+  levelFrom, levelSize, addHeld, spendHeld, heldCount, orderPool, starsFor, usable, wrongToRemove, xpFor, journeyLevel, boardOf, levelsOnBoard, BOARD_COUNT, JOURNEY_LEVELS, bookRound, stonesFor, DOCK_ORDER, inventoryOrder, finishedChapter, chapterDone, bookProgress, bibleProgress, hereLevel, firstOpenChapter, EMPTY_PROGRESS,
 } from "../lib/clueGame/quickStudy";
 
 let failed = 0;
@@ -60,7 +60,7 @@ check("a short level is topped up from the chapter's other levels", (() => { con
 check("a round never has the same question twice", new Set(chapterRound(ch, 3, "medium", [], rand).map((q) => q.id)).size === 10);
 const ordered = orderPool(items, ["e0", "e1"], rand);
 check("questions seen lately come last", ordered.slice(-2).every((q) => q.id === "e0" || q.id === "e1") && ordered.length === items.length);
-check("saved progress is cleaned", JSON.stringify(cleanProgress({ xp: -5, powerUps: { red_sea: 2, bogus: 4, grace: 40 }, seen: [1, "a"] })) === JSON.stringify({ xp: 0, best: 0, rounds: 0, powerUps: { red_sea: 2, grace: 9 }, seen: ["a"], stars: {}, bestCombo: 0, perfects: 0, earned: 0 }));
+check("saved progress is cleaned", JSON.stringify(cleanProgress({ xp: -5, powerUps: { red_sea: 2, bogus: 4, grace: 40 }, seen: [1, "a"], done: ["mark:4", "mark:4", "bad key", 3], lastBook: "mark" })) === JSON.stringify({ xp: 0, best: 0, rounds: 0, powerUps: { red_sea: 2, grace: 9 }, seen: ["a"], stars: {}, bestCombo: 0, perfects: 0, earned: 0, done: ["mark:4"], lastBook: "mark" }));
 check("chapter stars are kept and cleaned", JSON.stringify(cleanProgress({ stars: { "genesis:3:beginner": 2, "genesis:3:medium": 9, "bad key": 1, "exodus:1:hard": 2 } }).stars) === '{"genesis:3:beginner":2,"genesis:3:medium":3}');
 check("old list-shaped power-ups are dropped", JSON.stringify(cleanProgress({ powerUps: ["fire"] }).powerUps) === "{}");
 check("a power-up is added and spent", (() => { const h = addHeld({}, "sling").held; return h.sling === 1 && spendHeld(h, "sling").sling === 0 && heldCount(h) === 1; })());
@@ -76,6 +76,12 @@ check("power-up row: nothing held shows the commonest first, all grey", JSON.str
 check("power-up row: the newest earned sits at the front, held ones before grey ones", JSON.stringify(inventoryOrder({ grace: 1, red_sea: 2 }, ["grace"]).slice(0, 2)) === '["grace","red_sea"]');
 check("power-up row: using the last one sends it back among the grey ones", (() => { const o = inventoryOrder({ red_sea: 1 }, ["grace", "red_sea"]); return o[0] === "red_sea" && o.indexOf("grace") === DOCK_ORDER.filter((x) => x !== "red_sea").indexOf("grace") + 1; })());
 check("power-up row: every power-up shows exactly once", (() => { const o = inventoryOrder({ sling: 3, grace: 1 }, ["grace", "grace", "sling"]); return o.length === 7 && new Set(o).size === 7; })());
+const P = (done: string[], lastBook = "", stars: Record<string, number> = {}) => ({ ...EMPTY_PROGRESS, done, lastBook, stars });
+check("map: a chapter is done once all its questions are answered, whatever the score", finishedChapter(10, 10, false) && !finishedChapter(9, 10, false) && !finishedChapter(10, 10, true));
+check("map: a chapter with an old star counts as done", chapterDone(P([], "", { [chapterKey("genesis", 2, "medium")]: 1 }), "genesis", 2));
+check("map: book and Bible progress count chapters done", bookProgress(P(["genesis:1", "genesis:3"]), BOOKS[0]).done === 2 && bibleProgress(P(["genesis:1", "exodus:2"]), BOOKS).pct === 40);
+check("map: you stand on the last book you played until it is finished", hereLevel(P(["genesis:1"], "exodus"), BOOKS) === 2 && hereLevel(P(["exodus:1", "exodus:2"], "exodus"), BOOKS) === 1 && hereLevel(P([]), BOOKS) === 1);
+check("map: a book opens on its first chapter not done", firstOpenChapter(P(["genesis:1"]), BOOKS[0]) === 2);
 if (failed) {
   console.log(`\n${failed} check(s) FAILED.`);
   process.exit(1);
