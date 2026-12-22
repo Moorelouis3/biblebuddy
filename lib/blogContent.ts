@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-34-explained",
+    title: "2 Chronicles 34 Explained: Josiah and the Book That Was Lost",
+    description:
+      "2 Chronicles 34 explained verse by verse: Josiah seeking God as a teenager, the lost book of the law Hilkiah finds, and Huldah the prophetess.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-34-explained",
+    publishedAt: "2026-12-22",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 34 Explained 📖",
+      content:
+        "An eight year old inherits a broken palace.\nHe grows up nothing like the men before him.\n\n📌 Josiah seeks God as a teenager, years before anyone finds a missing book.\n\n📖 A priest finds a lost scroll during temple repairs.\n📖 The king tears his own clothes hearing it read.\n📖 A prophetess named Huldah tells him what comes next.\n\nNew article on:\n🟢 the **reform** that started before the book was found\n🟢 why hearing it made him **weep**\n🟢 what Huldah's **promise** actually meant\n\nHave you obeyed part of God's word while leaving some of it unread? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-33-explained",
     title: "2 Chronicles 33 Explained: Manasseh's Chains and Repentance",
     description:
