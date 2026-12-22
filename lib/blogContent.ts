@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-32-explained",
+    title: "2 Chronicles 32 Explained: Siege, Sickness, and Pride",
+    description:
+      "2 Chronicles 32 explained verse by verse: Sennacherib's siege, the angel that destroys his army, Hezekiah's sickness, his pride, and the test God left him to face alone.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-32-explained",
+    publishedAt: "2026-12-22",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 32 Explained 📖",
+      content:
+        "Assyria surrounds Jerusalem.\nOne prayer later, the army is gone.\n\n📌 Hezekiah survives an empire, then almost loses to his own healed heart.\n\n📖 An angel ends the siege in one night.\n📖 Hezekiah gets proud right after he is healed.\n📖 God steps back on purpose to test what is really in his heart.\n\nNew article on:\n🟢 the **siege** no battle was fought to win\n🟢 why **pride** showed up right after deliverance\n🟢 what it means that God **left him, to try him**\n\nWhere might success be lifting your own heart up right now? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-31-explained",
     title: "2 Chronicles 31 Explained: Hezekiah's System After the Feast",
     description:
