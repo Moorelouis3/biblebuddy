@@ -56,7 +56,7 @@ import { LEVEL_PICKER, LEVEL_POINTS, type ClueLevel } from "@/lib/clueGame/types
 import { bookItems, booksWithQuestions, chaptersWithQuestions, loadBook } from "@/lib/clueGame/bank";
 import {
   CHAPTER_LEVELS, COMBO_BONUS_MS, COUNT_IN, COUNT_STEP_MS, DOUBLE_XP_ANSWERS, EMPTY_PROGRESS, FREEZE_MS, NEXT_AFTER_RIGHT_MS,
-  NEXT_AFTER_WRONG_MS, POWER_UPS, POWER_UP_IDS, PROGRESS_KEY, ROUND_MS, TIME_BONUS_MS, addHeld, chapterAfter, chapterKey,
+  NEXT_AFTER_WRONG_MS, POWER_UPS, POWER_UP_IDS, PROGRESS_KEY, ROUND_MS, TIME_BONUS_MS, addHeld, inventoryOrder, chapterAfter, chapterKey,
   chapterRound, bookRound, boardOf, journeyLevel, JOURNEY_LEVELS, cleanProgress, drawPowerUp, earnsPowerUp, earnsTime, isMilestone, levelFrom, nextChapter, powerUpArt, powerUpSmall,
   shuffledChoices, spendHeld, starsFor, usable, wrongToRemove, xpFor, type ChapterLevel, type Held, type PowerUpId, type QuickProgress,
 } from "@/lib/clueGame/quickStudy";
@@ -231,8 +231,8 @@ function LevelBar({ xp, label }: { xp: number; label?: string }) {
 
 /** One power-up card: its picture (or emoji until the art lands), its name, how many you hold. */
 function PowerCard({
-  id, count, onUse, wobble, size = "big", slotRef, bump,
-}: { id: PowerUpId; count: number; onUse?: () => void; wobble?: boolean; size?: "big" | "small"; slotRef?: (el: HTMLElement | null) => void; bump?: boolean }) {
+  id, count, onUse, wobble, size = "big", slotRef, bump, dataId,
+}: { id: PowerUpId; count: number; onUse?: () => void; wobble?: boolean; size?: "big" | "small"; slotRef?: (el: HTMLElement | null) => void; bump?: boolean; dataId?: string }) {
   const t = useT();
   // The sticker carries its own title, so with art in the name is only read out, not printed.
   const art = size === "small" ? powerUpSmall(id) : powerUpArt(id);
@@ -254,7 +254,7 @@ function PowerCard({
   const cls = `qt-pc qt-pc-${size} ${art ? "has-art" : ""} ${count ? "is-held" : "is-empty"} ${wobble ? "qt-wobble" : ""} ${bump ? "bbt-got" : ""}`;
   if (!onUse) return <div className={cls} title={`${name}: ${t(`games.quick.puText.${id}` as MessageKey)}`}>{body}</div>;
   return (
-    <button type="button" ref={slotRef} className={cls} disabled={!count} aria-label={`${name}, ${count}: ${t(`games.quick.puText.${id}` as MessageKey)}`} onClick={onUse}>
+    <button type="button" ref={slotRef} data-pu={dataId} className={cls} disabled={!count} aria-label={`${name}, ${count}: ${t(`games.quick.puText.${id}` as MessageKey)}`} onClick={onUse}>
       {body}
     </button>
   );
@@ -306,7 +306,13 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
   const [fly, setFly] = useState<{ id: PowerUpId; key: number; x: number; y: number; size: number; dx: number; dy: number } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [got, setGot] = useState<PowerUpId | null>(null);
+  /** Earned but its picture has not landed yet: its card keeps the old count until then, so the number only goes up. */
+  const [landing, setLanding] = useState<PowerUpId | null>(null);
   const slots = useRef<Partial<Record<PowerUpId, HTMLElement | null>>>({});
+  /** Power-ups earned, most recent first, and a tick per earn: the row sorts by it and slides back to show the new one. */
+  const [recent, setRecent] = useState<{ ids: PowerUpId[]; tick: number }>({ ids: [], tick: 0 });
+  const rowRef = useRef<HTMLDivElement>(null);
+  const rowX = useRef(new Map<string, number>());
   const [shownJourney, setShownJourney] = useState<number | null>(null);
   const [progress, setProgress] = useState<QuickProgress>(EMPTY_PROGRESS);
   const progressRef = useRef(progress);
@@ -648,6 +654,7 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
     setSheet(null);
     setLevelSheet(null);
     setFly(null);
+    setLanding(null);
     // A round is a history entry of its own, so the back button leaves it (Play again reuses it).
     if (!em && topEntry() !== "play") pushEntry("play");
     setPops([]);
@@ -786,6 +793,7 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
         if (won) {
           // Saved at once (a round that ends now still keeps it); the picture then flies to its slot.
           setHeld(held);
+          setRecent((p) => ({ ids: [won, ...p.ids.filter((x) => x !== won)], tick: p.tick + 1 }));
           r.earned += 1;
           window.setTimeout(() => quickSound.earned(), 250);
           triviaHaptic("success");
@@ -794,16 +802,21 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
           window.setTimeout(() => pop("earned", t(`games.quick.pu.${won}` as MessageKey), 1600, powerUpArt(won), won), after);
           wait = Math.max(wait + 500, after + 1500);
           if (!calmOn()) {
+            setLanding(won);
             window.setTimeout(() => {
               const slot = slots.current[won]?.getBoundingClientRect();
               const stage = stageRef.current?.getBoundingClientRect();
-              if (!slot || !stage) return;
+              if (!slot || !stage) {
+                setLanding(null);
+                return;
+              }
               // It leaves from the middle of the space under the answers, where its card was showing.
               const x = stage.left + stage.width / 2;
               const y = stage.top + stage.height * 0.42;
               setFly({ id: won, key: Date.now(), x, y, size: Math.min(240, Math.max(120, stage.height * 0.65)), dx: slot.left + slot.width / 2 - x, dy: slot.top + slot.height / 2 - y });
               window.setTimeout(() => {
                 setFly(null);
+                setLanding(null);
                 setGot(won);
                 window.setTimeout(() => setGot(null), 650);
               }, 760);
@@ -946,6 +959,35 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
   const css = <style>{QT_CSS + BBT_CSS}</style>;
   const r = R.current;
   const held = progress.powerUps;
+  const dock = inventoryOrder(held, recent.ids);
+  const dockKey = dock.join(",");
+  // A card that changes place slides there instead of jumping, and taps wait until it has landed,
+  // so a moving card is never pressed by accident.
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const before = rowX.current;
+    const after = new Map<string, number>();
+    let moved = false;
+    for (const el of Array.from(row.children) as HTMLElement[]) {
+      const id = el.dataset.pu;
+      if (!id) continue;
+      after.set(id, el.offsetLeft);
+      const was = before.get(id);
+      if (was === undefined || was === el.offsetLeft || calmOn()) continue;
+      moved = true;
+      el.animate([{ transform: `translateX(${was - el.offsetLeft}px)` }, { transform: "none" }], { duration: 450, easing: "cubic-bezier(.3,1.2,.5,1)" });
+    }
+    rowX.current = after;
+    if (!moved) return;
+    row.classList.add("is-moving");
+    const id = window.setTimeout(() => row.classList.remove("is-moving"), 460);
+    return () => window.clearTimeout(id);
+  }, [dockKey]);
+  // A new one is always in sight: the row slides back to the front, where it now sits.
+  useEffect(() => {
+    if (recent.tick) rowRef.current?.scrollTo({ left: 0, behavior: calmOn() ? "auto" : "smooth" });
+  }, [recent.tick]);
   const sheets = (
     <>
       {sheet === "settings" ? <SettingsSheet onClose={() => setSheet(null)} onCalm={setCalm} /> : null}
@@ -1532,13 +1574,15 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
             book: shownBankBook(t, books[journeyLevel(progress.xp + (r?.xp ?? 0)) - 1]?.id ?? ""),
           })}
         />
-        <div className="qt-inventory" aria-label={t("games.quick.powerUps")}>
-          {POWER_UP_IDS.map((id) => (
+        {/* One row you swipe (Louis, 2026-12-22): what you hold first, the newest at the front, the greyed ones after. */}
+        <div className="qt-inventory bbt-row" aria-label={t("games.quick.powerUps")} ref={rowRef}>
+          {dock.map((id) => (
             <PowerCard
               key={id}
+              dataId={id}
               id={id}
               // While a new one is still flying in, its slot shows the count before it lands.
-              count={Math.max(0, (held[id] || 0) - (fly?.id === id ? 1 : 0))}
+              count={Math.max(0, (held[id] || 0) - (landing === id ? 1 : 0))}
               wobble={wobble === id}
               bump={got === id}
               slotRef={(el) => {

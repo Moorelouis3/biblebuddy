@@ -6,7 +6,7 @@
 import type { BankItem } from "../lib/clueGame/engine";
 import {
   POWER_UP_IDS, ROUND_MS, cleanProgress, drawPowerUp, earnsPowerUp, earnsTime, isMilestone, chapterAfter, chapterKey, chapterRound, nextChapter,
-  levelFrom, levelSize, addHeld, spendHeld, heldCount, orderPool, starsFor, usable, wrongToRemove, xpFor, journeyLevel, boardOf, levelsOnBoard, BOARD_COUNT, JOURNEY_LEVELS, bookRound, stonesFor,
+  levelFrom, levelSize, addHeld, spendHeld, heldCount, orderPool, starsFor, usable, wrongToRemove, xpFor, journeyLevel, boardOf, levelsOnBoard, BOARD_COUNT, JOURNEY_LEVELS, bookRound, stonesFor, DOCK_ORDER, inventoryOrder,
 } from "../lib/clueGame/quickStudy";
 
 let failed = 0;
@@ -72,6 +72,10 @@ check("everyone starts at Genesis", journeyLevel(0) === 1 && journeyLevel(levelS
 check("the journey stops at Revelation", journeyLevel(10_000_000) === 66);
 check("every board has 6 stones", Array.from({ length: 11 }, (_, i) => stonesFor(i + 1).length).every((n) => n === 6));
 check("a book round is Easy and Medium only, no repeats", (() => { const b = bookRound(items, [], rand); return b.every((q) => q.level !== "hard") && new Set(b.map((q) => q.id)).size === b.length && b.length > 0; })());
+check("power-up row: nothing held shows the commonest first, all grey", JSON.stringify(inventoryOrder({}, [])) === JSON.stringify(DOCK_ORDER) && DOCK_ORDER.length === 7 && DOCK_ORDER[0] === "sling");
+check("power-up row: the newest earned sits at the front, held ones before grey ones", JSON.stringify(inventoryOrder({ grace: 1, red_sea: 2 }, ["grace"]).slice(0, 2)) === '["grace","red_sea"]');
+check("power-up row: using the last one sends it back among the grey ones", (() => { const o = inventoryOrder({ red_sea: 1 }, ["grace", "red_sea"]); return o[0] === "red_sea" && o.indexOf("grace") === DOCK_ORDER.filter((x) => x !== "red_sea").indexOf("grace") + 1; })());
+check("power-up row: every power-up shows exactly once", (() => { const o = inventoryOrder({ sling: 3, grace: 1 }, ["grace", "grace", "sling"]); return o.length === 7 && new Set(o).size === 7; })());
 if (failed) {
   console.log(`\n${failed} check(s) FAILED.`);
   process.exit(1);

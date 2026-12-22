@@ -175,6 +175,21 @@ export function drawPowerUp(rand: number): PowerUpId {
 export type Held = Partial<Record<PowerUpId, number>>;
 export const heldCount = (held: Held) => POWER_UP_IDS.reduce((n, id) => n + (held[id] || 0), 0);
 /** One more of a kind, at most MAX_HELD; a full kind draws another that has room. */
+/** The power-ups that drop most often first, so an empty bar starts with the usual ones. */
+export const DOCK_ORDER: PowerUpId[] = [...POWER_UP_IDS].sort((a, b) => POWER_UPS[b].weight - POWER_UPS[a].weight);
+
+/**
+ * The order of the power-up row (Louis, 2026-12-22: "a living inventory"):
+ * the ones you hold, the most recently earned first, then the rest you hold,
+ * then the ones you have none of, greyed, in DOCK_ORDER. `recent` is most
+ * recent first. Using your last one sends it back among the greyed ones.
+ */
+export function inventoryOrder(held: Held, recent: PowerUpId[]): PowerUpId[] {
+  const has = (id: PowerUpId) => (held[id] || 0) > 0;
+  const first = recent.filter((id, i) => has(id) && recent.indexOf(id) === i);
+  return [...first, ...DOCK_ORDER.filter((id) => has(id) && !first.includes(id)), ...DOCK_ORDER.filter((id) => !has(id))];
+}
+
 export function addHeld(held: Held, id: PowerUpId): { held: Held; got: PowerUpId | null } {
   const pick = (held[id] || 0) < MAX_HELD ? id : POWER_UP_IDS.find((p) => (held[p] || 0) < MAX_HELD);
   if (!pick) return { held, got: null };
