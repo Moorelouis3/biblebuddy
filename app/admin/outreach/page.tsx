@@ -293,9 +293,37 @@ export default function OutreachPage() {
         </div>
       </div>
 
-      <div className={`mt-4 rounded-xl p-3 text-sm ${data.setup.notSending ? "bg-amber-50 text-amber-900" : "bg-green-50 text-green-900"}`}>
-        {data.setup.notSending ? <><b>Not sending:</b> {data.setup.notSending}</> : <><b>Sending</b> three emails an hour, up to {s.per_day} a day.</>}
-        {!data.gmail.connected && <span className="ml-2">· Gmail not connected, so replies are not read.</span>}
+      {/* Louis, 2026-12-22: "a switch at the top that says status: Running / Paused (reason)". */}
+      <div className={`mt-4 flex flex-wrap items-center gap-3 rounded-xl border-2 p-4 ${data.setup.notSending ? "border-amber-300 bg-amber-50 text-amber-900" : "border-green-300 bg-green-50 text-green-900"}`}>
+        <span className={`h-3 w-3 shrink-0 rounded-full ${data.setup.notSending ? "bg-amber-500" : "animate-pulse bg-green-500"}`} />
+        <div className="min-w-0 flex-1">
+          <div className="text-lg font-bold">
+            Status: {data.setup.notSending ? "Paused" : "Running"}
+          </div>
+          <div className="text-sm">
+            {!data.setup.notSending
+              ? `Sending three emails an hour, up to ${s.per_day} a day.`
+              : !s.auto_send && !s.paused_reason
+                ? "Switched off. Turn it on to start sending again."
+                : data.setup.notSending}
+            {s.last_run_at && <> Last run {ago(s.last_run_at)}{s.last_report ? `: ${s.last_report.sent} sent` : ""}.</>}
+            {!data.gmail.connected && <> Gmail not connected, so replies are not read.</>}
+          </div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={s.auto_send}
+          aria-label={s.auto_send ? "Pause sending" : "Start sending"}
+          disabled={busy}
+          onClick={() => act({ action: "settings", auto_send: !s.auto_send }, () => (s.auto_send ? "Paused. No more emails until you switch it back on." : "Running. Emails go out at the next hourly run."))}
+          className="flex items-center gap-2 text-sm font-semibold disabled:opacity-50"
+        >
+          <span className={`relative inline-block h-7 w-12 rounded-full transition-colors ${s.auto_send ? "bg-green-500" : "bg-gray-300"}`}>
+            <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${s.auto_send ? "left-[22px]" : "left-0.5"}`} />
+          </span>
+          {s.auto_send ? "On" : "Off"}
+        </button>
       </div>
       {msg && <p className="mt-3 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">{msg}</p>}
       {error && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
