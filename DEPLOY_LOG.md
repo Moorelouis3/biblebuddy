@@ -194,3 +194,4 @@
 2026-12-21T09:02:39Z | 16 commits | Bible Trivia overhaul (full new round for Weekly/challenges/chapter trivia/live rooms, 11 painted worlds, wrong-answer stickers, instant right/wrong in rooms), church outreach list redesign (theme-coloured cards, replies/sent-first sort), 2 Chronicles 26-28 Explained chapter library entries, and an iPhone app-switch network-error logging bug fix
 2026-12-21T17:02:13Z | 7 commits | 2 Chronicles 29-30 Explained chapter library entries (start + explained, verify-live check) and the church outreach letter V2 (bounces no longer pause sending)
 2026-12-22T09:01:57Z | 9 commits | 2 Chronicles 31/32/33 Explained chapter articles, outreach dashboard status bar toggle, dinosaurs-in-the-Bible blog post
+2026-12-22T17:02:03Z | 7 commits | 2 Chronicles 34 & 35 chapter library pages, Bible Trivia theme-color + power-up row redesign
