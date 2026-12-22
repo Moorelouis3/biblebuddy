@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-35-explained",
+    title: "2 Chronicles 35 Explained: Josiah's Last Passover and Death",
+    description:
+      "2 Chronicles 35 explained verse by verse: Josiah's greatest Passover since Samuel, the warning from Necho he ignored, and his death at Megiddo.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-35-explained",
+    publishedAt: "2026-12-22",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 35 Explained 📖",
+      content:
+        "A king throws the greatest Passover in centuries.\nThen he walks onto a battlefield that was not his.\n\n📌 Josiah gets almost everything right, then makes one fatal choice.\n\n📖 He gives tens of thousands of animals for the feast.\n📖 A pagan king warns him with a message from God.\n📖 Josiah ignores it and dies at Megiddo.\n\nNew article on:\n🟢 the **Passover** bigger than anything since Samuel\n🟢 why a warning came from **Necho**, not a prophet\n🟢 what Josiah's death actually **cost** the nation\n\nHave you ever ignored a true warning because of who said it? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-34-explained",
     title: "2 Chronicles 34 Explained: Josiah and the Book That Was Lost",
     description:
