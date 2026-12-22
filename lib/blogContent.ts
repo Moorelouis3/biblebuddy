@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-33-explained",
+    title: "2 Chronicles 33 Explained: Manasseh's Chains and Repentance",
+    description:
+      "2 Chronicles 33 explained verse by verse: Manasseh's worst evil yet, his capture to Babylon, the prayer that brought him back, and Amon's short reign.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-33-explained",
+    publishedAt: "2026-12-22",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 33 Explained 📖",
+      content:
+        "Judah's best king just died.\nHis son fills the temple with idols.\n\n📌 Manasseh does the worst evil in the book, then prays from chains in Babylon.\n\n📖 He sacrifices his own children to a false god.\n📖 Assyria drags him away in chains and fetters.\n📖 His son watches the whole story and still chooses the idols.\n\nNew article on:\n🟢 the **prayer** prayed from a foreign prison\n🟢 why repentance could not undo everything it **taught**\n🟢 the son who refused the one lesson in front of him\n\nIs there a prayer you have been assuming is too late to pray? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-32-explained",
     title: "2 Chronicles 32 Explained: Siege, Sickness, and Pride",
     description:
