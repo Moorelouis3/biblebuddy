@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-31-explained",
+    title: "2 Chronicles 31 Explained: Hezekiah's System After the Feast",
+    description:
+      "2 Chronicles 31 explained verse by verse: idols destroyed nationwide, Hezekiah's priestly courses, overflowing tithes, and the verdict before Assyria invades.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-31-explained",
+    publishedAt: "2026-12-22",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 31 Explained 📖",
+      content:
+        "The feast ends. The crowd does not go home quiet.\nThey go straight to tearing down idols.\n\n📌 Hezekiah turns one great Passover into a lasting system of worship.\n\n📖 The people smash idols even in towns he does not rule.\n📖 Tithes pour in for four straight months.\n📖 Twelve men get named just for managing the overflow.\n\nNew article on:\n🟢 the **priestly courses** Hezekiah rebuilds from scratch\n🟢 why **abundance**, not scarcity, becomes the problem\n🟢 the verdict right before Assyria **invades**\n\nWhat good thing in your life needs a boring structure under it? 🙏",
+    },
+  },
+  {
     slug: "are-there-dinosaurs-in-the-bible",
     title: "Are There Dinosaurs in the Bible?",
     description:
