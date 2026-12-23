@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "ezra-4-explained",
+    title: "Ezra 4 Explained: The Offer Refused and the Work Stopped",
+    description:
+      "Ezra 4 explained verse by verse: the offer to help refused, opposition under three Persian kings, and the temple work forced to a stop.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/ezra-4-explained",
+    publishedAt: "2026-12-23",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Ezra 4 Explained 📖",
+      content:
+        "Neighbors offered to help build the temple.\nZerubbabel said no.\n\n📌 Opposition rarely looks like opposition at first.\n\n📖 A friendly offer gets refused for good reason.\n📖 A tax complaint stops the work, not a religious one.\n📖 Three kings later, the work finally starts again.\n\nNew article on:\n🟢 why the offer to help got **refused**\n🟢 who **Ahasuerus** and **Artaxerxes** actually were\n🟢 why the work only **paused**, not ended\n\nHave you ever said no to help that was not really help? 🙏",
+    },
+  },
+  {
     slug: "ezra-3-explained",
     title: "Ezra 3 Explained: The Altar Rebuilt and the Foundation Laid",
     description:
