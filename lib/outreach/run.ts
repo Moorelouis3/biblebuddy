@@ -1,4 +1,5 @@
 import { randomBytes } from "crypto";
+import { Resolver } from "dns/promises";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendEmail, sesSendingEnabled } from "@/lib/email/sesSender";
 import { unsubscribeUrl } from "@/lib/email/unsubscribeLink";
@@ -131,7 +132,45 @@ export async function sendLetter(
   return { token, messageId: result.messageId };
 }
 
-/** The next church that may be written to, or null. */
+/**
+ * Can this address receive mail at all? (Louis, 2026-12-23.) 17 of the first
+ * 148 letters bounced, and the bounces count against the same email account
+ * that sends the welcome emails, so an address is looked up before it is
+ * written to: its domain must have a mail server (MX), or at least an address
+ * record, which mail servers fall back to. "no" is certain (the domain does not
+ * exist, or says it takes no mail); a slow or failed lookup is "unknown" and
+ * the church simply waits for the next run.
+ */
+export type MailCheck = "yes" | "no" | "unknown";
+export async function canReceiveMail(email: string, resolver: Pick<Resolver, "resolveMx" | "resolve4" | "resolve6"> = mailResolver()): Promise<MailCheck> {
+  const m = /^[^\s@]+@([a-z0-9-]+(\.[a-z0-9-]+)+)$/i.exec(email.trim());
+  if (!m) return "no";
+  const domain = m[1].toLowerCase();
+  const gone = (e: unknown) => ["ENOTFOUND", "ENODATA", "ENONAME"].includes((e as { code?: string })?.code || "");
+  try {
+    const mx = await resolver.resolveMx(domain);
+    if (!mx.length) return "no";
+    // RFC 7505 "null MX": the domain says outright that it takes no mail.
+    return mx.every((r) => !r.exchange || r.exchange === ".") ? "no" : "yes";
+  } catch (e) {
+    if (!gone(e)) return "unknown";
+  }
+  for (const look of [resolver.resolve4.bind(resolver), resolver.resolve6.bind(resolver)]) {
+    try {
+      if ((await look(domain)).length) return "yes";
+    } catch (e) {
+      if (!gone(e)) return "unknown";
+    }
+  }
+  return "no";
+}
+
+function mailResolver() {
+  const r = new Resolver({ timeout: 4000, tries: 2 });
+  return r;
+}
+
+/** The next church that may be written to, or null. Addresses that cannot receive mail are set aside on the way. */
 export async function nextChurch(db: SupabaseClient) {
   const { data: candidates, error } = await db
     .from("outreach_churches")
@@ -156,7 +195,19 @@ export async function nextChurch(db: SupabaseClient) {
   if (e1 || e2) throw new Error(`checks: ${(e1 || e2)!.message}`);
   const blocked = new Set([...(suppressed || []).map((r) => r.email), ...(sent || []).map((r) => r.to_email)]);
   const sentChurch = new Set((sent || []).map((r) => r.church_id));
-  return candidates.find((c) => !blocked.has(String(c.email).toLowerCase()) && !sentChurch.has(c.id)) || null;
+  let looked = 0;
+  for (const c of candidates) {
+    if (blocked.has(String(c.email).toLowerCase()) || sentChurch.has(c.id)) continue;
+    if (looked++ >= 10) return null;
+    const ok = await canReceiveMail(String(c.email));
+    if (ok === "yes") return c;
+    if (ok === "no") {
+      const reason = `No mail server for ${String(c.email).split("@")[1] || c.email}, so it would bounce (checked before sending).`;
+      await db.from("outreach_churches").update({ excluded_reason: reason }).eq("id", c.id);
+      await event(db, c.id, "skipped", reason);
+    }
+  }
+  return null;
 }
 
 /**

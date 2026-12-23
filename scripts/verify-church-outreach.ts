@@ -195,4 +195,24 @@ function guestsAreNotSignups() {
   console.log(`ok ${n} - only real accounts count as church sign-ups; the link waits for a tap`);
 }
 
-lock().then(() => guestsAreNotSignups()).then(() => console.log(`\n${n} checks passed`), (e) => { console.error(e); process.exit(1); });
+// An address is looked up before it is written to (2026-12-23), with a fake resolver here.
+async function mailCheck() {
+  const { canReceiveMail } = await import("../lib/outreach/run");
+  const err = (code: string) => Object.assign(new Error(code), { code });
+  const fake = (mx: Record<string, string[] | string>, a: Record<string, boolean | string> = {}) => ({
+    resolveMx: async (d: string) => { const v = mx[d]; if (typeof v === "string") throw err(v); if (!v) throw err("ENOTFOUND"); return v.map((exchange) => ({ exchange, priority: 10 })); },
+    resolve4: async (d: string) => { const v = a[d]; if (typeof v === "string") throw err(v); if (!v) throw err("ENODATA"); return ["1.2.3.4"]; },
+    resolve6: async () => { throw err("ENODATA"); },
+  });
+  const r = fake({ "ok.org": ["mx.ok.org"], "null.org": ["."], "noemx.org": "ENODATA", "slow.org": "ETIMEOUT" }, { "noemx.org": true });
+  assert.equal(await canReceiveMail("pastor@ok.org", r as never), "yes", "a mail server is yes");
+  assert.equal(await canReceiveMail("pastor@gone.org", r as never), "no", "a domain that does not exist is no");
+  assert.equal(await canReceiveMail("pastor@null.org", r as never), "no", "a domain that takes no mail is no");
+  assert.equal(await canReceiveMail("pastor@noemx.org", r as never), "yes", "no MX but an address record still takes mail");
+  assert.equal(await canReceiveMail("pastor@slow.org", r as never), "unknown", "a slow lookup is unknown, not no");
+  assert.equal(await canReceiveMail("not an email", r as never), "no", "a broken address is no");
+  n++;
+  console.log(`ok ${n} - an address with no mail server is skipped before it bounces`);
+}
+
+lock().then(() => guestsAreNotSignups()).then(() => mailCheck()).then(() => console.log(`\n${n} checks passed`), (e) => { console.error(e); process.exit(1); });
