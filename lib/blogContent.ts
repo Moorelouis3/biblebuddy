@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "ezra-1-explained",
+    title: "Ezra 1 Explained: Cyrus's Decree and the First Return From Exile",
+    description:
+      "Ezra 1 explained verse by verse: Cyrus's decree, Jeremiah's prophecy fulfilled, and the temple vessels returned to Jerusalem.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/ezra-1-explained",
+    publishedAt: "2026-12-23",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Ezra 1 Explained 📖",
+      content:
+        "One line from a Persian king.\nSeventy years of exile just ended.\n\n📌 God kept His word through a king who never knew Him.\n\n📖 Cyrus sends out a decree the same year he takes the throne.\n📖 Gold and silver pour in for a temple still in ruins.\n📖 Every vessel Babylon stole finally heads home.\n\nNew article on:\n🟢 why a **pagan king** fulfills a Jewish prophecy\n🟢 the exact **vessels** Babylon had taken, now counted and returned\n🟢 who **Sheshbazzar** was, and why his name matters\n\nHave you ever watched God keep a promise through someone you never expected? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-36-explained",
     title: "2 Chronicles 36 Explained: The Fall of Jerusalem and Cyrus's Decree",
     description:
