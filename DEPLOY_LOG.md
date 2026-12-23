@@ -195,3 +195,4 @@
 2026-12-21T17:02:13Z | 7 commits | 2 Chronicles 29-30 Explained chapter library entries (start + explained, verify-live check) and the church outreach letter V2 (bounces no longer pause sending)
 2026-12-22T09:01:57Z | 9 commits | 2 Chronicles 31/32/33 Explained chapter articles, outreach dashboard status bar toggle, dinosaurs-in-the-Bible blog post
 2026-12-22T17:02:03Z | 7 commits | 2 Chronicles 34 & 35 chapter library pages, Bible Trivia theme-color + power-up row redesign
+2026-12-23T09:02:03Z | 9 commits | Bible Trivia map redesign (every book open, tap a book to pick a chapter, progress counted by chapters done), 2 Chronicles 36 Explained, and Ezra 1 & 2 Explained chapter library entries
