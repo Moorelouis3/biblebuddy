@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "who-was-king-david",
+    title: "Who Was King David? The Man After God's Own Heart",
+    description:
+      "The full story of King David: shepherd, giant killer, king, and the sin that cost him everything. Why God still called him a man after His own heart.",
+    category: "Character Studies",
+    categorySlug: "character-studies",
+    canonicalPath: "/blog/who-was-king-david",
+    publishedAt: "2026-12-23",
+    readTime: "23 min read",
+    image: "/who-was-king-david-banner.png",
+    groupPost: {
+      title: "Who Was King David? The Man After God's Own Heart 📖",
+      content:
+        "A shepherd boy nobody called in from the field.\nHe became the king God called a man after His own heart.\n\n📌 David's story holds his greatest faith and his worst sin.\n\n📖 He killed Goliath with one stone, not a sword.\n📖 He refused twice to kill Saul when he had the chance.\n📖 He had a man killed to cover up an affair.\n\nNew article on:\n🟢 the full story of **King David**, from shepherd to king\n🟢 what **Thou art the man** actually cost him\n🟢 why he's still called a **man after God's own heart**\n\nHave you ever had to tell God the honest truth about something? 🙏",
+    },
+  },
+  {
     slug: "ezra-4-explained",
     title: "Ezra 4 Explained: The Offer Refused and the Work Stopped",
     description:

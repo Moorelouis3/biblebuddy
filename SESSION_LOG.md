@@ -14323,3 +14323,7 @@ Next: next scheduled run (14:30 UTC) picks up the oldest 5 of the remaining queu
 ## 2026-12-21T22:00:00Z (blog writer run)
 Article: Are There Dinosaurs in the Bible? | Words: ~3,071 | Category: Bible Insights | Status: pass
 Queue remaining: 24
+
+## 2026-12-23T22:14:00Z (blog writer run)
+Article: Who Was King David? The Man After God's Own Heart | Words: ~4,524 | Category: Character Studies | Status: pass
+Queue remaining: 23
