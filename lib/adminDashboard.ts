@@ -227,7 +227,7 @@ type AuthAccountCounts = {
   total: number;
   guests: number;
   withEmail: number;
-  /** ISO creation times for accounts made in the last ~31 days. */
+  /** ISO creation times for accounts made in the last ~31 days, guests left out. */
   recentCreatedAt: string[];
   snapshotAt: string;
 };
@@ -252,7 +252,10 @@ async function walkAuthAccounts(admin: SupabaseClient): Promise<AuthAccountCount
         total += 1;
         if (user.is_anonymous) guests += 1;
         else if (user.email) withEmail += 1;
-        if (user.created_at && Date.parse(user.created_at) >= recentSince) recentCreatedAt.push(user.created_at);
+        // Sign-ups are people with an account, not guests (Louis, 2026-12-23: the strip said
+        // 94 in a day when 9 people had signed up; the rest were church-link guests made by
+        // email scanners opening the link).
+        if (!user.is_anonymous && user.created_at && Date.parse(user.created_at) >= recentSince) recentCreatedAt.push(user.created_at);
       }
       if (users.length < 1000) break;
     }
