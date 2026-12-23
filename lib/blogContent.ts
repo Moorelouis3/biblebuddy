@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "2-chronicles-36-explained",
+    title: "2 Chronicles 36 Explained: The Fall of Jerusalem and Cyrus's Decree",
+    description:
+      "2 Chronicles 36 explained verse by verse: Judah's last four kings, the fall of Jerusalem, the Babylonian exile, and Cyrus's decree that ends the book.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/2-chronicles-36-explained",
+    publishedAt: "2026-12-23",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "2 Chronicles 36 Explained 📖",
+      content:
+        "Four kings in barely two decades.\nThen the temple itself goes up in flames.\n\n📌 Judah runs out of road, but the last line still points home.\n\n📖 Egypt and Babylon both drag a king away in chains.\n📖 God keeps sending messengers until there is no remedy left.\n📖 A pagan king from Persia gets the last word, not despair.\n\nNew article on:\n🟢 why **four kings** fall in such a short stretch\n🟢 what it means that the land finally got its **sabbaths**\n🟢 the **decree** that ends the whole book on hope\n\nHave you ever watched a long warning finally run out of patience? 🙏",
+    },
+  },
+  {
     slug: "2-chronicles-35-explained",
     title: "2 Chronicles 35 Explained: Josiah's Last Passover and Death",
     description:
