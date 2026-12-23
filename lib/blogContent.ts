@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "ezra-3-explained",
+    title: "Ezra 3 Explained: The Altar Rebuilt and the Foundation Laid",
+    description:
+      "Ezra 3 explained verse by verse: the altar rebuilt in fear, worship resumed before the temple existed, and the foundation laid to weeping and joy.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/ezra-3-explained",
+    publishedAt: "2026-12-23",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Ezra 3 Explained 📖",
+      content:
+        "No temple yet. No walls yet.\nThey built the altar first anyway.\n\n📌 Worship started before the building ever could.\n\n📖 The altar went up while enemies watched.\n📖 Sacrifices ran a full year before the foundation.\n📖 The foundation was laid to weeping and shouting at once.\n\nNew article on:\n🟢 why the **altar** came before the **temple**\n🟢 why Levites are counted from **twenty**, not thirty\n🟢 why one moment made some **weep** and others **shout**\n\nHave you ever started something small before the big thing was ready? 🙏",
+    },
+  },
+  {
     slug: "ezra-2-explained",
     title: "Ezra 2 Explained: Everyone Who Came Home From Exile",
     description:
