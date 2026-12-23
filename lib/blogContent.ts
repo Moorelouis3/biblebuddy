@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "ezra-2-explained",
+    title: "Ezra 2 Explained: Everyone Who Came Home From Exile",
+    description:
+      "Ezra 2 explained verse by verse: the census of the returning exiles, their leaders, the disqualified priests, and the gifts given for the temple.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/ezra-2-explained",
+    publishedAt: "2026-12-23",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Ezra 2 Explained 📖",
+      content:
+        "42,360 people came home from exile.\nMost of their names you have never heard.\n\n📌 God counted every family, not just the famous ones.\n\n📖 Thirty three towns and families, each one named.\n📖 Three priestly families told to wait for an answer.\n📖 Gold and silver given before the temple even existed.\n\nNew article on:\n🟢 who the **Nethinims** were\n🟢 why some priests needed the **Urim and Thummim**\n🟢 why the final count does not **add up**\n\nHave you ever wondered if God knows your name the way this list does? 🙏",
+    },
+  },
+  {
     slug: "ezra-1-explained",
     title: "Ezra 1 Explained: Cyrus's Decree and the First Return From Exile",
     description:
