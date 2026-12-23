@@ -1,3 +1,4 @@
+import { readFileSync } from "fs";
 // Offline checks for lib/outreach/churches.ts. Run: npx tsx scripts/verify-church-outreach.ts
 import assert from "node:assert/strict";
 import { tagHtmlLinks, tagTextLinks } from "../lib/email/linkTagging";
@@ -180,4 +181,18 @@ async function lock() {
   console.log(`ok ${n} - bounces do not pause sending, spam complaints do`);
 }
 
-lock().then(() => console.log(`\n${n} checks passed`), (e) => { console.error(e); process.exit(1); });
+// Scanners open the link and a guest used to appear at once (2026-12-23): guests are never
+// sign-ups, and the church page waits for a tap before it makes one.
+function guestsAreNotSignups() {
+  const route = readFileSync("app/api/outreach/signup/route.ts", "utf8");
+  const rec = readFileSync("components/EmailArrivalRecorder.tsx", "utf8");
+  const page = readFileSync("app/c/[token]/page.tsx", "utf8");
+  assert.ok(route.includes("if (user.is_anonymous || !user.email)"), "the server never counts a guest");
+  assert.ok(rec.indexOf("is_anonymous") > -1 && rec.indexOf("is_anonymous") < rec.indexOf("removeItem(CHURCH_KEY)"), "a guest keeps the click for later");
+  const effect = page.slice(page.indexOf("useEffect("), page.indexOf("const open"));
+  assert.ok(!effect.includes("ensureGuestSession") && page.includes("onClick={open}"), "the guest is made on a tap, not on load");
+  n++;
+  console.log(`ok ${n} - only real accounts count as church sign-ups; the link waits for a tap`);
+}
+
+lock().then(() => guestsAreNotSignups()).then(() => console.log(`\n${n} checks passed`), (e) => { console.error(e); process.exit(1); });

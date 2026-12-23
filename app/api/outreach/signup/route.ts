@@ -31,6 +31,8 @@ export async function POST(request: NextRequest) {
   const { data: who } = await reader.auth.getUser(token);
   const user = who.user;
   if (!user) return NextResponse.json({ ok: false }, { status: 401 });
+  // Only a real account is a sign-up, never a guest (2026-12-23).
+  if (user.is_anonymous || !user.email) return NextResponse.json({ ok: true, counted: false, reason: "guest" });
 
   const db = createClient(url, service, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: send } = await db

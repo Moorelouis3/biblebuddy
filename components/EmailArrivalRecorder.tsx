@@ -91,6 +91,10 @@ async function reportChurchSignup() {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) return;
+  // A guest is not a sign-up (2026-12-23: all 5 church "sign-ups" so far were
+  // guests made by mail scanners). Keep the click until this browser has a
+  // real account; a guest who signs up later keeps the same account.
+  if (data.session?.user?.is_anonymous || !data.session?.user?.email) return;
   try {
     window.localStorage.removeItem(CHURCH_KEY);
   } catch {
