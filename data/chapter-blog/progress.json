@@ -4,8 +4,8 @@
   "startedAt": "2026-09-17",
   "paused": false,
   "pausedReason": "Unpaused 2026-09-20 by Louis: chapter articles match what people actually search and pin, so this is the production priority again. Next: Genesis 14.",
-  "updatedAt": "2026-12-23T02:46:37.247Z",
-  "nextChapter": "Ezra 1",
+  "updatedAt": "2026-12-23T04:34:01.867Z",
+  "nextChapter": "Ezra 2",
   "chapters": {
     "genesis-1-explained": {
       "status": "published",
@@ -3036,6 +3036,11 @@
       "status": "committed",
       "startedAt": "2026-12-23T02:33:56.487Z",
       "committedAt": "2026-12-23T02:46:37.247Z"
+    },
+    "ezra-1-explained": {
+      "attempts": 1,
+      "status": "generating",
+      "startedAt": "2026-12-23T04:33:24.927Z"
     }
   },
   "priorityBooks": [
