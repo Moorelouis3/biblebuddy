@@ -14335,3 +14335,7 @@ Done: no code change this run - every one of the 11 reports traced back to a cau
 Not live yet: nothing from this run (no fix pushed). 9 commits already on main (chapter library notes, one blog post) waiting on the next scheduled deploy, Thu 10:05 Berlin (`npm run pending`).
 Still open: 14 reports left in the queue - two more connection-drop clusters (five reports on the bb-feed page, five on the Library page, both single dropped-connection moments on 29 November) plus four standalone one-offs, all auto-filed telemetry with no reporter.
 Next: next scheduled run (14:30 UTC) picks up the oldest 5 of the remaining 14, starting with the bb-feed cluster.
+
+## 2026-12-24T13:34:00Z (chapter blog writer run)
+Chapter: Ezra 9 Explained | Words: 2,879 | Status: pass
+Queue: Ezra 8 (previous run) now committed, not yet live (404 on verify-live check, <24h old, not stale). Next chapter: Ezra 10.
