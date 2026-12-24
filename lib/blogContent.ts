@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "ezra-6-explained",
+    title: "Ezra 6 Explained: The Decree Found and the Temple Finished",
+    description:
+      "Ezra 6 explained verse by verse: Darius finds Cyrus's decree, orders the temple protected and funded, and the exiles finish and dedicate God's house.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/ezra-6-explained",
+    publishedAt: "2026-12-24",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Ezra 6 Explained 📖",
+      content:
+        "A decree sat buried in a records office for decades.\nThen Darius found it, and did far more than confirm it.\n\n📌 A pagan king ended up funding and protecting God's own house.\n\n📖 The decree turned up far from where the search began.\n📖 Darius threatened execution for anyone who interfered.\n📖 The temple was finished, and Passover was kept with joy.\n\nNew article on:\n🟢 what **Cyrus's decree** actually said, word for word\n🟢 why **Darius** protected a God he didn't worship\n🟢 who else got welcomed to the **Passover** table\n\nHave you ever had an old promise catch up to you late? 🙏",
+    },
+  },
+  {
     slug: "ezra-5-explained",
     title: "Ezra 5 Explained: The Work Restarts and a Governor Asks Why",
     description:
