@@ -14327,3 +14327,11 @@ Queue remaining: 24
 ## 2026-12-23T22:14:00Z (blog writer run)
 Article: Who Was King David? The Man After God's Own Heart | Words: ~4,524 | Category: Character Studies | Status: pass
 Queue remaining: 23
+
+## 2026-12-24 (Bug Fixer run)
+Marching orders: work through open bug reports per docs/BUG_FIXER_AGENT.md.
+Today: fetched the open queue (25 open, not paused, nothing stale sitting in needs_louis/awaiting_approval - none currently visible there). Took the oldest 5 causes (11 report rows once duplicates are folded in). Three were the familiar Facebook/Meta link-preview bot hitting an old, already-replaced deployment and asking for a code file that no longer exists - already stopped from creating new reports by the bot filter shipped 21 December, these three just predate it. One was an iPhone "auth" failure that turned out to be the same app-backgrounding false alarm fixed in the monitoring code on 21 December - it hasn't recurred since 11 December, before that fix even shipped. The last was two connection-drop clusters (four checks failing together on the Study Plan page, two failing together on the Genesis 1 reading page, both single dropped-connection moments on 28 November) plus one true one-off on a blog post that never repeated.
+Done: no code change this run - every one of the 11 reports traced back to a cause already fixed earlier in December or a one-off dropped connection, not a new app bug. No reporters on any of them, so no replies were needed.
+Not live yet: nothing from this run (no fix pushed). 9 commits already on main (chapter library notes, one blog post) waiting on the next scheduled deploy, Thu 10:05 Berlin (`npm run pending`).
+Still open: 14 reports left in the queue - two more connection-drop clusters (five reports on the bb-feed page, five on the Library page, both single dropped-connection moments on 29 November) plus four standalone one-offs, all auto-filed telemetry with no reporter.
+Next: next scheduled run (14:30 UTC) picks up the oldest 5 of the remaining 14, starting with the bb-feed cluster.
