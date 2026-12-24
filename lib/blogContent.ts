@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "ezra-8-explained",
+    title: "Ezra 8 Explained: The Fast Before the Journey Home",
+    description:
+      "Ezra 8 explained verse by verse: the family roster, the missing Levites, Ezra's fast instead of a royal guard, and the treasure weighed twice.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/ezra-8-explained",
+    publishedAt: "2026-12-24",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Ezra 8 Explained 📖",
+      content:
+        "Nine hundred miles of road.\nA fortune in silver and gold.\nNo soldiers at all.\n\n📌 Ezra turned down the one thing that would have made the trip look safe.\n\n📖 He found zero Levites in the group at first.\n📖 He fasted instead of asking the king for a guard.\n📖 The treasure got weighed twice, and nothing was missing.\n\nNew article on:\n🟢 why Ezra was **ashamed** to ask for soldiers\n🟢 who **Hattush** was, and why his name matters\n🟢 how **twelve priests** got trusted with a fortune\n\nHave you ever turned down a safety net because taking it would cost your witness? 🙏",
+    },
+  },
+  {
     slug: "ezra-7-explained",
     title: "Ezra 7 Explained: The Priest Who Set His Heart to Obey",
     description:
