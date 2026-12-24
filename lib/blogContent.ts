@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "ezra-9-explained",
+    title: "Ezra 9 Explained: The Prayer That Ends With No Answer",
+    description:
+      "Ezra 9 explained verse by verse: the report of intermarriage, Ezra's torn clothes, and the raw confession that ends with no answer recorded.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/ezra-9-explained",
+    publishedAt: "2026-12-24",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Ezra 9 Explained 📖",
+      content:
+        "One report reaches Ezra.\nHe does not get a word out at first.\n\n📌 He tore his own clothes for a sin he did not commit.\n\n📖 Priests and Levites had intermarried with idol worshippers.\n📖 Ezra sat in stunned silence for hours.\n📖 His prayer just stops, with no answer recorded.\n\nNew article on:\n🟢 what **a nail in his holy place** means\n🟢 why this chapter is **not** a command to divorce\n🟢 why Ezra says **we** for a sin he did not do\n\nHave you ever carried someone else's failure like it was your own? 🙏",
+    },
+  },
+  {
     slug: "ezra-8-explained",
     title: "Ezra 8 Explained: The Fast Before the Journey Home",
     description:
