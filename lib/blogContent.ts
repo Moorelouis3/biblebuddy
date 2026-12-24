@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "ezra-5-explained",
+    title: "Ezra 5 Explained: The Work Restarts and a Governor Asks Why",
+    description:
+      "Ezra 5 explained verse by verse: Haggai and Zechariah spark the rebuilding, Governor Tatnai's questions, and the letter sent to King Darius.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/ezra-5-explained",
+    publishedAt: "2026-12-24",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Ezra 5 Explained 📖",
+      content:
+        "A royal decree sat ignored for sixteen years.\nThen two prophets spoke, and the work started again.\n\n📌 Obedience restarted before the paperwork ever caught up.\n\n📖 A governor questioned them but never stopped them.\n📖 The Jews admitted their own sin to a foreign king.\n📖 The letter asked for facts, not an opinion.\n\nNew article on:\n🟢 why **Zerubbabel** rebuilt without a new permit\n🟢 who **Tatnai** was and why he helped, not hurt\n🟢 what **the eye of their God** actually means\n\nHave you ever restarted something before you felt fully cleared to? 🙏",
+    },
+  },
+  {
     slug: "who-was-king-david",
     title: "Who Was King David? The Man After God's Own Heart",
     description:
