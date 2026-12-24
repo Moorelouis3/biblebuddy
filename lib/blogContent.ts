@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "ezra-7-explained",
+    title: "Ezra 7 Explained: The Priest Who Set His Heart to Obey",
+    description:
+      "Ezra 7 explained verse by verse: Ezra's priestly line, Artaxerxes' sweeping decree, and the verse that explains why God used him so greatly.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/ezra-7-explained",
+    publishedAt: "2026-12-24",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Ezra 7 Explained 📖",
+      content:
+        "Sixty years pass between two chapters, almost unnoticed.\nThen one prepared man finally gets his opening.\n\n📌 He studied, obeyed, and only then started teaching others.\n\n📖 A Persian king granted him power to appoint judges.\n📖 Temple workers got freed from paying any tax at all.\n📖 His own voice breaks into the story for the first time.\n\nNew article on:\n🟢 what **Ezra 7:10** actually means in order\n🟢 why **Artaxerxes** funded a God he didn't worship\n🟢 how **Ezra's genealogy** connects him to Aaron\n\nWhich comes first for you right now, seeking, doing, or teaching? 🙏",
+    },
+  },
+  {
     slug: "ezra-6-explained",
     title: "Ezra 6 Explained: The Decree Found and the Temple Finished",
     description:
