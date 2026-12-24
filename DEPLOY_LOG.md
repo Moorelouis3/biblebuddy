@@ -198,3 +198,4 @@
 2026-12-23T09:02:03Z | 9 commits | Bible Trivia map redesign (every book open, tap a book to pick a chapter, progress counted by chapters done), 2 Chronicles 36 Explained, and Ezra 1 & 2 Explained chapter library entries
 2026-12-23T17:01:58Z | 9 commits | Chapter library: Ezra 3-4 Explained entries, church outreach mail-server validation before send (tick-the-box link instead of a button), and a fix so church link clicks and sign-up counts never count a guest (no more empty-guest accounts from email scanners)
 2026-12-24T09:01:57Z | 10 commits | Chapter library: Ezra 5, 6 & 7 Explained entries, a blog article on King David, and a bug-fix closing 11 stale bug reports already covered by shipped fixes
+2026-12-24T17:02:23Z | 6 commits | Chapter library: Ezra 8 & 9 Explained pages
