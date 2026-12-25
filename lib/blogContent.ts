@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "5-things-you-didnt-know-about-noahs-ark",
+    title: "5 Things You Didn't Know About Noah's Ark",
+    description:
+      "5 surprising facts about Noah's ark in Genesis 6 through 8: how long the flood really lasted, why extra animals came aboard, and who shut the door.",
+    category: "Bible Insights",
+    categorySlug: "bible-insights",
+    canonicalPath: "/blog/5-things-you-didnt-know-about-noahs-ark",
+    publishedAt: "2026-12-25",
+    readTime: "17 min read",
+    image: "/5-things-you-didnt-know-about-noahs-ark-banner.png",
+    groupPost: {
+      title: "5 Things You Didn't Know About Noah's Ark 📖",
+      content:
+        "Two by two is only half the story.\nGenesis hides four more surprises.\n\n📌 Noah was on that ark far longer than forty days.\n\n📖 Seven pairs of some animals, not just two.\n📖 A raven went out before the dove did.\n📖 God Himself shut the door.\n\nNew article on:\n🟢 why Noah brought **extra clean animals**\n🟢 how long Noah was really **stuck on the water**\n🟢 what the **fountains of the deep** actually means\n\nWhich of these five surprised you most? 🙏",
+    },
+  },
+  {
     slug: "nehemiah-4-explained",
     title: "Nehemiah 4 Explained: A Trowel in One Hand, a Sword in the Other",
     description:

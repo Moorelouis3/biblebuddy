@@ -14360,3 +14360,8 @@ Not live yet: goes out with the next scheduled deploy; it answers "Unauthorized"
 Done: a church whose address cannot take mail now really leaves the queue. The database refused the note because the church was still released, nobody saw the refusal, and the same church was looked up before every letter; ten of them would have stopped sending. A refusal now shows in the run report. New offline check; letter, pace and who gets written to are unchanged.
 Not live yet: goes out with the next scheduled deploy.
 Still open (Louis decides): bounces are still about 13% (6-7% permanent), because most are dead mailboxes at working domains, which this lookup cannot see.
+
+## 2026-12-25T22:13:49Z (blog writer run)
+Article: 5 Things You Didn't Know About Noah's Ark | Words: ~3,318 | Category: Bible Insights | Status: pass
+Queue remaining: 22
+Not live yet: no [deploy] tag on this commit per CLAUDE.md's 2026-10-10 decision; goes live at the next scheduled deploy (08:05 Berlin).
