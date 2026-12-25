@@ -14343,3 +14343,11 @@ Queue: Ezra 8 (previous run) now committed, not yet live (404 on verify-live che
 ## 2026-12-25T02:44:18Z (chapter blog writer run)
 Chapter: Ezra 10 Explained | Words: 2,877 | Status: pass
 Queue: Ezra 8 and Ezra 9 (previous runs) confirmed live this run. Ezra 10 was the last chapter of the book; next chapter is Nehemiah 1.
+
+## 2026-12-25 (Bug Fixer run)
+Marching orders: work through open bug reports per docs/BUG_FIXER_AGENT.md.
+Today: fetched the open queue (25 open, not paused, nothing stale sitting in needs_louis/awaiting_approval). Took the oldest 5 causes (13 report rows once duplicates are folded in). One was the bb-feed page's two queries failing together in the same second - one dropped connection, not two bugs. One was a single retried check on the dashboard. One was a single one-off on the Study Plan page. One was the Library page's six checks all failing together in the same second - one dropped connection, not six bugs. The last was the same iPhone app-backgrounding false alarm fixed in the monitoring code on 21 December, caught on two pages 12 seconds apart by the same visitor; it hasn't recurred since 9 December, before that fix even shipped.
+Done: no code change this run - all 13 reports traced back to a cause already fixed earlier in December or a one-off dropped connection, not a new app bug. No reporters on any of them, so no replies were needed.
+Not live yet: nothing from this run (no fix pushed). 8 commits already on main (chapter library notes) waiting on the next scheduled deploy, Fri 10:05 Berlin (`npm run pending`).
+Still open: queue refilled back to 25 after closing 13 (there is a larger backlog behind the 25-row window) - two blog-page clusters, a dashboard/login/plan session cluster, two leftover bot crashes from before the 21 December bot filter, and a run of newer one-offs across the blog and Bible reader pages, all auto-filed telemetry with no reporter.
+Next: next scheduled run (14:30 UTC) picks up the oldest 5 of the remaining queue, starting with the two genesis-32-explained blog reports.
