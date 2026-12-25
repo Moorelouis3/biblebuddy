@@ -215,4 +215,59 @@ async function mailCheck() {
   console.log(`ok ${n} - an address with no mail server is skipped before it bounces`);
 }
 
-lock().then(() => guestsAreNotSignups()).then(() => mailCheck()).then(() => console.log(`\n${n} checks passed`), (e) => { console.error(e); process.exit(1); });
+// A church that cannot take mail leaves the queue for good (2026-12-25). The fake
+// database keeps the real rule: no reason on a church that is still released.
+async function setAside() {
+  const { nextChurch } = await import("../lib/outreach/run");
+  type Row = { id: string; email: string; send_allowed: boolean; excluded_reason: string | null };
+  const make = (bad: number) => {
+    const rows: Row[] = [...Array.from({ length: bad }, (_, i) => `a${i}@gone.org`), "b@ok.org"].map((email, i) => ({ id: String(i), email, send_allowed: true, excluded_reason: null }));
+    const events: unknown[] = [];
+    const state = { broken: false };
+    const db = {
+      from(table: string) {
+        let patch: Partial<Row> | null = null;
+        let id = "";
+        const q: Record<string, unknown> = {};
+        for (const k of ["select", "in", "is", "not", "order", "limit"]) q[k] = () => q;
+        q.eq = (col: string, v: string) => { if (col === "id") id = v; return q; };
+        q.insert = (e: unknown) => { events.push(e); return q; };
+        q.update = (p: Partial<Row>) => { patch = p; return q; };
+        q.then = (done: (v: unknown) => unknown) => {
+          if (table !== "outreach_churches") return Promise.resolve({ data: [], error: null }).then(done);
+          if (!patch) return Promise.resolve({ data: rows.filter((r) => r.send_allowed && !r.excluded_reason), error: null }).then(done);
+          const row = rows.find((r) => r.id === id)!;
+          const next = { ...row, ...patch };
+          if (state.broken || (next.send_allowed && next.excluded_reason)) return Promise.resolve({ data: null, error: { message: "refused" } }).then(done);
+          Object.assign(row, patch);
+          return Promise.resolve({ data: null, error: null }).then(done);
+        };
+        return q;
+      },
+    } as unknown as Parameters<typeof nextChurch>[0];
+    return { db, rows, events, state };
+  };
+  let looked = 0;
+  const check = async (e: string) => { looked++; return e.endsWith("gone.org") ? ("no" as const) : ("yes" as const); };
+
+  const one = make(1);
+  assert.equal((await nextChurch(one.db, [], check))?.email, "b@ok.org");
+  assert.deepEqual([one.rows[0].send_allowed, Boolean(one.rows[0].excluded_reason)], [false, true], "it is really set aside");
+  looked = 0;
+  assert.equal((await nextChurch(one.db, [], check))?.email, "b@ok.org");
+  assert.deepEqual([looked, one.events.length], [1, 1], "it is not looked up or noted again");
+
+  const many = make(12);
+  assert.equal(await nextChurch(many.db, [], check), null, "at most ten lookups at a time");
+  assert.equal((await nextChurch(many.db, [], check))?.email, "b@ok.org", "a pile of dead addresses clears itself");
+
+  const refused = make(1);
+  refused.state.broken = true;
+  const problems: string[] = [];
+  assert.equal((await nextChurch(refused.db, problems, check))?.email, "b@ok.org");
+  assert.deepEqual([problems.length, refused.events.length], [1, 0], "a refusal is reported, never noted as done");
+  n++;
+  console.log(`ok ${n} - a church that cannot take mail leaves the queue once`);
+}
+
+lock().then(() => guestsAreNotSignups()).then(() => mailCheck()).then(() => setAside()).then(() => console.log(`\n${n} checks passed`), (e) => { console.error(e); process.exit(1); });

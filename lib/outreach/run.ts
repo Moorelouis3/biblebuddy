@@ -171,7 +171,7 @@ function mailResolver() {
 }
 
 /** The next church that may be written to, or null. Addresses that cannot receive mail are set aside on the way. */
-export async function nextChurch(db: SupabaseClient) {
+export async function nextChurch(db: SupabaseClient, problems: string[] = [], check: (email: string) => Promise<MailCheck> = canReceiveMail) {
   const { data: candidates, error } = await db
     .from("outreach_churches")
     .select("id, name, email, contact_name")
@@ -199,12 +199,19 @@ export async function nextChurch(db: SupabaseClient) {
   for (const c of candidates) {
     if (blocked.has(String(c.email).toLowerCase()) || sentChurch.has(c.id)) continue;
     if (looked++ >= 10) return null;
-    const ok = await canReceiveMail(String(c.email));
+    const ok = await check(String(c.email));
     if (ok === "yes") return c;
     if (ok === "no") {
       const reason = `No mail server for ${String(c.email).split("@")[1] || c.email}, so it would bounce (checked before sending).`;
-      await db.from("outreach_churches").update({ excluded_reason: reason }).eq("id", c.id);
-      await event(db, c.id, "skipped", reason);
+      // Both together: the database refuses a reason on a church that is still
+      // released. Until 2026-12-25 only the reason was sent, the refusal went
+      // unseen, and the same church was looked up again before every letter.
+      const { error: e3 } = await db
+        .from("outreach_churches")
+        .update({ excluded_reason: reason, send_allowed: false, updated_at: new Date().toISOString() })
+        .eq("id", c.id);
+      if (e3) problems.push(`could not set aside ${c.email}: ${e3.message}`);
+      else await event(db, c.id, "skipped", reason);
     }
   }
   return null;
@@ -466,7 +473,7 @@ export async function runOutreach(db: SupabaseClient): Promise<RunReport> {
       report.notSending = `Daily limit reached (${s.per_day}).`;
     } else {
       for (let i = 0; i < Math.min(PER_RUN, s.per_day - (count || 0)); i++) {
-        const church = await nextChurch(db).catch((x) => {
+        const church = await nextChurch(db, report.errors).catch((x) => {
           report.errors.push(x instanceof Error ? x.message : String(x));
           return null;
         });

@@ -14355,3 +14355,8 @@ Next: next scheduled run (14:30 UTC) picks up the oldest 5 of the remaining queu
 ## 2026-12-25 (Life Buddy totals)
 Done: one read-only address with four totals for Louis's private Life Buddy app (docs/LIFE_BUDDY_STATS.md). Nothing in the app, the database or church outreach changed. Its checks, the outreach checks and the type check of the new files pass; the totals match a separate count of the real records.
 Not live yet: goes out with the next scheduled deploy; it answers "Unauthorized" until LIFE_BUDDY_STATS_SECRET is set in Vercel.
+
+## 2026-12-25 (Church outreach: skip bug)
+Done: a church whose address cannot take mail now really leaves the queue. The database refused the note because the church was still released, nobody saw the refusal, and the same church was looked up before every letter; ten of them would have stopped sending. A refusal now shows in the run report. New offline check; letter, pace and who gets written to are unchanged.
+Not live yet: goes out with the next scheduled deploy.
+Still open (Louis decides): bounces are still about 13% (6-7% permanent), because most are dead mailboxes at working domains, which this lookup cannot see.
