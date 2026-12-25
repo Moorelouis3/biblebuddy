@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "ezra-10-explained",
+    title: "Ezra 10 Explained: The Covenant That Closes the Book",
+    description:
+      "Ezra 10 explained verse by verse: Shechaniah's proposal, Ezra's oath, the three day ultimatum in the rain, and the list of 113 names that closes the book.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/ezra-10-explained",
+    publishedAt: "2026-12-25",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Ezra 10 Explained 📖",
+      content:
+        "Ezra never finishes his sentence.\nThe crowd finishes it for him.\n\n📌 One hundred and thirteen names, and the book just stops there.\n\n📖 A crowd gathers before Ezra says a single word.\n📖 They swear an oath, then stand outside in the rain.\n📖 The whole book ends on a list, not a blessing.\n\nNew article on:\n🟢 who **Shechaniah** was, and why he spoke first\n🟢 why the covenant names the **children**, not just the wives\n🟢 what **Ezra 10:15** actually means\n\nHave you ever watched someone else's honesty move a whole room? 🙏",
+    },
+  },
+  {
     slug: "ezra-9-explained",
     title: "Ezra 9 Explained: The Prayer That Ends With No Answer",
     description:
