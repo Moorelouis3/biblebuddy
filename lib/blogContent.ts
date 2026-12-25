@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "nehemiah-3-explained",
+    title: "Nehemiah 3 Explained: The Wall Everyone Helped Build",
+    description:
+      "Nehemiah 3 explained verse by verse: the priests who sanctify the sheep gate, the nobles who refuse to help, and the families who rebuild it house by house.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/nehemiah-3-explained",
+    publishedAt: "2026-12-25",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Nehemiah 3 Explained 📖",
+      content:
+        "No speech. No miracle.\nJust name after name after name.\n\n📌 A high priest personally builds the first gate.\n\n📖 A whole town shows up, but their own nobles refuse.\n📖 A district ruler's daughters help rebuild his section.\n📖 One man alone gets called out for working **earnestly**.\n\nNew article on:\n🟢 why the **sheep gate** gets built first\n🟢 what **over against his house** means\n🟢 why the wall ends right where it started\n\nHave you ever done work nobody will remember you for? 🙏",
+    },
+  },
+  {
     slug: "nehemiah-2-explained",
     title: "Nehemiah 2 Explained: The Prayer That Took Half a Second",
     description:
