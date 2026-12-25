@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "nehemiah-4-explained",
+    title: "Nehemiah 4 Explained: A Trowel in One Hand, a Sword in the Other",
+    description:
+      "Nehemiah 4 explained verse by verse: the mockery that turns into a murder plot, and the builders who answer by working with a tool in one hand and a weapon in the other.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/nehemiah-4-explained",
+    publishedAt: "2026-12-25",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Nehemiah 4 Explained 📖",
+      content:
+        "Sanballat mocks the wall as a joke.\nThen five nations plot to attack it.\n\n📌 Nehemiah prays, then hands out weapons.\n\n📖 Half the workers build, half stand guard.\n📖 Every builder works with a **sword at his side**.\n📖 Nobody takes their clothes off for days.\n\nNew article on:\n🟢 the prayer in verse 5 that asks for **justice, not peace**\n🟢 what **a trowel and a sword** both in hand actually means\n🟢 why the real danger came from **inside the camp**, not just outside it\n\nHas a project ever drawn real opposition only once it started working? 🙏",
+    },
+  },
+  {
     slug: "nehemiah-3-explained",
     title: "Nehemiah 3 Explained: The Wall Everyone Helped Build",
     description:
