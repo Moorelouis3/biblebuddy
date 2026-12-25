@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "nehemiah-1-explained",
+    title: "Nehemiah 1 Explained: The Cupbearer Who Wept for a Broken Wall",
+    description:
+      "Nehemiah 1 explained verse by verse: the report from Hanani, Nehemiah's days of mourning, and the prayer he prays before ever speaking to the king.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/nehemiah-1-explained",
+    publishedAt: "2026-12-25",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Nehemiah 1 Explained 📖",
+      content:
+        "A cupbearer gets one piece of news.\nIt breaks him for months.\n\n📌 He never saw Jerusalem, and he still wept for its wall.\n\n📖 His own brother brings the report.\n📖 He fasts and prays for about four months.\n📖 His job title gets saved for the very last line.\n\nNew article on:\n🟢 why a **broken wall** mattered this much\n🟢 why Nehemiah confesses sins that were not his\n🟢 what a **cupbearer** actually was\n\nHave you ever grieved for a place you could not reach? 🙏",
+    },
+  },
+  {
     slug: "ezra-10-explained",
     title: "Ezra 10 Explained: The Covenant That Closes the Book",
     description:
