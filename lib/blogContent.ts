@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "nehemiah-2-explained",
+    title: "Nehemiah 2 Explained: The Prayer That Took Half a Second",
+    description:
+      "Nehemiah 2 explained verse by verse: the king's question, Nehemiah's silent prayer, the night ride around the walls, and the first signs of opposition.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/nehemiah-2-explained",
+    publishedAt: "2026-12-25",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Nehemiah 2 Explained 📖",
+      content:
+        "The king finally asks why Nehemiah looks so sad.\nNehemiah has about two seconds to answer.\n\n📌 He prays a silent prayer between the question and his reply.\n\n📖 He gets letters, timber, and a cavalry escort.\n📖 He inspects the broken wall alone, by night.\n📖 Two men are already furious before he even arrives.\n\nNew article on:\n🟢 the **half second prayer** in verse 4\n🟢 why Nehemiah rides the wall **at night, alone**\n🟢 who **Sanballat and Tobiah** were, and why they hated this\n\nHave you ever had to answer fast, with no time to think it through? 🙏",
+    },
+  },
+  {
     slug: "nehemiah-1-explained",
     title: "Nehemiah 1 Explained: The Cupbearer Who Wept for a Broken Wall",
     description:
