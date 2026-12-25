@@ -200,3 +200,4 @@
 2026-12-24T09:01:57Z | 10 commits | Chapter library: Ezra 5, 6 & 7 Explained entries, a blog article on King David, and a bug-fix closing 11 stale bug reports already covered by shipped fixes
 2026-12-24T17:02:23Z | 6 commits | Chapter library: Ezra 8 & 9 Explained pages
 2026-12-25T09:02:11Z | 9 commits | Chapter library: Ezra 10, Nehemiah 1 & 2 Explained pages, and a bug-fix closing 13 stale bug reports already covered by shipped fixes
+2026-12-25T17:02:07Z | 5 commits | Chapter library: Nehemiah 3 & 4 Explained pages
