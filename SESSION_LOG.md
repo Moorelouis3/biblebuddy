@@ -14339,3 +14339,7 @@ Next: next scheduled run (14:30 UTC) picks up the oldest 5 of the remaining 14, 
 ## 2026-12-24T13:34:00Z (chapter blog writer run)
 Chapter: Ezra 9 Explained | Words: 2,879 | Status: pass
 Queue: Ezra 8 (previous run) now committed, not yet live (404 on verify-live check, <24h old, not stale). Next chapter: Ezra 10.
+
+## 2026-12-25T02:44:18Z (chapter blog writer run)
+Chapter: Ezra 10 Explained | Words: 2,877 | Status: pass
+Queue: Ezra 8 and Ezra 9 (previous runs) confirmed live this run. Ezra 10 was the last chapter of the book; next chapter is Nehemiah 1.
