@@ -14351,3 +14351,7 @@ Done: no code change this run - all 13 reports traced back to a cause already fi
 Not live yet: nothing from this run (no fix pushed). 8 commits already on main (chapter library notes) waiting on the next scheduled deploy, Fri 10:05 Berlin (`npm run pending`).
 Still open: queue refilled back to 25 after closing 13 (there is a larger backlog behind the 25-row window) - two blog-page clusters, a dashboard/login/plan session cluster, two leftover bot crashes from before the 21 December bot filter, and a run of newer one-offs across the blog and Bible reader pages, all auto-filed telemetry with no reporter.
 Next: next scheduled run (14:30 UTC) picks up the oldest 5 of the remaining queue, starting with the two genesis-32-explained blog reports.
+
+## 2026-12-25 (Life Buddy totals)
+Done: one read-only address with four totals for Louis's private Life Buddy app (docs/LIFE_BUDDY_STATS.md). Nothing in the app, the database or church outreach changed. Its checks, the outreach checks and the type check of the new files pass; the totals match a separate count of the real records.
+Not live yet: goes out with the next scheduled deploy; it answers "Unauthorized" until LIFE_BUDDY_STATS_SECRET is set in Vercel.
