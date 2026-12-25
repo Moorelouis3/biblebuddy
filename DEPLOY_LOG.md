@@ -199,3 +199,4 @@
 2026-12-23T17:01:58Z | 9 commits | Chapter library: Ezra 3-4 Explained entries, church outreach mail-server validation before send (tick-the-box link instead of a button), and a fix so church link clicks and sign-up counts never count a guest (no more empty-guest accounts from email scanners)
 2026-12-24T09:01:57Z | 10 commits | Chapter library: Ezra 5, 6 & 7 Explained entries, a blog article on King David, and a bug-fix closing 11 stale bug reports already covered by shipped fixes
 2026-12-24T17:02:23Z | 6 commits | Chapter library: Ezra 8 & 9 Explained pages
+2026-12-25T09:02:11Z | 9 commits | Chapter library: Ezra 10, Nehemiah 1 & 2 Explained pages, and a bug-fix closing 13 stale bug reports already covered by shipped fixes
