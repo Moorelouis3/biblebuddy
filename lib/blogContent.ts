@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "nehemiah-5-explained",
+    title: "Nehemiah 5 Explained: The Governor Who Refused Free Bread",
+    description:
+      "Nehemiah 5 explained verse by verse: Jews charging interest on their own poor, the public reform Nehemiah forces through, and the governor who refused his own pay for twelve years.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/nehemiah-5-explained",
+    publishedAt: "2026-12-26",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Nehemiah 5 Explained 📖",
+      content:
+        "The wall was never the real threat in this chapter.\nTheir own brothers were.\n\n📌 Families were selling their own children for debt.\n\n📖 Nehemiah **publicly confronts** the nobles doing it.\n📖 He **shook his lap** as a warning in front of everyone.\n📖 He fed 150 people daily and never took his own pay.\n\nNew article on:\n🟢 what **usury** actually meant in the Bible\n🟢 why Nehemiah got angrier at Jews than at his enemies\n🟢 why he mentions **twelve years**, not just one crisis\n\nHave you ever given something up that you were fully owed? 🙏",
+    },
+  },
+  {
     slug: "5-things-you-didnt-know-about-noahs-ark",
     title: "5 Things You Didn't Know About Noah's Ark",
     description:
