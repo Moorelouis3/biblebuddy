@@ -32,7 +32,8 @@ import {
  *     written since the message;
  *   - messages newer than 10 minutes (he may be typing) or older than 12
  *     hours (too late to feel like a reply);
- *   - problem reports, crisis words, two-word messages, plain thanks
+ *   - problem reports, crisis words, two-word messages, bare greetings
+ *     (a thank-you or blessing is answered)
  *     (prefilterDm, before any model call);
  *   - the Bible Buddy brand account and deleted accounts;
  *   - any thread that got an automatic message in the last 24 hours, and the

@@ -34,7 +34,8 @@ check("translations answer names the free translations", /KJV/.test(FAQ[0].dm ||
 const skipped: Array<[string, string]> = [
   ["Problem Report Category: App bug Area: Plan Day Message: I can't open day 3", "problem_report"],
   ["hey", "too_short"],
-  ["Thank you Louis. God bless you.", "thanks_or_greeting"],
+  ["Good morning Louis", "greeting_or_ok"],
+  ["ok got it Louis", "greeting_or_ok"],
   ["I don't want to live anymore and I keep thinking about suicide", "crisis_words"],
   ["Please help, I'm not safe at home", "crisis_words"],
 ];
@@ -43,6 +44,10 @@ for (const [text, reason] of skipped) {
   check(`prefilter skips (${reason}): ${text.slice(0, 36)}`, !result.ok && result.reason === reason, JSON.stringify(result));
 }
 const passed = [
+  "Thank you Louis. God bless you.",
+  "Thank you",
+  "Thanks!",
+  "God bless",
   "How do I change the version of the Bible. I like NKJV",
   "Hey Lewis Wowza!!! I can't wait to get started in this Bible Buddy App that you created looks AWESOME! Thanks",
   "Hi Louis I have a friend who is catholic and doesn't understand what he reading so what should I do",
@@ -76,6 +81,7 @@ check("prompt tells the model never to say it is automatic", /Never say or hint 
 
 const prompt = dmSystemPrompt();
 check("prompt lists every answerable id", dmAnswerableFaq().every((e) => prompt.includes(`- ${e.id}:`)));
+check("prompt says a thank-you gets a short reply", /thank-you or blessing with nothing else in it is always "reply"/.test(prompt));
 check("prompt sends prayer requests to Louis", /Prayer requests/.test(prompt));
 check("prompt forbids word-for-word verses", /Never quote a Bible verse word for word/.test(prompt));
 
