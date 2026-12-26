@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "nehemiah-7-explained",
+    title: "Nehemiah 7 Explained: A City Too Big for Too Few People",
+    description:
+      "Nehemiah 7 explained verse by verse: the gatekeepers appointed, the nearly empty city behind the finished wall, the old exile register reused, and the priests barred for lack of proof.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/nehemiah-7-explained",
+    publishedAt: "2026-12-26",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Nehemiah 7 Explained 📖",
+      content:
+        "The wall was finished.\nThe city behind it was almost empty.\n\n📌 Nehemiah goes looking for a list, not a party.\n\n📖 A register of exiles from **almost a century** earlier.\n📖 Priests told they cannot serve without **written proof**.\n📖 A final count of **42,360** people, named family by family.\n\nNew article on:\n🟢 why Nehemiah reused an **old list** instead of a new count\n🟢 what **Urim and Thummim** actually were\n🟢 why the numbers in the list don't add up to the total\n\nHave you ever finished a project only to find the real work was just starting? 🙏",
+    },
+  },
+  {
     slug: "nehemiah-6-explained",
     title: "Nehemiah 6 Explained: The Wall Finished, One Trap at a Time",
     description:
