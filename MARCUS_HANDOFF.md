@@ -1210,4 +1210,4 @@ in the first place, which felt like a call for Louis, not something to
 just go change.
 
 ## Chapter library: chapters still waiting on a real banner
-Nehemiah 1 through 8 explained are all on the verse-breakdowns fallback (`/Whatisthebiblebanner.png`) since no custom banners exist for Nehemiah yet. Updating this one line as the series continues rather than adding a new block per chapter.
+Nehemiah 1 through 9 explained are all on the verse-breakdowns fallback (`/Whatisthebiblebanner.png`) since no custom banners exist for Nehemiah yet. Updating this one line as the series continues rather than adding a new block per chapter.

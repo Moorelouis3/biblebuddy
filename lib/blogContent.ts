@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "nehemiah-9-explained",
+    title: "Nehemiah 9 Explained: The Longest Prayer in the Bible",
+    description:
+      "Nehemiah 9 explained verse by verse: the fast, the Levites' call to stand and bless, the history from Abraham to exile, and the covenant it leads to.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/nehemiah-9-explained",
+    publishedAt: "2026-12-26",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Nehemiah 9 Explained 📖",
+      content:
+        "The feast ended.\nThen the whole nation sat down in sackcloth and dirt.\n\n📌 One prayer, almost the whole chapter, no interruption.\n\n📖 Creation, Abraham, the Red Sea, Sinai, all recounted.\n📖 The golden calf named out loud, generations later.\n📖 \"We are servants\" admitted, right back in their own land.\n\nNew article on:\n🟢 why this is often called the **longest prayer in the Bible**\n🟢 why confession here means retelling the **whole history**, not just one sin\n🟢 how the prayer ends in a **signed covenant**, not just a feeling\n\nHave you ever traced a struggle back further than you expected to? 🙏",
+    },
+  },
+  {
     slug: "nehemiah-8-explained",
     title: "Nehemiah 8 Explained: The Day the Law Made Everyone Cry, Then Celebrate",
     description:
