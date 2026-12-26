@@ -201,3 +201,4 @@
 2026-12-24T17:02:23Z | 6 commits | Chapter library: Ezra 8 & 9 Explained pages
 2026-12-25T09:02:11Z | 9 commits | Chapter library: Ezra 10, Nehemiah 1 & 2 Explained pages, and a bug-fix closing 13 stale bug reports already covered by shipped fixes
 2026-12-25T17:02:07Z | 5 commits | Chapter library: Nehemiah 3 & 4 Explained pages
+2026-12-26T09:02:09Z | 12 commits | Life Buddy read-only totals API, church outreach hard-bounce suppression, Noah's Ark blog post, and Nehemiah 5-7 Explained chapter library entries
