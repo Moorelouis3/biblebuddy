@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "nehemiah-8-explained",
+    title: "Nehemiah 8 Explained: The Day the Law Made Everyone Cry, Then Celebrate",
+    description:
+      "Nehemiah 8 explained verse by verse: the people ask for the Law, Ezra reads from a pulpit, the Levites give the sense, weeping turns to feasting, and a forgotten feast is rediscovered.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/nehemiah-8-explained",
+    publishedAt: "2026-12-26",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Nehemiah 8 Explained 📖",
+      content:
+        "The wall was finished.\nSo the people asked for a book instead of a party.\n\n📌 Hearing the Law explained made grown adults weep.\n\n📖 A wooden pulpit, built just so a crowd could see.\n📖 Thirteen Levites **giving the sense** of every line.\n📖 A forgotten feast **rediscovered** on day two.\n\nNew article on:\n🟢 why Nehemiah told the weeping crowd to **stop crying**\n🟢 what **giving the sense** of the reading actually meant\n🟢 why this feast was called **unlike any since Joshua**\n\nHave you ever heard something familiar finally click? 🙏",
+    },
+  },
+  {
     slug: "nehemiah-7-explained",
     title: "Nehemiah 7 Explained: A City Too Big for Too Few People",
     description:
