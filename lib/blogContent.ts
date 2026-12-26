@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "nehemiah-6-explained",
+    title: "Nehemiah 6 Explained: The Wall Finished, One Trap at a Time",
+    description:
+      "Nehemiah 6 explained verse by verse: the four invitations to a trap, the open letter accusing Nehemiah of plotting to be king, the hired false prophet, and the wall finished in 52 days.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/nehemiah-6-explained",
+    publishedAt: "2026-12-26",
+    readTime: "16 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Nehemiah 6 Explained 📖",
+      content:
+        "The wall is almost done.\nSo the enemy switches from force to tricks.\n\n📌 Four invitations to a meeting meant to kill him.\n\n📖 An **open letter** accusing Nehemiah of plotting to be king.\n📖 A hired prophet begging him to hide in the temple, and sin.\n📖 The wall finished anyway, in just **52 days**.\n\nNew article on:\n🟢 why an **open letter** was so dangerous\n🟢 why hiding in the temple would have been a sin\n🟢 who **Tobiah** still had influence over, even after losing\n\nHas anyone ever tried to talk you out of good work, dressed up as a favor? 🙏",
+    },
+  },
+  {
     slug: "nehemiah-5-explained",
     title: "Nehemiah 5 Explained: The Governor Who Refused Free Bread",
     description:
