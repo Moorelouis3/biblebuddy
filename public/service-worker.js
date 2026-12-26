@@ -18,6 +18,12 @@ self.addEventListener('install', event => {
   );
 });
 
+// Pictures kept by the old cache-first rule before 2026-12-26 never refreshed,
+// so a replaced cover (Ruby Village's desktop art, 29 Nov) stayed the old
+// zoomed-in crop on screens that had seen it. Dropped once here; the cache
+// names stay the same so offline Bible in One Year downloads are kept.
+const STALE_ART = /^\/(skins|covers)\//;
+
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
@@ -26,7 +32,13 @@ self.addEventListener('activate', event => {
           .filter(key => ![CACHE_NAME, RUNTIME_CACHE_NAME, MEDIA_CACHE_NAME].includes(key))
           .map(key => caches.delete(key))
       )
-    ).then(() => self.clients.claim())
+    )
+      .then(() => caches.open(RUNTIME_CACHE_NAME))
+      .then(cache => cache.keys().then(reqs => Promise.all(
+        reqs.filter(r => STALE_ART.test(new URL(r.url).pathname)).map(r => cache.delete(r))
+      )))
+      .catch(() => {})
+      .then(() => self.clients.claim())
   );
 });
 
@@ -125,8 +137,32 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cache-first for app bundles and stable downloaded media.
-  if (isStaticAsset || isMediaAsset) {
+  // Everything else in /public (cover art, icons, pictures) can be replaced
+  // under the same name, so it is served from the cache but refreshed in the
+  // background for the next visit, never kept forever.
+  if (isStaticAsset && !isNextStatic) {
+    event.respondWith(
+      caches.open(RUNTIME_CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(req);
+        const fresh = fetch(req)
+          .then((response) => {
+            if (response && response.ok) cache.put(req, response.clone());
+            return response;
+          })
+          .catch(() => cached || Response.error());
+        if (cached) {
+          event.waitUntil(fresh.catch(() => {}));
+          return cached;
+        }
+        return fresh;
+      })
+    );
+    return;
+  }
+
+  // Cache-first only where a file never changes under its name: hashed Next
+  // bundles and downloaded media.
+  if (isNextStatic || isMediaAsset) {
     const cacheName = isMediaAsset ? MEDIA_CACHE_NAME : RUNTIME_CACHE_NAME;
     event.respondWith(
       caches.open(cacheName).then(async (cache) => {
