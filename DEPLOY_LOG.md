@@ -204,3 +204,4 @@
 2026-12-26T09:02:09Z | 12 commits | Life Buddy read-only totals API, church outreach hard-bounce suppression, Noah's Ark blog post, and Nehemiah 5-7 Explained chapter library entries
 2026-12-26T17:02:05Z | 6 commits | Chapter library: Nehemiah 8 & 9 Explained pages, and a bug-fix closing 8 stale bug reports already covered by shipped fixes
 2026-12-27T09:01:56Z | 7 commits | Chapter library: Nehemiah 10-12 Explained pages, and an offline-worker fix so replaced cover art no longer gets stuck showing the old cached image
+2026-12-27T17:01:48Z | 6 commits | Chapter library: Nehemiah 13 & Esther 1 Explained pages, Bible in One Year day 1/day 225 lesson fixes, and updated deploy times (2:00/10:00/18:00 Berlin)
