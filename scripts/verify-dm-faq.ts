@@ -11,6 +11,8 @@ import {
   buildFaqReply,
   buildWrittenReply,
   dmSystemPrompt,
+  isPlainThanks,
+  mayAnswerToday,
   parseDmDecision,
   prefilterDm,
   tidyReply,
@@ -70,6 +72,14 @@ check("leave: kept", parseDmDecision('{"action":"leave","why":"prayer request"}'
 check("garbage is left", parseDmDecision("sure thing!").kind === "leave");
 check("tidy: strips a sign-off", tidyReply("Glad you're here!\n\n- Louis") === "Glad you're here!");
 
+// ---- a thank-you after an automatic message ----
+for (const text of ["Thank you", "Thanks Louis!", "thx", "God bless you", "Bless you brother"]) check(`thanks: "${text}"`, isPlainThanks(text));
+for (const text of ["Thanks, how do I change the version?", "Thank you, please pray for my mother who is in hospital", "Hello", "I am thankful"]) check(`not only thanks: "${text}"`, !isPlainThanks(text));
+check("nothing sent today: answered", mayAnswerToday(false, false, "How do I start?"));
+check("answered today, then thank you: one short answer", mayAnswerToday(true, false, "Thank you"));
+check("answered today, then another question: left to Louis", !mayAnswerToday(true, false, "How do I start?"));
+check("second thank you the same day: nothing", !mayAnswerToday(true, true, "Thank you"));
+
 // ---- what is sent ----
 for (const entry of dmAnswerableFaq()) {
   const built = buildFaqReply(entry.id);
@@ -97,6 +107,9 @@ check("cron flags its messages automated", route.includes("{ automated: true }")
 check("cron never marks a message read", !route.includes("read_at:"));
 check("cron does not skip messages Louis has opened", !route.includes('.is("read_at", null)'));
 check("cron stays out of a thread Louis is talking in", route.includes('"in_conversation_with_louis"'));
+check("cron asks before a second message in a day", route.includes("mayAnswerToday(sentToday.has(conversationId), thankedToday.has(conversationId), said)"));
+check("cron checks Louis's own conversation before anything is sent", route.indexOf('"in_conversation_with_louis"') < route.indexOf("mayAnswerToday(sentToday"));
+check("cron claims a message before it sends", route.indexOf("outcome, faq_id: faqId, thanks") < route.indexOf("await sendDirectMessage("));
 check("cron is scheduled", readFileSync("vercel.json", "utf8").includes("/api/cron/dm-faq-replies"));
 
 console.log(failures ? `\n${failures} failed` : "\nall passed");

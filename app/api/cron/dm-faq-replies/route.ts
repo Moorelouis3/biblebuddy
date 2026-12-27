@@ -11,6 +11,8 @@ import {
   buildWrittenReply,
   dmSystemPrompt,
   dmUserPrompt,
+  isPlainThanks,
+  mayAnswerToday,
   parseDmDecision,
   prefilterDm,
 } from "@/lib/dmFaq/answer";
@@ -36,8 +38,9 @@ import {
  *     (a thank-you or blessing is answered)
  *     (prefilterDm, before any model call);
  *   - the Bible Buddy brand account and deleted accounts;
- *   - any thread that got an automatic message in the last 24 hours, and the
- *     same FAQ answer to the same person ever again.
+ *   - any thread that got an automatic message in the last 24 hours (except
+ *     one short answer to a thank-you, never two), and the same FAQ answer to
+ *     the same person ever again.
  *
  * Whether Louis has OPENED the message does not matter. The first version
  * only looked at unread messages, so anything he glanced at in the app was
@@ -137,6 +140,7 @@ export async function GET(request: NextRequest) {
     .limit(3000);
   const decided = new Set<string>();
   const sentToday = new Set<string>(); // conversation ids
+  const thankedToday = new Set<string>(); // conversation ids whose thank-you was answered
   let modelCallsToday = 0;
   const dayAgo = now - 86_400_000;
   for (const row of (decisions || []) as Array<{ created_at: string; metadata: Record<string, unknown> | null }>) {
@@ -147,6 +151,7 @@ export async function GET(request: NextRequest) {
       if (meta.model_called === true) modelCallsToday += 1;
       if (String(meta.outcome || "").startsWith("sent") && typeof meta.conversation_id === "string") {
         sentToday.add(meta.conversation_id);
+        if (meta.thanks === true) thankedToday.add(meta.conversation_id);
       }
     }
   }
@@ -207,12 +212,14 @@ export async function GET(request: NextRequest) {
       await skip("in_conversation_with_louis");
       continue;
     }
-    if (sentToday.has(conversationId)) {
+    const said = messages.map((m) => m.content || "").join("\n");
+    const thanks = isPlainThanks(said);
+    if (!mayAnswerToday(sentToday.has(conversationId), thankedToday.has(conversationId), said)) {
       await skip("answered_in_last_24h");
       continue;
     }
 
-    const filtered = prefilterDm(messages.map((m) => m.content || "").join("\n"));
+    const filtered = prefilterDm(said);
     if (!filtered.ok) {
       await skip(filtered.reason);
       continue;
@@ -267,6 +274,12 @@ export async function GET(request: NextRequest) {
       continue;
     }
 
+    // A thank-you is only ever answered with a short thank-you, not with an FAQ text.
+    if (thanks && decision.kind === "faq") {
+      await logDecision(admin, otherId, { ...base, outcome: "leave", reason: "thanks_not_faq", model_called: true });
+      continue;
+    }
+
     let reply = decision.kind === "faq" ? buildFaqReply(decision.faqId) : buildWrittenReply(decision.text);
     const faqId = decision.kind === "faq" ? decision.faqId : null;
 
@@ -296,10 +309,12 @@ export async function GET(request: NextRequest) {
     }
 
     // Claimed before sending, so an overlapping run cannot send it twice.
-    await logDecision(admin, otherId, { ...base, outcome, faq_id: faqId, model_called: true });
+    await logDecision(admin, otherId, { ...base, outcome, faq_id: faqId, thanks, model_called: true });
     const ok = await sendDirectMessage(admin, louisId, "Louis", otherId, reply.text, reply.action, { automated: true });
-    if (ok) sentToday.add(conversationId);
-    else await logDecision(admin, otherId, { ...base, outcome: "send_failed", faq_id: faqId });
+    if (ok) {
+      sentToday.add(conversationId);
+      if (thanks) thankedToday.add(conversationId);
+    } else await logDecision(admin, otherId, { ...base, outcome: "send_failed", faq_id: faqId });
     results.push({ conversation_id: conversationId, outcome: ok ? outcome : "send_failed", faq_id: faqId });
   }
 

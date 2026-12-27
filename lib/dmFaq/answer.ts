@@ -54,6 +54,24 @@ const words = (value: string) => (value.match(/[A-Za-z0-9’']+/g) || []).length
 const CRISIS =
   /\b(suicid|kill (myself|me)|end (my|it all)|want to die|wanna die|self[- ]?harm|cutting myself|hurt myself|overdos|abus(e|ed|ing)|rape|assault|domestic violence|in danger|not safe)/i;
 
+/** A thank-you or blessing with nothing else in it. */
+export const isPlainThanks = (raw: string): boolean => {
+  const text = clean(raw);
+  return /^(thank(s| you)|thx|god bless|bless you)\b/i.test(text) && words(text) <= 8 && !text.includes("?");
+};
+
+/**
+ * May this thread get an automatic message now? One a day, plus one short
+ * answer to a thank-you: people mostly say thanks right after an automatic
+ * message, and those were the ones left unanswered (Louis, 2026-12-26). A
+ * second thank-you the same day gets nothing, so two sides never thank each
+ * other in circles.
+ */
+export function mayAnswerToday(sent: boolean, thanked: boolean, raw: string): boolean {
+  if (!sent) return true;
+  return !thanked && isPlainThanks(raw);
+}
+
 /**
  * Messages that never reach the model.
  *
