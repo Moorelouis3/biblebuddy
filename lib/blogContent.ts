@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "nehemiah-12-explained",
+    title: "Nehemiah 12 Explained: The Day Two Choirs Dedicated Jerusalem's Wall",
+    description:
+      "Nehemiah 12 explained verse by verse: the priests who returned with Zerubbabel, the genealogy to Jaddua, and the two choirs who dedicated Jerusalem's wall.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/nehemiah-12-explained",
+    publishedAt: "2026-12-27",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Nehemiah 12 Explained 📖",
+      content:
+        "The names came first.\nThen came the party.\n\n📌 Two choirs, walking opposite ways around the same wall.\n\n📖 Priests and Levites traced back to the very first return.\n📖 Ezra leading one choir, Nehemiah behind the other.\n📖 Joy so loud it was **heard afar off**.\n\nNew article on:\n🟢 why a celebration chapter opens with **four lists of names**\n🟢 what actually happened the day the wall was **dedicated**\n🟢 why the chapter ends talking about **storerooms**, not trumpets\n\nHave you ever finished something big and never properly marked the moment? 🙏",
+    },
+  },
+  {
     slug: "nehemiah-11-explained",
     title: "Nehemiah 11 Explained: Who Agreed to Live in the Empty City",
     description:
