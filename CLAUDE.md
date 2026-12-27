@@ -4,8 +4,8 @@ Before writing or editing any Bible study note, read
 
 ## Deploy cadence (mandatory — read before committing anything)
 Pushes are free. **Builds are the bill.** Vercel only builds a commit whose
-message contains `[deploy]`, and the Deploy routine adds that tag twice a
-day (10:00 and 18:00 Berlin), publishing everything that has piled up on
+message contains `[deploy]`, and the Deploy routine adds that tag three times a
+day (2:00, 10:00 and 18:00 Berlin, Louis 2026-12-27), publishing everything that has piled up on
 main in one build. Four to twelve ad-hoc builds a day is how the bill got to
 €60 when it should be €25.
 
