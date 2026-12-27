@@ -6,7 +6,7 @@ import type { BibleYearDayScript } from "./bibleYearDayScript";
  * Jeremiah 22-24: three kings of Judah judged one after another (Shallum,
  * Jehoiakim, Coniah), the false prophets who kept promising peace, the
  * promise of a righteous Branch called THE LORD OUR RIGHTEOUSNESS, and
- * two baskets of figs that decide who actually has a future. Six blocks
+ * two baskets of figs that decide who actually has a future. Seven blocks
  * across three chapters (80 verses).
  */
 
@@ -64,6 +64,8 @@ export const BIBLE_YEAR_DAY_TWO_HUNDRED_TWENTY_FIVE_SCRIPT: BibleYearDayScript =
     ]),
     g(23, 33, 40, [
       "People had turned the phrase the burden of the Lord into a mocking catchphrase, so God tells Jeremiah to retire the word entirely. Ask what the Lord has answered instead, because burden has become a joke used against the very message it names.",
+    ]),
+    g(24, 1, 10, [
       "Then comes one of the strangest pictures in the book. Two baskets of figs, set in front of the temple, right after Jeconiah and the first wave of exiles were carried off to Babylon.",
       "One basket is very good figs. The other is so rotten it cannot be eaten. And God says the good figs are the ones already gone, already in exile. I will watch over them for good, and bring them back, and give them a heart to know me.",
       "The bad figs are the ones who stayed. Zedekiah, his princes, and everyone still standing in Jerusalem feeling safe. Being left in the land was not the mercy. Being carried off was.",

@@ -113,6 +113,16 @@ export async function GET(request: NextRequest, context: { params: Promise<{ day
     }
   }
 
+  // Day 1 has no narration script, so the stand-in above has no teaching in it.
+  // Its English words are the built-in lesson (until 2026-12-27 this returned an
+  // error and day 1 showed only dots).
+  if (!DAY_SCRIPTS[dayNumber]) {
+    return NextResponse.json(
+      { lesson: { ...GENESIS_DAY_ONE_CREATION_LESSON, reference: planDay?.reference || GENESIS_DAY_ONE_CREATION_LESSON.reference } },
+      { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } },
+    );
+  }
+
   const lesson = {
     dayNumber,
     title: script.title,
