@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "nehemiah-13-explained",
+    title: "Nehemiah 13 Explained: Why Nehemiah Had to Start Over",
+    description:
+      "Nehemiah 13 explained verse by verse: Eliashib's gift to Tobiah, the sabbath shut down at the gates, and the marriages Nehemiah would not let stand.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/nehemiah-13-explained",
+    publishedAt: "2026-12-27",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Nehemiah 13 Explained 📖",
+      content:
+        "Nehemiah left town for a while.\nHe came back to a mess.\n\n📌 A priest had given temple storage to an old enemy.\n\n📖 Levites unpaid, gone back to farming.\n📖 Traders selling inside the gates on the **sabbath**.\n📖 The book ends on one quiet prayer, not a party.\n\nNew article on:\n🟢 why Nehemiah threw a man's furniture out of the temple\n🟢 how he **shut the gates** on the sabbath trade\n🟢 why the whole book ends asking God to **remember him**\n\nHave you ever come back to something you built and found it slipping? 🙏",
+    },
+  },
+  {
     slug: "nehemiah-12-explained",
     title: "Nehemiah 12 Explained: The Day Two Choirs Dedicated Jerusalem's Wall",
     description:
