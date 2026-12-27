@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "esther-1-explained",
+    title: "Esther 1 Explained: Why Queen Vashti Said No to the King",
+    description:
+      "Esther 1 explained verse by verse: King Ahasuerus's two feasts, Queen Vashti's refusal, and the law it set off across the whole empire.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/esther-1-explained",
+    publishedAt: "2026-12-27",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Esther 1 Explained 📖",
+      content:
+        "A king threw a six month party.\nThen his own queen said no.\n\n📌 One refusal set off a law for the whole empire.\n\n📖 The party lasted one hundred eighty days.\n📖 Vashti refused to be put on display.\n📖 God is never once named in this book.\n\nNew article on:\n🟢 why the king's advisors **panicked** over one woman's no\n🟢 the **unchangeable law** that removed a queen\n🟢 why Esther never mentions **God by name**\n\nHave you ever seen a small refusal cause a huge reaction? 🙏",
+    },
+  },
+  {
     slug: "nehemiah-13-explained",
     title: "Nehemiah 13 Explained: Why Nehemiah Had to Start Over",
     description:

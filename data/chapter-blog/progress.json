@@ -4,7 +4,7 @@
   "startedAt": "2026-09-17",
   "paused": false,
   "pausedReason": "Unpaused 2026-09-20 by Louis: chapter articles match what people actually search and pin, so this is the production priority again. Next: Genesis 14.",
-  "updatedAt": "2026-12-27T13:34:09.688Z",
+  "updatedAt": "2026-12-27T13:44:11.829Z",
   "nextChapter": "Esther 2",
   "chapters": {
     "genesis-1-explained": {
@@ -3200,8 +3200,9 @@
     },
     "esther-1-explained": {
       "attempts": 1,
-      "status": "generating",
-      "startedAt": "2026-12-27T13:34:09.687Z"
+      "status": "committed",
+      "startedAt": "2026-12-27T13:34:09.687Z",
+      "committedAt": "2026-12-27T13:44:11.829Z"
     }
   },
   "priorityBooks": [
