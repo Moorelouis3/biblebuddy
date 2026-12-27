@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "nehemiah-11-explained",
+    title: "Nehemiah 11 Explained: Who Agreed to Live in the Empty City",
+    description:
+      "Nehemiah 11 explained verse by verse: the lottery that filled Jerusalem, who lived there, and the towns of Judah and Benjamin everyone else called home.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/nehemiah-11-explained",
+    publishedAt: "2026-12-27",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Nehemiah 11 Explained 📖",
+      content:
+        "The wall went up.\nThe city stayed almost empty.\n\n📌 One household in ten, chosen by lot, forced to actually move in.\n\n📖 The few who volunteered got **blessed** by name.\n📖 A Persian king still **funding** the daily singers.\n📖 Everyone else spread across towns in Judah and Benjamin.\n\nNew article on:\n🟢 why Jerusalem needed a **lottery** to get residents\n🟢 who actually agreed to **live** in the rebuilt capital\n🟢 why finishing a project is not the same as filling it\n\nHave you ever finished something and realized nobody had actually moved in yet? 🙏",
+    },
+  },
+  {
     slug: "nehemiah-10-explained",
     title: "Nehemiah 10 Explained: Who Signed the Covenant and What They Promised",
     description:
