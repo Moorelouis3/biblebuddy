@@ -54,12 +54,32 @@ const words = (value: string) => (value.match(/[A-Za-z0-9’']+/g) || []).length
 const CRISIS =
   /\b(suicid|kill (myself|me)|end (my|it all)|want to die|wanna die|self[- ]?harm|cutting myself|hurt myself|overdos|abus(e|ed|ing)|rape|assault|domestic violence|in danger|not safe)/i;
 
+/** A thank-you or blessing with nothing else in it. */
+export const isPlainThanks = (raw: string): boolean => {
+  const text = clean(raw);
+  return /^(thank(s| you)|thx|god bless|bless you)\b/i.test(text) && words(text) <= 8 && !text.includes("?");
+};
+
+/**
+ * May this thread get an automatic message now? One a day, plus one short
+ * answer to a thank-you: people mostly say thanks right after an automatic
+ * message, and those were the ones left unanswered (Louis, 2026-12-26). A
+ * second thank-you the same day gets nothing, so two sides never thank each
+ * other in circles.
+ */
+export function mayAnswerToday(sent: boolean, thanked: boolean, raw: string): boolean {
+  if (!sent) return true;
+  return !thanked && isPlainThanks(raw);
+}
+
 /**
  * Messages that never reach the model.
  *
  *   - Problem reports already get the bug tracker's acknowledgement.
  *   - Two words or fewer ("hey", "hi") give a reply nothing to work with.
- *   - A short thank-you or greeting with no question in it needs no answer.
+ *   - A short greeting or "ok" with no question in it needs no answer.
+ *   - A thank-you or blessing IS answered, even a two-word one (Louis,
+ *     2026-12-26: "people are saying thank you ... It should be replying").
  *   - Crisis words: Louis answers those himself, always.
  */
 export function prefilterDm(raw: string): Prefilter {
@@ -68,11 +88,12 @@ export function prefilterDm(raw: string): Prefilter {
   if (/^problem report/i.test(text)) return { ok: false, reason: "problem_report" };
   if (CRISIS.test(text)) return { ok: false, reason: "crisis_words" };
   const count = words(text);
+  if (/^(thank(s| you)|thx|god bless|bless you)\b/i.test(text) && count <= 8) return { ok: true, text };
   if (count <= 2) return { ok: false, reason: "too_short" };
   const hasQuestion = /\?|\bhow\b|\bwhere\b|\bcan i\b|\bis there\b|\bwhy\b|\bwhat\b|\bwhen\b/i.test(text);
-  const thanksOrHello =
-    /^(thank(s| you)|thx|god bless|bless you|amen|ok(ay)?|got it|you'?re welcome|hello|hi|hey|good (morning|evening|afternoon|night))\b/i.test(text);
-  if (thanksOrHello && !hasQuestion && count <= 8) return { ok: false, reason: "thanks_or_greeting" };
+  const nothingToAnswer =
+    /^(amen|ok(ay)?|got it|you'?re welcome|hello|hi|hey|good (morning|evening|afternoon|night))\b/i.test(text);
+  if (nothingToAnswer && !hasQuestion && count <= 8) return { ok: false, reason: "greeting_or_ok" };
   return { ok: true, text: text.slice(0, 1500) };
 }
 
@@ -104,11 +125,12 @@ export function dmSystemPrompt(entries: FaqEntry[] = dmAnswerableFaq()): string 
     "DECIDE ONE:",
     '1. "faq": the message is mainly one of the common questions above. Give its id.',
     '2. "reply": you can help with a short, kind, accurate reply. Welcomes and "can\'t wait to start" messages, where to start, how to use the app, simple Bible questions, how to help a friend read the Bible, feedback and ideas (thank them warmly; do not promise it will be built), something broken (point them to the Report a Problem card).',
+    'A short thank-you or blessing with nothing else in it is always "reply", even when it answers an earlier message: one or two warm sentences, under 30 words, no question back.',
     '3. "leave": it needs Louis himself. Prayer requests, grief, anything heavy or deeply personal, anything about money, payments, partnerships or press, requests about their account or data, a message continuing a personal conversation, or anything you are unsure of.',
     "",
     "HOW LOUIS WRITES A DM:",
     "- Like a DM to one person. Warm, plain words, contractions, short paragraphs. Use their first name if given.",
-    "- 40 to 110 words. No headings, no lists, no hashtags, no emoji.",
+    "- 40 to 110 words (a thank-you gets under 30). No headings, no lists, no hashtags, no emoji.",
     "- No stock customer-service phrases: never \"feel free to\", \"great question\", \"I appreciate your patience\", \"happy to help\", \"Hi there\". Talk like a friend who teaches the Bible.",
     "- For something broken, say the Report a Problem card puts it straight into the bug tracker; do not promise when it will be fixed.",
     "- Answer what they asked first. For a Bible question give a short, clear, mainstream Christian answer and point them to the chapter's study notes in the Bible tab or to Lil Louis for more.",
