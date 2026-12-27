@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "nehemiah-10-explained",
+    title: "Nehemiah 10 Explained: Who Signed the Covenant and What They Promised",
+    description:
+      "Nehemiah 10 explained verse by verse: the eighty four names who sealed the covenant, and the specific promises about marriage, the sabbath, taxes, and tithes.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/nehemiah-10-explained",
+    publishedAt: "2026-12-27",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Nehemiah 10 Explained 📖",
+      content:
+        "The prayer ended.\nThen came the paperwork.\n\n📌 Eighty four names, signed and sealed, before a single term is stated.\n\n📖 A promise about marriage, first on the list.\n📖 A tax nobody forced on them, charged every year.\n📖 A lottery just to keep the altar fire supplied with wood.\n\nNew article on:\n🟢 why this covenant names **eighty four signers** by name\n🟢 what each specific **promise** actually committed them to\n🟢 whether Israel actually **kept** any of it\n\nHave you ever written down a promise to God instead of just feeling it? 🙏",
+    },
+  },
+  {
     slug: "nehemiah-9-explained",
     title: "Nehemiah 9 Explained: The Longest Prayer in the Bible",
     description:
