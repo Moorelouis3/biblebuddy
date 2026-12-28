@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "esther-3-explained",
+    title: "Esther 3 Explained: Haman's Plot to Destroy the Jews",
+    description:
+      "Esther 3 explained verse by verse: Haman's promotion, Mordecai's refusal to bow, the lot cast for a date, and the decree to destroy the Jews.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/esther-3-explained",
+    publishedAt: "2026-12-28",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Esther 3 Explained 📖",
+      content:
+        "One man would not bow.\nAn empire signed a death order because of it.\n\n📌 Haman wanted more than one enemy dead. He wanted a whole people gone.\n\n📖 \"The Agagite\" points back to an old enemy of Israel.\n📖 The lot picked a date eleven months away.\n📖 The king signed it without asking who the people were.\n\nNew article on:\n🟢 why Mordecai's **refusal to bow** mattered so much\n🟢 where the word **Purim** actually comes from\n🟢 how a king handed over a whole **nation** in one sentence\n\nHave you ever watched a small insult grow into something way bigger than it should have? 🙏",
+    },
+  },
+  {
     slug: "esther-2-explained",
     title: "Esther 2 Explained: How an Orphan Became Queen of Persia",
     description:
