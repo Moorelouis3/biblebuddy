@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "esther-4-explained",
+    title: "Esther 4 Explained: For Such a Time as This",
+    description:
+      "Esther 4 explained verse by verse: Mordecai's public mourning, the law that put Esther at risk, his warning, and her three day fast before she acts.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/esther-4-explained",
+    publishedAt: "2026-12-28",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Esther 4 Explained 📖",
+      content:
+        "A whole people has a death sentence on it.\nOne woman has not even heard yet.\n\n📌 Mordecai sends proof, not just a message.\n\n📖 The law made approaching the king deadly.\n📖 Esther called a full three day fast first.\n📖 \"For such a time as this\" is the hinge line.\n\nNew article on:\n🟢 why Mordecai's grief turned so **public**\n🟢 the real **risk** Esther was facing\n🟢 what \"if I **perish**, I perish\" really meant\n\nHave you ever faced a moment where silence felt safer than speaking up? 🙏",
+    },
+  },
+  {
     slug: "esther-3-explained",
     title: "Esther 3 Explained: Haman's Plot to Destroy the Jews",
     description:
