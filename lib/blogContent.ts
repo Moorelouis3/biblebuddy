@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "what-does-judge-not-mean",
+    title: 'What Does "Judge Not" Really Mean?',
+    description:
+      "What does \"judge not, that ye be not judged\" really mean? The full context of Matthew 7, the mote and the beam, and why Jesus also says to judge righteous judgment.",
+    category: "Bible Insights",
+    categorySlug: "bible-insights",
+    canonicalPath: "/blog/what-does-judge-not-mean",
+    publishedAt: "2026-12-28",
+    readTime: "16 min read",
+    image: "/what-does-judge-not-mean-banner.png",
+    groupPost: {
+      title: 'What Does "Judge Not" Really Mean? 📖',
+      content:
+        "\"Judge not\" gets thrown around a lot.\nBut most people stop reading one verse too soon.\n\n📌 Jesus commands judging rightly, not judging never.\n\n📖 He calls checking your own eye first.\n📖 He calls watching for fruit over time.\n📖 He calls correcting only in meekness.\n\nNew article on:\n🟢 what the **mote and the beam** really mean\n🟢 why Jesus also says to **judge righteous judgment**\n🟢 the line Paul draws between **inside and outside** the church\n\nHave you ever used this verse to shut down a hard conversation? 🙏",
+    },
+  },
+  {
     slug: "esther-6-explained",
     title: "Esther 6 Explained: The Night Haman Honored Mordecai",
     description:

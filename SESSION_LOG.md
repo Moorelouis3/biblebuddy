@@ -14389,3 +14389,7 @@ Done: no code change this run - every report was explained by a fix already live
 Not live yet: nothing from this run (no fix pushed). 10 commits already on main (chapter library notes, a growth audit) waiting on the next scheduled deploy, Mon 10:05 Berlin (`npm run pending`).
 Still open: queue will likely refill from the backlog behind today's window - next run picks up wherever it lands, same 5-bug cap.
 Next: next scheduled run (14:30 UTC) continues the queue.
+
+## 2026-12-28T22:13:16Z (blog writer run)
+Article: What Does "Judge Not" Really Mean? | Words: ~3171 | Category: Bible Insights | Status: pass
+Queue remaining: 21
