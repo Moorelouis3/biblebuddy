@@ -4,7 +4,7 @@
   "startedAt": "2026-09-17",
   "paused": false,
   "pausedReason": "Unpaused 2026-09-20 by Louis: chapter articles match what people actually search and pin, so this is the production priority again. Next: Genesis 14.",
-  "updatedAt": "2026-12-27T13:44:11.829Z",
+  "updatedAt": "2026-12-28T02:34:03.316Z",
   "nextChapter": "Esther 2",
   "chapters": {
     "genesis-1-explained": {
@@ -3194,15 +3194,17 @@
     },
     "nehemiah-13-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-27T10:33:31.791Z",
-      "committedAt": "2026-12-27T10:44:26.697Z"
+      "committedAt": "2026-12-27T10:44:26.697Z",
+      "publishedAt": "2026-12-28T02:34:03.180Z"
     },
     "esther-1-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-27T13:34:09.687Z",
-      "committedAt": "2026-12-27T13:44:11.829Z"
+      "committedAt": "2026-12-27T13:44:11.829Z",
+      "publishedAt": "2026-12-28T02:34:03.316Z"
     }
   },
   "priorityBooks": [
