@@ -207,3 +207,4 @@
 2026-12-27T17:01:48Z | 6 commits | Chapter library: Nehemiah 13 & Esther 1 Explained pages, Bible in One Year day 1/day 225 lesson fixes, and updated deploy times (2:00/10:00/18:00 Berlin)
 2026-12-28T01:02:10Z | 3 commits | DM thank-you auto-replies, including right after an automatic message
 2026-12-28T09:01:57Z | 11 commits | Chapter library: Esther 2-4 Explained pages, a growth audit note, and a bug fix closing 25 stale bug reports already covered by shipped fixes
+2026-12-28T17:01:53Z | 6 commits | Chapter library: Esther 5 & 6 Explained pages
