@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "esther-2-explained",
+    title: "Esther 2 Explained: How an Orphan Became Queen of Persia",
+    description:
+      "Esther 2 explained verse by verse: Mordecai and Esther's hidden identity, the year long preparation, and the plot Mordecai uncovers at the gate.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/esther-2-explained",
+    publishedAt: "2026-12-28",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Esther 2 Explained 📖",
+      content:
+        "An orphan girl enters a palace.\n\nShe tells no one who she really is.\n\n📌 Mordecai saves the king's life and gets nothing for it, yet.\n\n📖 A full year of preparation before she meets the king.\n📖 Esther asked for nothing extra, the text says so.\n📖 A forgotten favor gets written into the royal record.\n\nNew article on:\n🟢 why Mordecai told Esther to **hide she was Jewish**\n🟢 the **four year gap** between Vashti and Esther\n🟢 the plot Mordecai **overheard at the gate**\n\nHave you ever done something good that nobody noticed at the time? 🙏",
+    },
+  },
+  {
     slug: "esther-1-explained",
     title: "Esther 1 Explained: Why Queen Vashti Said No to the King",
     description:
