@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "esther-5-explained",
+    title: "Esther 5 Explained: Esther's Banquet and Haman's Gallows",
+    description:
+      "Esther 5 explained verse by verse: Esther's approach to the king, her two delayed requests, and Haman's gallows built before he even asks permission.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/esther-5-explained",
+    publishedAt: "2026-12-28",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Esther 5 Explained 📖",
+      content:
+        "She risks her life to reach the king.\nThen asks him for almost nothing.\n\n📌 Haman builds a gallows before he even asks permission.\n\n📖 The king offers her half his kingdom, twice.\n📖 Esther delays her real request, twice.\n📖 One man's silence ruins Haman's whole good day.\n\nNew article on:\n🟢 why Esther keeps **delaying** her actual request\n🟢 what \"to the half of the **kingdom**\" really meant\n🟢 why Haman's pride is never **satisfied**\n\nHave you ever had a chance to speak up and held back instead, without knowing exactly why? 🙏",
+    },
+  },
+  {
     slug: "esther-4-explained",
     title: "Esther 4 Explained: For Such a Time as This",
     description:
