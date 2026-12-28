@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "esther-6-explained",
+    title: "Esther 6 Explained: The Night Haman Honored Mordecai",
+    description:
+      "Esther 6 explained verse by verse: the king's sleepless night, Mordecai's unpaid reward, and how Haman designed the honor he was forced to give his enemy.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/esther-6-explained",
+    publishedAt: "2026-12-28",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Esther 6 Explained 📖",
+      content:
+        "A king cannot sleep, so a servant reads him old paperwork.\n\n📌 That paperwork is the one thing that still matters.\n\n📖 Haman walks in to ask for a hanging.\n📖 The king asks him how to honor a man instead.\n📖 Haman assumes it means himself, and designs his own undoing.\n\nNew article on:\n🟢 why the king couldn't **sleep** that exact night\n🟢 why Mordecai's reward sat **unpaid** for so long\n🟢 what Haman's own wife tells him when he gets home\n\nHave you ever watched a plan fall apart in one conversation, for reasons nobody arranged? 🙏",
+    },
+  },
+  {
     slug: "esther-5-explained",
     title: "Esther 5 Explained: Esther's Banquet and Haman's Gallows",
     description:
