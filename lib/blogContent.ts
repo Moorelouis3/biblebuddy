@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "esther-8-explained",
+    title: "Esther 8 Explained: The Decree That Could Not Be Undone",
+    description:
+      "Esther 8 explained verse by verse: Mordecai's ring, the law that cannot be reversed, the counter decree, and Shushan's relief months before Purim.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/esther-8-explained",
+    publishedAt: "2026-12-29",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Esther 8 Explained 📖",
+      content:
+        "Haman is already dead.\nThe law he wrote is not.\n\n📌 A sealed decree cannot be reversed, not even by the king.\n\n📖 Mordecai gets the same ring that once sealed the threat.\n📖 Esther weeps and begs again, even after Haman is gone.\n📖 A second decree answers the first instead of erasing it.\n\nNew article on:\n🟢 why the king could not simply **cancel** the decree\n🟢 what the **counter decree** actually allowed the Jews to do\n🟢 why Shushan celebrated **months** before the real danger day\n\nHave you ever fixed the cause of a problem and found the damage still standing? 🙏",
+    },
+  },
+  {
     slug: "esther-7-explained",
     title: "Esther 7 Explained: The Fall of Haman",
     description:
