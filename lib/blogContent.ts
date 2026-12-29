@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-1-explained",
+    title: "Job 1 Explained: Job Loses Everything in a Single Day",
+    description:
+      "Job 1 explained verse by verse: who Job was, the scene in heaven between God and Satan, the four messengers, and how Job responds without sinning.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-1-explained",
+    publishedAt: "2026-12-29",
+    readTime: "15 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 1 Explained 📖",
+      content:
+        "Job wakes up the richest man in the region.\nBy sunset he has nothing left.\n\n📌 Four messengers arrive back to back with disaster.\n\n📖 God names Job's faithfulness before Satan ever accuses him.\n📖 Satan cannot act without God's permission.\n📖 Job worships before he has any explanation.\n\nNew article on:\n🟢 who **Satan** actually is in this chapter\n🟢 why God brings up **Job** first\n🟢 the one line Job says that has outlasted the book\n\nHave bad news ever stacked up on you faster than you could process it? 🙏",
+    },
+  },
+  {
     slug: "esther-10-explained",
     title: "Esther 10 Explained: The Three Verses That Close the Book",
     description:
