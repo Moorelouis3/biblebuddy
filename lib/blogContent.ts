@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "esther-9-explained",
+    title: "Esther 9 Explained: The Day That Turned to the Contrary",
+    description:
+      "Esther 9 explained verse by verse: the thirteenth of Adar, Haman's ten sons, Esther's second request, and how the day of danger became the feast of Purim.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/esther-9-explained",
+    publishedAt: "2026-12-29",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Esther 9 Explained 📖",
+      content:
+        "The day everyone feared finally arrives.\nIt goes nothing like planned.\n\n📌 The exact day meant to destroy the Jews turns to the contrary instead.\n\n📖 The Jews defend themselves, but take no plunder, three times over.\n📖 Esther asks for one more day of fighting in Shushan alone.\n📖 The feast gets named Purim, after the lot Haman cast against them.\n\nNew article on:\n🟢 why the death toll was **self defense**, not conquest\n🟢 what Esther's **second request** actually asked for\n🟢 why Purim falls on **different days** in different cities\n\nHave you ever watched a dreaded date on the calendar turn out completely different than you feared? 🙏",
+    },
+  },
+  {
     slug: "esther-8-explained",
     title: "Esther 8 Explained: The Decree That Could Not Be Undone",
     description:
