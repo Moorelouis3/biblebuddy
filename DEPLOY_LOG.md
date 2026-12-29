@@ -210,3 +210,4 @@
 2026-12-28T17:01:53Z | 6 commits | Chapter library: Esther 5 & 6 Explained pages
 2026-12-29T01:02:16Z | 1 commits | Blog article: What Does "Judge Not" Really Mean?
 2026-12-29T09:02:58Z | 9 commits | Esther 7-9 Explained chapter library entries (Esther 10 still pending)
+2026-12-29T17:02:20Z | 6 commits | Chapter library: Esther 10 Explained and Job 1 Explained pages
