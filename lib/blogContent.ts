@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "esther-7-explained",
+    title: "Esther 7 Explained: The Fall of Haman",
+    description:
+      "Esther 7 explained verse by verse: Esther's banquet request, the name she finally speaks, the king's fury, and Haman hanged on his own gallows.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/esther-7-explained",
+    publishedAt: "2026-12-29",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Esther 7 Explained 📖",
+      content:
+        "Ten verses. One name finally spoken.\nOne man hanged on wood he built himself.\n\n📌 Esther finally names the man trying to kill her.\n\n📖 The king storms out in wrath.\n📖 He comes back and reads the room wrong.\n📖 A servant nobody has mentioned remembers the gallows.\n\nNew article on:\n🟢 why Esther finally **speaks** at this exact banquet\n🟢 what it meant that her people were **sold**\n🟢 how Haman ends up on his **own** gallows\n\nHave you ever carried something you needed to say for far too long? 🙏",
+    },
+  },
+  {
     slug: "what-does-judge-not-mean",
     title: 'What Does "Judge Not" Really Mean?',
     description:
