@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "esther-10-explained",
+    title: "Esther 10 Explained: The Three Verses That Close the Book",
+    description:
+      "Esther 10 explained verse by verse: the tribute Ahasuerus laid on his empire, Mordecai's rise to power, and why Esther never appears in the final chapter.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/esther-10-explained",
+    publishedAt: "2026-12-29",
+    readTime: "11 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Esther 10 Explained 📖",
+      content:
+        "The book of Esther ends with only three verses.\nNo party. Just a tax record.\n\n📌 Mordecai's rise gets written into the king's own chronicles.\n\n📖 Ahasuerus taxes the whole empire, business as usual.\n📖 Mordecai ends up second only to the king himself.\n📖 Esther is never even named in this closing chapter.\n\nNew article on:\n🟢 why the book ends on **taxes**, not celebration\n🟢 what **next unto the king** actually meant\n🟢 why Esther goes **unmentioned** at the very end\n\nHave you ever come through something hard and had life just go quietly back to normal? 🙏",
+    },
+  },
+  {
     slug: "esther-9-explained",
     title: "Esther 9 Explained: The Day That Turned to the Contrary",
     description:
