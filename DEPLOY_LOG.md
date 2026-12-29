@@ -209,3 +209,4 @@
 2026-12-28T09:01:57Z | 11 commits | Chapter library: Esther 2-4 Explained pages, a growth audit note, and a bug fix closing 25 stale bug reports already covered by shipped fixes
 2026-12-28T17:01:53Z | 6 commits | Chapter library: Esther 5 & 6 Explained pages
 2026-12-29T01:02:16Z | 1 commits | Blog article: What Does "Judge Not" Really Mean?
+2026-12-29T09:02:58Z | 9 commits | Esther 7-9 Explained chapter library entries (Esther 10 still pending)
