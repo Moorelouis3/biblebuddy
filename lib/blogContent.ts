@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-4-explained",
+    title: "Job 4 Explained: Eliphaz Answers With a Warning and a Vision",
+    description:
+      "Job 4 explained verse by verse: Eliphaz breaks the friends' silence, argues the innocent never truly perish, and describes a terrifying night vision.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-4-explained",
+    publishedAt: "2026-12-30",
+    readTime: "11 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 4 Explained 📖",
+      content:
+        "Job finally stopped talking.\nNow someone else starts.\n\n📌 Eliphaz says the innocent never truly perish.\n\n📖 He praises Job for comforting others before.\n📖 A spirit visits him in the night, unnamed.\n📖 The voice calls every human fragile before God.\n\nNew article on:\n🟢 what Eliphaz's **night vision** actually said\n🟢 why his rule has no **exceptions**\n🟢 what **houses of clay** means in verse 19\n\nHas good advice ever landed on you at the worst possible time? 🙏",
+    },
+  },
+  {
     slug: "job-3-explained",
     title: "Job 3 Explained: Job Curses the Day He Was Born",
     description:
