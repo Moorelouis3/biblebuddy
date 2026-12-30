@@ -4,7 +4,7 @@
   "startedAt": "2026-09-17",
   "paused": false,
   "pausedReason": "Unpaused 2026-09-20 by Louis: chapter articles match what people actually search and pin, so this is the production priority again. Next: Genesis 14.",
-  "updatedAt": "2026-12-30T06:42:17.816Z",
+  "updatedAt": "2026-12-30T10:33:43.516Z",
   "nextChapter": "Job 5",
   "chapters": {
     "genesis-1-explained": {
@@ -3278,21 +3278,24 @@
     },
     "job-2-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-30T02:34:04.525Z",
-      "committedAt": "2026-12-30T02:40:00.577Z"
+      "committedAt": "2026-12-30T02:40:00.577Z",
+      "publishedAt": "2026-12-30T10:33:43.287Z"
     },
     "job-3-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-30T04:34:08.641Z",
-      "committedAt": "2026-12-30T04:41:33.928Z"
+      "committedAt": "2026-12-30T04:41:33.928Z",
+      "publishedAt": "2026-12-30T10:33:43.419Z"
     },
     "job-4-explained": {
       "attempts": 1,
-      "status": "committed",
+      "status": "published",
       "startedAt": "2026-12-30T06:34:08.453Z",
-      "committedAt": "2026-12-30T06:42:17.815Z"
+      "committedAt": "2026-12-30T06:42:17.815Z",
+      "publishedAt": "2026-12-30T10:33:43.516Z"
     }
   },
   "priorityBooks": [
