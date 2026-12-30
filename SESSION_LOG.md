@@ -14393,3 +14393,8 @@ Next: next scheduled run (14:30 UTC) continues the queue.
 ## 2026-12-28T22:13:16Z (blog writer run)
 Article: What Does "Judge Not" Really Mean? | Words: ~3171 | Category: Bible Insights | Status: pass
 Queue remaining: 21
+
+## 2026-12-30T22:17:47Z (blog writer run)
+Article: Who Was Peter? The Disciple Who Failed and Was Restored | Words: ~4540 | Category: Character Studies | Status: pass
+Queue remaining: 20
+Note: no [deploy] tag on this commit per Louis's 2026-10-10 change (run fires at 22:00 UTC; next scheduled deploy is the 02:00 Berlin / 01:00 UTC run, so the post goes live then like everything else).

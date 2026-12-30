@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "who-was-peter",
+    title: "Who Was Peter? The Disciple Who Failed and Was Restored",
+    description:
+      "Who was Peter in the Bible? The fisherman Jesus renamed, three denials by a fire, and the three questions that restored him for good.",
+    category: "Character Studies",
+    categorySlug: "character-studies",
+    canonicalPath: "/blog/who-was-peter",
+    publishedAt: "2026-12-30",
+    readTime: "23 min read",
+    image: "/who-was-peter-banner.png",
+    groupPost: {
+      title: "Who Was Peter? The Disciple Who Failed and Was Restored 📖",
+      content:
+        "Peter denied Jesus three times in one night.\nThen he denied Him again.\n\n📌 Failure was never the end of Peter's story.\n\n📖 He sank the moment he looked at the waves.\n📖 He drew a sword, then he ran.\n📖 A rooster crowed, and he wept bitterly.\n\nNew article on:\n🟢 the three **denials by a fire**\n🟢 the three questions Jesus asked him back\n🟢 how a frightened man became a **bold preacher**\n\nHave you ever failed someone and thought it was over? 🙏",
+    },
+  },
+  {
     slug: "job-6-explained",
     title: "Job 6 Explained: Job Answers Eliphaz and Names His Pain",
     description:
