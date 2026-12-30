@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-3-explained",
+    title: "Job 3 Explained: Job Curses the Day He Was Born",
+    description:
+      "Job 3 explained verse by verse: Job breaks seven days of silence, curses the day of his birth, pictures the grave as rest, and admits the fear he always carried.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-3-explained",
+    publishedAt: "2026-12-30",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 3 Explained 📖",
+      content:
+        "Seven days of silence just ended.\nJob finally speaks, and it is not a prayer.\n\n📌 He curses the day he was born, never God.\n\n📖 Job wishes he had died the moment he was born.\n📖 He pictures the grave as rest from life's weight.\n📖 He admits he always feared this would happen.\n\nNew article on:\n🟢 why Job curses his **day**, not God\n🟢 what **hedged in** means in verse 23\n🟢 the fear Job admits he always carried\n\nHave you ever had a feeling too honest to say out loud? 🙏",
+    },
+  },
+  {
     slug: "job-2-explained",
     title: "Job 2 Explained: Job's Body Is Struck and His Friends Arrive",
     description:
