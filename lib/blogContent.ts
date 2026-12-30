@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-5-explained",
+    title: "Job 5 Explained: Eliphaz's Advice to Accept God's Correction",
+    description:
+      "Job 5 explained verse by verse: Eliphaz dares Job to find a defender, claims trouble is fated, and promises blessing to anyone who accepts God's correction.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-5-explained",
+    publishedAt: "2026-12-30",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 5 Explained 📖",
+      content:
+        "Eliphaz is not finished with Job yet.\nNow he moves from a vision to advice.\n\n📌 He says happy is the man God corrects.\n\n📖 He dares Job to find anyone who will take his side.\n📖 He says man is born unto trouble, like sparks rising.\n📖 He promises blessing to anyone who accepts correction.\n\nNew article on:\n🟢 who the **saints** in verse 1 actually are\n🟢 what **six troubles, yea in seven** means\n🟢 whether Eliphaz's promises ever come true for Job\n\nHas someone ever quoted a true verse at the wrong moment in your life? 🙏",
+    },
+  },
+  {
     slug: "job-4-explained",
     title: "Job 4 Explained: Eliphaz Answers With a Warning and a Vision",
     description:
