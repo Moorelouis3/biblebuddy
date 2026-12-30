@@ -112,3 +112,25 @@ export function isPublicPath(pathname: string): boolean {
   return false;
 }
 
+
+/**
+ * /study/<slug> links for studies that have a public page of their own
+ * (2026-12-30). Without this a stranger on such a link was sent on to
+ * /devotionals/<uuid>, which since 26 November goes straight to /plan, so they
+ * met a bare signup form and never saw the study's page. proxy.ts uses it for
+ * readers who are not signed in only; a signed-in reader still goes to their
+ * study. wisdom-of-proverbs is redirected in next.config.ts.
+ */
+const STUDY_LANDING_PAGES = new Map<string, string>([
+  ["temptation-of-jesus", "/devotionals/tempting-of-jesus"],
+  ["tempting-of-jesus", "/devotionals/tempting-of-jesus"],
+  ["higher-hope", "/devotionals/higher-hope"],
+  ["beginning-of-everything", "/devotionals/beginning-of-everything"],
+  ["obedience-of-abraham", "/devotionals/obedience-of-abraham"],
+  ["sons-of-abraham", "/devotionals/sons-of-abraham"],
+]);
+
+export function studyLandingPage(pathname: string): string | null {
+  const match = /^\/study\/([^/]+)\/?$/.exec(pathname);
+  return match ? STUDY_LANDING_PAGES.get(match[1].toLowerCase()) ?? null : null;
+}

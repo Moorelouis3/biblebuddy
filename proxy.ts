@@ -35,7 +35,7 @@ import type { NextRequest } from "next/server";
  * client reads, so "has a cookie" and "is signed in" are one question here.
  */
 
-import { isPublicPath } from "./lib/publicRoutes";
+import { isPublicPath, studyLandingPage } from "./lib/publicRoutes";
 
 // The public allowlist (PUBLIC_EXACT, PUBLIC_PREFIXES, LANDING_PARENTS) and
 // isPublicPath live in lib/publicRoutes.ts since 2026-11-19, shared with the
@@ -109,6 +109,15 @@ function isLandingFromAuth(req: NextRequest): boolean {
 
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+
+  // A stranger on a /study link sees that study's own page. The query string
+  // (tracking) is carried across.
+  const landing = studyLandingPage(pathname);
+  if (landing && !hasSessionCookie(req)) {
+    const url = req.nextUrl.clone();
+    url.pathname = landing;
+    return NextResponse.redirect(url);
+  }
 
   if (isNotAPage(pathname) || isPublicPath(pathname)) return NextResponse.next();
 
