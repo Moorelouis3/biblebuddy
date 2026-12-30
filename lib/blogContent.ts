@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-2-explained",
+    title: "Job 2 Explained: Job's Body Is Struck and His Friends Arrive",
+    description:
+      "Job 2 explained verse by verse: Satan's second accusation, the boils that cover Job, his wife's words, and the seven silent days his three friends sit with him.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-2-explained",
+    publishedAt: "2026-12-30",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 2 Explained 📖",
+      content:
+        "Job already lost everything he owned.\nNow Satan asks for his body too.\n\n📌 Job's own wife tells him to curse God and die.\n\n📖 Satan says Job only held on because he wasn't hurt personally.\n📖 God lets the test go further, but never past a limit.\n📖 Job's friends arrive and just sit with him in silence.\n\nNew article on:\n🟢 what **skin for skin** actually means\n🟢 why Job's wife says what she says\n🟢 the **seven days** his friends say nothing\n\nHave you ever sat with someone in pain without trying to fix it with words? 🙏",
+    },
+  },
+  {
     slug: "job-1-explained",
     title: "Job 1 Explained: Job Loses Everything in a Single Day",
     description:
