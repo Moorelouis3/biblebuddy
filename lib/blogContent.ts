@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-6-explained",
+    title: "Job 6 Explained: Job Answers Eliphaz and Names His Pain",
+    description:
+      "Job 6 explained verse by verse: Job answers Eliphaz, asks God to let him die, and compares his friends to a desert stream that dries up right when it is needed.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-6-explained",
+    publishedAt: "2026-12-30",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 6 Explained 📖",
+      content:
+        "Job has heard two chapters from Eliphaz.\nNow he finally answers.\n\n📌 He compares his friends to a stream that dries up in the heat.\n\n📖 He asks for his grief to be weighed on a scale.\n📖 He asks God to let him die.\n📖 He dares his friends to prove he has sinned.\n\nNew article on:\n🟢 what the **wild ass and ox** proverb really means\n🟢 who **Tema and Sheba** were\n🟢 why Job calls his friends a **deceitful brook**\n\nHas a friend ever disappeared right when you needed them most? 🙏",
+    },
+  },
+  {
     slug: "job-5-explained",
     title: "Job 5 Explained: Eliphaz's Advice to Accept God's Correction",
     description:
