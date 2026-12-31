@@ -14398,3 +14398,7 @@ Queue remaining: 21
 Article: Who Was Peter? The Disciple Who Failed and Was Restored | Words: ~4540 | Category: Character Studies | Status: pass
 Queue remaining: 20
 Note: no [deploy] tag on this commit per Louis's 2026-10-10 change (run fires at 22:00 UTC; next scheduled deploy is the 02:00 Berlin / 01:00 UTC run, so the post goes live then like everything else).
+
+## 2026-12-31T06:42:40Z (chapter blog writer run)
+Chapter: Job 9 Explained | Words: 2,766 | Status: pass
+Queue: Job 7 and Job 8 (previous runs) still committed, not yet live (404 on verify-live, both under 24h old, not stale - next deploy is 08:00 UTC). Next chapter: Job 10.
