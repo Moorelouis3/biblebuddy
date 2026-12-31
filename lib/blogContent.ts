@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-7-explained",
+    title: "Job 7 Explained: Job Turns From His Friends to Question God",
+    description:
+      "Job 7 explained verse by verse: Job compares his life to a hired servant and a weaver's shuttle, then asks God directly why he is watched so closely.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-7-explained",
+    publishedAt: "2026-12-31",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 7 Explained 📖",
+      content:
+        "Job stops arguing with his friends mid breath.\nNow he speaks straight to God.\n\n📌 He compares his life to a hired servant's shift.\n\n📖 His days move like a weaver's shuttle.\n📖 He asks, am I a sea, or a whale?\n📖 He begs God to just let him alone.\n\nNew article on:\n🟢 why Job compares himself to a **hireling**\n🟢 what the **sea and whale** question means\n🟢 how Job 7 echoes **Psalm 8** as a complaint\n\nHave you ever prayed something this honest? 🙏",
+    },
+  },
+  {
     slug: "who-was-peter",
     title: "Who Was Peter? The Disciple Who Failed and Was Restored",
     description:
