@@ -213,3 +213,4 @@
 2026-12-29T17:02:20Z | 6 commits | Chapter library: Esther 10 Explained and Job 1 Explained pages
 2026-12-30T09:02:07Z | 9 commits | Chapter library: Job 2, 3 & 4 Explained pages
 2026-12-30T17:02:06Z | 6 commits | Chapter library: Job 5 & 6 Explained pages
+2026-12-31T01:01:00Z | 1 commits | Blog article: Who Was Peter? The Disciple Who Failed and Was Restored
