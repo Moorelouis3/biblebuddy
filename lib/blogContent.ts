@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-9-explained",
+    title: "Job 9 Explained: Job Longs for a Mediator Between Him and God",
+    description:
+      "Job 9 explained verse by verse: Job marvels at God's power over creation, says he cannot answer God, and longs for a daysman to stand between them.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-9-explained",
+    publishedAt: "2026-12-31",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 9 Explained 📖",
+      content:
+        "Bildad asks a simple question.\nJob takes it more seriously than he expects.\n\n📌 No man can truly be just with God.\n\n📖 Job praises God's power over mountains and stars.\n📖 Even snow water could not make him clean enough.\n📖 He wishes for a **daysman** between them.\n\nNew article on:\n🟢 what **Orion and Pleiades** are doing in this speech\n🟢 the hardest verses Job has spoken yet\n🟢 why a **mediator** is the one thing Job says he needs\n\nHave you ever felt the distance Job describes here? 🙏",
+    },
+  },
+  {
     slug: "job-8-explained",
     title: "Job 8 Explained: Bildad's Harsh Answer and the Spider's Web",
     description:
