@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-11-explained",
+    title: "Job 11 Explained: Zophar's Harshest Rebuke of Job",
+    description:
+      "Job 11 explained verse by verse: Zophar accuses Job of lying, says God punishes him less than he deserves, and promises restoration if he repents.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-11-explained",
+    publishedAt: "2026-12-31",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 11 Explained 📖",
+      content:
+        "Two friends have spoken. Now the third steps in.\nHe does not hold back.\n\n📌 Zophar says God punishes Job less than he deserves.\n\n📖 He calls Job's words lies and mocking.\n📖 He praises God's unsearchable greatness.\n📖 He offers Job a bright future, if he will confess.\n\nNew article on:\n🟢 why Zophar is the **harshest** of Job's three friends\n🟢 what the **wild donkey's colt** picture means\n🟢 why true words can still **wound** the wrong person\n\nHas someone ever turned your pain into an accusation? 🙏",
+    },
+  },
+  {
     slug: "job-10-explained",
     title: "Job 10 Explained: Job Asks God Why He Was Ever Formed",
     description:
