@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-10-explained",
+    title: "Job 10 Explained: Job Asks God Why He Was Ever Formed",
+    description:
+      "Job 10 explained verse by verse: Job asks why the hands that formed him now seem set on destroying him, and wishes he had never left the womb.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-10-explained",
+    publishedAt: "2026-12-31",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 10 Explained 📖",
+      content:
+        "Job keeps talking to God, even when it gets harder.\nThis time he asks about his own body.\n\n📌 Job asks why the hands that formed him now seem bent on destroying him.\n\n📖 He compares himself to milk poured out and curdled cheese.\n📖 He suspects God hid a reason to condemn him all along.\n📖 He wishes he had never left the womb.\n\nNew article on:\n🟢 what the **milk and cheese** image really means\n🟢 why Job says God **hid things** in His heart\n🟢 the smallest request Job makes in this whole speech\n\nHave you ever kept talking to God even when it got hard? 🙏",
+    },
+  },
+  {
     slug: "job-9-explained",
     title: "Job 9 Explained: Job Longs for a Mediator Between Him and God",
     description:
