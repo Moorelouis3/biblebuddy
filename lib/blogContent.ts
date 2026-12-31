@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-8-explained",
+    title: "Job 8 Explained: Bildad's Harsh Answer and the Spider's Web",
+    description:
+      "Job 8 explained verse by verse: Bildad calls Job's words a strong wind, raises Job's dead children, and compares false hope to a spider's web.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-8-explained",
+    publishedAt: "2026-12-31",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 8 Explained 📖",
+      content:
+        "A second friend speaks up.\nHe is not any gentler than the first.\n\n📌 Bildad calls Job's words a strong wind.\n\n📖 He says Job's children may have sinned.\n📖 False hope is a **spider's web**.\n📖 A plant with no water withers fast.\n\nNew article on:\n🟢 what the **rush and the flag** picture means\n🟢 why Bildad leans on **old tradition**\n🟢 if his promise to Job ever **comes true**\n\nHas someone ever explained your pain with the wrong theory? 🙏",
+    },
+  },
+  {
     slug: "job-7-explained",
     title: "Job 7 Explained: Job Turns From His Friends to Question God",
     description:
