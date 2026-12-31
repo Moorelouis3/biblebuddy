@@ -215,3 +215,4 @@
 2026-12-30T17:02:06Z | 6 commits | Chapter library: Job 5 & 6 Explained pages
 2026-12-31T01:01:00Z | 1 commits | Blog article: Who Was Peter? The Disciple Who Failed and Was Restored
 2026-12-31T09:01:58Z | 10 commits | Chapter library: Job 7, 8 & 9 Explained pages
+2026-12-31T17:02:08Z | 6 commits | Chapter library: Job 10 & 11 Explained pages, and a bug fix closing 5 stale bug reports already covered by shipped fixes
