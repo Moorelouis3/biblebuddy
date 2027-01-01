@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-16-explained",
+    title: "Job 16 Explained: Miserable Comforters and a Witness in Heaven",
+    description:
+      "Job 16 explained: Job calls his friends miserable comforters, then appeals to a witness in heaven while accusing God of tearing him apart.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-16-explained",
+    publishedAt: "2027-01-01",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 16 Explained 📖",
+      content:
+        "Job has a name for bad comfort.\nHe calls it miserable.\n\n📌 Job tells his friends their words have only made things worse.\n\n📖 He describes his suffering like being hunted by an enemy.\n📖 He sews sackcloth onto his own skin in grief.\n📖 Then he says he has a witness in heaven.\n\nNew article on:\n🟢 why Job calls his friends **miserable comforters**\n🟢 what the **witness in heaven** really means\n🟢 how **honest complaint** and real trust can coexist\n\nHas advice ever made your pain worse instead of better? 🙏",
+    },
+  },
+  {
     slug: "job-15-explained",
     title: "Job 15 Explained: Eliphaz Turns On Job a Second Time",
     description:
