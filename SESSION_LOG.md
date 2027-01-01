@@ -14414,3 +14414,8 @@ Next: next scheduled run picks up the oldest 5 of the remaining 20.
 ## 2027-01-01T04:41:17Z (chapter blog writer run)
 Chapter: Job 13 Explained | Words: 2,625 | Status: pass
 Queue: Job 12 (previous run) still committed, not yet live (404 on verify-live, under 2h old, not stale - next deploy is 08:00 UTC). Next chapter: Job 14.
+
+## 2027-01-01T06:46:35Z (chapter blog writer run)
+Chapter: Job 14 Explained | Words: 2,700 | Status: pass
+Note: this run's Step 0 found HEAD detached at the tip of a valid, already-pushed commit chain (Job 9-13) due to a stale local main/origin-main ref in this container, not actual unpushed work - confirmed via the GitHub API that main was already at that commit before touching anything. Reattached main to it with a fast-forward (no new content, no force-push) and continued normally.
+Queue: Job 12 and Job 13 (previous runs) still committed, not yet live (404 on verify-live, both under 24h old, not stale - next deploy is Fri 10:05 Berlin). Next chapter: Job 15.
