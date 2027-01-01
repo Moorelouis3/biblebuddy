@@ -14439,3 +14439,23 @@ Still open: run migration in Supabase; live testing with enforcement on for a
 test account; full next build could not run in the cloud workspace (memory) —
 Vercel's builder is the arbiter.
 Next: Louis reviews test results → migration → staged enable.
+
+## 2027-01-01 (night)
+Time spent: ~2.5 hours (live production verification session)
+Done: Hearts migration applied to production Supabase and verified. Full
+test battery passed with Louis as the only enforced test user: charge /
+block / dedupe / shared pool / race (1-of-2 on production) / regen rewind
+(4→5) / supporter ∞ / meter + out-of-hearts sheet on both trivia paths /
+study quizzes and Memory free / Word Search continue free. Found that all
+Scrambled routes and /bible-trivia/* redirect into Bible Trivia (wiring
+dormant, nothing to charge). Three issues found and fixed in 49fa11f:
+Match double charge on open-without-move (session refs), a hanging auth
+call that could block a round start (timeouts, fail open), and analytics
+allowlist missing the new event names. Louis's profile restored exactly
+(pro/paid), hearts refilled to 6. Public enforcement is OFF.
+Not live yet: 49fa11f (hearts fixes) + today's Job 15/16 chapter notes —
+all land with the Fri 18:05 Berlin scheduled deploy.
+Still open: re-test the Match fix after 18:05; mobile visual check on
+Louis's phone; Louis's decision on turning enforcement on.
+Next: joint review of the finished hearts feature with Louis; no Little
+Louis or other Supporter features until he says so.
