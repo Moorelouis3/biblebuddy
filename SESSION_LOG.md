@@ -14410,3 +14410,7 @@ Done: no code change this run - all 5 traced back to ordinary dropped-connection
 Not live yet: nothing from this run (no fix pushed). 5 commits already on main (chapter library notes for Job 9-11) waiting on the next scheduled deploy, Thu 18:05 Berlin (`npm run pending`).
 Still open: 20 reports left in the queue for the next run under the 5-bug cap.
 Next: next scheduled run picks up the oldest 5 of the remaining 20.
+
+## 2027-01-01T04:41:17Z (chapter blog writer run)
+Chapter: Job 13 Explained | Words: 2,625 | Status: pass
+Queue: Job 12 (previous run) still committed, not yet live (404 on verify-live, under 2h old, not stale - next deploy is 08:00 UTC). Next chapter: Job 14.
