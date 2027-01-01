@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-15-explained",
+    title: "Job 15 Explained: Eliphaz Turns On Job a Second Time",
+    description:
+      "Job 15 explained verse by verse: Eliphaz accuses Job of empty words and paints a long, frightening portrait of what happens to the wicked.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-15-explained",
+    publishedAt: "2027-01-01",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 15 Explained 📖",
+      content:
+        "Round one is over.\nEliphaz comes back for round two.\n\n📌 This time he skips comfort and goes straight to accusing Job.\n\n📖 He compares Job's words to a hot, useless east wind.\n📖 He repeats his own earlier argument, only harsher.\n📖 He paints a long, frightening picture of a wicked man's ruin.\n\nNew article on:\n🟢 why Eliphaz's **second speech** turns so much colder\n🟢 what **no man is clean** really means here\n🟢 why true words can still be **aimed wrong**\n\nHave you ever had true advice used against you unfairly? 🙏",
+    },
+  },
+  {
     slug: "job-14-explained",
     title: "Job 14 Explained: Job Asks If a Man Can Live Again",
     description:
