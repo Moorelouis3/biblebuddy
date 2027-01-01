@@ -14419,3 +14419,23 @@ Queue: Job 12 (previous run) still committed, not yet live (404 on verify-live, 
 Chapter: Job 14 Explained | Words: 2,700 | Status: pass
 Note: this run's Step 0 found HEAD detached at the tip of a valid, already-pushed commit chain (Job 9-13) due to a stale local main/origin-main ref in this container, not actual unpushed work - confirmed via the GitHub API that main was already at that commit before touching anything. Reattached main to it with a fast-forward (no new content, no force-push) and continued normally.
 Queue: Job 12 and Job 13 (previous runs) still committed, not yet live (404 on verify-live, both under 24h old, not stale - next deploy is Fri 10:05 Berlin). Next chapter: Job 15.
+
+## 2027-01-01 (day — cloud session)
+Marching orders: Supporter project Step 2 — build the game hearts foundation
+(Louis's spec, Jan 1). Enforcement stays OFF until Louis approves testing.
+Today: built it. game_config/game_hearts/game_heart_events tables + atomic
+consume/state/refund SQL functions (CREATE_GAME_HEARTS_SYSTEM.sql, NOT yet
+run in Supabase); lib/hearts server+client; /api/games/hearts; HeartMeter +
+OutOfHeartsSheet; wired trivia (solo only — study/weekly/challenge rounds
+free), match (per board, resume free, retry charged), word search (fresh
+grids only), scrambled, legacy book trivia; Bible Memory untouched. Added the
+missing word_search/scrambled round analytics. 19/19 engine tests passed on a
+local Postgres; tsc clean; eslint clean on changed files (4 pre-existing
+Scrambled errors untouched).
+Not live yet: whole hearts commit — waits for the next scheduled deploy, and
+is inert anyway until the Supabase migration runs AND hearts_enforcement is
+flipped to 'on' in game_config.
+Still open: run migration in Supabase; live testing with enforcement on for a
+test account; full next build could not run in the cloud workspace (memory) —
+Vercel's builder is the arbiter.
+Next: Louis reviews test results → migration → staged enable.

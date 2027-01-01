@@ -32,6 +32,9 @@ import { MAP_PREVIEWS } from "@/lib/match/mapPreviews";
 import { clueApi } from "@/lib/clueGame/track";
 import { useT } from "@/lib/i18n/useT";
 import { useMatchNames } from "./matchNames";
+import { useHearts } from "@/lib/hearts/useHearts";
+import HeartMeter from "@/components/games/HeartMeter";
+import OutOfHeartsSheet from "@/components/games/OutOfHeartsSheet";
 
 type Progress = { unlocked: number; done: string[]; best: Record<string, number>; travel: boolean };
 const KEY = "bb:match:progress";
@@ -109,6 +112,20 @@ export default function MatchGame() {
   const [screen, setScreen] = useState<Screen>({ name: "home" });
   const [avatar, setAvatar] = useState<string | null>(null);
   const [buddies, setBuddies] = useState<MapBuddy[]>([]);
+  // Game hearts (Supporter project): one heart per board session, win or
+  // lose. Resuming a board left halfway is free (it is the same session),
+  // and everything is inert while hearts_enforcement is 'off' in game_config.
+  const hearts = useHearts("match");
+  const [noHearts, setNoHearts] = useState(false);
+  const payForBoard = useCallback(
+    async (levelId: string) => {
+      const ref = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+      const gate = await hearts.spend(`board:${levelId}:${ref}`);
+      if (!gate.ok) setNoHearts(true);
+      return gate.ok;
+    },
+    [hearts],
+  );
   const testing = useRef(false);
 
   useEffect(() => {
@@ -218,7 +235,17 @@ export default function MatchGame() {
           avatar={avatar}
           buddies={buddies}
           onBack={() => setScreen({ name: "home" })}
-          onOpen={(level) => setScreen({ name: "board", level })}
+          onOpen={(level) => {
+            // Picking a board up where it was left is the same session — free.
+            const saved = readSavedBoard();
+            if (saved && saved.levelId === level.id) {
+              setScreen({ name: "board", level });
+              return;
+            }
+            void payForBoard(level.id).then((ok) => {
+              if (ok) setScreen({ name: "board", level });
+            });
+          }}
           onTravelled={() => update((p) => ({ ...p, travel: false }))}
         />
       ) : (
@@ -245,8 +272,15 @@ export default function MatchGame() {
             }, true);
           }}
           onExit={() => setScreen({ name: "map" })}
+          onPayRetry={() => payForBoard(screen.level.id)}
         />
       )}
+      {screen.name === "map" && hearts.state?.enforced ? (
+        <div className="pointer-events-none fixed bottom-20 left-0 right-0 z-[60] flex justify-center">
+          <HeartMeter hearts={hearts} compact />
+        </div>
+      ) : null}
+      <OutOfHeartsSheet hearts={hearts} open={noHearts} onClose={() => setNoHearts(false)} />
     </div>
   );
 }

@@ -124,6 +124,7 @@ export default function MatchBoard({
   onWin,
   isLastLevel,
   alreadyWon = false,
+  onPayRetry,
 }: {
   level: MatchLevel;
   /** Back to the map (also Continue after a win). */
@@ -133,6 +134,13 @@ export default function MatchBoard({
   isLastLevel: boolean;
   /** This player has won this board before: a win now is a replay (analytics). */
   alreadyWon?: boolean;
+  /**
+   * Game hearts: a restart is a new board session, so it asks for a heart
+   * first. Resolves false (and the caller shows the out-of-hearts sheet)
+   * when there is none — the restart then simply does not happen. Absent or
+   * unenforced, restarts are free.
+   */
+  onPayRetry?: () => Promise<boolean>;
 }) {
   const reduced = useReducedMotion();
   const t = useT();
@@ -187,7 +195,9 @@ export default function MatchBoard({
     onExit();
   };
 
-  const restart = () => {
+  const restart = async () => {
+    // A restart is a new session: one heart (no-op while hearts are off).
+    if (onPayRetry && !(await onPayRetry())) return;
     writeSavedBoard(null);
     setExtraUsed(false);
     setBoard(createBoard(level.types, Math.random, ids.current));
@@ -681,7 +691,7 @@ export default function MatchBoard({
                 <button type="button" className="bbm-btn-green" onClick={onExit}>
                   {isLastLevel ? t("play.match.win.backToMap") : t("play.match.win.continue")}
                 </button>
-                <button type="button" className="bbm-btn-cream" onClick={restart}>
+                <button type="button" className="bbm-btn-cream" onClick={() => void restart()}>
                   {t("play.match.win.playAgain")}
                 </button>
                 <Link className="bbm-panel-link" href={`/bible/${level.chapter.book}/${level.chapter.chapter}`}>
@@ -714,7 +724,7 @@ export default function MatchBoard({
                     {t("play.match.lose.extraMoves")}
                   </button>
                 ) : null}
-                <button type="button" className={extraUsed || level.goals.reduce((n, g) => n + Math.max(0, g.count - (collected[g.type] || 0)), 0) > 8 ? "bbm-btn-green" : "bbm-btn-cream"} onClick={restart}>
+                <button type="button" className={extraUsed || level.goals.reduce((n, g) => n + Math.max(0, g.count - (collected[g.type] || 0)), 0) > 8 ? "bbm-btn-green" : "bbm-btn-cream"} onClick={() => void restart()}>
                   {t("common.tryAgain")}
                 </button>
                 <button type="button" className="bbm-btn-cream" onClick={onExit}>

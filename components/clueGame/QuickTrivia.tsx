@@ -67,6 +67,10 @@ import { newlyEarned, achievement, type AchievementId } from "@/lib/clueGame/tri
 import { calmOn, triviaHaptic } from "@/lib/clueGame/triviaSettings";
 import { bookScene } from "@/lib/games/bookScene";
 import { clueUserId, trackClue } from "@/lib/clueGame/track";
+import { useHearts } from "@/lib/hearts/useHearts";
+import { heartSessionRef, clearHeartSessionRef } from "@/lib/hearts/sessionRef";
+import HeartMeter from "@/components/games/HeartMeter";
+import OutOfHeartsSheet from "@/components/games/OutOfHeartsSheet";
 import { askForReviewAfter, countFinishedTriviaGame } from "@/lib/askForReview";
 import { availability, fetchLibraryStudies, type LibraryStudy } from "@/lib/libraryCatalog";
 import { supabase } from "@/lib/supabaseClient";
@@ -324,6 +328,11 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
   const [me, setMe] = useState<{ name: string; avatar: string | null }>({ name: "", avatar: null });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Game hearts (Supporter project): solo Games-tab rounds cost one heart.
+  // Study-guide rounds, weekly trivia and accepted challenges stay free, and
+  // everything here is inert while hearts_enforcement is 'off' in game_config.
+  const hearts = useHearts("trivia");
+  const [noHearts, setNoHearts] = useState(false);
   const [count, setCount] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [challenge, setChallenge] = useState(false);
@@ -509,6 +518,9 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
       const r = R.current;
       if (!r || r.over) return;
       r.over = true;
+      // The heart session for this round is over: the next solo round mints a
+      // new ref and pays again. (A refresh mid-round kept the old ref alive.)
+      if (!embedRef.current && !r.src.study) clearHeartSessionRef("trivia-round");
       if (r.timer) window.clearTimeout(r.timer);
       quickSound.timeUp();
       const em = embedRef.current;
@@ -635,14 +647,27 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
     setError(null);
     setLoading(true);
     await loadBook(src.book).catch(() => null);
-    setLoading(false);
     const pool = src.journey
       ? bookRound(bookItems(src.book), progressRef.current.seen, Math.random)
       : chapterRound(bookItems(src.book), src.chapter, src.level, progressRef.current.seen, Math.random);
     if (!pool.length) {
+      setLoading(false);
       setError(t("games.quick.noQuestions"));
       return;
     }
+    // One heart per solo round. Study-guide rounds are study, not a game, so
+    // they are never charged. The sessionStorage ref makes a refresh or
+    // reconnect re-send the same ref, which the server answers as already
+    // paid — a round is only ever one heart.
+    if (!src.study) {
+      const gate = await hearts.spend(heartSessionRef("trivia-round"));
+      if (!gate.ok) {
+        setLoading(false);
+        setNoHearts(true);
+        return;
+      }
+    }
+    setLoading(false);
     begin(src, pool, ROUND_MS);
   };
 
@@ -1224,6 +1249,12 @@ export default function QuickTrivia({ preset, onMultiplayer, embed }: { preset?:
             onPlayMix={() => playLevel(levelSheet)}
           />
         ) : null}
+        {hearts.state?.enforced ? (
+          <div className="pointer-events-none fixed bottom-24 left-0 right-0 z-[60] flex justify-center">
+            <HeartMeter hearts={hearts} compact />
+          </div>
+        ) : null}
+        <OutOfHeartsSheet hearts={hearts} open={noHearts} onClose={() => setNoHearts(false)} />
         {sheets}
       </div>
     );

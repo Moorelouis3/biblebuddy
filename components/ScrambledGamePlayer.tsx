@@ -14,6 +14,10 @@ import { TASK_XP } from "@/lib/progressionRewards";
 import { useT } from "@/lib/i18n/useT";
 import type { MessageKey } from "@/lib/i18n/messages/en";
 import { bookName as bookNameIn } from "@/lib/i18n/bookNames";
+import { trackFeatureEvent } from "@/lib/featureEvents";
+import { useHearts } from "@/lib/hearts/useHearts";
+import { heartSessionRef, clearHeartSessionRef } from "@/lib/hearts/sessionRef";
+import OutOfHeartsSheet from "@/components/games/OutOfHeartsSheet";
 
 /** What Louis says over the game: a line of the interface, or the word's own clue (English content). */
 type LouisLine = { key: MessageKey; vars?: Record<string, string | number> } | { text: string };
@@ -106,6 +110,8 @@ export default function ScrambledGamePlayer({
   const [showHelp, setShowHelp] = useState(false);
   const [hintCount, setHintCount] = useState(0);
   const [userId, setUserId] = useState<string | null>(null);
+  const hearts = useHearts("scrambled");
+  const [noHearts, setNoHearts] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [username, setUsername] = useState<string | null>(null);
   const [celebrateKey, setCelebrateKey] = useState(0);
@@ -196,6 +202,23 @@ export default function ScrambledGamePlayer({
       console.error("[NAV] Failed to track Scrambled chapter view:", error);
     });
   }, [bookName, bookSlug, chapter.chapter, userId, username]);
+
+  // Game hearts (Supporter project): opening a chapter's scramble is the
+  // session and costs one heart. The sessionStorage ref keeps a refresh or
+  // reconnect on the same chapter free; finishing the chapter clears it, so
+  // the next chapter (or a fresh run) pays again. Inert while
+  // hearts_enforcement is 'off' in game_config. Also the round event this
+  // game never logged (hearts audit, Jan 1 2027).
+  const heartsCharged = useRef(false);
+  useEffect(() => {
+    if (!userId || heartsCharged.current) return;
+    heartsCharged.current = true;
+    trackFeatureEvent("scrambled_started", userId, { book: bookSlug, chapter: chapter.chapter });
+    void hearts.spend(heartSessionRef(`scrambled:${bookSlug}:${chapter.chapter}`)).then((gate) => {
+      if (!gate.ok) setNoHearts(true);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, bookSlug, chapter.chapter]);
 
   useEffect(() => {
     let mounted = true;
@@ -330,6 +353,9 @@ export default function ScrambledGamePlayer({
 
   const moveToNext = () => {
     if (currentQuestionIndex === chapter.questions.length - 1) {
+      // Chapter done: the heart session ends, and the completion is logged.
+      clearHeartSessionRef(`scrambled:${bookSlug}:${chapter.chapter}`);
+      trackFeatureEvent("scrambled_completed", userId, { book: bookSlug, chapter: chapter.chapter, solved: completedSolveCount });
       setShowResults(true);
       return;
     }
@@ -1148,6 +1174,14 @@ export default function ScrambledGamePlayer({
           }
         }
       `}</style>
+      <OutOfHeartsSheet
+        hearts={hearts}
+        open={noHearts}
+        onClose={() => {
+          setNoHearts(false);
+          onClose?.();
+        }}
+      />
     </>
   );
 }

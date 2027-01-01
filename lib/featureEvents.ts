@@ -48,7 +48,17 @@ export type FeatureEventName =
   | "match_power_used"
   | "match_hint"
   | "match_extra_moves"
-  | "match_session";
+  | "match_session"
+  // Game hearts (Supporter project Step 2) + the round events Word Search and
+  // Scrambled never had, added so the hearts dashboard can see real sessions.
+  | "heart_consumed"
+  | "heart_blocked"
+  | "hearts_empty"
+  | "word_search_started"
+  | "word_search_completed"
+  | "scrambled_started"
+  | "scrambled_completed"
+  | "book_trivia_started";
 
 /** Where "Add to Bible Memory" was tapped. */
 export type MemorySaveSource = "daily_verse_card" | "daily_verse_popup" | "reader" | "picker" | "word_search";

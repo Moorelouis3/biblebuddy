@@ -14,6 +14,8 @@
 import Link from "next/link";
 import { useT } from "../../lib/i18n/useT";
 import type { MessageKey } from "../../lib/i18n/messages/en";
+import { useHearts } from "@/lib/hearts/useHearts";
+import HeartMeter from "@/components/games/HeartMeter";
 
 // The name, the line and the badge are message keys (lib/i18n/messages/en/home.ts),
 // read with t() where the row is drawn.
@@ -154,6 +156,9 @@ export function GameMenuRow({ gameKey, href, onClick }: { gameKey: string; href?
 
 export default function GamesMenu() {
   const t = useT();
+  // Game hearts (Supporter project): the shared pool, shown where the games
+  // live. Renders nothing while hearts_enforcement is 'off' in game_config.
+  const hearts = useHearts("trivia");
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 pb-28 pt-5 sm:gap-4">
       <header className="mb-1 flex flex-col items-center text-center">
@@ -171,6 +176,11 @@ export default function GamesMenu() {
         <p className="mt-2 text-[14px] font-semibold text-[var(--bb-text-secondary,#e9dcc6)] sm:text-[16px]" style={{ textShadow: "0 1px 6px rgba(0,0,0,.6)" }}>
           {t("home.games.subtitle")}
         </p>
+        {hearts.state?.enforced ? (
+          <div className="mt-3 flex justify-center">
+            <HeartMeter hearts={hearts} />
+          </div>
+        ) : null}
       </header>
       {GAMES.map((g, i) => (
         <Row key={g.key} game={g} featured={i === 0} />

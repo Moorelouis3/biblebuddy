@@ -34,6 +34,10 @@ import { useMemoryVerse } from "@/lib/useMemoryVerse";
 import type { WordSearchBook, WordSearchWord } from "@/lib/wordSearchData";
 import { generatePuzzle, newSeed, placementCells, type Cell } from "@/lib/wordSearchGame";
 import { getWordSearchProgress, saveWordSearchProgress, type WordSearchProgress } from "@/lib/wordSearchProgress";
+import { trackFeatureEvent } from "@/lib/featureEvents";
+import { useHearts } from "@/lib/hearts/useHearts";
+import OutOfHeartsSheet from "@/components/games/OutOfHeartsSheet";
+import HeartMeter from "@/components/games/HeartMeter";
 import {
   formatClock,
   HINT_COST,
@@ -66,6 +70,8 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
   const shownBook = bookName(book.book, t.language);
   const [userId, setUserId] = useState<string | null>(null);
   const [state, setState] = useState<LoadState>("loading");
+  const hearts = useHearts("word_search");
+  const [noHearts, setNoHearts] = useState(false);
   const [progress, setProgress] = useState<WordSearchProgress | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [openWord, setOpenWord] = useState<WordSearchWord | null>(null);
@@ -176,7 +182,26 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
     streak.current = 0;
     lastFindAt.current = 0;
     matchSound.unlock();
+    // The round event this game never had (hearts audit, Jan 1 2027).
+    trackFeatureEvent("word_search_started", userId, { book: book.slug, fresh: (progress?.found.length ?? 0) === 0 });
     setPhase("countdown");
+  }
+
+  /**
+   * Game hearts: a FRESH grid is a session and costs one heart; continuing a
+   * grid with words already found is the same session and stays free. The
+   * seed is the charge ref, so a refresh or double tap never pays twice.
+   * Inert while hearts_enforcement is 'off' in game_config.
+   */
+  async function startSittingGated() {
+    if ((progress?.found.length ?? 0) === 0 && progress?.seed != null) {
+      const gate = await hearts.spend(`ws:${book.slug}:${progress.seed}`);
+      if (!gate.ok) {
+        setNoHearts(true);
+        return;
+      }
+    }
+    startSitting();
   }
 
   const finishSitting = useCallback(
@@ -198,6 +223,11 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
       const nextFound = [...progress.found, word];
       const finished = nextFound.length >= letters.length;
       const firstFinish = finished && !progress.completed_at;
+      if (finished) {
+        // Off the render path, so the compiler's memoization of this
+        // callback is undisturbed (and the event is fire-and-forget anyway).
+        window.setTimeout(() => trackFeatureEvent("word_search_completed", userId, { book: book.slug, firstFinish }), 0);
+      }
       persist({
         ...progress,
         found: nextFound,
@@ -232,7 +262,7 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
         void logActionToMasterActions(userId, ACTION_TYPE.word_search_book_completed, book.book).catch(() => {});
       }
     },
-    [progress, letters.length, persist, userId, book.book, score, hint, foundThisSitting, hintsUsed, finishSitting, t],
+    [progress, letters.length, persist, userId, book.book, book.slug, score, hint, foundThisSitting, hintsUsed, finishSitting, t],
   );
 
   const onMiss = useCallback(() => {
@@ -250,10 +280,18 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
     matchSound.power();
   }
 
-  function playAgain() {
+  async function playAgain() {
     if (!progress) return;
+    // A new grid is a new session: the fresh seed is charged before anything
+    // is overwritten, so a blocked start leaves the finished grid in place.
+    const seed = newSeed();
+    const gate = await hearts.spend(`ws:${book.slug}:${seed}`);
+    if (!gate.ok) {
+      setNoHearts(true);
+      return;
+    }
     setOpenWord(null);
-    persist({ ...progress, seed: newSeed(), found: [] });
+    persist({ ...progress, seed, found: [] });
     startSitting();
   }
 
@@ -321,13 +359,13 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
             <div className="mt-4 flex flex-col gap-2">
               {allFound ? (
                 <>
-                  <button type="button" onClick={playAgain} className="bbg-btn bbg-btn-green">
+                  <button type="button" onClick={() => void playAgain()} className="bbg-btn bbg-btn-green">
                     ▶ {t("play.wordSearch.playNewGrid")}
                   </button>
                   <p className="text-[13px] font-semibold">{t("play.wordSearch.allFoundNote")}</p>
                 </>
               ) : (
-                <button type="button" onClick={startSitting} className="bbg-btn bbg-btn-green">
+                <button type="button" onClick={() => void startSittingGated()} className="bbg-btn bbg-btn-green">
                   ▶ {found.length ? t("play.wordSearch.continue", { found: found.length, total: letters.length }) : t("play.wordSearch.play")}
                 </button>
               )}
@@ -400,7 +438,7 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
             </p>
             {allFound && phase === "play" ? (
               <div className="mt-3 flex flex-col gap-2">
-                <button type="button" onClick={playAgain} className="bbg-btn bbg-btn-green">
+                <button type="button" onClick={() => void playAgain()} className="bbg-btn bbg-btn-green">
                   {t("play.wordSearch.playNewGrid")}
                 </button>
                 <Link href={BOOKS_HREF} className="bbg-btn bbg-btn-cream">
@@ -447,7 +485,7 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
               <button type="button" onClick={() => setPhase("play")} className="bbg-btn bbg-btn-cream">
                 {t("play.wordSearch.seeWords")}
               </button>
-              <button type="button" onClick={playAgain} className="bbg-btn bbg-btn-cream">
+              <button type="button" onClick={() => void playAgain()} className="bbg-btn bbg-btn-cream">
                 {t("play.wordSearch.playNewGrid")}
               </button>
               <Link href={BOOKS_HREF} className="bbg-btn bbg-btn-cream">
@@ -459,6 +497,12 @@ export default function WordSearchGame({ book }: { book: WordSearchBook }) {
       ) : null}
 
       {openWord ? <WordDetails book={book} word={openWord} userId={userId} onClose={() => setOpenWord(null)} /> : null}
+      {hearts.state?.enforced && !playing ? (
+        <div className="pointer-events-none fixed bottom-20 left-0 right-0 z-[60] flex justify-center">
+          <HeartMeter hearts={hearts} compact />
+        </div>
+      ) : null}
+      <OutOfHeartsSheet hearts={hearts} open={noHearts} onClose={() => setNoHearts(false)} />
     </GameStage>
   );
 }

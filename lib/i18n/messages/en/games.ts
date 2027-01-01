@@ -605,4 +605,15 @@ export const gamesEn = {
   "games.bbt.toLobby": "Trivia home",
   "games.bbt.readAgain": "Read it again",
   "games.bbt.how6": "Study Guides: every day of every study guide has a quiz on that day's chapter.",
+
+  // Game hearts (Supporter project)
+  "games.hearts.label": "Hearts",
+  "games.hearts.unlimited": "Unlimited hearts",
+  "games.hearts.next": "Next heart in {time}",
+  "games.hearts.full": "Hearts full",
+  "games.hearts.emptyTitle": "You're out of hearts",
+  "games.hearts.emptyBody": "Hearts refill on their own, one every few hours — even while you're away. Your next heart arrives in {time}.",
+  "games.hearts.emptyBodyNoTime": "Hearts refill on their own, one every few hours — even while you're away. Check back soon.",
+  "games.hearts.alwaysFree": "Bible reading, study guides, devotionals and Bible Memory are always free.",
+  "games.hearts.ok": "Okay",
 } as const;

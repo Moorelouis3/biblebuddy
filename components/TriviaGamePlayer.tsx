@@ -38,6 +38,10 @@ import { CLUE_LEVELS, LEVEL_PICKER, type ClueLevel } from "@/lib/clueGame/types"
 import { useT } from "@/lib/i18n/useT";
 import { levelLabel, shownBook } from "@/components/clueGame/triviaText";
 import ChapterTrivia, { type ChapterTriviaResult } from "@/components/clueGame/ChapterTrivia";
+import { trackFeatureEvent } from "@/lib/featureEvents";
+import { useHearts } from "@/lib/hearts/useHearts";
+import { heartSessionRef, clearHeartSessionRef } from "@/lib/hearts/sessionRef";
+import OutOfHeartsSheet from "@/components/games/OutOfHeartsSheet";
 
 type TriviaGamePlayerProps = {
   bookName: string;
@@ -92,15 +96,32 @@ export default function TriviaGamePlayer({ bookName, bookSlug, chapter, onClose,
     };
   }, [bookName, chapterNumber]);
 
+  // Game hearts (Supporter project): a legacy per-book trivia round costs one
+  // heart, like the Games-tab rounds. The sessionStorage ref keeps a refresh
+  // on the same round free. Inert while hearts_enforcement is 'off'.
+  const hearts = useHearts("book_trivia");
+  const [noHearts, setNoHearts] = useState(false);
+  const heartKey = `book-trivia:${bookSlug}:${chapterNumber}`;
+
   const start = (level: ClueLevel) => {
-    inGame.current = true;
-    setPlaying(level);
-    // The same "trivia started" record the old quiz made.
-    recordTriviaStarted();
+    void (async () => {
+      const gate = await hearts.spend(heartSessionRef(heartKey));
+      if (!gate.ok) {
+        setNoHearts(true);
+        return;
+      }
+      void supabase.auth.getUser().then(({ data }) => trackFeatureEvent("book_trivia_started", data.user?.id, { book: bookSlug, chapter: chapterNumber, level }));
+      inGame.current = true;
+      setPlaying(level);
+      // The same "trivia started" record the old quiz made.
+      recordTriviaStarted();
+    })();
   };
 
   const finish = useCallback(
     async (r: ChapterTriviaResult) => {
+      // The round is over: the next one pays again.
+      clearHeartSessionRef(heartKey);
       setLast(r);
       try {
         const saved = await recordChapterTrivia({
@@ -228,6 +249,7 @@ export default function TriviaGamePlayer({ bookName, bookSlug, chapter, onClose,
           onExit={exitGame}
         />
       ) : null}
+      <OutOfHeartsSheet hearts={hearts} open={noHearts} onClose={() => setNoHearts(false)} />
     </div>
   );
 }

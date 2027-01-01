@@ -603,4 +603,15 @@ export const gamesDe: Partial<Record<keyof typeof gamesEn, string>> = {
   "games.bbt.toLobby": "Quiz-Start",
   "games.bbt.readAgain": "Nochmal lesen",
   "games.bbt.how6": "Studien: Jeder Tag jeder Studie hat ein Quiz zum Kapitel des Tages.",
+
+  // Spielherzen (Supporter-Projekt)
+  "games.hearts.label": "Herzen",
+  "games.hearts.unlimited": "Unbegrenzte Herzen",
+  "games.hearts.next": "Nächstes Herz in {time}",
+  "games.hearts.full": "Herzen voll",
+  "games.hearts.emptyTitle": "Deine Herzen sind aufgebraucht",
+  "games.hearts.emptyBody": "Herzen füllen sich von selbst wieder auf, eines alle paar Stunden — auch wenn du weg bist. Dein nächstes Herz kommt in {time}.",
+  "games.hearts.emptyBodyNoTime": "Herzen füllen sich von selbst wieder auf, eines alle paar Stunden — auch wenn du weg bist. Schau bald wieder vorbei.",
+  "games.hearts.alwaysFree": "Bibellesen, Studien, Andachten und Bible Memory sind immer kostenlos.",
+  "games.hearts.ok": "Okay",
 };
