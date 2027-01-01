@@ -19,6 +19,7 @@
  */
 
 import type { MessageKey } from "./i18n/messages/en";
+import { GIVE_LIVE } from "./giveConfig";
 
 export type WidgetSize = "s" | "m" | "l";
 
@@ -45,7 +46,10 @@ export type WidgetKind =
   | "group_countdown"
   | "buddies"
   | "messages"
-  | "prayer_requests";
+  | "prayer_requests"
+  // Bible Buddy Give (Supporter project). Hidden everywhere until
+  // GIVE_LIVE in lib/giveConfig.ts is true.
+  | "give";
 
 export type WidgetCategory = "daily" | "studies" | "ask" | "saved" | "games" | "community" | "reading";
 
@@ -102,6 +106,7 @@ export const WIDGETS: Record<WidgetKind, WidgetDefinition> = {
   messages: { kind: "messages", nameKey: "home.widget.messages.name", descriptionKey: "home.widget.messages.description", icon: "✉️", category: "community", sizes: ["s", "m"] },
   prayer_requests: { kind: "prayer_requests", nameKey: "home.widget.prayerRequests.name", descriptionKey: "home.widget.prayerRequests.description", icon: "🙏", category: "community", sizes: ["m"] },
   quick_reads: { kind: "quick_reads", nameKey: "home.widget.quickReads.name", descriptionKey: "home.widget.quickReads.description", icon: "📰", category: "reading", sizes: ["l"] },
+  give: { kind: "give", nameKey: "give.card.title", descriptionKey: "give.card.line", icon: "💛", category: "community", sizes: ["l"] },
 };
 
 export type HomeWidget = {
@@ -131,6 +136,9 @@ export const DEFAULT_LAYOUT: HomeLayout = {
     one("bookshelf"),
     one("group_study_today"),
     one("quick_reads"),
+    // Approved placement (Notion page 02): the Give card sits directly
+    // after Quick Reads. GIVE_LIVE keeps it off every board until launch.
+    ...(GIVE_LIVE ? [one("give")] : []),
     one("game_match"),
     one("game_trivia"),
     one("game_word_search"),

@@ -38,6 +38,7 @@ import { availability, withTotals, type LibraryStudy, type StudyProgress } from 
 import { loadStudyShelf } from "./HomeExtraWidgets";
 import { imageThumb } from "../../lib/imageThumb";
 import { useT } from "../../lib/i18n/useT";
+import { GIVE_LIVE } from "../../lib/giveConfig";
 
 const LONG_PRESS_MS = 550;
 /** In edit mode, how long a finger holds still on a widget to pick it up. */
@@ -442,7 +443,8 @@ function WidgetGallery({
             <StudyPicker userId={userId} onBoard={onBoard} onAdd={onAdd} />
           ) : (
             WIDGET_CATEGORIES.map((category) => {
-              const defs = Object.values(WIDGETS).filter((def) => def.category === category.id);
+              // The Give card stays out of the gallery until launch (GIVE_LIVE).
+              const defs = Object.values(WIDGETS).filter((def) => def.category === category.id && (def.kind !== "give" || GIVE_LIVE));
               if (!defs.length) return null;
               return (
                 <section key={category.id} className="mt-3">

@@ -20,13 +20,7 @@ import { useHearts } from "@/lib/hearts/useHearts";
  * Buddy Give page exists, leads there.
  */
 
-/**
- * Flip to true in the commit that ships the Give page (app/give). Until
- * then the sheet shows everything except the link, so nobody ever taps
- * into a 404.
- */
-const GIVE_PAGE_LIVE = false;
-const GIVE_PAGE_PATH = "/give";
+import { GIVE_LIVE as GIVE_PAGE_LIVE, GIVE_PATH as GIVE_PAGE_PATH } from "@/lib/giveConfig";
 
 export default function HeartsStatCard({ fallback }: { fallback: ReactNode }) {
   const t = useT();

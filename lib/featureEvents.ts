@@ -58,7 +58,11 @@ export type FeatureEventName =
   | "word_search_completed"
   | "scrambled_started"
   | "scrambled_completed"
-  | "book_trivia_started";
+  | "book_trivia_started"
+  // Bible Buddy Give (page 02: track impressions, dismissals, clicks)
+  | "give_popup_shown"
+  | "give_popup_dismissed"
+  | "give_popup_cta";
 
 /** Where "Add to Bible Memory" was tapped. */
 export type MemorySaveSource = "daily_verse_card" | "daily_verse_popup" | "reader" | "picker" | "word_search";

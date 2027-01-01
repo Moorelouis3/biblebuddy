@@ -25,6 +25,8 @@ import VerseOfTheDayCard from "./VerseOfTheDayCard";
 import { cardTint } from "../lib/cardTints";
 import YourBookshelf from "./home/YourBookshelf";
 import HeartsStatCard from "./games/HeartsStatCard";
+import GiveCard from "./give/GiveCard";
+import GivePopup from "./give/GivePopup";
 import TodaysGroupStudy from "./home/TodaysGroupStudy";
 import { trackVotdEvent as trackHomeEvent } from "../lib/verseOfTheDayContent";
 import { BLOG_ARTICLES } from "../lib/blogContent";
@@ -584,6 +586,10 @@ export default function HomeScreen() {
             onClick={() => trackHomeEvent("home_match_click", {})}
           />
         );
+      case "give":
+        // Bible Buddy Give (approved placement: after Quick Reads).
+        // GiveCard renders nothing until GIVE_LIVE is flipped.
+        return <GiveCard onClick={() => trackHomeEvent("give_card_click", {})} />;
       case "game_word_search":
         return <GameMenuRow gameKey="word-search" onClick={() => trackHomeEvent("home_word_search_click", {})} />;
       case "game_memory":
@@ -660,6 +666,9 @@ export default function HomeScreen() {
         onReset={homeLayout.reset}
         renderWidget={renderWidget}
       />
+      {/* Bible Buddy Give pop-up: server decides who sees it; renders
+          nothing while GIVE_LIVE is off (lib/giveConfig.ts). */}
+      <GivePopup />
 
       {/* Tap the streak: the share card (Louis, 2026-11-22). The Bible in One
           Year block shows only for someone who has read a day of the plan. */}

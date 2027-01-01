@@ -14,6 +14,10 @@ const ALLOWED_EVENTS = new Set([
   "scrambled_started",
   "scrambled_completed",
   "book_trivia_started",
+  // Bible Buddy Give pop-up (impressions, dismissals, clicks).
+  "give_popup_shown",
+  "give_popup_dismissed",
+  "give_popup_cta",
   // Community devotional events (Wisdom of Proverbs and successors).
   "community_event_banner_impression",
   "community_event_banner_click",
