@@ -39,7 +39,10 @@ export default function HeartsStatCard({ fallback }: { fallback: ReactNode }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="bb-cv-stat flex min-w-0 items-center gap-1.5 rounded-2xl border border-[#f3cdd4] px-2.5 py-2.5 text-left shadow-sm sm:gap-2.5 sm:px-4 sm:py-3"
+        // w-full matters: without it the button shrinks to its content and
+        // sits visibly smaller than the streak and level cards beside it
+        // (Louis, Jan 1: "why is it not equal size?").
+        className="bb-cv-stat flex w-full min-w-0 items-center gap-1.5 rounded-2xl border border-[#f3cdd4] px-2.5 py-2.5 text-left shadow-sm transition active:scale-[0.98] sm:gap-2.5 sm:px-4 sm:py-3"
         style={{ backgroundColor: "var(--bb-cv-light-bg, #fdf0f2)" }}
         aria-label={t("games.hearts.label")}
       >
