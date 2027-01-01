@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "first-thing-noah-did-after-the-flood",
+    title: "What Was the First Thing Noah Did After the Flood?",
+    description:
+      "What was the first thing Noah did after the flood? Genesis 8 shows him building an altar to worship God before anything else.",
+    category: "Bible Insights",
+    categorySlug: "bible-insights",
+    canonicalPath: "/blog/first-thing-noah-did-after-the-flood",
+    publishedAt: "2027-01-01",
+    readTime: "15 min read",
+    image: "/first-thing-noah-did-after-the-flood-banner.png",
+    groupPost: {
+      title: "What Was the First Thing Noah Did After the Flood? 📖",
+      content:
+        "Noah waits over a year inside the ark.\nThen he finally steps onto dry ground.\n\n📌 The first thing he does is not what you would expect.\n\n📖 He does not build a house.\n📖 He does not plant a field.\n📖 He builds an altar and worships God.\n\nNew article on:\n🟢 why God told Noah exactly when to **leave**\n🟢 what Noah's **altar** really meant\n🟢 the promise God made before the rainbow\n\nWhat would you do first after a year like that? 🙏",
+    },
+  },
+  {
     slug: "job-16-explained",
     title: "Job 16 Explained: Miserable Comforters and a Witness in Heaven",
     description:
