@@ -32,6 +32,13 @@ export interface HeartConfig {
   supporterUnlimited: boolean;
   cost: Record<HeartGame, number>;
   enforce: Record<HeartGame, boolean>;
+  /**
+   * Test mode (Louis, Jan 1 2027): user ids listed in hearts_test_users see
+   * and pay hearts even while the master switch is off, so the whole system
+   * can be tested on his account or dedicated test accounts with the public
+   * completely untouched.
+   */
+  testUsers: string[];
 }
 
 export interface HeartState {
@@ -51,7 +58,14 @@ const DEFAULTS: HeartConfig = {
   supporterUnlimited: true,
   cost: { trivia: 1, match: 1, word_search: 1, scrambled: 1, book_trivia: 1, memory: 0 },
   enforce: { trivia: true, match: true, word_search: true, scrambled: true, book_trivia: true, memory: false },
+  testUsers: [],
 };
+
+/** Hearts apply to this user: master switch on, or they are a listed tester. */
+function enforcedFor(cfg: HeartConfig, userId: string | null): boolean {
+  if (cfg.enforcement) return true;
+  return !!userId && cfg.testUsers.includes(userId);
+}
 
 function admin(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -90,6 +104,10 @@ export async function heartConfig(db?: SupabaseClient | null): Promise<HeartConf
       supporterUnlimited: on("hearts_supporter_unlimited", DEFAULTS.supporterUnlimited),
       cost: Object.fromEntries(games.map((g) => [g, num(`heart_cost_${g}`, DEFAULTS.cost[g])])) as Record<HeartGame, number>,
       enforce: Object.fromEntries(games.map((g) => [g, on(`hearts_enforce_${g}`, DEFAULTS.enforce[g])])) as Record<HeartGame, boolean>,
+      testUsers: (map.get("hearts_test_users") || "")
+        .split(/[\s,]+/)
+        .map((s) => s.trim())
+        .filter(Boolean),
     };
     configCache = { at: Date.now(), value };
     return value;
@@ -122,8 +140,8 @@ export async function heartState(userId: string | null, game: HeartGame): Promis
     enforced: false, unlimited: false, hearts: null,
     max: cfg.max, nextRegenAt: null, regenMinutes: cfg.regenMinutes,
   };
-  // Master switch off, game exempt/free, or nobody to meter: hearts do not apply.
-  if (!cfg.enforcement || !cfg.enforce[game] || cfg.cost[game] <= 0 || !client || !userId) return off;
+  // Not enforced for this user, game exempt/free, or nobody to meter: hearts do not apply.
+  if (!enforcedFor(cfg, userId) || !cfg.enforce[game] || cfg.cost[game] <= 0 || !client || !userId) return off;
   if (cfg.supporterUnlimited && (await isSupporter(client, userId))) {
     return { ...off, enforced: true, unlimited: true };
   }
@@ -168,7 +186,7 @@ export async function consumeHeart(userId: string | null, game: HeartGame, ref: 
     enforced: false, unlimited: false, hearts: null,
     max: cfg.max, nextRegenAt: null, regenMinutes: cfg.regenMinutes,
   };
-  if (!cfg.enforcement || !cfg.enforce[game] || cfg.cost[game] <= 0 || !client || !userId) {
+  if (!enforcedFor(cfg, userId) || !cfg.enforce[game] || cfg.cost[game] <= 0 || !client || !userId) {
     return { ok: true, charged: 0, state: passState };
   }
   if (cfg.supporterUnlimited && (await isSupporter(client, userId))) {

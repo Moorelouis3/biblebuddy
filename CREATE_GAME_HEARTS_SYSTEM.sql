@@ -25,6 +25,9 @@ create table if not exists public.game_config (
 insert into public.game_config (key, value) values
   -- master switch: 'off' = hearts invisible and never charged anywhere
   ('hearts_enforcement',        'off'),
+  -- test mode: user ids (comma-separated) who get hearts even while the
+  -- master switch is off, so testing never touches the public
+  ('hearts_test_users',         ''),
   ('hearts_max',                '6'),
   ('hearts_regen_minutes',      '240'),
   -- a charge for the same session ref within this window is free (refresh/resume protection)
