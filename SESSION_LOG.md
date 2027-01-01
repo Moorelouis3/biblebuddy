@@ -14459,3 +14459,20 @@ Still open: re-test the Match fix after 18:05; mobile visual check on
 Louis's phone; Louis's decision on turning enforcement on.
 Next: joint review of the finished hearts feature with Louis; no Little
 Louis or other Supporter features until he says so.
+
+## 2027-01-01 (night, continued — single membership)
+Time spent: ~1.5h
+Done: Bible Buddy Give simplified to Louis's final single-membership model:
+one $5/mo membership, prepaid months ($5 = 1 month under $100), lifetime at
+$100+. Entitlements rewritten (recurring/prepaid/lifetime kinds, calendar-
+month stacking, lazy expiry, refund reconciliation), give_payments ledger +
+webhook idempotency, guest-payment claiming by verified email, /give page
+redesigned (single Supporter card + Give Once section + lifetime option),
+Supporter badge artwork added, admin give-stats endpoint, 75 Louis questions
++ streak protection + themes for all members. SQL migration applied to
+production. Payments, enforcement and GIVE_LIVE all still OFF.
+Not live yet: this commit is [deploy]-tagged per Louis's explicit "deploy
+the redesigned page for immediate visual review".
+Still open: Small Business Program check needs Louis's App Store Connect
+sign-in; Stripe products/webhook are launch-day setup.
+Next: Louis reviews the live /give page; launch checklist in Notion page 10.

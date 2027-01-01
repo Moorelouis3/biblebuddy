@@ -105,7 +105,7 @@ export async function trackUserActivity(userId: string): Promise<boolean> {
     // Get current profile stats to check last_active_date
     let { data: currentStats, error: currentStatsError }: { data: any; error: any } = await supabase
       .from("profile_stats")
-      .select("last_active_date, username, current_streak, grace_days_count, last_grace_day_earned_at, diamonds_count, give_tier, give_grace_refill_month")
+      .select("last_active_date, username, current_streak, grace_days_count, last_grace_day_earned_at, diamonds_count, give_tier, give_status, give_membership_kind, give_expires_at, give_grace_refill_month")
       .eq("user_id", userId)
       .maybeSingle();
 
@@ -250,13 +250,23 @@ export async function trackUserActivity(userId: string): Promise<boolean> {
 
     const nowIso = new Date().toISOString();
 
-    // Bible Buddy Give streak protection (Louis, Jan 1 2027, decision 2):
-    // Partner and up get +3 grace days each month, capped at 5. Lazy, on
-    // first activity of the month - no cron, and inert for everyone
-    // without a Give tier. Numbers can move in game_config (give_grace_*),
-    // read server-side at launch; the approved 3/5 are fixed here for now.
-    const giveTier = String((currentStats as { give_tier?: unknown } | null)?.give_tier ?? "");
-    const refillEligible = Boolean(giveTier) && giveTier !== "supporter";
+    // Bible Buddy Give streak protection (single-membership model, Jan 1
+    // 2027): EVERY active member gets +3 grace days each month, capped at
+    // 5. Lazy, on first activity of the month - no cron, inert for
+    // non-members. Active means a live recurring membership, unexpired
+    // prepaid time, or lifetime (same resolution as the server's
+    // resolveMembership; inlined because this file runs client-side).
+    const giveRow = currentStats as {
+      give_tier?: unknown;
+      give_status?: unknown;
+      give_membership_kind?: unknown;
+      give_expires_at?: unknown;
+    } | null;
+    const giveKind = String(giveRow?.give_membership_kind ?? "");
+    const giveExpiry = typeof giveRow?.give_expires_at === "string" ? Date.parse(giveRow.give_expires_at) : 0;
+    const hasGiveTier = Boolean(giveRow?.give_tier) && String(giveRow?.give_status ?? "") !== "canceled";
+    const refillEligible =
+      giveKind === "lifetime" || (giveKind === "prepaid" ? giveExpiry > Date.now() : hasGiveTier);
     const thisMonth = today.slice(0, 7);
     const lastRefill = String((currentStats as { give_grace_refill_month?: unknown } | null)?.give_grace_refill_month ?? "");
     const giveRefill = refillEligible && lastRefill !== thisMonth;

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { resolveMembership } from "@/lib/give/entitlements";
 
 /**
  * Game hearts — server side (Supporter project Step 2, 2027-01-01).
@@ -121,16 +122,17 @@ export async function isSupporter(client: SupabaseClient, userId: string): Promi
   try {
     const { data } = await client
       .from("profile_stats")
-      .select("is_paid, membership_status, give_tier")
+      .select("is_paid, membership_status, give_tier, give_status, give_membership_kind, give_expires_at")
       .eq("user_id", userId)
       .maybeSingle();
     if (!data) return false;
     const status = String(data.membership_status || "").toLowerCase();
-    // Every Bible Buddy Give level has unlimited hearts (page 01). The
-    // give_tier check is belt and braces: applyGiveTier keeps is_paid in
-    // step, but a hand-set tier should count even if that slips.
-    const giveTier = typeof (data as { give_tier?: unknown }).give_tier === "string" && (data as { give_tier?: string }).give_tier;
-    return data.is_paid === true || status === "supporter" || status === "pro" || Boolean(giveTier);
+    // Every Bible Buddy Give member has unlimited hearts (single-membership
+    // model, Jan 1 2027). resolveMembership honors prepaid expiry, so a
+    // lapsed prepaid member falls back to the free heart pool; legacy
+    // pro/paid accounts keep unlimited hearts.
+    const membership = resolveMembership(data);
+    return membership.active || data.is_paid === true || status === "supporter" || status === "pro";
   } catch {
     return false;
   }

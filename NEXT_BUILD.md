@@ -281,20 +281,33 @@ what is actually on people's phones stays readable.
 Last updated: 2026-11-20
 
 ## Bible Buddy Give — Apple IAP (required before native membership purchases)
-Verified Jan 1 2027 (App Review 3.1.3(b), confirmed against current Apple
-guidance): the iOS app may honor memberships bought on the web ONLY if the
-same memberships are also offered as in-app purchases inside the app. Real
-rejections exist for web-only unlocks. So before the iOS app can show any
+SINGLE-MEMBERSHIP MODEL (Louis, Jan 1 2027 — supersedes the four-tier
+plan): one $5/month membership, prepaid months ($5 = 1 month under $100)
+and lifetime at $100+. Physical book fulfillment is REMOVED from the
+payment architecture entirely.
+
+Verified Jan 1 2027 (App Review 3.1.3(b)): the iOS app may honor
+memberships bought on the web ONLY if the same items are also offered as
+in-app purchases inside the app. So before the iOS app can show any
 membership purchase or benefit marketing:
-1. Create 4 auto-renewable subscriptions in App Store Connect
-   (supporter $5 / partner $15 / study_partner $25 / legacy_partner $50).
-2. Add the StoreKit/Capacitor purchase flow in the app shell and a server
-   verifier that calls lib/give/entitlements.ts applyGiveTier (same single
-   write path the Stripe webhook uses — entitlements are payment-agnostic).
-3. $25/$50 tiers bundle physical books: per 3.1.3(e)/3.1.1 physical goods
-   may use other payment methods — mixed digital+physical tiers need a
-   compliance decision (likely: books fulfilled via web account, digital
-   benefits via IAP price parity). Decide with Louis before submission.
+1. Confirm Small Business Program enrollment (15%), then create in App
+   Store Connect: one $5/month auto-renewable subscription. For prepaid,
+   Apple's product type is the non-renewing subscription, FIXED durations
+   only (e.g. 1/3/6/12 months) — custom dollar amounts are NOT possible
+   through IAP, and a $100 lifetime would be a separate non-consumable.
+   Web one-time contributions grant digital benefits, so they are NOT
+   exempt from IAP rules as "donations"; the safe reading is that the
+   recurring $5 IAP satisfies 3.1.3(b) parity for the membership itself —
+   verify with App Review notes at submission, per storefront.
+2. Add the StoreKit/Capacitor purchase flow and a server verifier that
+   calls lib/give/entitlements.ts (activateRecurring / grantOneTime —
+   the same single write path the Stripe webhook uses).
+3. Upgrades: an Apple-managed subscriber buying lifetime on the web can't
+   be auto-canceled by us — show Apple's subscription management
+   instructions instead (entitlements already never double-bill: lifetime
+   simply supersedes).
 Until that build ships, the iOS app must not point users at memberships.
 The /give page and Give dashboard card are web — gate them out of the
-Capacitor shell at launch if IAP is not ready.
+Capacitor shell at launch if IAP is not ready. US storefront link-out
+rules are in flux (SCOTUS argument Jan 11, 2027) — keep any in-app link
+to /give feature-flagged.
