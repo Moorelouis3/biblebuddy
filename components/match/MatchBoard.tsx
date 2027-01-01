@@ -125,6 +125,7 @@ export default function MatchBoard({
   isLastLevel,
   alreadyWon = false,
   onPayRetry,
+  onOutcome,
 }: {
   level: MatchLevel;
   /** Back to the map (also Continue after a win). */
@@ -141,6 +142,11 @@ export default function MatchBoard({
    * unenforced, restarts are free.
    */
   onPayRetry?: () => Promise<boolean>;
+  /**
+   * Game hearts: the board reached win or loss, so its attempt is settled —
+   * the caller clears the attempt's session ref (the next open charges).
+   */
+  onOutcome?: (won: boolean) => void;
 }) {
   const reduced = useReducedMotion();
   const t = useT();
@@ -392,9 +398,11 @@ export default function MatchBoard({
       fireConfettiBurst({ durationMs: 1800, origins: 2, peakParticleCount: 60, colors: ["#f6d36b", "#fff3cf", "#34a35a", "#0056FD", "#e8743b"] });
       window.setTimeout(() => setCelebrate(null), 2200);
       setOutcome({ won: true, score: finalScore, movesLeft });
+      onOutcome?.(true);
     } else if (movesLeft <= 0) {
       matchSound.lose();
       setOutcome({ won: false, score: total, movesLeft: 0 });
+      onOutcome?.(false);
       writeSavedBoard(null);
       trackMatch("match_board_lost", {
         board: level.id,

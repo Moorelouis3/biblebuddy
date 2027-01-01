@@ -33,15 +33,32 @@ export interface HeartsHook {
   countdown: string | null;
 }
 
+/**
+ * Never let a slow promise hold a game hostage: after ms, hand back the
+ * fallback. Seen once in testing (Jan 1): a getSession call that never
+ * settled left a round stuck on its loading state forever.
+ */
+function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const id = window.setTimeout(() => resolve(fallback), ms);
+    p.then((v) => {
+      window.clearTimeout(id);
+      resolve(v);
+    }).catch(() => {
+      window.clearTimeout(id);
+      resolve(fallback);
+    });
+  });
+}
+
 async function authHeaders(): Promise<Record<string, string>> {
+  const bare = { "Content-Type": "application/json" };
   try {
-    const { data } = await supabase.auth.getSession();
+    const { data } = await withTimeout(supabase.auth.getSession(), 3000, { data: { session: null } } as Awaited<ReturnType<typeof supabase.auth.getSession>>);
     const token = data.session?.access_token;
-    return token
-      ? { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }
-      : { "Content-Type": "application/json" };
+    return token ? { Authorization: `Bearer ${token}`, ...bare } : bare;
   } catch {
-    return { "Content-Type": "application/json" };
+    return bare;
   }
 }
 
@@ -103,12 +120,20 @@ export function useHearts(game: HeartGame): HeartsHook {
   const spend = useCallback(
     async (ref: string) => {
       try {
-        const res = await fetch(`${window.location.origin}/api/games/hearts`, {
-          method: "POST",
-          headers: await authHeaders(),
-          body: JSON.stringify({ game, ref }),
-          cache: "no-store",
-        });
+        // The whole charge is capped at 8 seconds. Past that we fail OPEN:
+        // the game starts uncharged rather than hanging or blocking anyone.
+        const res = await withTimeout(
+          (async () =>
+            fetch(`${window.location.origin}/api/games/hearts`, {
+              method: "POST",
+              headers: await authHeaders(),
+              body: JSON.stringify({ game, ref }),
+              cache: "no-store",
+            }))(),
+          8000,
+          null as unknown as Response,
+        );
+        if (!res) return { ok: true as const, state };
         if (!res.ok) return { ok: true as const, state };
         const data = (await res.json()) as { ok: boolean; charged: number; state: HeartState };
         if (alive.current && data.state) setState(data.state);

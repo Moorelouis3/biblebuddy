@@ -2,6 +2,18 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
 const ALLOWED_EVENTS = new Set([
+  // Game hearts (Supporter project Step 2, 2027-01-01) + the round events
+  // Word Search and Scrambled never had. Found in testing: events the
+  // client sends but this list lacks are dropped silently, so every new
+  // FeatureEventName needs a line here too.
+  "heart_consumed",
+  "heart_blocked",
+  "hearts_empty",
+  "word_search_started",
+  "word_search_completed",
+  "scrambled_started",
+  "scrambled_completed",
+  "book_trivia_started",
   // Community devotional events (Wisdom of Proverbs and successors).
   "community_event_banner_impression",
   "community_event_banner_click",

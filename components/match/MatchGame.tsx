@@ -33,6 +33,7 @@ import { clueApi } from "@/lib/clueGame/track";
 import { useT } from "@/lib/i18n/useT";
 import { useMatchNames } from "./matchNames";
 import { useHearts } from "@/lib/hearts/useHearts";
+import { heartSessionRef, clearHeartSessionRef } from "@/lib/hearts/sessionRef";
 import HeartMeter from "@/components/games/HeartMeter";
 import OutOfHeartsSheet from "@/components/games/OutOfHeartsSheet";
 
@@ -117,15 +118,23 @@ export default function MatchGame() {
   // and everything is inert while hearts_enforcement is 'off' in game_config.
   const hearts = useHearts("match");
   const [noHearts, setNoHearts] = useState(false);
+  /**
+   * One heart per board ATTEMPT. The attempt's ref lives in sessionStorage
+   * until the board reaches an outcome, so opening a board, refreshing, and
+   * opening it again is one charge, not two (found in testing, Jan 1). A
+   * retry or replay clears the ref first: a new attempt, a new heart.
+   */
   const payForBoard = useCallback(
-    async (levelId: string) => {
-      const ref = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
-      const gate = await hearts.spend(`board:${levelId}:${ref}`);
+    async (levelId: string, freshAttempt: boolean) => {
+      const key = `match:${levelId}`;
+      if (freshAttempt) clearHeartSessionRef(key);
+      const gate = await hearts.spend(heartSessionRef(key));
       if (!gate.ok) setNoHearts(true);
       return gate.ok;
     },
     [hearts],
   );
+  const settleBoard = useCallback((levelId: string) => clearHeartSessionRef(`match:${levelId}`), []);
   const testing = useRef(false);
 
   useEffect(() => {
@@ -242,7 +251,7 @@ export default function MatchGame() {
               setScreen({ name: "board", level });
               return;
             }
-            void payForBoard(level.id).then((ok) => {
+            void payForBoard(level.id, false).then((ok) => {
               if (ok) setScreen({ name: "board", level });
             });
           }}
@@ -272,7 +281,8 @@ export default function MatchGame() {
             }, true);
           }}
           onExit={() => setScreen({ name: "map" })}
-          onPayRetry={() => payForBoard(screen.level.id)}
+          onPayRetry={() => payForBoard(screen.level.id, true)}
+          onOutcome={() => settleBoard(screen.level.id)}
         />
       )}
       {screen.name === "map" && hearts.state?.enforced ? (
