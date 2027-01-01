@@ -279,3 +279,22 @@ to "Already in the current build" rather than deleting it, so the history of
 what is actually on people's phones stays readable.
 
 Last updated: 2026-11-20
+
+## Bible Buddy Give — Apple IAP (required before native membership purchases)
+Verified Jan 1 2027 (App Review 3.1.3(b), confirmed against current Apple
+guidance): the iOS app may honor memberships bought on the web ONLY if the
+same memberships are also offered as in-app purchases inside the app. Real
+rejections exist for web-only unlocks. So before the iOS app can show any
+membership purchase or benefit marketing:
+1. Create 4 auto-renewable subscriptions in App Store Connect
+   (supporter $5 / partner $15 / study_partner $25 / legacy_partner $50).
+2. Add the StoreKit/Capacitor purchase flow in the app shell and a server
+   verifier that calls lib/give/entitlements.ts applyGiveTier (same single
+   write path the Stripe webhook uses — entitlements are payment-agnostic).
+3. $25/$50 tiers bundle physical books: per 3.1.3(e)/3.1.1 physical goods
+   may use other payment methods — mixed digital+physical tiers need a
+   compliance decision (likely: books fulfilled via web account, digital
+   benefits via IAP price parity). Decide with Louis before submission.
+Until that build ships, the iOS app must not point users at memberships.
+The /give page and Give dashboard card are web — gate them out of the
+Capacitor shell at launch if IAP is not ready.

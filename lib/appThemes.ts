@@ -41,8 +41,13 @@ export type AppThemeTokens = {
 export type AppTheme = AppThemeTokens & {
   id: AppThemeId;
   name: string;
-  isLocked: false;
-  unlockRequirement: null;
+  /**
+   * Bible Buddy Give: exclusive Partner themes will ship as entries with
+   * isLocked true and unlockRequirement "partner" once Louis approves
+   * their palettes (Jan 1 2027). Every existing theme stays unlocked.
+   */
+  isLocked: boolean;
+  unlockRequirement: "partner" | null;
 };
 
 export const lightTheme: AppTheme = {

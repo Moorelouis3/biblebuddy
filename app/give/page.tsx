@@ -13,20 +13,58 @@
  */
 
 import Link from "next/link";
+import { useState } from "react";
 import { useT } from "../../lib/i18n/useT";
+import { supabase } from "../../lib/supabaseClient";
 
 const GOLD = "#d9a13e";
 const mix = (color: string, percent: number) => `color-mix(in srgb, ${color} ${percent}%, transparent)`;
 
 const TIERS = [
-  { nameKey: "give.tier.supporter.name", lineKey: "give.tier.supporter.line", price: 5 },
-  { nameKey: "give.tier.partner.name", lineKey: "give.tier.partner.line", price: 15 },
-  { nameKey: "give.tier.study.name", lineKey: "give.tier.study.line", price: 25 },
-  { nameKey: "give.tier.legacy.name", lineKey: "give.tier.legacy.line", price: 50 },
+  { id: "supporter", nameKey: "give.tier.supporter.name", lineKey: "give.tier.supporter.line", price: 5 },
+  { id: "partner", nameKey: "give.tier.partner.name", lineKey: "give.tier.partner.line", price: 15 },
+  { id: "study_partner", nameKey: "give.tier.study.name", lineKey: "give.tier.study.line", price: 25 },
+  { id: "legacy_partner", nameKey: "give.tier.legacy.name", lineKey: "give.tier.legacy.line", price: 50 },
 ] as const;
 
 export default function GivePage() {
   const t = useT();
+  const [busyTier, setBusyTier] = useState<string | null>(null);
+  const [notOpenYet, setNotOpenYet] = useState(false);
+
+  /**
+   * Stripe checkout. Server-gated: while game_config give_payments is
+   * 'off' the API answers 503 and this shows the "open soon" line - so
+   * the page is complete today and payments stay off until launch.
+   */
+  const join = async (tier: string) => {
+    setBusyTier(tier);
+    setNotOpenYet(false);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) {
+        window.location.href = "/login?next=/give";
+        return;
+      }
+      const res = await fetch("/api/give/checkout", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ tier }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { url?: string };
+      if (res.ok && body.url) {
+        window.location.href = body.url;
+        return;
+      }
+      setNotOpenYet(true);
+    } catch {
+      setNotOpenYet(true);
+    } finally {
+      setBusyTier(null);
+    }
+  };
+
   return (
     <main className="mx-auto w-full max-w-2xl px-4 pb-28 pt-8 sm:pt-12">
       <div className="flex flex-col items-center text-center">
@@ -71,9 +109,21 @@ export default function GivePage() {
                 </span>
               </div>
               <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--bb-text-secondary,#44505c)]">{t(tier.lineKey)}</p>
+              <button
+                type="button"
+                disabled={busyTier !== null}
+                onClick={() => void join(tier.id)}
+                className="mt-3 w-full rounded-full px-4 py-2 text-[13px] font-black disabled:opacity-60"
+                style={{ background: "var(--bb-button,#0056FD)", color: "var(--bb-button-text,#ffffff)" }}
+              >
+                {busyTier ? "…" : t("give.page.join")}
+              </button>
             </div>
           ))}
         </div>
+        {notOpenYet ? (
+          <p className="mt-4 text-center text-[13px] font-bold text-[var(--bb-text-secondary,#44505c)]">{t("give.page.notOpenYet")}</p>
+        ) : null}
       </section>
 
       <p className="mt-8 text-center text-[12px] leading-relaxed text-[var(--bb-text-muted,#6b7786)]">

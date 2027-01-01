@@ -105,7 +105,7 @@ export async function trackUserActivity(userId: string): Promise<boolean> {
     // Get current profile stats to check last_active_date
     let { data: currentStats, error: currentStatsError }: { data: any; error: any } = await supabase
       .from("profile_stats")
-      .select("last_active_date, username, current_streak, grace_days_count, last_grace_day_earned_at, diamonds_count")
+      .select("last_active_date, username, current_streak, grace_days_count, last_grace_day_earned_at, diamonds_count, give_tier, give_grace_refill_month")
       .eq("user_id", userId)
       .maybeSingle();
 
@@ -250,6 +250,18 @@ export async function trackUserActivity(userId: string): Promise<boolean> {
 
     const nowIso = new Date().toISOString();
 
+    // Bible Buddy Give streak protection (Louis, Jan 1 2027, decision 2):
+    // Partner and up get +3 grace days each month, capped at 5. Lazy, on
+    // first activity of the month - no cron, and inert for everyone
+    // without a Give tier. Numbers can move in game_config (give_grace_*),
+    // read server-side at launch; the approved 3/5 are fixed here for now.
+    const giveTier = String((currentStats as { give_tier?: unknown } | null)?.give_tier ?? "");
+    const refillEligible = Boolean(giveTier) && giveTier !== "supporter";
+    const thisMonth = today.slice(0, 7);
+    const lastRefill = String((currentStats as { give_grace_refill_month?: unknown } | null)?.give_grace_refill_month ?? "");
+    const giveRefill = refillEligible && lastRefill !== thisMonth;
+    const graceAfterRefill = giveRefill ? Math.min(5, nextGraceDays + 3) : nextGraceDays;
+
     // Update profile_stats with last_active_date
     let { error: statsError } = await supabase
       .from("profile_stats")
@@ -259,8 +271,9 @@ export async function trackUserActivity(userId: string): Promise<boolean> {
           last_active_at: nowIso,
           last_active_date: today,
           username: username,
-          grace_days_count: nextGraceDays,
+          grace_days_count: graceAfterRefill,
           ...(shouldEarnGraceDay ? { last_grace_day_earned_at: today } : {}),
+          ...(giveRefill ? { give_grace_refill_month: thisMonth } : {}),
           updated_at: nowIso,
         },
         {

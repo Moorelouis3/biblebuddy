@@ -24,7 +24,22 @@ import { createClient } from "@supabase/supabase-js";
  */
 
 export const LOUIS_DAILY_LIMIT_REGISTERED = 75;
-export const LOUIS_DAILY_LIMIT_GUEST = 30;
+export const LOUIS_DAILY_LIMIT_GUEST = 10;
+
+/**
+ * Tiered caps (Louis, Jan 1 2027, decision 1): guest 10, free 10,
+ * Supporter 30, every $15+ level 75. The numbers live in game_config
+ * (louis_daily_*) so they can change without a deploy; these are the
+ * fallbacks when config can't be read.
+ *
+ * ROLLOUT: game_config louis_limits_mode decides what registered users
+ * get. 'legacy' (today) keeps the old 75/day safety net for everyone
+ * registered, so nothing user-facing changes before launch. 'tiered'
+ * switches registered users to the approved per-tier caps. The guest cap
+ * of 10 is live in both modes (approved to take effect now). Flipping to
+ * 'tiered' is part of the launch approval, like hearts_enforcement.
+ */
+const FALLBACK_CAPS = { guest: 10, free: 10, supporter: 30, partner: 75 };
 
 export type LouisRateResult =
   | { allowed: true; used: number; limit: number }
@@ -59,7 +74,7 @@ export async function checkLouisRateLimit(
     return { allowed: true, used: 0, limit: -1 };
   }
 
-  const limit = isGuest ? LOUIS_DAILY_LIMIT_GUEST : LOUIS_DAILY_LIMIT_REGISTERED;
+  const limit = await dailyLimitFor(db, userId, isGuest);
   const startOfDay = new Date();
   startOfDay.setUTCHours(0, 0, 0, 0);
 
@@ -87,6 +102,38 @@ export async function checkLouisRateLimit(
   }
 
   return { allowed: true, used, limit };
+}
+
+/** This user's cap today, per the rollout note above. Fail generous. */
+async function dailyLimitFor(db: NonNullable<ReturnType<typeof admin>>, userId: string, isGuest: boolean): Promise<number> {
+  try {
+    const { data: rows } = await db
+      .from("game_config")
+      .select("key, value")
+      .in("key", ["louis_limits_mode", "louis_daily_guest", "louis_daily_free", "louis_daily_supporter", "louis_daily_partner"]);
+    const cfg = new Map((rows ?? []).map((r) => [String(r.key), String(r.value)]));
+    const num = (key: string, fallback: number) => {
+      const n = Number(cfg.get(key));
+      return Number.isFinite(n) && n > 0 ? n : fallback;
+    };
+    if (isGuest) return num("louis_daily_guest", FALLBACK_CAPS.guest);
+    if (cfg.get("louis_limits_mode") !== "tiered") return LOUIS_DAILY_LIMIT_REGISTERED;
+
+    const { data: profile } = await db
+      .from("profile_stats")
+      .select("give_tier, is_paid, membership_status")
+      .eq("user_id", userId)
+      .maybeSingle();
+    const tier = typeof profile?.give_tier === "string" ? profile.give_tier : null;
+    const legacyPaid = Boolean(profile?.is_paid) || ["supporter", "pro"].includes(String(profile?.membership_status ?? ""));
+    if (tier === "supporter") return num("louis_daily_supporter", FALLBACK_CAPS.supporter);
+    if (tier) return num("louis_daily_partner", FALLBACK_CAPS.partner);
+    // Legacy pro accounts (no Give tier) get the top cap rather than a cut.
+    if (legacyPaid) return num("louis_daily_partner", FALLBACK_CAPS.partner);
+    return num("louis_daily_free", FALLBACK_CAPS.free);
+  } catch {
+    return isGuest ? LOUIS_DAILY_LIMIT_GUEST : LOUIS_DAILY_LIMIT_REGISTERED;
+  }
 }
 
 /**
