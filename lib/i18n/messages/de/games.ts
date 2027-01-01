@@ -614,4 +614,9 @@ export const gamesDe: Partial<Record<keyof typeof gamesEn, string>> = {
   "games.hearts.emptyBodyNoTime": "Herzen füllen sich von selbst wieder auf, eines alle paar Stunden — auch wenn du weg bist. Schau bald wieder vorbei.",
   "games.hearts.alwaysFree": "Bibellesen, Studien, Andachten und Bible Memory sind immer kostenlos.",
   "games.hearts.ok": "Okay",
+  "games.hearts.infoTitle": "Deine Spielherzen",
+  "games.hearts.infoBody": "Ein Bibelspiel kostet ein Herz. Herzen füllen sich von selbst wieder auf, eines alle paar Stunden — auch wenn du nicht in der App bist.",
+  "games.hearts.infoBodySupporter": "Als Unterstützer hast du unbegrenzte Herzen. Spiel jedes Bibelspiel, so oft du willst — danke, dass du Bible Buddy kostenlos hältst.",
+  "games.hearts.infoSupporters": "Bible Buddy Unterstützer haben unbegrenzte Herzen.",
+  "games.hearts.infoCta": "Mehr über Bible Buddy Give",
 };

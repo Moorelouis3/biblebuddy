@@ -616,4 +616,9 @@ export const gamesEn = {
   "games.hearts.emptyBodyNoTime": "Hearts refill on their own, one every few hours — even while you're away. Check back soon.",
   "games.hearts.alwaysFree": "Bible reading, study guides, devotionals and Bible Memory are always free.",
   "games.hearts.ok": "Okay",
+  "games.hearts.infoTitle": "Your game hearts",
+  "games.hearts.infoBody": "Playing a Bible game costs one heart. They refill on their own, one every few hours — even while you're away.",
+  "games.hearts.infoBodySupporter": "As a supporter you have unlimited hearts. Play every Bible game as much as you like — thank you for keeping Bible Buddy free.",
+  "games.hearts.infoSupporters": "Bible Buddy supporters get unlimited hearts.",
+  "games.hearts.infoCta": "Learn about Bible Buddy Give",
 } as const;

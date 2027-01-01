@@ -24,6 +24,7 @@ import { recordNewUser } from "../lib/guestSession";
 import VerseOfTheDayCard from "./VerseOfTheDayCard";
 import { cardTint } from "../lib/cardTints";
 import YourBookshelf from "./home/YourBookshelf";
+import HeartsStatCard from "./games/HeartsStatCard";
 import TodaysGroupStudy from "./home/TodaysGroupStudy";
 import { trackVotdEvent as trackHomeEvent } from "../lib/verseOfTheDayContent";
 import { BLOG_ARTICLES } from "../lib/blogContent";
@@ -467,7 +468,13 @@ export default function HomeScreen() {
           </>
         );
       case "bible_progress":
+        // Louis, Jan 1 2027: when game hearts are enforced for this user,
+        // this slot shows their hearts instead of the % of the Bible ring
+        // (tap explains the hearts and leads toward Bible Buddy Give).
+        // While enforcement is off — everyone today — the ring is unchanged.
         return (
+          <HeartsStatCard
+            fallback={
           <>
           {biblePercent !== null ? (
             // Mint, same family as the Scrambled card below
@@ -491,6 +498,8 @@ export default function HomeScreen() {
             <div className="h-[64px] min-w-0 animate-pulse rounded-2xl bg-[var(--bb-surface-soft,#eef2f7)]" />
           ) : null}
           </>
+            }
+          />
         );
       case "level":
         // Points & levels relaunch (2026-09-05): purple level card. The
