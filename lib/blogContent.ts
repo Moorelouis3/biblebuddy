@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-12-explained",
+    title: "Job 12 Explained: Job Answers All Three Friends at Once",
+    description:
+      "Job 12 explained verse by verse: Job answers all three friends at once, points out that the wicked often prosper, and describes God toppling kings and nations.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-12-explained",
+    publishedAt: "2027-01-01",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 12 Explained 📖",
+      content:
+        "All three friends have spoken. Job answers them all at once.\nHe does not hold back.\n\n📌 Job says robbers and wicked men often prosper and stay secure.\n\n📖 He opens with sharp sarcasm about their confidence.\n📖 He tells them to go ask the animals.\n📖 He lists kings, judges, and nations God topples without warning.\n\nNew article on:\n🟢 why Job says **wisdom will die** with his friends\n🟢 what it means that the **wicked prosper**\n🟢 the long list of **kings and nations** God brings down\n\nHave you ever seen the wicked prosper and wondered why? 🙏",
+    },
+  },
+  {
     slug: "job-11-explained",
     title: "Job 11 Explained: Zophar's Harshest Rebuke of Job",
     description:
