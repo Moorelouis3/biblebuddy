@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-13-explained",
+    title: "Job 13 Explained: Job Puts His Case to God and Demands an Answer",
+    description:
+      "Job 13 explained verse by verse: Job calls his friends worthless physicians, stakes everything to speak, and demands God name the sins he is accused of.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-13-explained",
+    publishedAt: "2027-01-01",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 13 Explained 📖",
+      content:
+        "Job is done talking to his friends.\nHe turns to God instead.\n\n📌 Job calls his friends worthless physicians who lie for God.\n\n📖 He stakes his whole life on being allowed to speak.\n📖 He says he trusts God and still means to argue his case.\n📖 He asks God to name the sins he is accused of.\n\nNew article on:\n🟢 what **physicians of no value** really means\n🟢 the full truth behind **though he slay me**\n🟢 why Job demands a **named** charge, not a guess\n\nHave you ever wanted God to just tell you plainly? 🙏",
+    },
+  },
+  {
     slug: "job-12-explained",
     title: "Job 12 Explained: Job Answers All Three Friends at Once",
     description:
