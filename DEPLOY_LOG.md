@@ -217,3 +217,4 @@
 2026-12-31T09:01:58Z | 10 commits | Chapter library: Job 7, 8 & 9 Explained pages
 2026-12-31T17:02:08Z | 6 commits | Chapter library: Job 10 & 11 Explained pages, and a bug fix closing 5 stale bug reports already covered by shipped fixes
 2027-01-01T09:01:54Z | 11 commits | Chapter library: Job 12, 13 & 14 Explained pages
+2027-01-01T17:02:17Z | 12 commits | Chapter library: Job 15 & 16 Explained pages, and the game hearts foundation feature (shipped off); hearts live-testing fixes were already deployed ad-hoc
