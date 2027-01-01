@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-14-explained",
+    title: "Job 14 Explained: Job Asks If a Man Can Live Again",
+    description:
+      "Job 14 explained verse by verse: Job compares a dying man's hope to a felled tree and asks if a man who dies can live again.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-14-explained",
+    publishedAt: "2027-01-01",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 14 Explained 📖",
+      content:
+        "A cut down tree can sprout again.\nJob says a man cannot.\n\n📌 Job asks the question: if a man die, shall he live again?\n\n📖 He compares his short life to a flower and a shadow.\n📖 He asks to be hidden in the grave until God remembers him.\n📖 Hope rises, then slips back into despair by the end.\n\nNew article on:\n🟢 why a **tree has more hope** than a man\n🟢 what Job's famous **live again** question really means\n🟢 why his hidden hope is not a wish to **disappear**\n\nHave you ever wondered what happens after death? 🙏",
+    },
+  },
+  {
     slug: "job-13-explained",
     title: "Job 13 Explained: Job Puts His Case to God and Demands an Answer",
     description:
