@@ -63,11 +63,16 @@ export async function checkLouisRateLimit(
   const startOfDay = new Date();
   startOfDay.setUTCHours(0, 0, 0, 0);
 
+  // Counts louis_chat_request, which /api/chat writes SERVER-side for every
+  // request it lets through (Jan 1 2027). The old basis was
+  // louis_user_message_sent, which the CLIENT writes — a scripted caller
+  // that never logged it was invisible to this counter. The client event
+  // still exists for analytics; it just no longer guards anything.
   const { count, error } = await db
     .from("master_actions")
     .select("user_id", { count: "exact", head: true })
     .eq("user_id", userId)
-    .eq("action_type", "louis_user_message_sent")
+    .eq("action_type", "louis_chat_request")
     .gte("created_at", startOfDay.toISOString());
 
   if (error) {
@@ -82,6 +87,21 @@ export async function checkLouisRateLimit(
   }
 
   return { allowed: true, used, limit };
+}
+
+/**
+ * Written by /api/chat for every request that passes the check above, so the
+ * daily count cannot be dodged by a client that skips its own logging.
+ * Fire-and-forget: a failed write never blocks the chat (fail open, like
+ * everything else around the hearts and limits).
+ */
+export async function recordLouisChatRequest(userId: string): Promise<void> {
+  const db = admin();
+  if (!db) return;
+  await db
+    .from("master_actions")
+    .insert({ user_id: userId, action_type: "louis_chat_request", username: "server" })
+    .then(() => undefined, () => undefined);
 }
 
 /** Shown when someone somehow reaches the ceiling. */

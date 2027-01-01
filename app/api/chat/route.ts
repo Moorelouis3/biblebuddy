@@ -4,7 +4,7 @@ import OpenAI from "openai";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
-import { checkLouisRateLimit, louisLimitMessage } from "@/lib/server/louisRateLimit";
+import { checkLouisRateLimit, louisLimitMessage, recordLouisChatRequest } from "@/lib/server/louisRateLimit";
 import { buildBuddyVoiceSystemPrompt, getBuddyAvatar } from "@/lib/buddyAvatars";
 import {
   assertOpenAiSpendAllowed,
@@ -140,6 +140,10 @@ export async function POST(req: Request) {
         headers: { "Content-Type": "application/json" },
       });
     }
+
+    // Count this request server-side, so the daily ceiling cannot be dodged
+    // by a caller that skips the client's own logging (Jan 1 2027).
+    if (user?.id) void recordLouisChatRequest(user.id);
   } catch (limitErr) {
     // Never take the chat away because the check itself broke.
     console.error("[CHAT] Rate limit check failed, allowing through:", limitErr);
