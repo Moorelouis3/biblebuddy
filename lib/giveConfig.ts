@@ -13,3 +13,19 @@
 export const GIVE_LIVE = false;
 
 export const GIVE_PATH = "/give";
+
+import { isNativeApp } from "./nativeApp";
+
+/**
+ * Apple compliance gate (Jan 2, 2027). The iOS/Android store builds load
+ * the live site, so without this, flipping GIVE_LIVE would surface Stripe
+ * membership purchases INSIDE the native app — an App Review 3.1.1
+ * rejection (digital benefits must use in-app purchase there). Until the
+ * IAP build ships, no Give purchase surface may render inside the native
+ * shell: not the dashboard card, the gallery entry, the popup, the hearts
+ * sheet link, nor the /give purchase UI. The web stays fully live. This
+ * is what lets the web launch proceed independently of Apple.
+ */
+export function giveSurfacesVisible(): boolean {
+  return GIVE_LIVE && !isNativeApp();
+}

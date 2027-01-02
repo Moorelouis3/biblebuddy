@@ -19,7 +19,7 @@
  */
 
 import type { MessageKey } from "./i18n/messages/en";
-import { GIVE_LIVE } from "./giveConfig";
+import { giveSurfacesVisible } from "./giveConfig";
 
 export type WidgetSize = "s" | "m" | "l";
 
@@ -137,8 +137,9 @@ export const DEFAULT_LAYOUT: HomeLayout = {
     one("group_study_today"),
     one("quick_reads"),
     // Approved placement (Notion page 02): the Give card sits directly
-    // after Quick Reads. GIVE_LIVE keeps it off every board until launch.
-    ...(GIVE_LIVE ? [one("give")] : []),
+    // after Quick Reads. Off every board until launch, and never inside
+    // the native app shell until the IAP build ships (Apple 3.1.1).
+    ...(giveSurfacesVisible() ? [one("give")] : []),
     one("game_match"),
     one("game_trivia"),
     one("game_word_search"),

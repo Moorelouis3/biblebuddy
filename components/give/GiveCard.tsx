@@ -12,14 +12,14 @@
 
 import Link from "next/link";
 import { useT } from "../../lib/i18n/useT";
-import { GIVE_LIVE, GIVE_PATH } from "../../lib/giveConfig";
+import { GIVE_PATH, giveSurfacesVisible } from "../../lib/giveConfig";
 
 const GOLD = "#d9a13e";
 const mix = (color: string, percent: number) => `color-mix(in srgb, ${color} ${percent}%, transparent)`;
 
 export default function GiveCard({ onClick }: { onClick?: () => void }) {
   const t = useT();
-  if (!GIVE_LIVE) return null;
+  if (!giveSurfacesVisible()) return null;
   return (
     <Link
       href={GIVE_PATH}

@@ -20,7 +20,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabaseClient";
 import { useT } from "../../lib/i18n/useT";
-import { GIVE_LIVE, GIVE_PATH } from "../../lib/giveConfig";
+import { GIVE_PATH, giveSurfacesVisible } from "../../lib/giveConfig";
 import { trackFeatureEvent } from "../../lib/featureEvents";
 
 const GOLD = "#e8c46a";
@@ -45,7 +45,7 @@ export default function GivePopup() {
   const [uid, setUid] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!GIVE_LIVE) return;
+    if (!giveSurfacesVisible()) return;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       const s = await session();
@@ -68,7 +68,7 @@ export default function GivePopup() {
     };
   }, []);
 
-  if (!GIVE_LIVE || !open) return null;
+  if (!giveSurfacesVisible() || !open) return null;
 
   const dismiss = (how: "close" | "later") => {
     setOpen(false);

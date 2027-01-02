@@ -17,6 +17,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useT } from "../../lib/i18n/useT";
+import { isNativeApp } from "../../lib/nativeApp";
 import { supabase } from "../../lib/supabaseClient";
 
 const GOLD = "#d9a13e";
@@ -43,6 +44,13 @@ export default function GivePage() {
   const [custom, setCustom] = useState<string>("");
   const [useCustom, setUseCustom] = useState(false);
   const [membership, setMembership] = useState<Membership | null>(null);
+  // Apple 3.1.1: no Stripe purchase UI inside the store builds until the
+  // IAP build ships. Decided after mount so server and first client render
+  // agree (the shell's user agent isn't known during SSR).
+  const [nativeShell, setNativeShell] = useState(false);
+  useEffect(() => {
+    if (isNativeApp()) setNativeShell(true);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -123,6 +131,26 @@ export default function GivePage() {
         : membership?.active
           ? t("give.status.monthly")
           : null;
+
+  if (nativeShell) {
+    // Neutral, no prices, no purchase controls, no pointer to the website
+    // (steering is its own App Review problem outside the US storefront).
+    return (
+      <main className="mx-auto flex w-full max-w-2xl flex-col items-center px-4 pb-28 pt-16 text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/give/bible-buddy-give-card.png" alt="" className="h-32 w-auto" />
+        <h1 className="mt-4 text-[26px] font-black text-[var(--bb-text-primary,#1c2733)]">{t("give.page.headline")}</h1>
+        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--bb-text-secondary,#44505c)]">{t("give.page.freeLine")}</p>
+        <Link
+          href="/dashboard"
+          className="mt-8 inline-block rounded-full px-6 py-2.5 text-[14px] font-black"
+          style={{ background: "var(--bb-button,#0056FD)", color: "var(--bb-button-text,#ffffff)" }}
+        >
+          ← Bible Buddy
+        </Link>
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 pb-28 pt-8 sm:pt-12">

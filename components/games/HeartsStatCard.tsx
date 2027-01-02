@@ -20,7 +20,7 @@ import { useHearts } from "@/lib/hearts/useHearts";
  * Buddy Give page exists, leads there.
  */
 
-import { GIVE_LIVE as GIVE_PAGE_LIVE, GIVE_PATH as GIVE_PAGE_PATH } from "@/lib/giveConfig";
+import { GIVE_PATH as GIVE_PAGE_PATH, giveSurfacesVisible } from "@/lib/giveConfig";
 
 export default function HeartsStatCard({ fallback }: { fallback: ReactNode }) {
   const t = useT();
@@ -83,7 +83,7 @@ export default function HeartsStatCard({ fallback }: { fallback: ReactNode }) {
               </p>
             ) : null}
             <div className="mt-4 flex flex-col gap-2">
-              {GIVE_PAGE_LIVE ? (
+              {giveSurfacesVisible() ? (
                 <button
                   type="button"
                   onClick={() => {
