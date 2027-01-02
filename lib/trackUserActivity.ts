@@ -103,7 +103,33 @@ export async function trackUserActivity(userId: string): Promise<boolean> {
     }
 
     // Get current profile stats to check last_active_date
-    let { data: currentStats, error: currentStatsError }: { data: any; error: any } = await supabase
+    const emptyActivityStatsRow = {
+      last_active_date: null,
+      username: null,
+      current_streak: null,
+      grace_days_count: null,
+      last_grace_day_earned_at: null,
+      diamonds_count: null,
+      give_tier: null,
+      give_status: null,
+      give_membership_kind: null,
+      give_expires_at: null,
+      give_grace_refill_month: null,
+    };
+    type ActivityStatsRow = {
+      last_active_date: string | null;
+      username: string | null;
+      current_streak: number | null;
+      grace_days_count: number | null;
+      last_grace_day_earned_at: string | null;
+      diamonds_count: number | null;
+      give_tier: string | null;
+      give_status: string | null;
+      give_membership_kind: string | null;
+      give_expires_at: string | null;
+      give_grace_refill_month: string | null;
+    };
+    let { data: currentStats, error: currentStatsError }: { data: ActivityStatsRow | null; error: { code?: string; message?: string } | null } = await supabase
       .from("profile_stats")
       .select("last_active_date, username, current_streak, grace_days_count, last_grace_day_earned_at, diamonds_count, give_tier, give_status, give_membership_kind, give_expires_at, give_grace_refill_month")
       .eq("user_id", userId)
@@ -119,7 +145,7 @@ export async function trackUserActivity(userId: string): Promise<boolean> {
         .select("last_active_date, username, current_streak")
         .eq("user_id", userId)
         .maybeSingle();
-      currentStats = fallback.data;
+      currentStats = fallback.data ? { ...emptyActivityStatsRow, ...fallback.data } : null;
       currentStatsError = fallback.error;
     }
 
@@ -177,7 +203,7 @@ export async function trackUserActivity(userId: string): Promise<boolean> {
     let username = currentStats?.username || "User";
     
     if (!currentStats?.username && user) {
-      const meta: any = user.user_metadata || {};
+      const meta: Record<string, string | undefined> = user.user_metadata || {};
       username =
         meta.firstName ||
         meta.first_name ||

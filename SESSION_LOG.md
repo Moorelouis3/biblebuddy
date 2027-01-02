@@ -14480,3 +14480,20 @@ Next: Louis reviews the live /give page; launch checklist in Notion page 10.
 ## 2027-01-01T22:01:00Z (blog writer run)
 Article: What Was the First Thing Noah Did After the Flood? | Words: ~3000 | Category: Bible Insights | Status: pass
 Queue remaining: 19
+
+## 2027-01-02 (early morning — launch verification)
+Time spent: ~1h
+Done: Reel engine disabled on Louis's order (4 IG reels had gone out Dec 31-Jan 1;
+engine off, queue parked, nothing deleted). Launch verification for the single
+membership: 40/40 checks passed (amount math $5..$1000 incl. $27/$95/$99/$100
+edges, month-end clamping, all five account states, stacking, recurring->prepaid
+fallback, lifetime upgrade rules, refund reconciliation, webhook duplicate
+protection on the real schema, guest claim once-only). Fixed the gap the review
+found: a recurring subscriber who buys lifetime now gets their Stripe
+subscription canceled at period end automatically. Resolved the 3 pre-existing
+lint errors in trackUserActivity (typed rows, no behavior change). Apple
+compliance review + Small Business Program prep written to Notion page 10.
+Not live yet: this commit is untagged — goes out with the 10:00 scheduled deploy
+(dormant payment code, nothing user-facing).
+Still open: real Stripe test-mode checkout needs the test-mode key variant at
+launch; Apple legal entity fix (address field) awaiting Louis's go.

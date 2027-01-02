@@ -142,7 +142,36 @@ export async function POST(req: NextRequest) {
             months_granted: grant.months,
             lifetime: grant.lifetime,
           });
-          if (fresh && userId) await grantOneTime(db, userId, grant);
+          if (fresh && userId) {
+            await grantOneTime(db, userId, grant);
+            // Lifetime upgrade (Louis, Jan 1 2027 amendment): a recurring
+            // subscriber who buys lifetime must not keep being charged $5.
+            // Cancel the Stripe subscription at period end — they paid for
+            // the running month, and lifetime covers everything after. The
+            // Give page's success state tells them; endRecurring() keeps
+            // lifetime untouched when the subscription then ends. Apple-
+            // managed subscriptions can't be canceled by us — the app shows
+            // Apple's subscription management instructions instead.
+            if (grant.lifetime) {
+              const { data: prof } = await db
+                .from("profile_stats")
+                .select("stripe_subscription_id")
+                .eq("user_id", userId)
+                .maybeSingle();
+              const subId = prof?.stripe_subscription_id;
+              if (typeof subId === "string" && subId) {
+                try {
+                  await stripe.subscriptions.update(subId, {
+                    cancel_at_period_end: true,
+                    metadata: { canceled_reason: "upgraded_to_lifetime" },
+                  });
+                } catch (cancelError) {
+                  // Never fail the grant over this; log so it can be done by hand.
+                  console.error("[GIVE_WEBHOOK] lifetime upgrade: could not cancel subscription", subId, cancelError);
+                }
+              }
+            }
+          }
           // No userId: stays unclaimed; the membership-status API claims it
           // by verified email and grants it then.
           break;
