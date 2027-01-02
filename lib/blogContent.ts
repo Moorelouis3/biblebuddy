@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-20-explained",
+    title: "Job 20 Explained: Zophar's Last Speech on the Wicked Man's Fate",
+    description:
+      "Job 20 explained verse by verse: Zophar's final speech describes how a wicked man's stolen wealth turns to poison inside him before God's wrath strikes.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-20-explained",
+    publishedAt: "2027-01-02",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 20 Explained 📖",
+      content:
+        "Job just said his redeemer lives.\nZophar hears it as an insult.\n\n📌 Zophar's angriest speech in the whole book.\n\n📖 Sin sweet in the mouth, poison in the belly.\n📖 Riches swallowed, then forced back up.\n📖 God's wrath timed to land mid meal.\n\nNew article on:\n🟢 why wickedness is **sweet in his mouth**\n🟢 what the **gall of asps** picture means\n🟢 why Zophar never speaks in the book again\n\nHas a true saying ever been aimed at the wrong person's pain? 🙏",
+    },
+  },
+  {
     slug: "job-19-explained",
     title: "Job 19 Explained: I Know That My Redeemer Liveth",
     description:
