@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-18-explained",
+    title: "Job 18 Explained: Bildad's Second Speech and the Fate of the Wicked",
+    description:
+      "Job 18 explained verse by verse: Bildad's second speech paints the wicked man's total ruin, no name, no family, no home, without ever saying who he means.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-18-explained",
+    publishedAt: "2027-01-02",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 18 Explained 📖",
+      content:
+        "Bildad stands back up, and he is not being fair.\nHe never once says Job's name.\n\n📌 He paints a wicked man losing everything.\n\n📖 No light, no home, no name in the street.\n📖 No son or nephew left to carry it on.\n📖 Brought down to the king of terrors.\n\nNew article on:\n🟢 what \"shall the earth be **forsaken** for thee\" means\n🟢 who the **king of terrors** actually is\n🟢 why losing your **name** mattered so much\n\nHave you ever been blamed by someone who never said your name? 🙏",
+    },
+  },
+  {
     slug: "job-17-explained",
     title: "Job 17 Explained: Job Asks God to Be His Own Surety",
     description:
