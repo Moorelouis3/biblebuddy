@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-17-explained",
+    title: "Job 17 Explained: Job Asks God to Be His Own Surety",
+    description:
+      "Job 17 explained verse by verse: Job asks God to guarantee his case, then calls decay his closest family as hope seems to run out.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-17-explained",
+    publishedAt: "2027-01-02",
+    readTime: "14 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 17 Explained 📖",
+      content:
+        "Job has stopped expecting help from the men in the room.\nSo he turns to God instead.\n\n📌 Job asks God to personally guarantee his case.\n\n📖 He says no human will strike hands for him.\n📖 He calls his friends fools one more time.\n📖 Then he calls decay his closest family left.\n\nNew article on:\n🟢 what it means to ask God to be a **surety**\n🟢 the strange **confidence** Job shows in verses 8 and 9\n🟢 why Job calls the grave his **own house**\n\nHave you ever run out of people who could vouch for you? 🙏",
+    },
+  },
+  {
     slug: "first-thing-noah-did-after-the-flood",
     title: "What Was the First Thing Noah Did After the Flood?",
     description:
