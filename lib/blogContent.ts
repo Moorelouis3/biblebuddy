@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-19-explained",
+    title: "Job 19 Explained: I Know That My Redeemer Liveth",
+    description:
+      "Job 19 explained verse by verse: Job lists everyone who has turned against him, then declares that his redeemer lives in one of the Bible's most famous lines.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-19-explained",
+    publishedAt: "2027-01-02",
+    readTime: "13 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 19 Explained 📖",
+      content:
+        "Job has lost everyone. His wife, his servants, his friends.\nThen he says one line that changes everything.\n\n📌 \"I know that my redeemer liveth.\"\n\n📖 Spoken at his lowest point, not his highest.\n📖 He wanted it carved into rock forever.\n📖 \"In my flesh shall I see God.\"\n\nNew article on:\n🟢 who Job's **redeemer** actually is\n🟢 why he escaped with the **skin of his teeth**\n🟢 what \"in my **flesh** shall I see God\" means\n\nHave you ever felt completely alone and still believed? 🙏",
+    },
+  },
+  {
     slug: "job-18-explained",
     title: "Job 18 Explained: Bildad's Second Speech and the Fate of the Wicked",
     description:
