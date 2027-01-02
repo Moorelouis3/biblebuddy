@@ -110,6 +110,23 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
+    slug: "job-21-explained",
+    title: "Job 21 Explained: Job Answers the Lie That the Wicked Always Suffer",
+    description:
+      "Job 21 explained verse by verse: Job answers Zophar by pointing to wicked people who actually prosper, grow old, and die in comfort and ease.",
+    category: "Verse Breakdowns",
+    categorySlug: "verse-breakdowns",
+    canonicalPath: "/blog/job-21-explained",
+    publishedAt: "2027-01-02",
+    readTime: "12 min read",
+    image: "/Whatisthebiblebanner.png",
+    groupPost: {
+      title: "Job 21 Explained 📖",
+      content:
+        "Zophar just said the wicked always lose everything.\nJob looks around and says that is not true.\n\n📌 Job's boldest challenge to his friends yet.\n\n📖 Wicked men who live long and prosper.\n📖 Death treats the comfortable and the bitter alike.\n📖 Job calls their answers outright falsehood.\n\nNew article on:\n🟢 why the **candle of the wicked** is not always put out\n🟢 what **clods of the valley** being sweet means\n🟢 how Job answers their argument before they even make it\n\nEver watched someone ignore God and still seem to have it easy? 🙏",
+    },
+  },
+  {
     slug: "job-20-explained",
     title: "Job 20 Explained: Zophar's Last Speech on the Wicked Man's Fate",
     description:
