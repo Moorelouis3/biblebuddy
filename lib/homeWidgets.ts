@@ -19,7 +19,7 @@
  */
 
 import type { MessageKey } from "./i18n/messages/en";
-import { giveSurfacesVisible } from "./giveConfig";
+import { GIVE_CARD_LIVE } from "./giveConfig";
 
 export type WidgetSize = "s" | "m" | "l";
 
@@ -136,10 +136,10 @@ export const DEFAULT_LAYOUT: HomeLayout = {
     one("bookshelf"),
     one("group_study_today"),
     one("quick_reads"),
-    // Approved placement (Notion page 02): the Give card sits directly
-    // after Quick Reads. Off every board until launch, and never inside
-    // the native app shell until the IAP build ships (Apple 3.1.1).
-    ...(giveSurfacesVisible() ? [one("give")] : []),
+    // Approved placement (Notion page 02, permanent since Jan 2 2027): the
+    // Give card sits directly after Quick Reads, before the games. The
+    // component itself renders nothing inside the native shell (3.1.1).
+    ...(GIVE_CARD_LIVE ? [one("give")] : []),
     one("game_match"),
     one("game_trivia"),
     one("game_word_search"),
@@ -180,6 +180,18 @@ export function sanitizeLayout(raw: unknown): HomeLayout | null {
       size: size && def.sizes.includes(size) ? size : def.sizes[0],
       ...(def.perStudy ? { studyId } : {}),
     });
+  }
+  // The Give card is permanent (Notion page 02; Louis, Jan 2 2027): every
+  // saved layout gets it in the approved slot — after Quick Reads, else
+  // before the first game, else at the end. Saved before the card existed
+  // or removed, it comes back here; it is not a removable widget.
+  if (GIVE_CARD_LIVE && !out.some((w) => w.kind === "give")) {
+    const giveWidget = one("give");
+    const afterQuickReads = out.findIndex((w) => w.kind === "quick_reads");
+    const firstGame = out.findIndex((w) => w.kind.startsWith("game_"));
+    if (afterQuickReads >= 0) out.splice(afterQuickReads + 1, 0, giveWidget);
+    else if (firstGame >= 0) out.splice(firstGame, 0, giveWidget);
+    else out.push(giveWidget);
   }
   return { v: 1, items: out };
 }

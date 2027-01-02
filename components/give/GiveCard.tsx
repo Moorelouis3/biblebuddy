@@ -7,19 +7,20 @@
  * title, one-line description and chevron. No prices, no sales text.
  * The whole card opens the Give page.
  *
- * Renders nothing while GIVE_LIVE is false in lib/giveConfig.ts.
+ * Permanent for every web user since Jan 2 2027 (GIVE_CARD_LIVE).
+ * Renders nothing inside the native app shell until the IAP build ships.
  */
 
 import Link from "next/link";
 import { useT } from "../../lib/i18n/useT";
-import { GIVE_PATH, giveSurfacesVisible } from "../../lib/giveConfig";
+import { GIVE_PATH, giveCardVisible } from "../../lib/giveConfig";
 
 const GOLD = "#d9a13e";
 const mix = (color: string, percent: number) => `color-mix(in srgb, ${color} ${percent}%, transparent)`;
 
 export default function GiveCard({ onClick }: { onClick?: () => void }) {
   const t = useT();
-  if (!giveSurfacesVisible()) return null;
+  if (!giveCardVisible()) return null;
   return (
     <Link
       href={GIVE_PATH}

@@ -29,3 +29,16 @@ import { isNativeApp } from "./nativeApp";
 export function giveSurfacesVisible(): boolean {
   return GIVE_LIVE && !isNativeApp();
 }
+
+/**
+ * The permanent dashboard card (Notion page 02; made live by Louis,
+ * Jan 2 2027): "Bible Buddy Give" directly after Quick Reads, before the
+ * games, for every user on web — independent of GIVE_LIVE, which still
+ * gates the popup and the hearts-sheet link. The native-shell exclusion
+ * above still applies until the IAP build ships.
+ */
+export const GIVE_CARD_LIVE = true;
+
+export function giveCardVisible(): boolean {
+  return GIVE_CARD_LIVE && !isNativeApp();
+}
